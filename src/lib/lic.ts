@@ -1,0 +1,358 @@
+import crypto from 'crypto'
+import bcrypt from 'bcryptjs'
+import QRCode from 'qrcode'
+import { db } from '@/lib/db'
+import { mpCreatePix, mpGetPayment } from '@/lib/mp'
+
+/* ==================== NEGRET'S — Núcleo de licenciamento ==================== */
+
+export const DAY = 86_400_000
+export const DEFAULT_ADMIN_PASS = 'Negrets@2026'
+
+export const S = {
+  SEEDED: 'seeded',
+  PRICE_MONTH: 'price_month',
+  TRIAL_DAYS: 'trial_days',
+  MP_TOKEN: 'mp_token_enc',
+  ENC_KEY: 'enc_key',
+  ADMIN_SECRET: 'admin_secret',
+  ADMIN_HASH: 'admin_pass_hash',
+}
+
+/* ------------------------------ Settings ------------------------------ */
+
+export async function getSetting(key: string, def = ''): Promise<string> {
+  const row = await db.setting.findUnique({ where: { key } })
+  return row?.value ?? def
+}
+
+export async function setSetting(key: string, value: string): Promise<void> {
+  await db.setting.upsert({ where: { key }, create: { key, value }, update: { value } })
+}
+
+let seedPromise: Promise<void> | null = null
+export async function ensureSeed(): Promise<void> {
+  if (!seedPromise) {
+    seedPromise = (async () => {
+      const flag = await db.setting.findUnique({ where: { key: S.SEEDED } })
+      if (!flag) {
+        await setSetting(S.ENC_KEY, crypto.randomBytes(32).toString('hex'))
+        await setSetting(S.ADMIN_SECRET, crypto.randomBytes(32).toString('hex'))
+        await setSetting(S.ADMIN_HASH, bcrypt.hashSync(DEFAULT_ADMIN_PASS, 10))
+        await setSetting(S.PRICE_MONTH, '147.00')
+        await setSetting(S.TRIAL_DAYS, '30')
+        await setSetting(S.MP_TOKEN, '')
+        await setSetting(S.SEEDED, '1')
+      }
+    })()
+  }
+  return seedPromise
+}
+
+/* --------------------------- Criptografia (MP token) --------------------------- */
+
+async function encKey(): Promise<Buffer> {
+  const hex = await getSetting(S.ENC_KEY)
+  return Buffer.from(hex, 'hex')
+}
+
+export async function encryptSecret(plain: string): Promise<string> {
+  const key = await encKey()
+  const iv = crypto.randomBytes(12)
+  const c = crypto.createCipheriv('aes-256-gcm', key, iv)
+  const ct = Buffer.concat([c.update(plain, 'utf8'), c.final()])
+  return [iv.toString('hex'), c.getAuthTag().toString('hex'), ct.toString('hex')].join('.')
+}
+
+export async function decryptSecret(payload: string): Promise<string> {
+  if (!payload) return ''
+  try {
+    const [ivh, tagh, cth] = payload.split('.')
+    const key = await encKey()
+    const d = crypto.createDecipheriv('aes-256-gcm', key, Buffer.from(ivh, 'hex'))
+    d.setAuthTag(Buffer.from(tagh, 'hex'))
+    return Buffer.concat([d.update(Buffer.from(cth, 'hex')), d.final()]).toString('utf8')
+  } catch {
+    return ''
+  }
+}
+
+export type MpInfo = { token: string | null; mode: 'demo' | 'test' | 'prod' }
+
+export async function getMp(): Promise<MpInfo> {
+  const enc = await getSetting(S.MP_TOKEN)
+  const token = enc ? await decryptSecret(enc) : ''
+  if (!token) return { token: null, mode: 'demo' }
+  return { token, mode: token.startsWith('TEST-') ? 'test' : 'prod' }
+}
+
+export type Commerce = { price: number; trialDays: number; mpMode: 'demo' | 'test' | 'prod' }
+
+export async function getCommerce(): Promise<Commerce> {
+  const [priceRaw, trialRaw, mp] = await Promise.all([
+    getSetting(S.PRICE_MONTH, '147.00'),
+    getSetting(S.TRIAL_DAYS, '30'),
+    getMp(),
+  ])
+  return {
+    price: Math.round((parseFloat(priceRaw) || 0) * 100) / 100,
+    trialDays: Math.max(1, parseInt(trialRaw, 10) || 30),
+    mpMode: mp.mode,
+  }
+}
+
+/* ------------------------------ Estado efetivo ------------------------------ */
+
+export type EffState = {
+  mode: 'licensed' | 'trial' | 'locked'
+  reason?: 'blocked' | 'trial_over' | 'license_over'
+  daysLeft?: number
+}
+
+type StoreLike = {
+  status: string
+  trialEnd: Date
+  licensedUntil: Date | null
+}
+
+/** Fonte única de verdade do estado da licença. */
+export function computeState(store: StoreLike, now = Date.now()): EffState {
+  if (store.status === 'blocked') return { mode: 'locked', reason: 'blocked' }
+  if (store.status === 'active') {
+    if (!store.licensedUntil) return { mode: 'licensed' } // vitalício
+    const until = store.licensedUntil.getTime()
+    if (now <= until + DAY) return { mode: 'licensed' } // vence; bloqueia só no dia seguinte
+    return { mode: 'locked', reason: 'license_over' }
+  }
+  const until = store.trialEnd.getTime()
+  if (now <= until) return { mode: 'trial', daysLeft: Math.max(0, Math.ceil((until - now) / DAY)) }
+  return { mode: 'locked', reason: 'trial_over' }
+}
+
+export type StoreRow = {
+  id: string
+  deviceId: string
+  name: string | null
+  whatsapp: string | null
+  cnpj: string | null
+  status: string
+  trialStart: Date
+  trialEnd: Date
+  licensedUntil: Date | null
+  licenseKey: string | null
+  planNote: string | null
+  lastSeen: Date
+  createdAt: Date
+}
+
+export function storeState(store: StoreRow) {
+  const eff = computeState(store)
+  const now = Date.now()
+  const until = store.status === 'active' ? store.licensedUntil : store.trialEnd
+  const untilMs = until ? until.getTime() : null
+  return {
+    ...eff,
+    untilIso: untilMs ? new Date(untilMs).toISOString() : null,
+    daysLeft:
+      eff.mode === 'licensed' && untilMs
+        ? Math.max(0, Math.ceil((untilMs - now) / DAY))
+        : eff.mode === 'trial'
+          ? eff.daysLeft
+          : undefined,
+  }
+}
+
+/* ------------------------------ Eventos ------------------------------ */
+
+export async function logEvent(storeId: string | null, type: string, detail?: string): Promise<void> {
+  try {
+    await db.event.create({ data: { storeId, type, detail: detail?.slice(0, 500) } })
+  } catch {
+    /* log nunca derruba fluxo */
+  }
+}
+
+/* --------------------------- Registro / sync do app --------------------------- */
+
+export type SyncInput = { did: string; name?: string; whatsapp?: string; cnpj?: string }
+
+const cleanDigits = (s?: string) => (s || '').replace(/\D/g, '').slice(0, 15)
+
+/**
+ * Resolve a loja do aparelho. Anti-reset: se o WhatsApp já pertence a outra
+ * instalação, reutiliza a MESMA loja (o trial não recomeça).
+ */
+export async function resolveStore(input: SyncInput): Promise<StoreRow> {
+  await ensureSeed()
+  const { did } = input
+  const name = (input.name || '').trim().slice(0, 80) || null
+  const whatsapp = cleanDigits(input.whatsapp) || null
+  const cnpj = cleanDigits(input.cnpj).slice(0, 14) || null
+
+  let store = await db.store.findUnique({ where: { deviceId: did } })
+  if (store) {
+    const data: { lastSeen: Date; name?: string; whatsapp?: string; cnpj?: string } = { lastSeen: new Date() }
+    if (!store.name && name) data.name = name
+    if (!store.whatsapp && whatsapp) data.whatsapp = whatsapp
+    if (!store.cnpj && cnpj) data.cnpj = cnpj
+    store = await db.store.update({ where: { id: store.id }, data })
+    return store
+  }
+
+  if (whatsapp) {
+    const found = await db.store.findFirst({ where: { whatsapp }, orderBy: { createdAt: 'asc' } })
+    if (found) {
+      await db.store.update({ where: { id: found.id }, data: { lastSeen: new Date() } })
+      await logEvent(found.id, 'registro', 'Acessado por novo aparelho (mesmo WhatsApp) — trial não reiniciado')
+      return found
+    }
+  }
+
+  const trialDays = await getSetting(S.TRIAL_DAYS, '30')
+  const created = await db.store.create({
+    data: {
+      deviceId: did,
+      name,
+      whatsapp,
+      cnpj,
+      trialEnd: new Date(Date.now() + (parseInt(trialDays, 10) || 30) * DAY),
+    },
+  })
+  await logEvent(created.id, 'registro', `Nova instalação — trial de ${trialDays} dias iniciado`)
+  return created
+}
+
+/* ------------------------------ Ativação ------------------------------ */
+
+const KEY_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
+
+export function genLicenseKey(): string {
+  const seg = () =>
+    Array.from({ length: 4 }, () => KEY_ABC[crypto.randomInt(KEY_ABC.length)]).join('')
+  return `NEG-${seg()}-${seg()}-${seg()}`
+}
+
+export function planLabelFor(days: number | null, origin: string): string {
+  if (days == null) return origin === 'key' ? 'Vitalício (chave)' : 'Vitalício'
+  return origin === 'key' ? `Chave — ${days} dias` : `Manual — ${days === 365 ? '1 ano' : days + ' dias'}`
+}
+
+/** Concede dias de licença (null = vitalício). Estende a partir do vencimento atual se ainda válido. */
+export async function grantActivation(
+  storeId: string,
+  days: number | null,
+  origin: string,
+  label: string,
+): Promise<StoreRow> {
+  const store = await db.store.findUnique({ where: { id: storeId } })
+  if (!store) throw new Error('Loja não encontrada')
+  const now = Date.now()
+  const base = store.licensedUntil && store.licensedUntil.getTime() > now ? store.licensedUntil.getTime() : now
+  const data: {
+    status: string
+    licensedUntil: Date | null
+    planNote: string
+    licenseKey?: string
+  } = { status: 'active', licensedUntil: days == null ? null : new Date(base + days * DAY), planNote: label }
+  if (!store.licenseKey) data.licenseKey = genLicenseKey()
+  const updated = await db.store.update({ where: { id: storeId }, data })
+  await logEvent(storeId, 'ativacao', `${label} (origem: ${origin})`)
+  return updated
+}
+
+/* ------------------------------ Pagamentos Pix ------------------------------ */
+
+export async function createPixForStore(store: StoreRow) {
+  const commerce = await getCommerce()
+  const amount = Math.max(1, Math.round(commerce.price * 100) / 100)
+  const label = `Mensalidade NEGRET'S — R$ ${amount.toFixed(2).replace('.', ',')}`
+  const pay = await db.payment.create({
+    data: {
+      storeId: store.id,
+      amount,
+      status: 'pending',
+      origin: commerce.mpMode === 'demo' ? 'demo' : 'pix',
+      planLabel: label,
+    },
+  })
+
+  if (commerce.mpMode === 'demo') {
+    const text = [
+      "MODO DEMONSTRACAO — NEGRET'S LICENCIADORA",
+      `Pagamento simulado ${pay.id}`,
+      `Valor: R$ ${amount.toFixed(2)}`,
+      `Loja: ${store.name || store.deviceId}`,
+      'Nao e um Pix real.',
+    ].join(' | ')
+    const url = await QRCode.toDataURL(text, { width: 480, margin: 1, errorCorrectionLevel: 'M' })
+    await db.payment.update({
+      where: { id: pay.id },
+      data: { qrBase64: url.split(',')[1], copiaCola: text },
+    })
+  } else {
+    const mp = await getMp()
+    const shortName = (store.name || 'Cliente').slice(0, 40)
+    const res = await mpCreatePix({
+      token: mp.token as string,
+      amount,
+      description: `NEGRET'S - Licenca mensal (${shortName})`,
+      externalReference: pay.id,
+      payerEmail: `lic-${store.id.slice(-12).toLowerCase()}@clientes.negrets.app`,
+      firstName: shortName,
+    })
+    await db.payment.update({
+      where: { id: pay.id },
+      data: {
+        mpPaymentId: res.id ? String(res.id) : null,
+        qrBase64: res.qrBase64 || null,
+        copiaCola: res.copiaCola || null,
+      },
+    })
+  }
+  await logEvent(store.id, 'pagamento', `Pix gerado — ${label} (${commerce.mpMode})`)
+  return db.payment.findUnique({ where: { id: pay.id } })
+}
+
+/** Marca pagamento aprovado e ativa a loja (idempotente). */
+export async function settlePayment(paymentId: string): Promise<{ payment: StorePayment; store: StoreRow } | null> {
+  const pay = await db.payment.findUnique({ where: { id: paymentId }, include: { store: true } })
+  if (!pay) return null
+  if (pay.status === 'approved') return { payment: pay, store: pay.store }
+  const updated = await db.payment.update({
+    where: { id: pay.id },
+    data: { status: 'approved', approvedAt: new Date() },
+  })
+  await grantActivation(pay.storeId, 30, pay.origin, pay.planLabel || 'Mensalidade')
+  const store = await db.store.findUnique({ where: { id: pay.storeId } })
+  return { payment: updated, store: store as StoreRow }
+}
+
+export type StorePayment = {
+  id: string
+  storeId: string
+  mpPaymentId: string | null
+  amount: number
+  status: string
+  origin: string
+  planLabel: string | null
+  copiaCola: string | null
+  qrBase64: string | null
+  createdAt: Date
+  approvedAt: Date | null
+}
+
+/** Reconsulta o MP quando o webhook não chegou (sync-on-read). */
+export async function refreshPayment(pay: StorePayment): Promise<StorePayment> {
+  if (pay.status !== 'pending' || !pay.mpPaymentId || pay.origin !== 'pix') return pay
+  const mp = await getMp()
+  if (!mp.token) return pay
+  const res = await mpGetPayment(mp.token, pay.mpPaymentId)
+  if (res && res.status === 'approved') {
+    const r = await settlePayment(pay.id)
+    return r ? r.payment : pay
+  }
+  if (res && (res.status === 'cancelled' || res.status === 'rejected')) {
+    return db.payment.update({ where: { id: pay.id }, data: { status: res.status } })
+  }
+  return pay
+}
