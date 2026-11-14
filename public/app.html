@@ -578,8 +578,22 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
     <label class="fld req"><span>NOME DO RECEBEDOR</span><input id="cPixNome" placeholder="Como aparece no banco"></label>
     <button class="btn ghost blk" data-act="pixTest" type="button">TESTAR PIX (QR de R$ 1,00)</button>
   </div>
-  <div class="cfg-sec"><div class="cs-t">CONSULTA DE IMEI — API (OPCIONAL)</div>
-    <label class="fld"><span>URL DA API — COLOQUE {IMEI} ONDE VAI O NÚMERO</span><input id="cImeiApi" placeholder="https://api.exemplo.com/check?imei={IMEI}&amp;key=SUA_CHAVE"></label>
+  <div class="cfg-sec" style="border-color:rgba(212,175,55,.5)"><div class="cs-t">PIX AUTOMÁTICO — MERCADO PAGO</div>
+<label class="fld"><span>TOKEN DO MERCADO PAGO (APP_USR-...)</span><input id="inputTokenPix" type="password" placeholder="APP_USR-..."></label>
+<button class="btn blk" onclick="salvarTokenPix()" type="button">SALVAR TOKEN</button>
+<p id="statusToken" style="font-size:13px;color:#8fd48f;margin-top:8px"></p>
+</div>
+<script>
+function salvarTokenPix(){
+const t=document.getElementById('inputTokenPix').value.trim();
+if(!t){alert('Cole o token primeiro!');return;}
+localStorage.setItem('mp_token_cliente',t);
+document.getElementById('statusToken').innerText='✅ Pix Automático ATIVADO!';
+alert('Pix automático ativado!');
+}
+</script>
+<div class="cfg-sec"><div class="cs-t">CONSULTA DE IMEI — API (OPCIONAL)</div>
+<label class="fld"><span>URL DA API</span><input id="cImeiApi" placeholder="Cole a URL aqui"></label>
     <p class="m-note">Tem assinatura de consulta de IMEI (imeicheck.net, imei.info API…)? Cole a URL aqui — o botão CONSULTAR passa a puxar a resposta na hora, direto no app. Sem API, o botão abre os verificadores públicos gratuitos (blacklist e dados do aparelho) e você registra o resultado nos chips de situação da OS.</p>
   </div>
   <div class="cfg-sec"><div class="cs-t">SEGURANÇA</div>
@@ -2026,6 +2040,34 @@ function pixPayload(valor){
   return pl+crc16(pl);
 }
 function openPix(valor,confirmLabel){
+  if(window.pixPollTimer){clearInterval(window.pixPollTimer);window.pixPollTimer=null;}
+  $('pixVal').textContent=money(valor);
+  $('pixVal').style.color='#080808';
+  $('pixCode').textContent='';
+  $('pixMeta').innerHTML='Recebedor: <b>'+esc(ascii(DB.config.pix.recebedor||DB.config.loja.nome||'—'))+'</b>';
+  $('pixInfo').textContent='GERANDO QR DINÂMICO...';
+  $('pixConfirmBtn').textContent=confirmLabel||'CONFIRMAR RECEBIMENTO';
+  $('pixConfirmBtn').style.display=pendingPix&&(pendingPix.finalize||pendingPix.after)?'':'none';
+  const el=$('qrEl');el.innerHTML='<small>Gerando QR...</small>';
+  mopen('mPix');
+  const MP_TOKEN=localStorage.getItem('mp_token_cliente')||'';
+  fetch('/api/pix',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({valor:Number(valor),descricao:"NEGRET'S - Venda",token:MP_TOKEN})})
+  .then(r=>r.json()).then(d=>{
+    if(!d||!d.qr_code){return openPixStatic(valor,confirmLabel);}
+    $('pixInfo').textContent='QR DINÂMICO - APROVAÇÃO AUTOMÁTICA';
+    $('pixCode').textContent=d.qr_code;
+    el.innerHTML='';
+    if(d.qr_code_base64){el.innerHTML='<img src="data:image/png;base64,'+d.qr_code_base64+'" style="width:216px;height:216px">';}
+    else if(typeof QRCode!=='undefined'){new QRCode(el,{text:d.qr_code,width:216,height:216,colorDark:'#080808',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});}
+    window.pixPollTimer=setInterval(()=>{
+      fetch('/api/pix?id='+d.id+'&token='+encodeURIComponent(MP_TOKEN)).then(r=>r.json()).then(s=>{
+        if(s&&(s.status==='approved'||s.status==='paid')){clearInterval(window.pixPollTimer);window.pixPollTimer=null;mclose('mPix');$('pixConfirmBtn').click();toast('Pix aprovado automaticamente!');}
+      }).catch(()=>{});
+    },8000);
+  }).catch(()=>openPixStatic(valor,confirmLabel));
+  return true;
+}
+function openPixStatic(valor,confirmLabel){
   const payload=pixPayload(valor);
   if(!payload){toast('Configure a chave Pix: Mais → Configurações → Pix.');return false;}
   $('pixVal').textContent=money(valor);
@@ -2038,7 +2080,6 @@ function openPix(valor,confirmLabel){
   const el=$('qrEl');el.innerHTML='';
   if(typeof QRCode!=='undefined'){try{new QRCode(el,{text:payload,width:216,height:216,colorDark:'#080808',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});}catch(e){el.innerHTML='<small style="color:#e07070">Erro no QR — use copia e cola.</small>';}}
   else el.innerHTML='<small style="color:#e07070">QR offline indisponível — use copia e cola.</small>';
-  mopen('mPix');
   return true;
 }
 function pixTest(){
