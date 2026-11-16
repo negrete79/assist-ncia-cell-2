@@ -1,0 +1,93 @@
+import { guard, verifyAdminPass } from '@/lib/admin-auth'
+import {
+  S,
+  getSetting,
+  setSetting,
+  ensureSeed,
+  encryptSecret,
+  getMp,
+  getCommerce,
+} from '@/lib/lic'
+import { mpTestToken } from '@/lib/mp'
+
+export const dynamic = 'force-dynamic'
+
+/** Configurações do sistema comercial. */
+export async function GET(req: Request) {
+  const g = await guard()
+  if (g) return g
+  await ensureSeed()
+
+  const [commerce, enc] = await Promise.all([getCommerce(), getSetting(S.MP_TOKEN)])
+  const mp = await getMp()
+  const origin = new URL(req.url).origin
+
+  return Response.json({
+    price: commerce.price,
+    trialDays: commerce.trialDays,
+    mpMode: mp.mode,
+    tokenSet: !!enc,
+    tokenMasked: enc
+      ? (mp.token as string).slice(0, 7) + '••••••••' + (mp.token as string).slice(-4)
+      : null,
+    webhookUrl: `${origin}/api/webhooks/mercadopago`,
+  })
+}
+
+export async function PATCH(req: Request) {
+  const g = await guard()
+  if (g) return g
+  await ensureSeed()
+
+  const body = (await req.json().catch(() => ({}))) as {
+    price?: number
+    trialDays?: number
+    mpToken?: string | null
+    currentPass?: string
+    nextPass?: string
+  }
+
+  if (body.price !== undefined) {
+    const p = Math.round((parseFloat(String(body.price)) || 0) * 100) / 100
+    if (p < 1 || p > 100000) return Response.json({ error: 'Preço inválido (mín. R$ 1,00).' }, { status: 400 })
+    await setSetting(S.PRICE_MONTH, p.toFixed(2))
+  }
+
+  if (body.trialDays !== undefined) {
+    const d = parseInt(String(body.trialDays), 10) || 0
+    if (d < 1 || d > 365) return Response.json({ error: 'Dias de trial inválido (1–365).' }, { status: 400 })
+    await setSetting(S.TRIAL_DAYS, String(d))
+  }
+
+  if (body.mpToken !== undefined) {
+    if (body.mpToken === null || body.mpToken === '') {
+      await setSetting(S.MP_TOKEN, '')
+    } else {
+      const tok = body.mpToken.trim()
+      if (!/^APP_USR-|^TEST-/.test(tok)) {
+        return Response.json(
+          { error: 'Token do Mercado Pago deve começar com APP_USR- (produção) ou TEST- (teste).' },
+          { status: 400 },
+        )
+      }
+      const test = await mpTestToken(tok)
+      if (!test.ok) {
+        return Response.json({ error: `Token rejeitado pelo Mercado Pago: ${test.error}` }, { status: 400 })
+      }
+      await setSetting(S.MP_TOKEN, await encryptSecret(tok))
+    }
+  }
+
+  if (body.nextPass !== undefined) {
+    const cur = body.currentPass || ''
+    const next = body.nextPass || ''
+    const ok = await verifyAdminPass(cur)
+    if (!ok) return Response.json({ error: 'Senha atual incorreta.' }, { status: 403 })
+    if (next.length < 6) return Response.json({ error: 'Nova senha muito curta (mín. 6 caracteres).' }, { status: 400 })
+    const bcrypt = await import('bcryptjs')
+    await setSetting(S.ADMIN_HASH, bcrypt.hashSync(next, 10))
+  }
+
+  const mp = await getMp()
+  return Response.json({ ok: true, mpMode: mp.mode })
+}

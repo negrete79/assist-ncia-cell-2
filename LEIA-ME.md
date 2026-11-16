@@ -1,0 +1,114 @@
+# NEGRETS — Sistema Comercial (Licenças + Mercado Pago)
+
+Pacote completo do sistema NEGRET'S com a camada comercial adicionada:
+painel administrativo de licenças, teste grátis de 30 dias por loja e
+ativação por Pix (Mercado Pago) ou por chave de ativação.
+
+O sistema original (HTML/JS do sistema de ordens de serviço, estoque,
+caixa e clientes) permanece **intacto** — a camada de licença foi
+adicionada por fora, sem alterar nenhuma função existente.
+
+---
+
+## 1. Estrutura do pacote
+
+| Pasta / arquivo | O que é |
+|---|---|
+| `app-source/app-original.html` | Sistema original NEGRET'S (fonte intacta, nunca alterada) |
+| `public/app.html` | Sistema original + 1 linha que carrega a porta de licença (`lic-gate.js`) |
+| `public/lic-gate.js` | Porta de licença no navegador (banner de teste, tela de bloqueio, Pix) |
+| `public/track.html`, `offline.html`, `manifest.json`, `sw.js`, ícones | Recursos estáticos (rastreio de cliente, PWA) |
+| `src/` | Código Next.js: portal, painel admin e APIs de licença |
+| `prisma/schema.prisma` | Banco de dados (SQLite): lojas, pagamentos, chaves, configurações, eventos |
+| `db/custom.db` | Banco já criado e vazio (só com as configurações iniciais) |
+| `scripts/inject-gate.mjs` | Regenera `public/app.html` a partir de `app-original.html` |
+| `.env` | Configuração do caminho do banco de dados |
+
+## 2. Requisitos
+
+- Node.js 20 ou superior (ou Bun 1.1+)
+- npm (já vem com o Node)
+
+## 3. Instalação
+
+```bash
+# 1. Descompacte e entre na pasta
+# 2. Ajuste o banco de dados no arquivo .env
+#    Recomendado: caminho absoluto da pasta db no seu servidor, por exemplo:
+#    DATABASE_URL=file:/home/usuario/negrets/db/custom.db
+#    (o pacote já vem com um caminho relativo que normalmente funciona)
+
+# 3. Instale as dependências
+npm install
+
+# 4. Gere o cliente do banco (o arquivo db/custom.db já vem pronto)
+npx prisma generate
+
+# 5. Rode em modo de desenvolvimento
+npm run dev
+# → abra http://localhost:3000
+```
+
+### Produção
+
+```bash
+npm run build
+npm run start          # usa Bun; se preferir Node puro:
+node .next/standalone/server.js
+```
+
+## 4. Endereços do sistema
+
+| Endereço | O que é |
+|---|---|
+| `/` | Portal de entrada (abrir sistema / painel administrativo) |
+| `/app.html` | Sistema NEGRET'S completo com a camada de licença |
+| `/#/admin` | Painel administrativo |
+| `/track.html` | Página pública de rastreio do cliente |
+
+**Senha inicial do painel:** `Negrets@2026`
+Troque em **Painel → Configurações → Alterar senha** no primeiro uso.
+
+## 5. Teste grátis e bloqueio
+
+- Cada loja (identificada por dispositivo + WhatsApp) ganha **30 dias grátis**.
+- Limpar o cache/trocar de navegador **não renova** o teste — a contagem fica no servidor.
+- Vencido o prazo, o sistema exibe a tela de bloqueio com as opções de pagamento
+  (os dados continuam salvos, nada é perdido).
+- Há tolerância de 72 h offline para lojas já licenciadas.
+
+## 6. Receber pagamentos de verdade (Mercado Pago)
+
+Sem token configurado o sistema roda em **modo demonstração**
+(QR de teste + botão "simular pagamento").
+
+Para Pix real:
+
+1. Copie o **token de produção** do Mercado Pago (começa com `APP_USR-`).
+2. No painel: **Configurações → Mercado Pago** → cole o token → salvar
+   (o token é validado e guardado criptografado).
+3. Registre no painel do Mercado Pago a URL de webhook exibida na tela:
+   `https://SEU-DOMINIO/api/webhooks/mercadopago`
+   (eventos de pagamento).
+
+Para testar antes, use um token `TEST-` (sandbox).
+
+## 7. Formas de ativação
+
+- **Pix mensal** — o cliente paga R$ 147/mês (valor editável nas configurações);
+  aprovado o pagamento, os dias são lançados automaticamente.
+- **Chave de ativação** — gere chaves no painel (formato `NEG-XXXX-XXXX-XXXX`)
+  e entregue ao cliente; ele digita a chave na tela de bloqueio.
+- **Ativação manual** — no painel, em *Lojas*, adicione 30 / 60 / 90 / 365 dias
+  ou vitalício (os dias somam ao saldo restante).
+
+## 8. Manutenção
+
+- **Editou o sistema original?** Coloque o novo HTML em
+  `app-source/app-original.html` e rode:
+  ```bash
+  node scripts/inject-gate.mjs
+  ```
+  Isso regenera `public/app.html` com a porta de licença (uma única linha adicionada).
+- **Backup:** basta copiar o arquivo `db/custom.db` (contém tudo: lojas,
+  pagamentos, chaves e configurações).
