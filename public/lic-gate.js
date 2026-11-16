@@ -1,5 +1,5 @@
 /* ================================================================
-   NEGRET'S — CAMADA DE LICENCIAMENTO v1.2
+   NEGRET'S — CAMADA DE LICENCIAMENTO v1.5
    Injetada no app original SEM alterar nenhuma lógica existente.
    - Trial de 30 dias por aparelho + WhatsApp (anti-reset no servidor)
    - Bloqueio total ao vencer, com Pix QR (Mercado Pago) na tela
@@ -16,6 +16,10 @@
    - v1.4: selo "SISTEMA ATIVO" fica PERMANENTE na tela inicial (sem ×
      e sem ocultar por 24 h — só com licença ativa; teste gratuito
      continua com o banner). Botão SAIR da tela do Pix em tamanho cheio.
+   - v1.5: o selo deixa de ser o flutuante do canto e passa a ser o
+     componente dourado .seloLic desenhado pelo próprio app.html (no
+     topo, ao lado de NEGRET'S, e dentro de Configurações). A cada sync
+     o gate dispara o evento "negrets-lic" e o app repinta o selo.
    ================================================================ */
 (function () {
   'use strict';
@@ -456,30 +460,14 @@
     return PLAN_STYLES.generic;
   }
   function activeHide() { if (activeEl) activeEl.style.display = 'none'; }
-  /* Selo PERMANENTE: sem botão × e sem ocultar por 24 h — enquanto a
-     licença estiver ativa, o selo fica sempre visível na tela inicial.
-     (Versões antigas permitiam ocultar; a chave de ocultação já não é
-     mais lida e é apagada, então o selo reaparece a quem o havia fechado.) */
+  /* O selo visual agora é o componente dourado .seloLic, desenhado pelo
+     próprio app.html (topo, ao lado de NEGRET'S, e em Configurações).
+     Aqui o gate apenas limpa resquícios da versão antiga; a cada apply()
+     ele dispara o evento "negrets-lic" e o app repinta via
+     window.NEGRETS_SELO(). */
   function activeShow(s) {
     try { localStorage.removeItem('negrets_st_badge_at'); } catch (e) {}
-    var c = planStyleFor(s);
-    if (!activeEl) {
-      activeEl = h('div', { id: 'licActive' });
-      document.body.appendChild(activeEl);
-    }
-    var txt = 'SISTEMA ATIVO';
-    if (c.label) txt += ' · ' + c.label;
-    if (s && s.untilIso) {
-      txt += ' · até ' + fmtDate(s.untilIso);
-      if (typeof s.daysLeft === 'number') txt += ' (' + s.daysLeft + (s.daysLeft === 1 ? ' dia' : ' dias') + ')';
-    }
-    activeEl.innerHTML =
-      '<span class="ic">' + c.icon + '</span>' +
-      '<span class="atxt" title="' + (s && s.planNote ? 'Plano: ' + String(s.planNote).replace(/"/g, '') : 'Licença verificada no servidor — tudo em dia.') + '">' + txt + '</span>';
-    activeEl.style.borderColor = c.border;
-    activeEl.style.background = c.bg;
-    activeEl.style.color = c.color;
-    activeEl.style.display = 'flex';
+    if (activeEl) activeHide();
   }
 
   /* ---------------- API pública para outras telas ---------------- */
@@ -496,7 +484,7 @@
       txt += ' · até ' + fmtDate(state.untilIso);
       if (typeof state.daysLeft === 'number') txt += ' (' + state.daysLeft + (state.daysLeft === 1 ? ' dia' : ' dias') + ')';
     }
-    return { key: c.key, icon: c.icon, txt: txt };
+    return { key: c.key, icon: c.icon, label: c.label, txt: txt };
   };
 
   /* ---------------- botão "Instalar app" (PWA) ---------------- */
@@ -585,6 +573,8 @@
       if (bannerEl) bannerEl.style.display = 'none';
       lockOpen(opts);
     }
+    // qualquer mudança de licença repinta o selo .seloLic do app na hora
+    try { window.dispatchEvent(new CustomEvent('negrets-lic')); } catch (e) {}
   }
 
   function boot() {

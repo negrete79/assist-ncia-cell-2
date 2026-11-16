@@ -76,15 +76,8 @@ button{cursor:pointer}
 .pronto-box h3{font-family:var(--serif);color:#8fd48f;font-size:17px;letter-spacing:.12em;margin-bottom:6px}
 .pronto-box p{font-size:13px;color:var(--mut);margin-bottom:14px;line-height:1.5}
 .foot{text-align:center;color:#5d594e;font-size:11px;letter-spacing:.14em;margin-top:26px}
-/* selo de ativação (o cliente vê que o sistema da loja está ativo) */
-.selo{display:flex;align-items:center;justify-content:center;gap:7px;margin:14px auto 0;padding:8px 14px;border-radius:999px;border:1px solid;width:max-content;max-width:94%;font-size:10.5px;font-weight:600;letter-spacing:.12em;text-align:center}
-.selo-vital{border-color:rgba(212,175,55,.8);background:rgba(26,20,0,.94);color:#ffd700}
-.selo-ano{border-color:rgba(51,65,85,.85);background:rgba(2,6,23,.94);color:#e2e8f0}
-.selo-d90{border-color:rgba(234,88,12,.75);background:rgba(26,15,0,.94);color:#ffedd5}
-.selo-d60{border-color:rgba(124,58,237,.75);background:rgba(30,27,75,.94);color:#ede9fe}
-.selo-d30{border-color:rgba(37,99,235,.75);background:rgba(15,23,42,.94);color:#dbeafe}
-.selo-mensal{border-color:rgba(13,148,136,.75);background:rgba(4,47,46,.94);color:#ccfbf1}
-.selo-generico{border-color:rgba(110,200,130,.45);background:rgba(10,24,13,.92);color:#bfe8c8}
+/* selo dourado da licença — vem do app dentro do status da OS (snap.lic = "chave|texto") */
+.seloLic{display:none;align-items:center;justify-content:center;gap:6px;margin:14px auto 0;padding:7px 14px;border:1px solid rgba(212,175,55,.5);background:rgba(212,175,55,.12);color:#d4af37;border-radius:99px;font-size:10px;letter-spacing:.16em;font-weight:600;width:max-content;max-width:94%;text-align:center}
 .toasts{position:fixed;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;gap:8px;z-index:300;pointer-events:none}
 .toast{background:#1a1812;border:1px solid rgba(212,175,55,.5);color:#efe8cf;padding:10px 18px;border-radius:99px;font-size:13px;box-shadow:0 8px 30px rgba(0,0,0,.6);max-width:88%;text-align:center}
 </style>
@@ -99,7 +92,7 @@ button{cursor:pointer}
 </div></header>
 
 <main class="wrap main">
-  <div class="selo" id="licSelo" style="display:none"></div>
+  <span class="seloLic" id="seloLic"></span>
   <div class="off" id="offBox">Você está sem internet — mostrando as informações salvas. Atualize quando a conexão voltar.</div>
 
   <div id="loading"><div class="spin"></div><div class="empty">Buscando o status do seu aparelho na nuvem…</div></div>
@@ -198,13 +191,10 @@ async function buscar(){
 }
 function render(){
   if(!snap)return;
-  /* selo de ativação enviado pelo app junto do status da OS */
-  const lic=String(snap.lic||''),sp=$('licSelo'),ix=lic.indexOf('|');
-  if(ix>0){
-    const k=lic.slice(0,ix),t=lic.slice(ix+1);
-    sp.className='selo selo-'+(['vital','ano','d90','d60','d30','mensal'].indexOf(k)>=0?k:'generico');
-    sp.textContent=t;sp.style.display='flex';
-  }else sp.style.display='none';
+  /* selo da licença enviado pelo app junto do status da OS (snap.lic = "chave|texto") */
+  const lic=String(snap.lic||''),sp=$('seloLic'),ix=lic.indexOf('|');
+  if(ix>0){sp.textContent=lic.slice(ix+1);sp.style.display='inline-flex';}
+  else sp.style.display='none';
   document.title='OS '+snap.n+' — '+(snap.l||"NEGRET'S");
   $('hLoja').textContent=snap.l||"NEGRET'S";
   $('osNum').textContent=snap.n;

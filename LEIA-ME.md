@@ -77,27 +77,40 @@ Troque em **Painel → Configurações → Alterar senha** no primeiro uso.
   (os dados continuam salvos, nada é perdido).
 - Há tolerância de 72 h offline para lojas já licenciadas.
 
-### Selo "SISTEMA ATIVO" (dinâmico por plano)
+### Selo "SISTEMA ATIVO" (componente dourado `.seloLic`)
 
-Com a licença paga e em dia, um selo no canto inferior esquerdo mostra o
-**plano atual exatamente como concedido no painel**, com cor própria:
+Com a licença paga e em dia, um **selo dourado** aparece em quatro lugares:
+
+1. **No app, no topo — ao lado de NEGRET'S** (com o ícone do plano);
+2. **Em Configurações** (dentro do app, logo abaixo do título);
+3. **No rastreio do cliente** (`track.html`), abaixo de "ACOMPANHE SEU
+   SERVIÇO AO VIVO" e acima da OS — o selo viaja dentro do status da OS
+   (`snap.lic = "chave|texto"`);
+4. **No painel da Licenciadora**: nos cards de **LOJAS** e nas linhas de
+   **PRÓXIMOS VENCIMENTOS do DASHBOARD** (💎 licença · 💎 TRIAL · 🚫 vencida).
+
+Estilo único: borda `1px rgba(212,175,55,.5)`, fundo `rgba(212,175,55,.12)`,
+cor `#d4af37`, `border-radius 99px`, fonte 10px, `letter-spacing .16em`.
+
+O texto mostra **o plano exatamente como concedido no painel**:
 
 | Plano no painel | Selo |
 |---|---|
-| 30 dias | 🔵 **PLANO 30 DIAS** (azul) |
-| 60 dias | 🟣 **PLANO 60 DIAS** (roxo) |
-| 90 dias | 🟠 **PLANO 90 DIAS** (laranja) |
-| 365 dias / 1 ano | ⬛ **PLANO 1 ANO** (cinza-escuro) |
-| Vitalício | 👑 **VITALÍCIA** (dourado) |
-| Pix mensal | 🔁 **MENSAL** (verde-água) |
+| 30 dias | 🔵 **PLANO 30 DIAS** |
+| 60 dias | 🟣 **PLANO 60 DIAS** |
+| 90 dias | 🟠 **PLANO 90 DIAS** |
+| 365 dias / 1 ano | ⬛ **PLANO 1 ANO** |
+| Vitalício | 👑 **VITALÍCIA** |
+| Pix mensal | 🔁 **MENSAL** |
 
 Cada plano mostra também **até dd/mm/aaaa (dias restantes)**. Mudou o plano
 no painel (30 → 60 → 90 → 1 ano → vitalício)? O aparelho re-sincroniza a
-cada **5 minutos** (e ao voltar para a aba) e o selo **troca de cor e texto
-sozinho, sem recarregar**. O selo é **permanente**: não existe mais o botão
-× que ocultava por 24 h — quem o havia fechado volta a vê-lo sozinho.
-Usuários em teste gratuito não veem o selo (continuam com o banner de dias
-restantes): **o selo só aparece com licença ativa**.
+cada **5 minutos** (e ao voltar para a aba) e o selo **troca de texto
+sozinho, sem recarregar** — o gate dispara o evento `negrets-lic` e o app
+repinta. O selo é **permanente** (não existe botão ×). Usuários em teste
+gratuito não veem o selo no app (continuam com o banner de dias restantes):
+**o selo só aparece com licença ativa** — no painel da Licenciadora, trials
+aparecem como 💎 TRIAL porque lá é informação administrativa.
 
 **No rastreio do cliente também:** o selo acompanha cada status enviado
 para a nuvem, então quem abre o link/QR do rastreio (`track.html`) vê o

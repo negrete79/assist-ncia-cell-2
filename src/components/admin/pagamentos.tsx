@@ -128,7 +128,7 @@ export default function PagamentosView({ refreshKey }: { refreshKey: number }) {
       ) : (
         <div className="space-y-2">
           {list.map((p) => (
-            <div key={p.id} className="rounded-xl border border-[#1e1e1e] bg-[#0d0d0d] px-3.5 py-3 flex items-center gap-3 flex-wrap">
+            <div key={p.id} className="rounded-xl border border-[#1e1e1e] bg-[#0d0d0d] px-3.5 py-3 flex items-center gap-3 flex-wrap overflow-hidden">
               <div className="flex-1 min-w-[180px]">
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className="text-[13.5px] text-[#ece7dc] font-medium">{p.store}</span>
@@ -146,7 +146,7 @@ export default function PagamentosView({ refreshKey }: { refreshKey: number }) {
                   {money(p.amount)}
                 </div>
               </div>
-              <div className="flex gap-1.5">
+              <div className="flex gap-2 flex-wrap">
                 {p.hasQr && (
                   <Button
                     size="sm"

@@ -13,6 +13,7 @@ import {
   PayStatusBadge,
   StatCard,
   SectionTitle,
+  SeloLic,
   DIAMOND_SM,
   daysLeftLabel,
   type StoreApi,
@@ -234,7 +235,7 @@ function DashboardView({ onGoTab, refreshKey }: { onGoTab: (t: string) => void; 
       ) : (
         <div className="space-y-2">
           {stats.expiring.map((x) => (
-            <div key={x.id} className="flex items-center gap-3 rounded-xl border border-[#1e1e1e] bg-[#0d0d0d] px-3.5 py-3">
+            <div key={x.id} className="flex items-center gap-3 flex-wrap rounded-xl border border-[#1e1e1e] bg-[#0d0d0d] px-3.5 py-3">
               <div className="flex-1 min-w-0">
                 <div className="text-[13.5px] text-[#ece7dc] truncate">
                   {x.name} <span className="text-[#8f897a] text-[11.5px]">{x.kind}</span>
@@ -244,6 +245,7 @@ function DashboardView({ onGoTab, refreshKey }: { onGoTab: (t: string) => void; 
                   {x.daysLeft <= 0 ? 'vence hoje' : `em ${x.daysLeft} dia${x.daysLeft === 1 ? '' : 's'}`} · {fmtD(x.until)}
                 </div>
               </div>
+              <SeloLic s={{ mode: /trial/i.test(x.kind) ? 'trial' : 'licensed', daysLeft: x.daysLeft, untilIso: x.until }} />
               <Button
                 size="sm"
                 onClick={() => onGoTab('lojas')}
@@ -347,9 +349,19 @@ export default function AdminApp() {
     <div className="min-h-screen bg-[#080808] flex flex-col">
       {/* topo */}
       <header className="sticky top-0 z-40 bg-[#0a0a0a]/95 backdrop-blur border-b border-[#17150e]">
-        <div className="max-w-6xl mx-auto px-4 py-3 flex items-center gap-3">
+        {/* cabeçalho à prova de celular: título e botões nunca se sobrepõem */}
+        <style>{`
+.adm-head{flex-wrap:wrap}
+.adm-title{flex:1 1 0;min-width:0;overflow:hidden}
+.adm-title>div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.adm-hbtn{flex-shrink:0;white-space:nowrap}
+@media (max-width:479px){
+  .adm-title{flex:1 1 100%}
+}
+`}</style>
+        <div className="adm-head max-w-6xl mx-auto px-4 py-3 flex items-center gap-3">
           {DIAMOND_SM}
-          <div className="flex-1 min-w-0">
+          <div className="adm-title">
             <div
               className="text-[#d4af37] text-[14px] tracking-[.22em] font-bold leading-tight"
               style={{ fontFamily: 'var(--font-cinzel), Georgia, serif' }}
@@ -358,7 +370,7 @@ export default function AdminApp() {
             </div>
             <div className="text-[8.5px] tracking-[.3em] text-[#8f897a]">PAINEL ADMINISTRATIVO SEPARADO</div>
           </div>
-          <a href="/app.html" target="_blank" rel="noreferrer">
+          <a href="/app.html" target="_blank" rel="noreferrer" className="adm-hbtn">
             <Button
               variant="ghost"
               size="sm"
@@ -371,7 +383,7 @@ export default function AdminApp() {
             variant="ghost"
             size="sm"
             onClick={logout}
-            className="rounded-xl border border-[rgba(224,112,112,.4)] text-[#e07070] text-[11px] tracking-wider hover:bg-[rgba(224,112,112,.08)]"
+            className="adm-hbtn rounded-xl border border-[rgba(224,112,112,.4)] text-[#e07070] text-[11px] tracking-wider hover:bg-[rgba(224,112,112,.08)]"
           >
             SAIR
           </Button>

@@ -28,6 +28,7 @@ import {
   fmtD,
   fmtDT,
   StatusBadge,
+  SeloLic,
   SectionTitle,
   copyToClipboard,
   daysLeftLabel,
@@ -220,6 +221,7 @@ function EditDialog({ store, onClose, onDone }: { store: StoreApi; onClose: () =
 function DeleteDialog({ store, onClose, onDone }: { store: StoreApi; onClose: () => void; onDone: () => void }) {
   const { toast } = useToast()
   const [pass, setPass] = useState('')
+  const [show, setShow] = useState(false)
   const [busy, setBusy] = useState(false)
 
   const run = async () => {
@@ -241,7 +243,10 @@ function DeleteDialog({ store, onClose, onDone }: { store: StoreApi; onClose: ()
 
   return (
     <AlertDialog open onOpenChange={(o) => !o && onClose()}>
-      <AlertDialogContent className="bg-[#101010] border-[rgba(224,112,112,.45)] text-[#ece7dc] max-w-[420px] rounded-2xl">
+      <AlertDialogContent
+        className="bg-[#101010] border-[rgba(224,112,112,.45)] text-[#ece7dc] max-w-[420px] rounded-2xl max-h-[90vh] overflow-y-auto"
+        style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 20px)' }}
+      >
         <AlertDialogHeader>
           <AlertDialogTitle className="text-[#e07070] tracking-[.06em]">EXCLUIR LOJA COM SEGURANÇA</AlertDialogTitle>
           <AlertDialogDescription className="text-[#b6b0a0]">
@@ -252,14 +257,24 @@ function DeleteDialog({ store, onClose, onDone }: { store: StoreApi; onClose: ()
             Digite sua senha de administrador para confirmar.
           </AlertDialogDescription>
         </AlertDialogHeader>
-        <Input
-          type="password"
-          value={pass}
-          onChange={(e) => setPass(e.target.value)}
-          placeholder="Senha do admin"
-          className="bg-[#0d0d0d] border-[#242218] rounded-xl h-10"
-          autoComplete="current-password"
-        />
+        <div className="relative">
+          <Input
+            type={show ? 'text' : 'password'}
+            value={pass}
+            onChange={(e) => setPass(e.target.value)}
+            placeholder="Senha do admin"
+            className="bg-[#0d0d0d] border-[#242218] rounded-xl h-10 pr-24 text-[16px]"
+            autoComplete="current-password"
+          />
+          <button
+            type="button"
+            onClick={() => setShow(!show)}
+            aria-label={show ? 'Ocultar senha' : 'Mostrar senha'}
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-[#d4af37] text-[12px] tracking-wide"
+          >
+            👁 {show ? 'OCULTAR' : 'MOSTRAR'}
+          </button>
+        </div>
         <AlertDialogFooter>
           <AlertDialogCancel className="rounded-xl border-[#242218] bg-transparent text-[#8f897a] hover:bg-[#161616] hover:text-[#ece7dc]">
             CANCELAR
@@ -350,12 +365,13 @@ export default function LojasView({ refreshKey }: { refreshKey: number }) {
       ) : (
         <div className="space-y-2.5">
           {list.map((s) => (
-            <div key={s.id} className="rounded-2xl border border-[#1e1e1e] bg-gradient-to-br from-[#111] to-[#0c0c0c] p-4">
+            <div key={s.id} className="rounded-2xl border border-[#1e1e1e] bg-gradient-to-br from-[#111] to-[#0c0c0c] p-4 overflow-hidden">
               <div className="flex items-start gap-3 flex-wrap">
                 <div className="flex-1 min-w-[200px]">
                   <div className="flex items-center gap-2.5 flex-wrap">
                     <span className="text-[15px] text-[#ece7dc] font-medium">{s.name || 'Loja sem nome'}</span>
                     <StatusBadge s={s} />
+                    <SeloLic s={s} />
                   </div>
                   <div className="text-[12px] text-[#8f897a] mt-1">
                     {s.whatsapp ? `📱 ${s.whatsapp}` : '📱 —'} {s.cnpj ? `· 🧾 ${s.cnpj}` : ''} · visto em {fmtDT(s.lastSeen)}
@@ -372,7 +388,7 @@ export default function LojasView({ refreshKey }: { refreshKey: number }) {
                     {s.licenseKey ? ` · ${s.licenseKey}` : ''} · {s.paymentsCount} pagamento(s)
                   </div>
                 </div>
-                <div className="flex gap-1.5 flex-wrap shrink-0">
+                <div className="flex gap-2 flex-wrap shrink-0">
                   <Button
                     size="sm"
                     onClick={() => setAct(s)}

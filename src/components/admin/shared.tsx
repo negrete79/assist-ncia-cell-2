@@ -160,6 +160,16 @@ export function daysLeftLabel(s: { mode: string; daysLeft?: number | null; until
   return 'Venceu' + (s.untilIso ? ` em ${fmtD(s.untilIso)}` : '')
 }
 
+/* Selo dourado da licença — mesmo visual do app e do rastreio do cliente */
+export function SeloLic({ s }: { s: { mode: string; daysLeft?: number | null; untilIso?: string | null; reason?: string | null; planNote?: string | null } }) {
+  const txt = s.mode === 'licensed'
+    ? '💎 ' + (s.planNote ? `SISTEMA ATIVO · ${s.planNote}` : 'SISTEMA ATIVO · ' + daysLeftLabel(s))
+    : s.mode === 'trial'
+      ? '💎 TRIAL · ' + daysLeftLabel(s)
+      : '🚫 ' + daysLeftLabel(s).toUpperCase()
+  return <span className="seloLic">{txt}</span>
+}
+
 export const DIAMOND_SM = (
   <svg width="30" height="30" viewBox="0 0 72 72" aria-hidden="true">
     <path d="M36 4 68 36 36 68 4 36Z" fill="#080808" stroke="#d4af37" strokeWidth="3" />
