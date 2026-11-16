@@ -140,13 +140,16 @@
     opts.cache = 'no-store';
     if (opts.body) { opts.method = opts.method || 'POST'; opts.headers = Object.assign({ 'Content-Type': 'application/json' }, opts.headers || {}); }
     return fetch(path, opts).then(function (r) {
-      return r.json().then(function (j) {
-        if (!r.ok) { var err = new Error(j.error || ('HTTP ' + r.status)); err.payload = j; throw err; }
+      return r.text().then(function (txt) {
+        var j = null;
+        try { j = JSON.parse(txt); } catch (e) {
+          throw new Error('Servidor de licença fora do ar. Tente de novo ou use a CHAVE DE ATIVAÇÃO.');
+        }
+        if (!r.ok) { var err = new Error((j && j.error) || ('HTTP ' + r.status)); err.payload = j; throw err; }
         return j;
       });
     });
   }
-
   function sync() {
     if (syncing) return Promise.resolve();
     syncing = true;
