@@ -578,19 +578,14 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
     <button class="btn ghost blk" data-act="pixTest" type="button">TESTAR PIX (QR de R$ 1,00)</button>
   </div>
   <div class="cfg-sec" style="border-color:rgba(212,175,55,.5)"><div class="cs-t">PIX AUTOMÁTICO — MERCADO PAGO</div>
-<label class="fld"><span>TOKEN DO MERCADO PAGO (APP_USR-...)</span><input id="inputTokenPix" type="password" placeholder="APP_USR-..."></label>
-<button class="btn blk" onclick="salvarTokenPix()" type="button">SALVAR TOKEN</button>
-<p id="statusToken" style="font-size:13px;color:#8fd48f;margin-top:8px"></p>
-</div>
-<script>
-function salvarTokenPix(){
-const t=document.getElementById('inputTokenPix').value.trim();
-if(!t){alert('Cole o token primeiro!');return;}
-localStorage.setItem('mp_token_cliente',t);
-document.getElementById('statusToken').innerText='✅ Pix Automático ATIVADO!';
-alert('Pix automático ativado!');
-}
-</script>
+    <p class="m-note">Com o token de produção (APP_USR-…) salvo aqui, as vendas no Pix geram QR <b>dinâmico</b> e, quando o cliente paga, o sistema mostra <b>APROVADO</b>, imprime o cupom 58mm e dá baixa sozinho. Sem token, continua o QR estático da chave acima. O token fica salvo apenas neste aparelho.</p>
+    <label class="fld"><span>TOKEN DO MERCADO PAGO</span><input id="cPixTok" type="password" autocomplete="off" placeholder="APP_USR-..."></label>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <button class="btn" data-act="pixTokSave" type="button" style="flex:1">SALVAR TOKEN</button>
+      <button class="btn ghost" data-act="pixTokDel" type="button" style="flex:1">REMOVER</button>
+    </div>
+    <p id="cPixTokSt" style="font-size:12.5px;color:#8fd48f;margin-top:8px"></p>
+  </div>
 <div class="cfg-sec"><div class="cs-t">CONSULTA DE IMEI — API (OPCIONAL)</div>
 <label class="fld"><span>URL DA API</span><input id="cImeiApi" placeholder="Cole a URL aqui"></label>
     <p class="m-note">Tem assinatura de consulta de IMEI (imeicheck.net, imei.info API…)? Cole a URL aqui — o botão CONSULTAR passa a puxar a resposta na hora, direto no app. Sem API, o botão abre os verificadores públicos gratuitos (blacklist e dados do aparelho) e você registra o resultado nos chips de situação da OS.</p>
@@ -973,12 +968,13 @@ function proxNumTxt(){const y=new Date().getFullYear();const n=(DB.seq[y]||0)+1;
 /* ---------- abas ---------- */
 function goTab(t){
   if(t==='mais'){mopen('mMais');return;}
+  document.querySelectorAll('.mask.on').forEach(m=>m.classList.remove('on'));
   document.querySelectorAll('.tab').forEach(s=>s.classList.remove('on'));
   const el=$(t);if(el)el.classList.add('on');
   const navMap={clientes:'mais',financeiro:'mais',cadastros:'mais'};
   document.querySelectorAll('.nav button[data-tab]').forEach(b=>{
     const bt=b.dataset.tab;
-    b.classList.toggle('on',bt===t||(navMap[t]&&bt===navMap[t]));
+    b.classList.toggle('on',bt===t||!!(navMap[t]&&bt===navMap[t]));
   });
   if(t==='painel')renderPainel();
   if(t==='os'){renderOs();}
@@ -2060,7 +2056,17 @@ function openPix(valor,confirmLabel){
     else if(typeof QRCode!=='undefined'){new QRCode(el,{text:d.qr_code,width:216,height:216,colorDark:'#080808',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});}
     window.pixPollTimer=setInterval(()=>{
       fetch('/api/pix?id='+d.id+'&token='+encodeURIComponent(MP_TOKEN)).then(r=>r.json()).then(s=>{
-        if(s&&(s.status==='approved'||s.status==='paid')){clearInterval(window.pixPollTimer);window.pixPollTimer=null;mclose('mPix');$('pixConfirmBtn').click();toast('Pix aprovado automaticamente!');}
+        if(s&&(s.status==='approved'||s.status==='paid')){
+          clearInterval(window.pixPollTimer);window.pixPollTimer=null;
+          window._pixAutoPrint=!!(pendingPix&&pendingPix.finalize===true);
+          pixAprovado(function(){
+            mclose('mPix');
+            $('pixConfirmBtn').click();
+            if(window._pixAutoPrint&&curVenda){setTimeout(function(){try{cupom58(curVenda);}catch(e){}},550);}
+            window._pixAutoPrint=false;
+            toast('Pix aprovado! ✔');
+          });
+        }
       }).catch(()=>{});
     },8000);
   }).catch(()=>openPixStatic(valor,confirmLabel));
@@ -2085,6 +2091,40 @@ function pixTest(){
   pendingPix={finalize:false,test:true};
   if(!openPix(1,'QR DE TESTE — R$ 1,00')){pendingPix=null;return;}
   mclose('mCfg');
+}
+function pixAprovado(done){
+  const val=$('pixVal'),info=$('pixInfo'),box=$('qrEl'),meta=$('pixMeta'),code=$('pixCode'),btn=$('pixConfirmBtn');
+  if(val){val.textContent='PAGO';val.style.color='#1e9e4a';}
+  if(info){info.textContent='PAGAMENTO APROVADO NO MERCADO PAGO';info.style.color='#1e9e4a';}
+  if(meta)meta.innerHTML='<b style="color:#1e9e4a">✔ Pix confirmado automaticamente</b>';
+  if(code)code.textContent='';
+  if(box)box.innerHTML='<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:216px"><div style="width:84px;height:84px;border-radius:50%;background:#1e9e4a;color:#fff;display:flex;align-items:center;justify-content:center;font-size:42px">✔</div><div style="margin-top:10px;font-weight:700;color:#1e9e4a;letter-spacing:.1em;font-size:15px">PAGAMENTO APROVADO</div><div style="margin-top:4px;font-size:11px;color:#666">Imprimindo cupom...</div></div>';
+  if(btn)btn.style.display='none';
+  setTimeout(done,1500);
+}
+
+/* token do Pix dinâmico (fica só neste aparelho) */
+function pixTokStatus(){
+  const t=(localStorage.getItem('mp_token_cliente')||'').trim();
+  const el=$('cPixTokSt');
+  if(el)el.innerHTML=t
+    ?'✔ Token salvo ('+esc(t.slice(0,10))+'…) — QR dinâmico e baixa automática ativos.'
+    :'⚠ Sem token — o sistema usa o QR estático da chave Pix.';
+}
+function pixTokSave(){
+  const t=($('cPixTok').value||'').trim();
+  if(!t){toast('Cole o token primeiro.');return;}
+  if(!/^(APP_USR|TEST)-/.test(t)){toast('O token do Mercado Pago começa com APP_USR- (produção) ou TEST- (teste).');return;}
+  localStorage.setItem('mp_token_cliente',t);
+  $('cPixTok').value='';
+  pixTokStatus();
+  toast('Token salvo — Pix dinâmico ativo! ✔');
+}
+function pixTokDel(){
+  localStorage.removeItem('mp_token_cliente');
+  $('cPixTok').value='';
+  pixTokStatus();
+  toast('Token removido — de volta ao QR estático.');
 }
 
 /* ---------- PRODUTOS (custo visível só aqui; fornecedor; balanço) ---------- */
@@ -2852,6 +2892,8 @@ function cfgFill(){
   $('cPixChave').value=c.pix.chave||'';$('cPixNome').value=c.pix.recebedor||'';
   $('cImeiApi').value=(c.imei&&c.imei.apiUrl)||'';
   $('cNovaSenha').value='';
+  $('cPixTok').value='';
+  pixTokStatus();
 }
 function cfgSave(){
   const c=DB.config;
@@ -2998,6 +3040,8 @@ document.addEventListener('click',e=>{
     case 'passEye':{const ip=$(tgt);if(ip){const show=ip.type==='password';ip.type=show?'text':'password';t.innerHTML=show?EYE_OFF:EYE_ON;t.setAttribute('aria-label',show?'Ocultar senha':'Mostrar senha');ip.focus();}break;}
     case 'cfgSave':cfgSave();break;
     case 'pixTest':pixTest();break;
+    case 'pixTokSave':pixTokSave();break;
+    case 'pixTokDel':pixTokDel();break;
     case 'bkExp':bkExp();break;
     case 'bkImp':bkImp();break;
     case 'chkTgl':{const k=tempCheck.indexOf(s);if(k>=0)tempCheck.splice(k,1);else tempCheck.push(s);renderCheckChips();break;}

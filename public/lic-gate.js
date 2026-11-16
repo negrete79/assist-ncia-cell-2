@@ -347,11 +347,13 @@
   }
 
   /* ---------------- banner do trial ---------------- */
+  /* O X fecha para sempre (fica salvo no localStorage do aparelho).
+     Ativado (licensed) o banner nunca mais aparece. */
   function bannerDismissed() {
-    try { return sessionStorage.getItem('negrets_lic_banner') === '1'; } catch (e) { return false; }
+    try { return localStorage.getItem('negrets_lic_banner') === '1'; } catch (e) { return false; }
   }
   function bannerDismiss() {
-    try { sessionStorage.setItem('negrets_lic_banner', '1'); } catch (e) {}
+    try { localStorage.setItem('negrets_lic_banner', '1'); } catch (e) {}
     if (bannerEl) bannerEl.style.display = 'none';
   }
   function bannerShow(daysLeft) {
@@ -367,7 +369,7 @@
     bannerEl.innerHTML =
       '<span class="lb">' + txt + '</span>' +
       '<button type="button" id="licBanAct">ATIVAR AGORA</button>' +
-      (urgent ? '' : '<button type="button" class="bx" id="licBanX" aria-label="Fechar">×</button>');
+      '<button type="button" class="bx" id="licBanX" aria-label="Fechar e não mostrar mais">×</button>';
     document.body.appendChild(bannerEl);
     bannerEl.style.display = 'flex';
     var act = $('licBanAct');
@@ -384,7 +386,7 @@
     if (s.mode === 'licensed' || s.mode === 'trial') {
       if (overlayEl) { overlayEl.classList.remove('on'); document.body.style.overflow = ''; }
       if (s.mode === 'trial' && typeof s.daysLeft === 'number' && s.daysLeft >= 0) {
-        if (!(bannerDismissed() && s.daysLeft > 5)) bannerShow(s.daysLeft);
+        if (!bannerDismissed()) bannerShow(s.daysLeft);
       } else if (bannerEl) bannerEl.style.display = 'none';
     } else {
       if (bannerEl) bannerEl.style.display = 'none';
