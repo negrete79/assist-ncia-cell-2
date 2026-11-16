@@ -196,8 +196,6 @@ function DashboardView({ onGoTab, refreshKey }: { onGoTab: (t: string) => void; 
     )
   }
   const t = stats.totals
-  const excl = stats.events.filter((e) => e.type === 'exclusao')
-  const resto = stats.events.filter((e) => e.type !== 'exclusao')
 
   return (
     <div>
@@ -292,23 +290,12 @@ function DashboardView({ onGoTab, refreshKey }: { onGoTab: (t: string) => void; 
 
       <SectionTitle>ATIVIDADES RECENTES</SectionTitle>
       <div className="space-y-1.5">
-        {excl.length > 0 && (
-          <div className="flex items-start gap-2.5 text-[12.5px] rounded-lg px-3 py-2 border border-[#2a2516] bg-[rgba(212,175,55,.06)]">
-            <span className="shrink-0 mt-0.5 text-[9.5px] tracking-[.1em] text-[#d4af37] border border-[rgba(212,175,55,.4)] rounded-full px-2 py-0.5">
-              RESUMO
-            </span>
-            <span className="text-[#b6b0a0] flex-1 min-w-0">
-              <b className="text-[#ece7dc] font-medium">{excl.length} pagamento(s) excluído(s)</b> — ver detalhes em PAGAMENTOS
-            </span>
-            <span className="shrink-0 text-[10.5px] text-[#5d594e]">{fmtDT(excl[0].createdAt)}</span>
-          </div>
-        )}
-        {resto.length === 0 && excl.length === 0 && (
+        {stats.events.length === 0 && (
           <p className="text-[#8f897a] text-[13px] border border-dashed border-[#242218] rounded-xl p-4 text-center">
             Sem eventos ainda.
           </p>
         )}
-        {resto.map((e) => (
+        {stats.events.map((e) => (
           <div key={e.id} className="flex items-start gap-2.5 text-[12.5px] rounded-lg px-3 py-2 border border-[#171717] bg-[#0b0b0b]">
             <span className="shrink-0 mt-0.5 text-[9.5px] tracking-[.1em] text-[#d4af37] border border-[rgba(212,175,55,.4)] rounded-full px-2 py-0.5">
               {EV_LABEL[e.type] || e.type.toUpperCase()}
@@ -323,7 +310,9 @@ function DashboardView({ onGoTab, refreshKey }: { onGoTab: (t: string) => void; 
       </div>
     </div>
   )
-}export default function AdminApp() {
+}
+
+export default function AdminApp() {
   const [session, setSession] = useState<Session>('checking')
   const [tab, setTab] = useState<string>('dashboard')
   const [mustChange, setMustChange] = useState(false)
@@ -356,40 +345,36 @@ function DashboardView({ onGoTab, refreshKey }: { onGoTab: (t: string) => void; 
 
   return (
     <div className="min-h-screen bg-[#080808] flex flex-col">
-      {/* topo - CORRIGIDO: título em cima, botões embaixo */}
+      {/* topo */}
       <header className="sticky top-0 z-40 bg-[#0a0a0a]/95 backdrop-blur border-b border-[#17150e]">
-        <div className="max-w-6xl mx-auto px-4 py-3">
-          <div className="flex items-center gap-3">
-            {DIAMOND_SM}
-            <div className="flex-1 min-w-0">
-              <div
-                className="text-[#d4af37] text-[14px] tracking-[.22em] font-bold leading-tight"
-                style={{ fontFamily: 'var(--font-cinzel), Georgia, serif' }}
-              >
-                NEGRET&apos;S LICENCIADORA
-              </div>
-              <div className="text-[8.5px] tracking-[.3em] text-[#8f897a]">PAINEL ADMINISTRATIVO SEPARADO</div>
+        <div className="max-w-6xl mx-auto px-4 py-3 flex items-center gap-3">
+          {DIAMOND_SM}
+          <div className="flex-1 min-w-0">
+            <div
+              className="text-[#d4af37] text-[14px] tracking-[.22em] font-bold leading-tight"
+              style={{ fontFamily: 'var(--font-cinzel), Georgia, serif' }}
+            >
+              NEGRET&apos;S LICENCIADORA
             </div>
+            <div className="text-[8.5px] tracking-[.3em] text-[#8f897a]">PAINEL ADMINISTRATIVO SEPARADO</div>
           </div>
-          <div className="grid grid-cols-2 gap-2 mt-3">
-            <a href="/app.html" target="_blank" rel="noreferrer" className="block">
-              <Button
-                variant="ghost"
-                size="sm"
-                className="w-full rounded-xl border border-[#2e2a1f] text-[#d4af37] text-[11px] tracking-wider hover:bg-[rgba(212,175,55,.08)]"
-              >
-                ABRIR SISTEMA
-              </Button>
-            </a>
+          <a href="/app.html" target="_blank" rel="noreferrer">
             <Button
               variant="ghost"
               size="sm"
-              onClick={logout}
-              className="w-full rounded-xl border border-[rgba(224,112,112,.4)] text-[#e07070] text-[11px] tracking-wider hover:bg-[rgba(224,112,112,.08)]"
+              className="rounded-xl border border-[#2e2a1f] text-[#d4af37] text-[11px] tracking-wider hover:bg-[rgba(212,175,55,.08)]"
             >
-              SAIR
+              ABRIR SISTEMA
             </Button>
-          </div>
+          </a>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={logout}
+            className="rounded-xl border border-[rgba(224,112,112,.4)] text-[#e07070] text-[11px] tracking-wider hover:bg-[rgba(224,112,112,.08)]"
+          >
+            SAIR
+          </Button>
         </div>
         <nav className="max-w-6xl mx-auto px-4 pb-2.5 flex gap-1.5 overflow-x-auto">
           {TABS.map((t) => (
