@@ -76,6 +76,8 @@ button{cursor:pointer}
 .pronto-box h3{font-family:var(--serif);color:#8fd48f;font-size:17px;letter-spacing:.12em;margin-bottom:6px}
 .pronto-box p{font-size:13px;color:var(--mut);margin-bottom:14px;line-height:1.5}
 .foot{text-align:center;color:#5d594e;font-size:11px;letter-spacing:.14em;margin-top:26px}
+/* selo dourado da licença — vem do app dentro do status da OS (snap.lic = "chave|texto") */
+.seloLic{display:none;align-items:center;justify-content:center;gap:6px;margin:14px auto 0;padding:7px 14px;border:1px solid rgba(212,175,55,.5);background:rgba(212,175,55,.12);color:#d4af37;border-radius:99px;font-size:10px;letter-spacing:.16em;font-weight:600;width:max-content;max-width:94%;text-align:center}
 .toasts{position:fixed;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;gap:8px;z-index:300;pointer-events:none}
 .toast{background:#1a1812;border:1px solid rgba(212,175,55,.5);color:#efe8cf;padding:10px 18px;border-radius:99px;font-size:13px;box-shadow:0 8px 30px rgba(0,0,0,.6);max-width:88%;text-align:center}
 </style>
@@ -90,6 +92,7 @@ button{cursor:pointer}
 </div></header>
 
 <main class="wrap main">
+  <span class="seloLic" id="seloLic"></span>
   <div class="off" id="offBox">Você está sem internet — mostrando as informações salvas. Atualize quando a conexão voltar.</div>
 
   <div id="loading"><div class="spin"></div><div class="empty">Buscando o status do seu aparelho na nuvem…</div></div>
@@ -188,6 +191,10 @@ async function buscar(){
 }
 function render(){
   if(!snap)return;
+  /* selo da licença enviado pelo app junto do status da OS (snap.lic = "chave|texto") */
+  const lic=String(snap.lic||''),sp=$('seloLic'),ix=lic.indexOf('|');
+  if(ix>0){sp.textContent=lic.slice(ix+1);sp.style.display='inline-flex';}
+  else sp.style.display='none';
   document.title='OS '+snap.n+' — '+(snap.l||"NEGRET'S");
   $('hLoja').textContent=snap.l||"NEGRET'S";
   $('osNum').textContent=snap.n;
