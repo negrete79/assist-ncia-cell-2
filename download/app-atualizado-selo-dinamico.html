@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<script src="/lic-gate.js?v=7"></script>
+<script src="/lic-gate.js?v=8"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#080808">
 <link rel="manifest" href="manifest.json">
@@ -1506,9 +1506,9 @@ const AVISO={
 const NTFY='https://ntfy.sh/';
 const rnd=n=>Array.from(crypto.getRandomValues(new Uint8Array(n))).map(b=>'abcdefghijklmnopqrstuvwxyz234567'[b%32]).join('');
 function trackSnap(o){
-  /* lic: selo de ativação para o cliente (chave do plano + texto) — vazio se sem licença */
+  /* lic: selo do rastreio do cliente — só com licença paga (clientOk); TRIAL não vai */
   const selo=(window.NEGRETS_SELO&&window.NEGRETS_SELO())||null;
-  const s={n:o.num,st:o.status,h:(o.hist||[]).map(x=>[x.s,x.t]),up:Date.now(),c:o.cliente,m:(o.marca+' '+o.modelo).trim(),d:o.defeito||'',sv:(o.servicos||[]).join(', '),v:+o.valor||0,e:+o.entrada||0,pg:pagoTotal(o),z:limpaTel(DB.config.loja.zap),l:DB.config.loja.nome||"NEGRET'S",g:o.gar||90,tn:o.trackTopic||'',lic:selo?(selo.key+'|'+selo.txt):''};
+  const s={n:o.num,st:o.status,h:(o.hist||[]).map(x=>[x.s,x.t]),up:Date.now(),c:o.cliente,m:(o.marca+' '+o.modelo).trim(),d:o.defeito||'',sv:(o.servicos||[]).join(', '),v:+o.valor||0,e:+o.entrada||0,pg:pagoTotal(o),z:limpaTel(DB.config.loja.zap),l:DB.config.loja.nome||"NEGRET'S",g:o.gar||90,tn:o.trackTopic||'',lic:(selo&&selo.clientOk!==false)?(selo.key+'|'+selo.txt):''};
   if(JSON.stringify(s).length>3200){if(s.sv.length>140)s.sv=s.sv.slice(0,137)+'…';if(s.d.length>120)s.d=s.d.slice(0,117)+'…';if(s.h.length>8)s.h=s.h.slice(-8);}
   return s;
 }
@@ -3248,11 +3248,12 @@ if(alertasProntos().length)setTimeout(()=>toast('⚠ '+alertasProntos().length+'
 (function(){const HB=(location.hash||'').replace('#','');if(['painel','os','nova','caixa','estoque'].indexOf(HB)>=0)goTab(HB);})();
 /* SELO DA LICENÇA (componente único .seloLic): preenchido em todos os lugares
    com a mesma função — topo do app e Configurações — lendo window.NEGRETS_SELO()
-   (camada de licenciamento). Sem licença ativa, o selo fica escondido. */
+   (camada de licenciamento). Sem estado vindo do painel, o selo fica escondido:
+   não há texto fixo no HTML nem bypass de dono — só o lic-gate preenche. */
 function renderSeloLic(){
   const s=window.NEGRETS_SELO&&window.NEGRETS_SELO();
   document.querySelectorAll('.seloLic').forEach(el=>{
-    if(!s){el.style.display='none';return;}
+    if(!s){el.textContent='';el.style.display='none';return;}
     if(el.id==='seloLicTop')el.textContent=(s.icon?s.icon+' ':'')+(s.label||'SISTEMA ATIVO');
     else el.textContent=(s.icon?s.icon+' ':'')+s.txt;
     el.style.display='inline-flex';

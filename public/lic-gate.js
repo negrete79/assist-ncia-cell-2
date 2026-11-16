@@ -1,5 +1,5 @@
 /* ================================================================
-   NEGRET'S — CAMADA DE LICENCIAMENTO v1.5
+   NEGRET'S — CAMADA DE LICENCIAMENTO v1.6
    Injetada no app original SEM alterar nenhuma lógica existente.
    - Trial de 30 dias por aparelho + WhatsApp (anti-reset no servidor)
    - Bloqueio total ao vencer, com Pix QR (Mercado Pago) na tela
@@ -20,6 +20,12 @@
      componente dourado .seloLic desenhado pelo próprio app.html (no
      topo, ao lado de NEGRET'S, e dentro de Configurações). A cada sync
      o gate dispara o evento "negrets-lic" e o app repinta o selo.
+   - v1.6: SEM bypass de dono/master — o selo espelha exatamente o painel
+     (TRIAL incluído: 💎 TRIAL · X dias). O bloco manual antigo do HTML
+     original ("SELO LICENÇA - DINÂMICO", texto fixo LICENÇA ATIVADA •
+     VITALÍCIA que ignorava o painel) é removido do DOM automaticamente
+     pelo scrubLegacySelo(), mesmo em app.html velho já publicado. No
+     rastreio do cliente o selo só vai com licença paga (clientOk).
    ================================================================ */
 (function () {
   'use strict';
@@ -472,20 +478,47 @@
 
   /* ---------------- API pública para outras telas ---------------- */
   /* Usada pelo app para embutir o selo no rastreio do cliente (trackPush)
-     e por qualquer página parceira que queira exibir a situação da licença. */
+     e por qualquer página parceira que queira exibir a situação da licença.
+     Fonte única de verdade: o estado vindo do painel via /api/lic/sync.
+     Não existe bypass de dono/master — nem o dono tem selo especial. */
   window.NEGRETS_LICENSE = function () {
     return syncedOnce && state ? JSON.parse(JSON.stringify(state)) : null;
   };
   window.NEGRETS_SELO = function () {
-    if (!syncedOnce || !state || state.mode !== 'licensed') return null;
+    if (!syncedOnce || !state) return null;
+    if (state.mode === 'trial') {
+      /* espelha o painel: loja em teste mostra TRIAL com os dias restantes */
+      var tl = 'TRIAL';
+      if (typeof state.daysLeft === 'number') tl += ' · ' + state.daysLeft + (state.daysLeft === 1 ? ' dia' : ' dias');
+      var ttxt = tl + (state.untilIso ? ' · até ' + fmtDate(state.untilIso) : '');
+      return { key: 'trial', icon: '💎', label: tl, txt: ttxt, clientOk: false };
+    }
+    if (state.mode !== 'licensed') return null;
     var c = planStyleFor(state);
     var txt = 'SISTEMA ATIVO' + (c.label ? ' · ' + c.label : '');
     if (state.untilIso) {
       txt += ' · até ' + fmtDate(state.untilIso);
       if (typeof state.daysLeft === 'number') txt += ' (' + state.daysLeft + (state.daysLeft === 1 ? ' dia' : ' dias') + ')';
     }
-    return { key: c.key, icon: c.icon, label: c.label, txt: txt };
+    return { key: c.key, icon: c.icon, label: c.label, txt: txt, clientOk: true };
   };
+
+  /* ---------------- limpeza do selo manual antigo ---------------- */
+  /* O HTML original do usuário tinha o bloco "SELO LICENÇA - DINÂMICO"
+     (#seloLicenca/#seloIcone/#seloTexto) com texto fixo "LICENÇA ATIVADA •
+     VITALÍCIA" que lia chaves de localStorage inexistentes — ficava sempre
+     em VITALÍCIA, ignorando o painel. Este limpador remove o bloco do DOM
+     em tempo de execução, mesmo que o app.html publicado ainda seja antigo.
+     O único selo válido é o .seloLic preenchido por NEGRETS_SELO(). */
+  function scrubLegacySelo() {
+    try {
+      var els = document.querySelectorAll('#seloLicenca,#seloIcone,#seloTexto,[id*="seloLicenca"]');
+      for (var i = 0; i < els.length; i++) {
+        var el = els[i];
+        if (el && el.parentNode) el.parentNode.removeChild(el);
+      }
+    } catch (e) {}
+  }
 
   /* ---------------- botão "Instalar app" (PWA) ---------------- */
   /* O app original só mostra o botão quando o navegador dispara
@@ -574,12 +607,15 @@
       lockOpen(opts);
     }
     // qualquer mudança de licença repinta o selo .seloLic do app na hora
+    scrubLegacySelo();
     try { window.dispatchEvent(new CustomEvent('negrets-lic')); } catch (e) {}
   }
 
   function boot() {
     DID = didGet();
     injectCss();
+    scrubLegacySelo();
+    window.addEventListener('load', scrubLegacySelo);
     pwaInit();
 
     // 1) começa pelo cache (permite julgar offline rápido)
