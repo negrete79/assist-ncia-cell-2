@@ -16,7 +16,7 @@ adicionada por fora, sem alterar nenhuma função existente.
 |---|---|
 | `app-source/app-original.html` | Sistema original NEGRET'S (fonte intacta, nunca alterada) |
 | `public/app.html` | Sistema original + 1 linha que carrega a porta de licença (`lic-gate.js`) |
-| `public/lic-gate.js` | Porta de licença no navegador (banner de teste, tela de bloqueio, Pix) |
+| `public/lic-gate.js` | Porta de licença no navegador (banner de teste, selo "SISTEMA ATIVO", tela de bloqueio, Pix, guia de instalação) |
 | `public/track.html`, `offline.html`, `manifest.json`, `sw.js`, ícones | Recursos estáticos (rastreio de cliente, PWA) |
 | `src/` | Código Next.js: portal, painel admin e APIs de licença |
 | `prisma/schema.prisma` | Banco de dados (SQLite): lojas, pagamentos, chaves, configurações, eventos |
@@ -76,6 +76,25 @@ Troque em **Painel → Configurações → Alterar senha** no primeiro uso.
 - Vencido o prazo, o sistema exibe a tela de bloqueio com as opções de pagamento
   (os dados continuam salvos, nada é perdido).
 - Há tolerância de 72 h offline para lojas já licenciadas.
+
+### Selo "SISTEMA ATIVO"
+
+Com a licença paga e em dia, um pequeno selo verde no canto inferior
+esquerdo mostra **SISTEMA ATIVO · até dd/mm/aaaa (dias restantes)** — assim
+o lojista sempre sabe que o sistema está ativo. O **×** do selo o oculta
+por 24 h (volta no dia seguinte); usuários em teste gratuito continuam
+vendo o banner de dias restantes, como antes.
+
+### Botão "Instalar app"
+
+O botão flutuante "Instalar app" instala o sistema como aplicativo
+(ícone na tela inicial / área de trabalho, tela cheia):
+
+- **Chrome/Edge** (via `https://` ou `localhost`): abre o diálogo nativo de instalação.
+- **iPhone/iPad, acesso por `http://IP:porta` ou Firefox**: o botão abre um
+  **guia de instalação** com o passo a passo do navegador em uso
+  (ex.: no iPhone, Compartilhar → "Adicionar à Tela de Início").
+- Quem já acessa pelo atalho instalado não vê o botão (já está instalado).
 
 ## 6. Receber pagamentos de verdade (Mercado Pago)
 

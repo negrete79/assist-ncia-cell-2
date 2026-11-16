@@ -1,5 +1,5 @@
 import { db } from '@/lib/db'
-import { resolveStore, grantActivation, computeState, logEvent } from '@/lib/lic'
+import { resolveStore, grantActivation, storeState, logEvent } from '@/lib/lic'
 
 export const dynamic = 'force-dynamic'
 
@@ -21,7 +21,7 @@ export async function POST(req: Request) {
       return Response.json({ error: 'Esta chave já foi utilizada.' }, { status: 409 })
     }
     const store = await resolveStore({ did })
-    const state = computeState(store)
+    const state = storeState(store)
     if (state.mode === 'licensed') {
       return Response.json({ error: 'Licença já ativa — guarde a chave para uma renovação futura.' }, { status: 409 })
     }
@@ -36,7 +36,7 @@ export async function POST(req: Request) {
     })
     await logEvent(store.id, 'chave', `Chave ${keyRaw} resgatada`)
     const refreshed = await db.store.findUnique({ where: { id: store.id } })
-    return Response.json({ ok: true, state: computeState(refreshed!) })
+    return Response.json({ ok: true, state: storeState(refreshed!) })
   } catch {
     return Response.json({ error: 'Falha ao resgatar chave' }, { status: 500 })
   }

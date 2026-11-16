@@ -1,10 +1,12 @@
 /* ================================================================
-   NEGRET'S — CAMADA DE LICENCIAMENTO v1.0
+   NEGRET'S — CAMADA DE LICENCIAMENTO v1.1
    Injetada no app original SEM alterar nenhuma lógica existente.
    - Trial de 30 dias por aparelho + WhatsApp (anti-reset no servidor)
    - Bloqueio total ao vencer, com Pix QR (Mercado Pago) na tela
    - Chave de ativação manual (NEG-XXXX-XXXX-XXXX)
    - Tolerância offline de 72h com o último estado válido
+   - v1.1: selo verde "SISTEMA ATIVO" (com a data de validade) e
+     guia de instalação PWA quando o navegador não oferece o prompt
    ================================================================ */
 (function () {
   'use strict';
@@ -16,7 +18,9 @@
 
   var state = null;            // estado atual vindo do servidor
   var commerce = { price: 147, trialDays: 30, mpMode: 'demo' };
-  var overlayEl = null, bannerEl = null;
+  var overlayEl = null, bannerEl = null, activeEl = null, pwaOvEl = null;
+  var pwaEvt = null;           // evento beforeinstallprompt capturado
+  var syncedOnce = false;      // já falou com o servidor nesta sessão?
   var currentPayId = null, pollTimer = null, payPollTries = 0;
   var syncing = false;
 
@@ -100,6 +104,7 @@
       body: JSON.stringify(Object.assign({ did: DID }, appCfg()))
     }).then(function (j) {
       state = j.state;
+      syncedOnce = true;
       if (j.commerce) commerce = j.commerce;
       cacheWrite(state);
       return j;
@@ -154,6 +159,15 @@
       '#licBanner button{flex:0 0 auto;background:linear-gradient(160deg,#e7c94f,#b8912a);color:#080808;border:0;',
       'border-radius:10px;padding:8px 12px;font-weight:700;font-size:11.5px;letter-spacing:.08em;cursor:pointer;font-family:Jost,sans-serif}',
       '#licBanner .bx{flex:0 0 auto;background:none;border:0;color:#8f897a;font-size:17px;line-height:1;cursor:pointer;padding:2px 4px}',
+      '#licActive{position:fixed;left:10px;bottom:calc(64px + env(safe-area-inset-bottom,0px));z-index:45;display:none;',
+      'align-items:center;gap:7px;max-width:72vw;background:rgba(10,24,13,.92);border:1px solid rgba(110,200,130,.45);',
+      'border-radius:99px;padding:6px 9px 6px 11px;color:#bfe8c8;font-family:Jost,"Segoe UI",sans-serif;font-size:11px;',
+      'letter-spacing:.05em;box-shadow:0 6px 20px rgba(0,0,0,.45)}',
+      '#licActive .dot{width:7px;height:7px;border-radius:99px;background:#4fd06a;box-shadow:0 0 8px rgba(79,208,106,.8);flex:0 0 auto}',
+      '#licActive .atxt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+      '#licActive .ax{flex:0 0 auto;background:none;border:0;color:#7fae8a;font-size:14px;line-height:1;cursor:pointer;padding:2px 3px;font-family:inherit}',
+      '#licPwaOv{position:fixed;inset:0;z-index:999998;background:rgba(0,0,0,.8);display:flex;align-items:center;',
+      'justify-content:center;padding:22px 16px;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}',
       '.lic-steps{display:flex;gap:6px;justify-content:center;margin-top:10px;flex-wrap:wrap}',
       '.lic-steps span{font-size:10px;color:#8f897a;border:1px solid #242218;border-radius:99px;padding:4px 9px;letter-spacing:.04em}'
     ].join('');
@@ -378,6 +392,111 @@
     if (x) x.onclick = bannerDismiss;
   }
 
+  /* ---------------- selo "SISTEMA ATIVO" (licença paga) ---------------- */
+  /* Pequeno indicador verde para o lojista saber que o sistema está ativo.
+     O × oculta por 24h — volta no dia seguinte como confirmação diária. */
+  function activeHiddenToday() {
+    try {
+      var t = +(localStorage.getItem('negrets_st_badge_at') || 0);
+      return t > 0 && (Date.now() - t) < 24 * 3600 * 1000;
+    } catch (e) { return false; }
+  }
+  function activeDismiss() {
+    try { localStorage.setItem('negrets_st_badge_at', String(Date.now())); } catch (e) {}
+    activeHide();
+  }
+  function activeHide() { if (activeEl) activeEl.style.display = 'none'; }
+  function activeShow(s) {
+    if (activeHiddenToday()) return;
+    if (!activeEl) {
+      activeEl = h('div', { id: 'licActive' });
+      document.body.appendChild(activeEl);
+    }
+    var txt = 'SISTEMA ATIVO';
+    if (s && s.untilIso) {
+      txt += ' · até ' + fmtDate(s.untilIso);
+      if (typeof s.daysLeft === 'number') txt += ' (' + s.daysLeft + (s.daysLeft === 1 ? ' dia' : ' dias') + ')';
+    } else if (syncedOnce) {
+      txt += ' · licença vitalícia'; // sync recente sem data = plano vitalício
+    }
+    activeEl.innerHTML =
+      '<span class="dot"></span>' +
+      '<span class="atxt" title="Licença verificada no servidor — tudo em dia.">' + txt + '</span>' +
+      '<button type="button" class="ax" aria-label="Ocultar por hoje">×</button>';
+    activeEl.style.display = 'flex';
+    var x = activeEl.querySelector('.ax');
+    if (x) x.onclick = activeDismiss;
+  }
+
+  /* ---------------- botão "Instalar app" (PWA) ---------------- */
+  /* O app original só mostra o botão quando o navegador dispara
+     beforeinstallprompt (Chrome/Edge em https ou localhost). Esta camada
+     garante: (1) botão visível mesmo se 'pwaInstalled' ficou marcado;
+     (2) sem prompt nativo (iPhone, acesso por http://IP, Firefox) o botão
+     abre um guia de instalação manual. Nada do app original é alterado. */
+  function pwaStandalone() {
+    try {
+      return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+        navigator.standalone === true;
+    } catch (e) { return false; }
+  }
+  function pwaBtnShow() {
+    var b = $('installBtn');
+    if (b) b.classList.add('show');
+  }
+  function pwaHelpHide() {
+    if (pwaOvEl) { pwaOvEl.remove(); pwaOvEl = null; }
+  }
+  function pwaHelpShow() {
+    injectCss();
+    if (pwaOvEl) return;
+    var ua = navigator.userAgent || '';
+    var ios = /iphone|ipad|ipod/i.test(ua);
+    var steps = ios
+      ? 'No <b>iPhone/iPad (Safari)</b>: toque no ícone <b>Compartilhar</b> (quadrado com a seta) e depois em <b>“Adicionar à Tela de Início”</b>.'
+      : /android/i.test(ua)
+        ? 'No <b>Chrome do Android</b>: abra o menu <b>⋮</b> no canto superior direito e toque em <b>“Instalar app”</b> (ou “Adicionar à tela inicial”).'
+        : 'No <b>computador (Chrome/Edge)</b>: clique no ícone de instalação na barra de endereço, ou abra o menu <b>⋮</b> e escolha <b>“Instalar NEGRET\u2019S…”</b>.';
+    var secure = window.isSecureContext !== false ||
+      /localhost|127\.0\.0\.1/.test(location.hostname);
+    var obs = secure ? '' :
+      '<br><br><b>Dica:</b> a instalação automática exige acesso seguro (https:// ou http://localhost). ' +
+      'No iPhone a opção “Adicionar à Tela de Início” funciona em qualquer endereço.';
+    pwaOvEl = h('div', { id: 'licPwaOv' });
+    var inner = h('div', { class: 'lic-in' });
+    inner.innerHTML = LOGO +
+      '<h1 class="lic-t" style="font-size:15px">INSTALAR O SISTEMA</h1>' +
+      '<p class="lic-s">Adicione o NEGRET\u2019S à tela inicial para abrir como aplicativo, em tela cheia e com ícone próprio.</p>' +
+      '<p class="lic-s" style="text-align:left">' + steps + obs + '</p>';
+    var ok = h('button', { class: 'lic-btn', type: 'button' }, 'ENTENDI');
+    ok.onclick = pwaHelpHide;
+    inner.appendChild(ok);
+    pwaOvEl.appendChild(inner);
+    pwaOvEl.onclick = function (e) { if (e.target === pwaOvEl) pwaHelpHide(); };
+    document.body.appendChild(pwaOvEl);
+  }
+  function pwaInit() {
+    if (!$('installBtn')) return; // página sem o botão (ex.: painel admin)
+    window.addEventListener('appinstalled', pwaHelpHide);
+    document.addEventListener('click', function (ev) {
+      var t = ev.target;
+      var b = t && t.closest ? t.closest('#installBtn') : (t && t.id === 'installBtn' ? t : null);
+      if (!b) return;
+      if (pwaEvt) return; // prompt nativo disponível — o próprio app trata
+      pwaHelpShow();      // sem prompt nativo → guia manual
+    }, false);
+    setTimeout(function () {
+      if (pwaEvt || pwaStandalone()) return;
+      pwaBtnShow(); // iPhone / http://IP / Firefox: o botão vira guia de instalação
+    }, 4000);
+  }
+  // captura cedo (este script roda no <head>, antes do app) para saber se
+  // existe prompt nativo — e mostra o botão mesmo com 'pwaInstalled' travado
+  window.addEventListener('beforeinstallprompt', function (e) {
+    pwaEvt = e;
+    pwaBtnShow();
+  });
+
   /* ---------------- decisão principal ---------------- */
   function apply(st, opts) {
     state = st || state;
@@ -386,9 +505,12 @@
     if (s.mode === 'licensed' || s.mode === 'trial') {
       if (overlayEl) { overlayEl.classList.remove('on'); document.body.style.overflow = ''; }
       if (s.mode === 'trial' && typeof s.daysLeft === 'number' && s.daysLeft >= 0) {
+        activeHide();
         if (!bannerDismissed()) bannerShow(s.daysLeft);
       } else if (bannerEl) bannerEl.style.display = 'none';
+      if (s.mode === 'licensed') activeShow(s); else activeHide();
     } else {
+      activeHide();
       if (bannerEl) bannerEl.style.display = 'none';
       lockOpen(opts);
     }
@@ -397,6 +519,7 @@
   function boot() {
     DID = didGet();
     injectCss();
+    pwaInit();
 
     // 1) começa pelo cache (permite julgar offline rápido)
     var cached = cacheRead();
