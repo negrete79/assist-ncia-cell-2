@@ -134,12 +134,24 @@
   function cacheRead() { try { return JSON.parse(localStorage.getItem(LS_LIC) || 'null'); } catch (e) { return null; } }
   function cacheWrite(st) { try { localStorage.setItem(LS_LIC, JSON.stringify({ state: st, at: Date.now() })); } catch (e) {} }
 
-  /* ---------------- API ---------------- */
+/* ---------------- API ---------------- */
+  var API_BASE = 'https://assist-ncia-cell-2.vercel.app';
+
   function api(path, opts) {
     opts = opts || {};
     opts.cache = 'no-store';
     if (opts.body) { opts.method = opts.method || 'POST'; opts.headers = Object.assign({ 'Content-Type': 'application/json' }, opts.headers || {}); }
-    return fetch(path, opts).then(function (r) {
+    return fetch(API_BASE + path, opts).then(function (r) {
+      return r.text().then(function (txt) {
+        var j = null;
+        try { j = JSON.parse(txt); } catch (e) {
+          throw new Error('Servidor de licença fora do ar. Tente de novo ou use a CHAVE DE ATIVAÇÃO.');
+        }
+        if (!r.ok) { var err = new Error((j && j.error) || ('HTTP ' + r.status)); err.payload = j; throw err; }
+        return j;
+      });
+    });
+  }
       return r.text().then(function (txt) {
         var j = null;
         try { j = JSON.parse(txt); } catch (e) {
