@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<script src="/lic-gate.js?v=3"></script>
+<script src="/lic-gate.js?v=4"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#080808">
 <link rel="manifest" href="manifest.json">
@@ -1496,7 +1496,9 @@ const AVISO={
 const NTFY='https://ntfy.sh/';
 const rnd=n=>Array.from(crypto.getRandomValues(new Uint8Array(n))).map(b=>'abcdefghijklmnopqrstuvwxyz234567'[b%32]).join('');
 function trackSnap(o){
-  const s={n:o.num,st:o.status,h:(o.hist||[]).map(x=>[x.s,x.t]),up:Date.now(),c:o.cliente,m:(o.marca+' '+o.modelo).trim(),d:o.defeito||'',sv:(o.servicos||[]).join(', '),v:+o.valor||0,e:+o.entrada||0,pg:pagoTotal(o),z:limpaTel(DB.config.loja.zap),l:DB.config.loja.nome||"NEGRET'S",g:o.gar||90,tn:o.trackTopic||''};
+  /* lic: selo de ativação para o cliente (chave do plano + texto) — vazio se sem licença */
+  const selo=(window.NEGRETS_SELO&&window.NEGRETS_SELO())||null;
+  const s={n:o.num,st:o.status,h:(o.hist||[]).map(x=>[x.s,x.t]),up:Date.now(),c:o.cliente,m:(o.marca+' '+o.modelo).trim(),d:o.defeito||'',sv:(o.servicos||[]).join(', '),v:+o.valor||0,e:+o.entrada||0,pg:pagoTotal(o),z:limpaTel(DB.config.loja.zap),l:DB.config.loja.nome||"NEGRET'S",g:o.gar||90,tn:o.trackTopic||'',lic:selo?(selo.key+'|'+selo.txt):''};
   if(JSON.stringify(s).length>3200){if(s.sv.length>140)s.sv=s.sv.slice(0,137)+'…';if(s.d.length>120)s.d=s.d.slice(0,117)+'…';if(s.h.length>8)s.h=s.h.slice(-8);}
   return s;
 }
@@ -1530,8 +1532,8 @@ async function flushTrack(boot){
 function trackLink(o){
   trackEnsure(o);
   const base=location.href.split('#')[0].replace(/index\.html.*$/,'');
-  /* ?v=3 quebra o cache heurístico do navegador do cliente, garantindo o track.html novo */
-  return base+'track.html?v=3#'+b64e({v:3,n:o.num,tn:o.trackTopic||''});
+  /* ?v=4 quebra o cache heurístico do navegador do cliente, garantindo o track.html novo */
+  return base+'track.html?v=4#'+b64e({v:4,n:o.num,tn:o.trackTopic||''});
 }
 /* --- comandos do cliente: o track.html publica no canal privado da OS e o app processa (confirmação de recebimento) --- */
 let sseSrc=null,sseSig='';
@@ -3236,6 +3238,42 @@ window.addEventListener('load',()=>{
   if('serviceWorker' in navigator){try{navigator.serviceWorker.register('./sw.js');}catch(e){}}
 });
 </script>
+<!-- ===== CARRINHO VERDE + MODAL - V5 ===== -->
+<div id="cartFloat" style="display:none;position:fixed;left:12px;right:12px;bottom:92px;z-index:9999;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:16px;background:linear-gradient(180deg,#16a34a,#15803d);border:1px solid #22c55e;box-shadow:0 10px 30px rgba(34,197,94,.5);color:#fff">
+  <div style="display:flex;align-items:center;gap:10px">
+    <span style="font-size:22px">🛒</span>
+    <div>
+      <div style="font-size:12px;font-weight:900;line-height:1">Ver carrinho</div>
+      <div id="cartFloatTotal" style="font-size:16px;font-weight:900;line-height:1.2">R$ 0,00</div>
+    </div>
+  </div>
+  <button id="btnCartPagar" style="border:0;padding:10px 16px;border-radius:999px;background:#fff;color:#15803d;font-weight:900;font-size:13px">PAGAR →</button>
+</div>
+
+<div id="modalCarrinho" style="display:none;position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.75);align-items:flex-end;justify-content:center">
+  <div style="width:100%;max-width:480px;background:#111;color:#fff;border-radius:20px 20px 0 0;padding:16px 16px 24px;max-height:92vh;overflow-y:auto;box-sizing:border-box">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <b style="font-size:18px">🛒 Finalizar Venda</b>
+      <button id="btnFecharModal" style="background:#333;color:#fff;border:0;width:32px;height:32px;border-radius:50%;font-size:18px">×</button>
+    </div>
+
+    <div id="modalItens" style="margin:12px 0;font-size:13px;color:#ccc;line-height:1.5"></div>
+    <div style="display:flex;justify-content:space-between;font-size:14px"><span>Subtotal</span><b id="modalSubtotal">R$ 0,00</b></div>
+
+    <!-- DESCONTO - AGORA SEM CORTAR -->
+    <p style="margin:16px 0 6px;font-size:12px;letter-spacing:1px;color:#facc15;font-weight:900">DESCONTO</p>
+    <div style="display:flex;gap:8px">
+      <div style="flex:1">
+        <label style="font-size:11px;color:#aaa">DESCONTO (%)</label>
+        <input id="modalDescPerc" type="number" placeholder="Ex: 5" style="width:100%;padding:12px;border-radius:10px;border:1px solid #444;background:#222;color:#fff;box-sizing:border-box;font-size:15px">
+      </div>
+      <div style="flex:1">
+        <label style="font-size:11px;color:#aaa">DESCONTO (R$)</label>
+        <input id="modalDescReais" type="number" placeholder="Ex: 0,50" style="width:100%;padding:12px;border-radius:10px;border:1px solid #444;background:#222;color:#fff;box-sizing:border-box;font-size:15px">
+      </div>
+    </div>
+    <div id="modalDescInfo" style="font-size:12px;color:#f87171;margin-top:4px"></div>
+
     <!-- PAGAMENTO 1, 2, 3 FORMAS -->
     <p style="margin:16px 0 6px;font-size:12px;letter-spacing:1px;color:#facc15;font-weight:900">PAGAMENTO - 1, 2 OU 3 FORMAS</p>
     <label style="font-size:11px;color:#aaa">1ª FORMA</label>
