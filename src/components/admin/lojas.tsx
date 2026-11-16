@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -43,6 +43,55 @@ const PLANS: Array<{ days: number | null; title: string; sub: string }> = [
   { days: 365, title: '1 ANO', sub: '12 meses de licença' },
   { days: null, title: 'VITALÍCIO', sub: 'nunca mais vence' },
 ]
+
+// ===== 2 - BOTÃO SEGURAR PARA EXCLUIR =====
+function BotaoExcluirSegurar({ onSegurou }: { onSegurou: () => void }) {
+  const [progresso, setProgresso] = useState(0)
+  const timer = useRef<ReturnType<typeof setInterval> | null>(null)
+  const jaDisparou = useRef(false)
+
+  const comecar = () => {
+    jaDisparou.current = false
+    setProgresso(0)
+    if (timer.current) clearInterval(timer.current)
+    timer.current = setInterval(() => {
+      setProgresso((v) => {
+        const novo = v + 6
+        if (novo >= 100) {
+          if (timer.current) clearInterval(timer.current)
+          if (!jaDisparou.current) {
+            jaDisparou.current = true
+            setTimeout(() => onSegurou(), 50)
+          }
+          return 100
+        }
+        return novo
+      })
+    }, 90)
+  }
+
+  const soltar = () => {
+    if (timer.current) clearInterval(timer.current)
+    if (!jaDisparou.current) setProgresso(0)
+    setTimeout(() => setProgresso(0), 400)
+  }
+
+  useEffect(() => () => { if (timer.current) clearInterval(timer.current) }, [])
+
+  return (
+    <button
+      onMouseDown={comecar}
+      onMouseUp={soltar}
+      onMouseLeave={soltar}
+      onTouchStart={comecar}
+      onTouchEnd={soltar}
+      className="relative overflow-hidden h-9 px-3 rounded-lg border border-[rgba(224,112,112,.4)] text-[#e07070] text-[11px] font-bold hover:bg-[rgba(224,112,112,.08)] select-none touch-none shrink-0"
+    >
+      <span className="absolute left-0 top-0 bottom-0 bg-[rgba(224,112,112,.35)] transition-none" style={{ width: `${progresso}%` }} />
+      <span className="relative">{progresso > 0 && progresso < 100 ? 'SEGURE...' : 'EXCLUIR'}</span>
+    </button>
+  )
+}
 
 function ActivateDialog({
   store,
@@ -405,14 +454,7 @@ export default function LojasView({ refreshKey }: { refreshKey: number }) {
                   >
                     ⧉
                   </Button>
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    onClick={() => setDel(s)}
-                    className="h-9 rounded-lg border border-[rgba(224,112,112,.4)] text-[#e07070] text-[11px] hover:bg-[rgba(224,112,112,.08)]"
-                  >
-                    EXCLUIR
-                  </Button>
+                  <BotaoExcluirSegurar onSegurou={() => setDel(s)} />
                 </div>
               </div>
             </div>
