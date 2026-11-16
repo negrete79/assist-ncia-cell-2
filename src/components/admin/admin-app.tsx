@@ -127,18 +127,19 @@ function LoginView({ onOk }: { onOk: (mustChange: boolean) => void }) {
                 onChange={(e) => setPass(e.target.value)}
                 autoFocus
                 autoComplete="current-password"
-                placeholder="••••••••"
-                className="bg-[#0d0d0d] border-[#242218] rounded-xl h-11 pr-11 text-[#ece7dc] focus-visible:ring-[rgba(212,175,55,.25)] focus-visible:border-[#a8842c]"
+                placeholder="Digite sua senha"
+                className="bg-[#1a1a1a] border-[#a8842c] rounded-xl h-12 pr-16 text-white text-[16px] font-medium placeholder:text-[#8f897a] placeholder:font-normal focus-visible:ring-2 focus-visible:ring-[rgba(212,175,55,.5)] focus-visible:border-[#d4af37]"
               />
               <button
                 type="button"
                 onClick={() => setShow(!show)}
                 aria-label={show ? 'Ocultar senha' : 'Mostrar senha'}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#d4af37] text-[13px] tracking-wide"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#d4af37] text-[12px] font-bold tracking-wide bg-[#26241d] px-2 py-1 rounded-md"
               >
                 {show ? 'OCULTAR' : 'VER'}
               </button>
             </div>
+            <p className="text-[11px] text-[#8f897a] pt-1">Toque em VER para conferir o que digitou.</p>
           </div>
           {err && (
             <p className="text-[#e07070] text-[12.5px] bg-[rgba(224,112,112,.08)] border border-[rgba(224,112,112,.35)] rounded-xl px-3 py-2 mt-3">
@@ -148,7 +149,7 @@ function LoginView({ onOk }: { onOk: (mustChange: boolean) => void }) {
           <Button
             type="submit"
             disabled={busy || !pass}
-            className="w-full mt-5 h-11 rounded-xl bg-gradient-to-b from-[#e7c94f] to-[#b8912a] text-[#080808] font-semibold tracking-[.1em] hover:brightness-110"
+            className="w-full mt-5 h-12 rounded-xl bg-gradient-to-b from-[#e7c94f] to-[#b8912a] text-[#080808] font-bold tracking-[.1em] hover:brightness-110"
           >
             {busy ? 'ENTRANDO…' : 'ENTRAR'}
           </Button>
@@ -247,7 +248,7 @@ function DashboardView({ onGoTab, refreshKey }: { onGoTab: (t: string) => void; 
               <Button
                 size="sm"
                 onClick={() => onGoTab('lojas')}
-                className="h-8 rounded-lg bg-gradient-to-b from-[#e7c94f] to-[#b8912a] text-[#080808] text-[11px] font-bold"
+                className="h-8 shrink-0 rounded-lg bg-gradient-to-b from-[#e7c94f] to-[#b8912a] text-[#080808] text-[11px] font-bold"
               >
                 ATIVAR
               </Button>
@@ -277,7 +278,7 @@ function DashboardView({ onGoTab, refreshKey }: { onGoTab: (t: string) => void; 
                 <div className="text-[13.5px] text-[#ece7dc] truncate">{p.store}</div>
                 <div className="text-[11.5px] text-[#8f897a]">{fmtDT(p.createdAt)}</div>
               </div>
-              <div className="text-right">
+              <div className="text-right shrink-0">
                 <div className="text-[#d4af37] font-semibold text-[14px]">{money(p.amount)}</div>
                 <div className="mt-0.5">
                   <PayStatusBadge status={p.status} />
@@ -344,39 +345,43 @@ export default function AdminApp() {
   }
 
   return (
-    <div className="min-h-screen bg-[#080808] flex flex-col">
-      {/* topo */}
+    <div className="min-h-screen bg-[#080808] flex flex-col overflow-x-hidden">
+      {/* topo CONSERTADO */}
       <header className="sticky top-0 z-40 bg-[#0a0a0a]/95 backdrop-blur border-b border-[#17150e]">
-        <div className="max-w-6xl mx-auto px-4 py-3 flex items-center gap-3">
-          {DIAMOND_SM}
-          <div className="flex-1 min-w-0">
-            <div
-              className="text-[#d4af37] text-[14px] tracking-[.22em] font-bold leading-tight"
-              style={{ fontFamily: 'var(--font-cinzel), Georgia, serif' }}
-            >
-              NEGRET&apos;S LICENCIADORA
+        <div className="max-w-6xl mx-auto px-4 py-3 flex flex-col gap-3 sm:flex-row sm:items-center">
+          <div className="flex items-center gap-3 flex-1 min-w-0">
+            {DIAMOND_SM}
+            <div className="flex-1 min-w-0">
+              <div
+                className="text-[#d4af37] text-[14px] tracking-[.22em] font-bold leading-tight truncate"
+                style={{ fontFamily: 'var(--font-cinzel), Georgia, serif' }}
+              >
+                NEGRET&apos;S LICENCIADORA
+              </div>
+              <div className="text-[8.5px] tracking-[.3em] text-[#8f897a]">PAINEL ADMINISTRATIVO SEPARADO</div>
             </div>
-            <div className="text-[8.5px] tracking-[.3em] text-[#8f897a]">PAINEL ADMINISTRATIVO SEPARADO</div>
           </div>
-          <a href="/app.html" target="_blank" rel="noreferrer">
+          <div className="flex gap-2 w-full sm:w-auto">
+            <a href="/app.html" target="_blank" rel="noreferrer" className="flex-1 sm:flex-none">
+              <Button
+                variant="ghost"
+                size="sm"
+                className="w-full rounded-xl border border-[#2e2a1f] text-[#d4af37] text-[11px] tracking-wider hover:bg-[rgba(212,175,55,.08)]"
+              >
+                ABRIR SISTEMA
+              </Button>
+            </a>
             <Button
               variant="ghost"
               size="sm"
-              className="rounded-xl border border-[#2e2a1f] text-[#d4af37] text-[11px] tracking-wider hover:bg-[rgba(212,175,55,.08)]"
+              onClick={logout}
+              className="flex-1 sm:flex-none rounded-xl border border-[rgba(224,112,112,.4)] text-[#e07070] text-[11px] tracking-wider hover:bg-[rgba(224,112,112,.08)]"
             >
-              ABRIR SISTEMA
+              SAIR
             </Button>
-          </a>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={logout}
-            className="rounded-xl border border-[rgba(224,112,112,.4)] text-[#e07070] text-[11px] tracking-wider hover:bg-[rgba(224,112,112,.08)]"
-          >
-            SAIR
-          </Button>
+          </div>
         </div>
-        <nav className="max-w-6xl mx-auto px-4 pb-2.5 flex gap-1.5 overflow-x-auto">
+        <nav className="max-w-6xl mx-auto px-4 pb-2.5 flex gap-1.5 overflow-x-auto whitespace-nowrap [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {TABS.map((t) => (
             <button
               key={t.id}
@@ -393,7 +398,7 @@ export default function AdminApp() {
         </nav>
       </header>
 
-      <main className="flex-1 w-full max-w-6xl mx-auto px-4 py-5">
+      <main className="flex-1 w-full max-w-6xl mx-auto px-4 py-5 min-w-0">
         {mustChange && (
           <div className="mb-4 rounded-xl border border-[rgba(232,164,76,.5)] bg-[rgba(232,164,76,.07)] text-[#ffd9a3] text-[12.5px] px-3.5 py-2.5">
             Você ainda usa a senha inicial padrão. Por segurança, troque agora em <b>CONFIGURAÇÕES → Segurança</b>.
@@ -406,7 +411,7 @@ export default function AdminApp() {
         {tab === 'config' && <ConfigView />}
       </main>
 
-      <footer className="mt-auto py-5 text-center text-[9.5px] tracking-[.2em] text-[#3f3c34]">
+      <footer className="mt-auto py-5 text-center text-[9.5px] tracking-[.2em] text-[#3f3c34] px-4">
         NEGRET&apos;S · CAMADA COMERCIAL v1.0 · LICENCIAMENTO POR MENSALIDADE
       </footer>
     </div>
