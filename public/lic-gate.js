@@ -10,6 +10,9 @@
    - v1.2: selo dinâmico por plano (30/60/90/1 ano/vitalício/mensal)
      seguindo o painel; sync a cada 5 min; mudança de plano faz o
      selo voltar a aparecer mesmo depois de ocultado com o ×
+   - v1.3: botão SAIR na tela do Pix (quando o teste ainda corre, volta
+     ao sistema; no bloqueio, fecha a aba sem expor o app) e selo
+     "SISTEMA ATIVO" também na página de rastreio do cliente
    ================================================================ */
 (function () {
   'use strict';
@@ -304,6 +307,34 @@
       qrZone.appendChild(retry);
     });
 
+    // Botão SAIR: no pagamento aberto de propósito (teste ainda rodando)
+    // volta ao sistema; no bloqueio, fecha a aba — sem expor o app bloqueado.
+    var canLeave = !opts.offline && state && state.mode === 'trial';
+    var btnExit = h('button', { class: 'lic-btn ghost sm', type: 'button', style: 'margin-top:10px' },
+      canLeave ? 'SAIR — VOLTAR AO SISTEMA' : 'SAIR');
+    btnExit.onclick = function () {
+      if (canLeave) {
+        overlayEl.classList.remove('on');
+        document.body.style.overflow = '';
+        overlayEl = null;
+        return;
+      }
+      window.close(); // fecha a aba quando o navegador permitir
+      setTimeout(function () {
+        if (!overlayEl) return; // a aba realmente fechou
+        var bye = h('div', { class: 'lic-in' });
+        bye.innerHTML = LOGO +
+          '<h1 class="lic-t">VOCÊ JÁ PODE FECHAR ESTA ABA</h1>' +
+          '<p class="lic-s">O sistema permanece bloqueado até a ativação — seus dados ficam salvos neste aparelho.<br>Volte quando quiser para pagar ou digitar uma chave.</p>';
+        var back = h('button', { class: 'lic-btn ghost sm', type: 'button', style: 'margin-top:6px' }, 'VOLTAR PARA O PAGAMENTO');
+        back.onclick = function () { lockOpen(); };
+        bye.appendChild(back);
+        bye.appendChild(h('div', { class: 'lic-foot' }, "NEGRET'S · LICENCIADORA"));
+        overlayEl.innerHTML = '';
+        overlayEl.appendChild(bye);
+      }, 400);
+    };
+    inner.appendChild(btnExit);
     inner.appendChild(h('div', { class: 'lic-foot' }, "NEGRET'S · LICENCIADORA · SEUS DADOS FICAM SALVOS NESTE APARELHO"));
   }
 
@@ -402,13 +433,13 @@
      (sync a cada 5 min) e volta a aparecer, mesmo ocultado com ×.
      O × oculta por 24h — volta no dia seguinte como confirmação. */
   var PLAN_STYLES = {
-    vital:   { icon: '👑', label: 'VITALÍCIA',     border: 'rgba(212,175,55,.8)',  bg: 'rgba(26,20,0,.94)',  color: '#ffd700' },
-    ano:     { icon: '⬛', label: 'PLANO 1 ANO',   border: 'rgba(51,65,85,.85)',   bg: 'rgba(2,6,23,.94)',   color: '#e2e8f0' },
-    d90:     { icon: '🟠', label: 'PLANO 90 DIAS', border: 'rgba(234,88,12,.75)',  bg: 'rgba(26,15,0,.94)',  color: '#ffedd5' },
-    d60:     { icon: '🟣', label: 'PLANO 60 DIAS', border: 'rgba(124,58,237,.75)', bg: 'rgba(30,27,75,.94)', color: '#ede9fe' },
-    d30:     { icon: '🔵', label: 'PLANO 30 DIAS', border: 'rgba(37,99,235,.75)',  bg: 'rgba(15,23,42,.94)', color: '#dbeafe' },
-    mensal:  { icon: '🔁', label: 'MENSAL',        border: 'rgba(13,148,136,.75)', bg: 'rgba(4,47,46,.94)',  color: '#ccfbf1' },
-    generic: { icon: '●',  label: '',              border: 'rgba(110,200,130,.45)', bg: 'rgba(10,24,13,.92)', color: '#bfe8c8' }
+    vital:   { key: 'vital',    icon: '👑', label: 'VITALÍCIA',     border: 'rgba(212,175,55,.8)',  bg: 'rgba(26,20,0,.94)',  color: '#ffd700' },
+    ano:     { key: 'ano',      icon: '⬛', label: 'PLANO 1 ANO',   border: 'rgba(51,65,85,.85)',   bg: 'rgba(2,6,23,.94)',   color: '#e2e8f0' },
+    d90:     { key: 'd90',      icon: '🟠', label: 'PLANO 90 DIAS', border: 'rgba(234,88,12,.75)',  bg: 'rgba(26,15,0,.94)',  color: '#ffedd5' },
+    d60:     { key: 'd60',      icon: '🟣', label: 'PLANO 60 DIAS', border: 'rgba(124,58,237,.75)', bg: 'rgba(30,27,75,.94)', color: '#ede9fe' },
+    d30:     { key: 'd30',      icon: '🔵', label: 'PLANO 30 DIAS', border: 'rgba(37,99,235,.75)',  bg: 'rgba(15,23,42,.94)', color: '#dbeafe' },
+    mensal:  { key: 'mensal',   icon: '🔁', label: 'MENSAL',        border: 'rgba(13,148,136,.75)', bg: 'rgba(4,47,46,.94)',  color: '#ccfbf1' },
+    generic: { key: 'generico', icon: '●',  label: '',              border: 'rgba(110,200,130,.45)', bg: 'rgba(10,24,13,.92)', color: '#bfe8c8' }
   };
   function planStyleFor(s) {
     var note = String((s && s.planNote) || '').toLowerCase();
@@ -470,6 +501,23 @@
     var x = activeEl.querySelector('.ax');
     if (x) x.onclick = activeDismiss;
   }
+
+  /* ---------------- API pública para outras telas ---------------- */
+  /* Usada pelo app para embutir o selo no rastreio do cliente (trackPush)
+     e por qualquer página parceira que queira exibir a situação da licença. */
+  window.NEGRETS_LICENSE = function () {
+    return syncedOnce && state ? JSON.parse(JSON.stringify(state)) : null;
+  };
+  window.NEGRETS_SELO = function () {
+    if (!syncedOnce || !state || state.mode !== 'licensed') return null;
+    var c = planStyleFor(state);
+    var txt = 'SISTEMA ATIVO' + (c.label ? ' · ' + c.label : '');
+    if (state.untilIso) {
+      txt += ' · até ' + fmtDate(state.untilIso);
+      if (typeof state.daysLeft === 'number') txt += ' (' + state.daysLeft + (state.daysLeft === 1 ? ' dia' : ' dias') + ')';
+    }
+    return { key: c.key, icon: c.icon, txt: txt };
+  };
 
   /* ---------------- botão "Instalar app" (PWA) ---------------- */
   /* O app original só mostra o botão quando o navegador dispara

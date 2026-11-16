@@ -1495,7 +1495,9 @@ const AVISO={
 const NTFY='https://ntfy.sh/';
 const rnd=n=>Array.from(crypto.getRandomValues(new Uint8Array(n))).map(b=>'abcdefghijklmnopqrstuvwxyz234567'[b%32]).join('');
 function trackSnap(o){
-  const s={n:o.num,st:o.status,h:(o.hist||[]).map(x=>[x.s,x.t]),up:Date.now(),c:o.cliente,m:(o.marca+' '+o.modelo).trim(),d:o.defeito||'',sv:(o.servicos||[]).join(', '),v:+o.valor||0,e:+o.entrada||0,pg:pagoTotal(o),z:limpaTel(DB.config.loja.zap),l:DB.config.loja.nome||"NEGRET'S",g:o.gar||90,tn:o.trackTopic||''};
+  /* lic: selo de ativação para o cliente (chave do plano + texto) — vazio se sem licença */
+  const selo=(window.NEGRETS_SELO&&window.NEGRETS_SELO())||null;
+  const s={n:o.num,st:o.status,h:(o.hist||[]).map(x=>[x.s,x.t]),up:Date.now(),c:o.cliente,m:(o.marca+' '+o.modelo).trim(),d:o.defeito||'',sv:(o.servicos||[]).join(', '),v:+o.valor||0,e:+o.entrada||0,pg:pagoTotal(o),z:limpaTel(DB.config.loja.zap),l:DB.config.loja.nome||"NEGRET'S",g:o.gar||90,tn:o.trackTopic||'',lic:selo?(selo.key+'|'+selo.txt):''};
   if(JSON.stringify(s).length>3200){if(s.sv.length>140)s.sv=s.sv.slice(0,137)+'…';if(s.d.length>120)s.d=s.d.slice(0,117)+'…';if(s.h.length>8)s.h=s.h.slice(-8);}
   return s;
 }
@@ -1529,8 +1531,8 @@ async function flushTrack(boot){
 function trackLink(o){
   trackEnsure(o);
   const base=location.href.split('#')[0].replace(/index\.html.*$/,'');
-  /* ?v=3 quebra o cache heurístico do navegador do cliente, garantindo o track.html novo */
-  return base+'track.html?v=3#'+b64e({v:3,n:o.num,tn:o.trackTopic||''});
+  /* ?v=4 quebra o cache heurístico do navegador do cliente, garantindo o track.html novo */
+  return base+'track.html?v=4#'+b64e({v:4,n:o.num,tn:o.trackTopic||''});
 }
 /* --- comandos do cliente: o track.html publica no canal privado da OS e o app processa (confirmação de recebimento) --- */
 let sseSrc=null,sseSig='';

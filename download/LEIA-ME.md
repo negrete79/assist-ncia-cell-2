@@ -98,6 +98,24 @@ sozinho, sem recarregar** — inclusive voltando a aparecer se tinha sido
 ocultado com o **×**. O × oculta por 24 h; usuários em teste gratuito
 continuam vendo o banner de dias restantes, como antes.
 
+**No rastreio do cliente também:** o selo acompanha cada status enviado
+para a nuvem, então quem abre o link/QR do rastreio (`track.html`) vê o
+mesmo selo do plano no topo da página — o cliente sabe que o sistema da
+loja está ativo. Sem licença ativa, a página do cliente fica sem selo
+(nunca mostra banner de teste nem tela de bloqueio).
+
+### Botão "SAIR" na tela do Pix (bloqueio/assinatura)
+
+A tela que mostra o QR do Pix agora tem um botão **SAIR** no rodapé:
+
+- **Teste ainda rodando** (lojista abriu "ATIVAR AGORA" só para olhar):
+  o botão aparece como **SAIR — VOLTAR AO SISTEMA** e fecha a tela de
+  pagamento, voltando ao app normalmente (o banner continua lá).
+- **Teste vencido / mensalidade pendente**: o botão **SAIR** fecha a aba
+  do navegador; se o navegador não permitir, mostra a mensagem
+  "VOCÊ JÁ PODE FECHAR ESTA ABA" com a opção de voltar ao pagamento.
+  O sistema **continua bloqueado** — nada do app é exposto.
+
 ### Botão "Instalar app"
 
 O botão flutuante "Instalar app" instala o sistema como aplicativo
