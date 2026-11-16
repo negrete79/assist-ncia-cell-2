@@ -176,3 +176,29 @@ Para testar antes, use um token `TEST-` (sandbox).
   Isso regenera `public/app.html` com a porta de licença (uma única linha adicionada).
 - **Backup:** basta copiar o arquivo `db/custom.db` (contém tudo: lojas,
   pagamentos, chaves e configurações).
+
+## 9. Atualização na Vercel — selo no topo e painel no celular
+
+Se no site publicado o selo dourado não aparece no topo do app, ou o header
+do painel continua embolado com o EXCLUIR cortado no celular, a Vercel está
+rodando **arquivos antigos**. Checklist de atualização:
+
+1. **Suba os arquivos desta versão e faça o deploy de novo:**
+   - `public/app.html` — selo no topo (agora desce inteiro para a linha de
+     baixo em telas até 430px) e carrega `lic-gate.js?v=7`;
+   - `public/lic-gate.js` — fonte do selo (`window.NEGRETS_SELO()`);
+   - `public/track.html` — selo no rastreio (vem no status da OS);
+   - `src/components/admin/lojas.tsx` e `admin-app.tsx` — header e linha de
+     botões do painel (exigem **build novo** do Next: `npm run build`);
+   - `scripts/inject-gate.mjs` — versão do gate atualizada para `?v=7`.
+2. **Confira no ar** (abra no navegador do computador):
+   - `https://SEU-DOMINIO/lic-gate.js?v=7` → o texto deve conter `NEGRETS_SELO`;
+   - `https://SEU-DOMINIO/app.html` → o código-fonte deve conter `renderSeloLic`.
+3. **No celular, force a atualização:** Chrome → ⋮ → *Configurações do site* →
+   *Limpar dados* (ou reabra em aba nova). O app baixa o `?v=7` fresco.
+4. **O selo do topo é só para licença ATIVADA.** No TRIAL ele fica escondido
+   de propósito (quem está em teste vê o banner de dias restantes); no painel
+   o 💎 TRIAL continua sendo exibido normalmente nos cards.
+5. **Teste rápido:** no computador, F12 → Console dentro do app:
+   `window.NEGRETS_LICENSE()?.mode` → deve responder `"licensed"`; e
+   `document.getElementById('seloLicTop').textContent` → mostra o plano.

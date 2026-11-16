@@ -356,7 +356,7 @@ export default function AdminApp() {
 .adm-title>div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .adm-hbtn{flex-shrink:0;white-space:nowrap}
 @media (max-width:479px){
-  .adm-title{flex:1 1 100%}
+  .adm-title{flex:1 1 calc(100% - 42px)} /* 30px do losango + 12px do gap */
 }
 `}</style>
         <div className="adm-head max-w-6xl mx-auto px-4 py-3 flex items-center gap-3">
