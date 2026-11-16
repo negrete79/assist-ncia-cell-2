@@ -13,6 +13,9 @@
    - v1.3: botão SAIR na tela do Pix (quando o teste ainda corre, volta
      ao sistema; no bloqueio, fecha a aba sem expor o app) e selo
      "SISTEMA ATIVO" também na página de rastreio do cliente
+   - v1.4: selo "SISTEMA ATIVO" fica PERMANENTE na tela inicial (sem ×
+     e sem ocultar por 24 h — só com licença ativa; teste gratuito
+     continua com o banner). Botão SAIR da tela do Pix em tamanho cheio.
    ================================================================ */
 (function () {
   'use strict';
@@ -310,7 +313,7 @@
     // Botão SAIR: no pagamento aberto de propósito (teste ainda rodando)
     // volta ao sistema; no bloqueio, fecha a aba — sem expor o app bloqueado.
     var canLeave = !opts.offline && state && state.mode === 'trial';
-    var btnExit = h('button', { class: 'lic-btn ghost sm', type: 'button', style: 'margin-top:10px' },
+    var btnExit = h('button', { class: 'lic-btn ghost', type: 'button' },
       canLeave ? 'SAIR — VOLTAR AO SISTEMA' : 'SAIR');
     btnExit.onclick = function () {
       if (canLeave) {
@@ -452,33 +455,13 @@
     if (note.indexOf('mensal') >= 0) return PLAN_STYLES.mensal;
     return PLAN_STYLES.generic;
   }
-  function badgeSigOf(s) {
-    return s ? [s.mode, s.planNote || '', s.untilIso || ''].join('|') : '';
-  }
-  function badgeLastSig() {
-    try { return localStorage.getItem('negrets_st_badge_sig') || ''; } catch (e) { return ''; }
-  }
-  function badgeSaveSig(sig) {
-    try { localStorage.setItem('negrets_st_badge_sig', sig); } catch (e) {}
-  }
-  function activeHiddenToday() {
-    try {
-      var t = +(localStorage.getItem('negrets_st_badge_at') || 0);
-      return t > 0 && (Date.now() - t) < 24 * 3600 * 1000;
-    } catch (e) { return false; }
-  }
-  function activeDismiss() {
-    try { localStorage.setItem('negrets_st_badge_at', String(Date.now())); } catch (e) {}
-    activeHide();
-  }
   function activeHide() { if (activeEl) activeEl.style.display = 'none'; }
+  /* Selo PERMANENTE: sem botão × e sem ocultar por 24 h — enquanto a
+     licença estiver ativa, o selo fica sempre visível na tela inicial.
+     (Versões antigas permitiam ocultar; a chave de ocultação já não é
+     mais lida e é apagada, então o selo reaparece a quem o havia fechado.) */
   function activeShow(s) {
-    var sig = badgeSigOf(s);
-    if (sig !== badgeLastSig()) {
-      badgeSaveSig(sig); // plano mudou no painel → o selo volta a aparecer
-      try { localStorage.removeItem('negrets_st_badge_at'); } catch (e) {}
-    }
-    if (activeHiddenToday()) return;
+    try { localStorage.removeItem('negrets_st_badge_at'); } catch (e) {}
     var c = planStyleFor(s);
     if (!activeEl) {
       activeEl = h('div', { id: 'licActive' });
@@ -492,14 +475,11 @@
     }
     activeEl.innerHTML =
       '<span class="ic">' + c.icon + '</span>' +
-      '<span class="atxt" title="' + (s && s.planNote ? 'Plano: ' + String(s.planNote).replace(/"/g, '') : 'Licença verificada no servidor — tudo em dia.') + '">' + txt + '</span>' +
-      '<button type="button" class="ax" aria-label="Ocultar por hoje">×</button>';
+      '<span class="atxt" title="' + (s && s.planNote ? 'Plano: ' + String(s.planNote).replace(/"/g, '') : 'Licença verificada no servidor — tudo em dia.') + '">' + txt + '</span>';
     activeEl.style.borderColor = c.border;
     activeEl.style.background = c.bg;
     activeEl.style.color = c.color;
     activeEl.style.display = 'flex';
-    var x = activeEl.querySelector('.ax');
-    if (x) x.onclick = activeDismiss;
   }
 
   /* ---------------- API pública para outras telas ---------------- */

@@ -94,9 +94,10 @@ Com a licença paga e em dia, um selo no canto inferior esquerdo mostra o
 Cada plano mostra também **até dd/mm/aaaa (dias restantes)**. Mudou o plano
 no painel (30 → 60 → 90 → 1 ano → vitalício)? O aparelho re-sincroniza a
 cada **5 minutos** (e ao voltar para a aba) e o selo **troca de cor e texto
-sozinho, sem recarregar** — inclusive voltando a aparecer se tinha sido
-ocultado com o **×**. O × oculta por 24 h; usuários em teste gratuito
-continuam vendo o banner de dias restantes, como antes.
+sozinho, sem recarregar**. O selo é **permanente**: não existe mais o botão
+× que ocultava por 24 h — quem o havia fechado volta a vê-lo sozinho.
+Usuários em teste gratuito não veem o selo (continuam com o banner de dias
+restantes): **o selo só aparece com licença ativa**.
 
 **No rastreio do cliente também:** o selo acompanha cada status enviado
 para a nuvem, então quem abre o link/QR do rastreio (`track.html`) vê o
