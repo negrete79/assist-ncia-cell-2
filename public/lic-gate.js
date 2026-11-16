@@ -1,28 +1,43 @@
 /* ================================================================
-   NEGRET'S — CAMADA DE LICENCIAMENTO v1.4
-   - Trial 30 dias + Pix QR + Chave NEG-XXXX
-   - Botão PAGUEI E NÃO LIBEROU abre modal de AJUDA
-   - Modal pede: Nome, Email, ID Pix, Data/Hora e envia pro WhatsApp
-   - Mensagem limpa, sem WhatsApp repetido no final
+   NEGRET'S — CAMADA DE LICENCIAMENTO v1.5
+   Injetada no app original SEM alterar nenhuma lógica existente.
+   - Trial de 30 dias por aparelho + WhatsApp (anti-reset no servidor)
+   - Bloqueio total ao vencer, com Pix QR (Mercado Pago) na tela
+   - Chave de ativação manual (NEG-XXXX-XXXX-XXXX)
+   - Tolerância offline de 72h com o último estado válido
+   - v1.1: selo verde "SISTEMA ATIVO" (com a data de validade) e
+     guia de instalação PWA quando o navegador não oferece o prompt
+   - v1.2: selo dinâmico por plano (30/60/90/1 ano/vitalício/mensal)
+     seguindo o painel; sync a cada 5 min; mudança de plano faz o
+     selo voltar a aparecer mesmo depois de ocultado com o ×
+   - v1.3: botão SAIR na tela do Pix (quando o teste ainda corre, volta
+     ao sistema; no bloqueio, fecha a aba sem expor o app) e selo
+     "SISTEMA ATIVO" também na página de rastreio do cliente
+   - v1.4: selo "SISTEMA ATIVO" fica PERMANENTE na tela inicial (sem ×
+     e sem ocultar por 24 h — só com licença ativa; teste gratuito
+     continua com o banner). Botão SAIR da tela do Pix em tamanho cheio.
+   - v1.5: o selo deixa de ser o flutuante do canto e passa a ser o
+     componente dourado .seloLic desenhado pelo próprio app.html (no
+     topo, ao lado de NEGRET'S, e dentro de Configurações). A cada sync
+     o gate dispara o evento "negrets-lic" e o app repinta o selo.
    ================================================================ */
 (function () {
   'use strict';
 
   var LS_DID = 'negrets_did';
   var LS_LIC = 'negrets_lic_v1';
-  var GRACE_MS = 72 * 3600 * 1000;
+  var GRACE_MS = 72 * 3600 * 1000; // tolerância offline
   var DID = null;
 
-  // >>> TROQUE AQUI PELO SEU WHATSAPP COM DDD <<<
-  var SUPPORT_ZAP = '5531982517147';
-
-  var state = null;
+  var state = null;            // estado atual vindo do servidor
   var commerce = { price: 147, trialDays: 30, mpMode: 'demo' };
-  var overlayEl = null, bannerEl = null;
+  var overlayEl = null, bannerEl = null, activeEl = null, pwaOvEl = null;
+  var pwaEvt = null;           // evento beforeinstallprompt capturado
+  var syncedOnce = false;      // já falou com o servidor nesta sessão?
   var currentPayId = null, pollTimer = null, payPollTries = 0;
   var syncing = false;
-  var helpEl = null;
 
+  /* ---------------- helpers ---------------- */
   function $(id) { return document.getElementById(id); }
   function h(tag, attrs, html) {
     var e = document.createElement(tag);
@@ -30,12 +45,15 @@
     if (html != null) e.innerHTML = html;
     return e;
   }
-  function money(v) { return 'R$ ' + (+v || 0).toFixed(2).replace('.', ','); }
+  function money(v) {
+    return 'R$ ' + (+v || 0).toFixed(2).replace('.', ',');
+  }
   function fmtDate(iso) {
     try { return new Date(iso).toLocaleDateString('pt-BR'); } catch (e) { return '—'; }
   }
   function brlDigits(s) { return String(s || '').replace(/\D/g, ''); }
 
+  /* ---------------- device id (localStorage + cookie) ---------------- */
   function didGet() {
     var d = null;
     try { d = localStorage.getItem(LS_DID); } catch (e) {}
@@ -51,9 +69,12 @@
   }
   function didSet(d) {
     try { localStorage.setItem(LS_DID, d); } catch (e) {}
-    try { document.cookie = 'negrets_did=' + encodeURIComponent(d) + '; Max-Age=63072000; Path=/; SameSite=Lax'; } catch (e) {}
+    try {
+      document.cookie = 'negrets_did=' + encodeURIComponent(d) + '; Max-Age=63072000; Path=/; SameSite=Lax';
+    } catch (e) {}
   }
 
+  /* dados da loja — leitura APENAS (não altera nada do app) */
   function appCfg() {
     try {
       var db = JSON.parse(localStorage.getItem('negrets_v6') || '{}');
@@ -61,10 +82,9 @@
       return {
         name: String(loja.nome || '').trim().slice(0, 80),
         zap: brlDigits(loja.zap).slice(0, 15),
-        cnpj: brlDigits(loja.cnpj).slice(0, 14),
-        email: String(loja.email || loja.mail || '').trim().slice(0, 100)
+        cnpj: brlDigits(loja.cnpj).slice(0, 14)
       };
-    } catch (e) { return { name: '', zap: '', cnpj: '', email: '' }; }
+    } catch (e) { return { name: '', zap: '', cnpj: '' }; }
   }
 
   function cacheRead() {
@@ -74,6 +94,7 @@
     try { localStorage.setItem(LS_LIC, JSON.stringify({ state: st, at: Date.now() })); } catch (e) {}
   }
 
+  /* ---------------- API ---------------- */
   function api(path, opts) {
     opts = opts || {};
     opts.cache = 'no-store';
@@ -96,12 +117,14 @@
       body: JSON.stringify(Object.assign({ did: DID }, appCfg()))
     }).then(function (j) {
       state = j.state;
+      syncedOnce = true;
       if (j.commerce) commerce = j.commerce;
       cacheWrite(state);
       return j;
     }).finally(function () { syncing = false; });
   }
 
+  /* ---------------- estilos ---------------- */
   function injectCss() {
     if ($('licGateCss')) return;
     var css = [
@@ -127,9 +150,6 @@
       'font-weight:600;font-size:13.5px;letter-spacing:.1em;font-family:Jost,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}',
       '.lic-btn:active{transform:scale(.97)}',
       '.lic-btn.ghost{background:none;border:1px solid #2e2a1f;color:#d4af37}',
-      '.lic-btn.wa{background:#1faa53;background:linear-gradient(160deg,#25D366,#128C4B);color:#fff;}',
-      '.lic-btn.wa svg{flex:0 0 auto}',
-      '.lic-btn.wa:active{transform:scale(.97)}',
       '.lic-btn.sm{padding:10px 12px;font-size:12.5px}',
       '.lic-demo{display:inline-block;font-size:10px;letter-spacing:.14em;color:#e8a44c;border:1px solid rgba(232,164,76,.5);',
       'background:rgba(232,164,76,.08);border-radius:99px;padding:4px 10px;margin-bottom:10px}',
@@ -152,24 +172,17 @@
       '#licBanner button{flex:0 0 auto;background:linear-gradient(160deg,#e7c94f,#b8912a);color:#080808;border:0;',
       'border-radius:10px;padding:8px 12px;font-weight:700;font-size:11.5px;letter-spacing:.08em;cursor:pointer;font-family:Jost,sans-serif}',
       '#licBanner .bx{flex:0 0 auto;background:none;border:0;color:#8f897a;font-size:17px;line-height:1;cursor:pointer;padding:2px 4px}',
+      '#licActive{position:fixed;left:10px;bottom:calc(64px + env(safe-area-inset-bottom,0px));z-index:45;display:none;',
+      'align-items:center;gap:7px;max-width:72vw;background:rgba(10,24,13,.92);border:1px solid rgba(110,200,130,.45);',
+      'border-radius:99px;padding:6px 9px 6px 11px;color:#bfe8c8;font-family:Jost,"Segoe UI",sans-serif;font-size:11px;',
+      'letter-spacing:.05em;box-shadow:0 6px 20px rgba(0,0,0,.45)}',
+      '#licActive .ic{font-size:13px;line-height:1;flex:0 0 auto;filter:drop-shadow(0 0 5px rgba(0,0,0,.55))}',
+      '#licActive .atxt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+      '#licActive .ax{flex:0 0 auto;background:none;border:0;color:#7fae8a;font-size:14px;line-height:1;cursor:pointer;padding:2px 3px;font-family:inherit}',
+      '#licPwaOv{position:fixed;inset:0;z-index:999998;background:rgba(0,0,0,.8);display:flex;align-items:center;',
+      'justify-content:center;padding:22px 16px;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}',
       '.lic-steps{display:flex;gap:6px;justify-content:center;margin-top:10px;flex-wrap:wrap}',
-      '.lic-steps span{font-size:10px;color:#8f897a;border:1px solid #242218;border-radius:99px;padding:4px 9px;letter-spacing:.04em}',
-      '#licHelp{position:fixed;inset:0;z-index:1000000;background:rgba(0,0,0,.7);display:none;align-items:flex-end;justify-content:center}',
-      '#licHelp.on{display:flex}',
-      '.lic-help-in{width:100%;max-width:520px;max-height:92vh;overflow-y:auto;background:#121212;border-radius:24px 24px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom,0px));animation:licIn .25s}',
-      '.lic-help-top{display:flex;align-items:center;justify-content:space-between;gap:10px}',
-      '.lic-help-top h2{font-family:Jost,sans-serif;font-size:19px;color:#fff;margin:0}',
-      '.lic-help-x{background:#1e1e1e;border:0;color:#fff;width:30px;height:30px;border-radius:99px;font-size:16px;cursor:pointer}',
-      '.lic-help-sub{color:#8f897a;font-size:13.5px;line-height:1.5;margin:10px 0 14px;font-family:Jost,sans-serif}',
-      '.lic-help-row{display:flex;gap:12px;margin-bottom:12px;text-align:left}',
-      '.lic-help-num{flex:0 0 26px;width:26px;height:26px;border-radius:99px;background:#123a2f;color:#2ecc71;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}',
-      '.lic-help-row b{color:#ece7dc;font-size:13.5px;font-family:Jost,sans-serif}',
-      '.lic-help-row span{color:#8f897a;font-size:13.5px;font-family:Jost,sans-serif}',
-      '.lic-help-label{font-size:11px;letter-spacing:.12em;color:#8f897a;margin:14px 0 6px;font-family:Jost,sans-serif;font-weight:700}',
-      '.lic-help-in input{width:100%;box-sizing:border-box;background:#0a0a0a;border:1px solid #242218;border-radius:14px;padding:13px 14px;color:#ece7dc;font-size:15px;outline:none;font-family:Jost,sans-serif}',
-      '.lic-help-in input:focus{border-color:#a8842c}',
-      '.lic-help-hint{font-size:11px;color:#8f897a;margin-top:5px;letter-spacing:.04em;font-family:Jost,sans-serif}',
-      '.lic-help-send{width:100%;margin-top:18px;background:linear-gradient(160deg,#e7c94f,#b8912a);color:#080808;border:0;border-radius:14px;padding:14px;font-weight:700;font-size:15px;cursor:pointer;font-family:Jost,sans-serif}'
+      '.lic-steps span{font-size:10px;color:#8f897a;border:1px solid #242218;border-radius:99px;padding:4px 9px;letter-spacing:.04em}'
     ].join('');
     var st = document.createElement('style');
     st.id = 'licGateCss';
@@ -180,62 +193,9 @@
   var LOGO = '<svg class="lic-logo" width="58" height="58" viewBox="0 0 72 72">' +
     '<path d="M36 4 68 36 36 68 4 36Z" fill="#080808" stroke="#d4af37" stroke-width="3"/>' +
     '<path d="M36 16 56 36 36 56 16 36Z" fill="none" stroke="#d4af37" stroke-width="1.4"/>' +
-    '<text x="36" y="48" font-family="Georgia,serif" font-size="30" font-weight="bold" fill="#d4af37" text-anchor="middle">N</text></svg>';  function openHelp() {
-    if (helpEl) { helpEl.classList.add('on'); return; }
-    var cfg = appCfg();
-    var now = new Date();
-    var pad = function (n) { return (n < 10 ? '0' : '') + n; };
-    var nowStr = pad(now.getDate()) + '/' + pad(now.getMonth() + 1) + '/' + now.getFullYear() + ' ' + pad(now.getHours()) + ':' + pad(now.getMinutes());
+    '<text x="36" y="48" font-family="Georgia,serif" font-size="30" font-weight="bold" fill="#d4af37" text-anchor="middle">N</text></svg>';
 
-    helpEl = h('div', { id: 'licHelp' });
-    helpEl.innerHTML =
-      '<div class="lic-help-in">' +
-      '<div class="lic-help-top"><h2>Paguei e não ativou? Ajuda</h2><button class="lic-help-x" type="button">×</button></div>' +
-      '<p class="lic-help-sub">Calma — quase sempre libera em 1 minuto. Tente nesta ordem:</p>' +
-      '<div class="lic-help-row"><div class="lic-help-num">1</div><div><b>Espere 1 minuto com o app aberto:</b> <span>o Pix cai em segundos e a licença ativa sozinha, sem fechar nada.</span></div></div>' +
-      '<div class="lic-help-row"><div class="lic-help-num">2</div><div><b>Feche e reabra o app.</b> <span>Ao abrir, o NEGRET’S confirma o pagamento do Pix e ativa.</span></div></div>' +
-      '<div class="lic-help-row"><div class="lic-help-num">3</div><div><b>Restaurar compra</b> <span>— na tela da licença, toque em “JÁ PAGUEI — VERIFICAR AGORA”: o app procura o Pix pendente deste aparelho.</span></div></div>' +
-      '<div class="lic-help-row"><div class="lic-help-num">4</div><div><b>Recebeu um código?</b> <span>Toque em “TENHO UMA CHAVE DE ATIVAÇÃO” e digite no formato NEG-XXXX-XXXX-XXXX.</span></div></div>' +
-      '<div class="lic-help-label">NADA RESOLVIDO? FALE COM O SUPORTE</div>' +
-      '<div class="lic-help-label">NOME COMPLETO</div><input id="licHName" placeholder="Seu nome completo" autocomplete="name">' +
-      '<div class="lic-help-label">E-MAIL</div><input id="licHEmail" placeholder="seu@email.com" type="email" autocomplete="email">' +
-      '<div class="lic-help-label">ID DA TRANSAÇÃO PIX OU COMPROVANTE</div><input id="licHPix" placeholder="Ex: 187666293853">' +
-      '<div class="lic-help-hint">OPCIONAL — É O NÚMERO QUE APARECE NO COMPROVANTE DO PIX</div>' +
-      '<div class="lic-help-label">DATA/HORA DO PAGAMENTO</div><input id="licHDate" placeholder="13/11/2026 20:35">' +
-      '<button class="lic-help-send" type="button">🟢 Enviar pro WhatsApp</button>' +
-      '</div>';
-    document.body.appendChild(helpEl);
-    helpEl.classList.add('on');
-
-    var nameI = $('licHName'), emailI = $('licHEmail'), pixI = $('licHPix'), dateI = $('licHDate');
-    if (nameI) nameI.value = cfg.name || '';
-    if (emailI) emailI.value = cfg.email || '';
-    if (dateI) dateI.value = nowStr;
-    if (pixI) pixI.value = '';
-
-    helpEl.querySelector('.lic-help-x').onclick = function () { helpEl.classList.remove('on'); };
-    helpEl.onclick = function (e) { if (e.target === helpEl) helpEl.classList.remove('on'); };
-    helpEl.querySelector('.lic-help-send').onclick = function () {
-      var nome = (nameI.value || '').trim();
-      var email = (emailI.value || '').trim();
-      var pixId = (pixI.value || '').trim();
-      var data = (dateI.value || '').trim();
-      if (!nome) { alert('Preencha seu nome completo'); nameI.focus(); return; }
-      if (!email) { alert('Preencha seu e-mail'); emailI.focus(); return; }
-      var zap = SUPPORT_ZAP;
-      try { var c2 = appCfg(); if (c2.zap) zap = c2.zap; } catch (e) {}
-      var msg = 'Olá! Paguei o Pix e não liberou.\n\n' +
-        'Nome: ' + nome + '\n' +
-        'Email: ' + email + '\n' +
-        'ID Pix / Comprovante: ' + (pixId || '-') + '\n' +
-        'Data/Hora: ' + (data || '-') + '\n' +
-        'Código do pagamento: ' + (currentPayId || 'sem código') + '\n' +
-        'Aparelho: ' + (DID || '-');
-      window.open('https://wa.me/' + zap + '?text=' + encodeURIComponent(msg), '_blank');
-      helpEl.classList.remove('on');
-    };
-  }
-
+  /* ---------------- bloqueio total ---------------- */
   function lockOpen(opts) {
     opts = opts || {};
     if (!overlayEl) {
@@ -269,14 +229,6 @@
     overlayEl.appendChild(inner);
 
     if (state && state.reason === 'blocked') {
-      var zapMsg = 'Olá! Minha licença foi suspensa e preciso regularizar.\n\nAparelho: ' + (DID || '-');
-      var zapBtn = h('a', { class: 'lic-btn wa', href: 'https://wa.me/' + SUPPORT_ZAP + '?text=' + encodeURIComponent(zapMsg), target: '_blank', rel: 'noopener noreferrer' }, '');
-      zapBtn.style.textDecoration = 'none';
-      zapBtn.innerHTML = '<svg width="21" height="21" viewBox="0 0 24 24" fill="#fff"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"/></svg> FALAR COM O SUPORTE NO WHATSAPP';
-      inner.appendChild(zapBtn);
-      var tryBtn = h('button', { class: 'lic-btn ghost', type: 'button' }, 'TENTAR NOVAMENTE');
-      tryBtn.onclick = function () { location.reload(); };
-      inner.appendChild(tryBtn);
       inner.appendChild(h('div', { class: 'lic-foot' }, "NEGRET'S · LICENCIADORA"));
       return;
     }
@@ -287,6 +239,7 @@
       return;
     }
 
+    // preço
     var priceBox = h('div', { class: 'lic-price' }, money(commerce.price) + '<small>POR MÊS · RENOVAÇÃO VIA PIX · CANCELE QUANDO QUISER</small>');
     inner.appendChild(priceBox);
 
@@ -310,8 +263,6 @@
     var btnVerify = null, btnKey = null, keyRow = null;
     btnVerify = h('button', { class: 'lic-btn', type: 'button', style: 'display:none' }, 'JÁ PAGUEI — VERIFICAR AGORA');
     btnVerify.onclick = function () { checkPay(true); };
-    var btnSup = h('button', { class: 'lic-btn ghost sm', type: 'button' }, 'PAGUEI E NÃO LIBEROU — FALAR COM SUPORTE');
-    btnSup.onclick = function () { openHelp(); };
     btnKey = h('button', { class: 'lic-btn ghost', type: 'button' }, 'TENHO UMA CHAVE DE ATIVAÇÃO');
     keyRow = h('div', { class: 'lic-keyrow', style: 'display:none' });
     var keyInput = h('input', { placeholder: 'NEG-XXXX-XXXX-XXXX', autocomplete: 'off', spellcheck: 'false' });
@@ -330,6 +281,7 @@
       if (keyRow.style.display !== 'none') keyInput.focus();
     };
 
+    // gera o Pix
     api('/api/lic/pay', { body: JSON.stringify({ did: DID }) }).then(function (j) {
       currentPayId = j.payId;
       payPollTries = 0;
@@ -352,7 +304,6 @@
       qrZone.appendChild(btnCopy);
       btnVerify.style.display = '';
       card.appendChild(btnVerify);
-      card.appendChild(btnSup);
       card.appendChild(btnKey);
       card.appendChild(keyRow);
       startPoll();
@@ -363,8 +314,37 @@
       qrZone.appendChild(retry);
     });
 
+    // Botão SAIR: no pagamento aberto de propósito (teste ainda rodando)
+    // volta ao sistema; no bloqueio, fecha a aba — sem expor o app bloqueado.
+    var canLeave = !opts.offline && state && state.mode === 'trial';
+    var btnExit = h('button', { class: 'lic-btn ghost', type: 'button' },
+      canLeave ? 'SAIR — VOLTAR AO SISTEMA' : 'SAIR');
+    btnExit.onclick = function () {
+      if (canLeave) {
+        overlayEl.classList.remove('on');
+        document.body.style.overflow = '';
+        overlayEl = null;
+        return;
+      }
+      window.close(); // fecha a aba quando o navegador permitir
+      setTimeout(function () {
+        if (!overlayEl) return; // a aba realmente fechou
+        var bye = h('div', { class: 'lic-in' });
+        bye.innerHTML = LOGO +
+          '<h1 class="lic-t">VOCÊ JÁ PODE FECHAR ESTA ABA</h1>' +
+          '<p class="lic-s">O sistema permanece bloqueado até a ativação — seus dados ficam salvos neste aparelho.<br>Volte quando quiser para pagar ou digitar uma chave.</p>';
+        var back = h('button', { class: 'lic-btn ghost sm', type: 'button', style: 'margin-top:6px' }, 'VOLTAR PARA O PAGAMENTO');
+        back.onclick = function () { lockOpen(); };
+        bye.appendChild(back);
+        bye.appendChild(h('div', { class: 'lic-foot' }, "NEGRET'S · LICENCIADORA"));
+        overlayEl.innerHTML = '';
+        overlayEl.appendChild(bye);
+      }, 400);
+    };
+    inner.appendChild(btnExit);
     inner.appendChild(h('div', { class: 'lic-foot' }, "NEGRET'S · LICENCIADORA · SEUS DADOS FICAM SALVOS NESTE APARELHO"));
   }
+
   function showErr(m) {
     var e = document.querySelector('#licOverlay .lic-err');
     if (e) { e.textContent = m; e.style.display = 'block'; }
@@ -421,11 +401,14 @@
     setTimeout(function () { location.reload(); }, 1600);
   }
 
-function bannerDismissed() {
-  return false;
-}
+  /* ---------------- banner do trial ---------------- */
+  /* O X fecha para sempre (fica salvo no localStorage do aparelho).
+     Ativado (licensed) o banner nunca mais aparece. */
+  function bannerDismissed() {
+    try { return localStorage.getItem('negrets_lic_banner') === '1'; } catch (e) { return false; }
+  }
   function bannerDismiss() {
-    try { sessionStorage.setItem('negrets_lic_banner', '1'); } catch (e) {}
+    try { localStorage.setItem('negrets_lic_banner', '1'); } catch (e) {}
     if (bannerEl) bannerEl.style.display = 'none';
   }
   function bannerShow(daysLeft) {
@@ -441,7 +424,7 @@ function bannerDismissed() {
     bannerEl.innerHTML =
       '<span class="lb">' + txt + '</span>' +
       '<button type="button" id="licBanAct">ATIVAR AGORA</button>' +
-      (urgent ? '' : '<button type="button" class="bx" id="licBanX" aria-label="Fechar">×</button>');
+      '<button type="button" class="bx" id="licBanX" aria-label="Fechar e não mostrar mais">×</button>';
     document.body.appendChild(bannerEl);
     bannerEl.style.display = 'flex';
     var act = $('licBanAct');
@@ -450,44 +433,178 @@ function bannerDismissed() {
     if (x) x.onclick = bannerDismiss;
   }
 
-function apply(st, opts) {
-  state = st || state;
-  var s = state;
-  if (!s) return;
-  if (s.mode === 'licensed') {
-    if (overlayEl) { overlayEl.classList.remove('on'); document.body.style.overflow = ''; }
-    if (bannerEl) bannerEl.style.display = 'none';
-    return;
+  /* ---------------- selo "SISTEMA ATIVO" (licença paga) ---------------- */
+  /* Mostra o PLANO atual exatamente como no painel (30/60/90/1 ano/
+     vitalício/mensal), a data de validade e os dias restantes.
+     Mudou o plano no painel? O selo troca de cor/texto sozinho
+     (sync a cada 5 min) e volta a aparecer, mesmo ocultado com ×.
+     O × oculta por 24h — volta no dia seguinte como confirmação. */
+  var PLAN_STYLES = {
+    vital:   { key: 'vital',    icon: '👑', label: 'VITALÍCIA',     border: 'rgba(212,175,55,.8)',  bg: 'rgba(26,20,0,.94)',  color: '#ffd700' },
+    ano:     { key: 'ano',      icon: '⬛', label: 'PLANO 1 ANO',   border: 'rgba(51,65,85,.85)',   bg: 'rgba(2,6,23,.94)',   color: '#e2e8f0' },
+    d90:     { key: 'd90',      icon: '🟠', label: 'PLANO 90 DIAS', border: 'rgba(234,88,12,.75)',  bg: 'rgba(26,15,0,.94)',  color: '#ffedd5' },
+    d60:     { key: 'd60',      icon: '🟣', label: 'PLANO 60 DIAS', border: 'rgba(124,58,237,.75)', bg: 'rgba(30,27,75,.94)', color: '#ede9fe' },
+    d30:     { key: 'd30',      icon: '🔵', label: 'PLANO 30 DIAS', border: 'rgba(37,99,235,.75)',  bg: 'rgba(15,23,42,.94)', color: '#dbeafe' },
+    mensal:  { key: 'mensal',   icon: '🔁', label: 'MENSAL',        border: 'rgba(13,148,136,.75)', bg: 'rgba(4,47,46,.94)',  color: '#ccfbf1' },
+    generic: { key: 'generico', icon: '●',  label: '',              border: 'rgba(110,200,130,.45)', bg: 'rgba(10,24,13,.92)', color: '#bfe8c8' }
+  };
+  function planStyleFor(s) {
+    var note = String((s && s.planNote) || '').toLowerCase();
+    if (note.indexOf('vital') >= 0) return PLAN_STYLES.vital;
+    if (!s || !s.untilIso) return syncedOnce ? PLAN_STYLES.vital : PLAN_STYLES.generic;
+    if (note.indexOf('ano') >= 0 || note.indexOf('365') >= 0) return PLAN_STYLES.ano;
+    if (note.indexOf('90') >= 0) return PLAN_STYLES.d90;
+    if (note.indexOf('60') >= 0) return PLAN_STYLES.d60;
+    if (note.indexOf('30') >= 0) return PLAN_STYLES.d30;
+    if (note.indexOf('mensal') >= 0) return PLAN_STYLES.mensal;
+    return PLAN_STYLES.generic;
   }
-  if (s.mode === 'trial') {
-    if (overlayEl) { overlayEl.classList.remove('on'); document.body.style.overflow = ''; }
-    var dl = (typeof s.daysLeft === 'number') ? s.daysLeft : 30;
-    bannerShow(dl);
-    return;
+  function activeHide() { if (activeEl) activeEl.style.display = 'none'; }
+  /* O selo visual agora é o componente dourado .seloLic, desenhado pelo
+     próprio app.html (topo, ao lado de NEGRET'S, e em Configurações).
+     Aqui o gate apenas limpa resquícios da versão antiga; a cada apply()
+     ele dispara o evento "negrets-lic" e o app repinta via
+     window.NEGRETS_SELO(). */
+  function activeShow(s) {
+    try { localStorage.removeItem('negrets_st_badge_at'); } catch (e) {}
+    if (activeEl) activeHide();
   }
-  if (bannerEl) bannerEl.style.display = 'none';
-  lockOpen(opts);
-}
+
+  /* ---------------- API pública para outras telas ---------------- */
+  /* Usada pelo app para embutir o selo no rastreio do cliente (trackPush)
+     e por qualquer página parceira que queira exibir a situação da licença. */
+  window.NEGRETS_LICENSE = function () {
+    return syncedOnce && state ? JSON.parse(JSON.stringify(state)) : null;
+  };
+  window.NEGRETS_SELO = function () {
+    if (!syncedOnce || !state || state.mode !== 'licensed') return null;
+    var c = planStyleFor(state);
+    var txt = 'SISTEMA ATIVO' + (c.label ? ' · ' + c.label : '');
+    if (state.untilIso) {
+      txt += ' · até ' + fmtDate(state.untilIso);
+      if (typeof state.daysLeft === 'number') txt += ' (' + state.daysLeft + (state.daysLeft === 1 ? ' dia' : ' dias') + ')';
+    }
+    return { key: c.key, icon: c.icon, label: c.label, txt: txt };
+  };
+
+  /* ---------------- botão "Instalar app" (PWA) ---------------- */
+  /* O app original só mostra o botão quando o navegador dispara
+     beforeinstallprompt (Chrome/Edge em https ou localhost). Esta camada
+     garante: (1) botão visível mesmo se 'pwaInstalled' ficou marcado;
+     (2) sem prompt nativo (iPhone, acesso por http://IP, Firefox) o botão
+     abre um guia de instalação manual. Nada do app original é alterado. */
+  function pwaStandalone() {
+    try {
+      return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+        navigator.standalone === true;
+    } catch (e) { return false; }
+  }
+  function pwaBtnShow() {
+    var b = $('installBtn');
+    if (b) b.classList.add('show');
+  }
+  function pwaHelpHide() {
+    if (pwaOvEl) { pwaOvEl.remove(); pwaOvEl = null; }
+  }
+  function pwaHelpShow() {
+    injectCss();
+    if (pwaOvEl) return;
+    var ua = navigator.userAgent || '';
+    var ios = /iphone|ipad|ipod/i.test(ua);
+    var steps = ios
+      ? 'No <b>iPhone/iPad (Safari)</b>: toque no ícone <b>Compartilhar</b> (quadrado com a seta) e depois em <b>“Adicionar à Tela de Início”</b>.'
+      : /android/i.test(ua)
+        ? 'No <b>Chrome do Android</b>: abra o menu <b>⋮</b> no canto superior direito e toque em <b>“Instalar app”</b> (ou “Adicionar à tela inicial”).'
+        : 'No <b>computador (Chrome/Edge)</b>: clique no ícone de instalação na barra de endereço, ou abra o menu <b>⋮</b> e escolha <b>“Instalar NEGRET\u2019S…”</b>.';
+    var secure = window.isSecureContext !== false ||
+      /localhost|127\.0\.0\.1/.test(location.hostname);
+    var obs = secure ? '' :
+      '<br><br><b>Dica:</b> a instalação automática exige acesso seguro (https:// ou http://localhost). ' +
+      'No iPhone a opção “Adicionar à Tela de Início” funciona em qualquer endereço.';
+    pwaOvEl = h('div', { id: 'licPwaOv' });
+    var inner = h('div', { class: 'lic-in' });
+    inner.innerHTML = LOGO +
+      '<h1 class="lic-t" style="font-size:15px">INSTALAR O SISTEMA</h1>' +
+      '<p class="lic-s">Adicione o NEGRET\u2019S à tela inicial para abrir como aplicativo, em tela cheia e com ícone próprio.</p>' +
+      '<p class="lic-s" style="text-align:left">' + steps + obs + '</p>';
+    var ok = h('button', { class: 'lic-btn', type: 'button' }, 'ENTENDI');
+    ok.onclick = pwaHelpHide;
+    inner.appendChild(ok);
+    pwaOvEl.appendChild(inner);
+    pwaOvEl.onclick = function (e) { if (e.target === pwaOvEl) pwaHelpHide(); };
+    document.body.appendChild(pwaOvEl);
+  }
+  function pwaInit() {
+    if (!$('installBtn')) return; // página sem o botão (ex.: painel admin)
+    window.addEventListener('appinstalled', pwaHelpHide);
+    document.addEventListener('click', function (ev) {
+      var t = ev.target;
+      var b = t && t.closest ? t.closest('#installBtn') : (t && t.id === 'installBtn' ? t : null);
+      if (!b) return;
+      if (pwaEvt) return; // prompt nativo disponível — o próprio app trata
+      pwaHelpShow();      // sem prompt nativo → guia manual
+    }, false);
+    setTimeout(function () {
+      if (pwaEvt || pwaStandalone()) return;
+      pwaBtnShow(); // iPhone / http://IP / Firefox: o botão vira guia de instalação
+    }, 4000);
+  }
+  // captura cedo (este script roda no <head>, antes do app) para saber se
+  // existe prompt nativo — e mostra o botão mesmo com 'pwaInstalled' travado
+  window.addEventListener('beforeinstallprompt', function (e) {
+    pwaEvt = e;
+    pwaBtnShow();
+  });
+
+  /* ---------------- decisão principal ---------------- */
+  function apply(st, opts) {
+    state = st || state;
+    var s = state;
+    if (!s) return;
+    if (s.mode === 'licensed' || s.mode === 'trial') {
+      if (overlayEl) { overlayEl.classList.remove('on'); document.body.style.overflow = ''; }
+      if (s.mode === 'trial' && typeof s.daysLeft === 'number' && s.daysLeft >= 0) {
+        activeHide();
+        if (!bannerDismissed()) bannerShow(s.daysLeft);
+      } else if (bannerEl) bannerEl.style.display = 'none';
+      if (s.mode === 'licensed') activeShow(s); else activeHide();
+    } else {
+      activeHide();
+      if (bannerEl) bannerEl.style.display = 'none';
+      lockOpen(opts);
+    }
+    // qualquer mudança de licença repinta o selo .seloLic do app na hora
+    try { window.dispatchEvent(new CustomEvent('negrets-lic')); } catch (e) {}
+  }
 
   function boot() {
     DID = didGet();
     injectCss();
+    pwaInit();
+
+    // 1) começa pelo cache (permite julgar offline rápido)
     var cached = cacheRead();
     var cacheFresh = cached && (Date.now() - cached.at) < GRACE_MS;
 
     sync().then(function () {
       apply(state);
     }).catch(function () {
+      // offline ou servidor fora
       if (cached && cached.state) {
         if (cached.state.mode === 'locked' || !cacheFresh) {
+          // estava bloqueado, ou cache velho demais → bloqueia offline
           state = cached.state;
           lockOpen({ offline: true });
         }
+        // cache fresco de licença/trial válido → deixa rodar silenciosamente
       } else {
+        // primeira vez offline: deixa rodar (o relógio do trial começa no 1º sync)
       }
     });
 
-    setInterval(function () { sync().then(function () { apply(state); }).catch(function () {}); }, 6 * 3600 * 1000);
+    // re-sincroniza a cada 5 min (mudanças de plano no painel aparecem no
+    // selo sem recarregar) e ao voltar a conexão
+    setInterval(function () { sync().then(function () { apply(state); }).catch(function () {}); }, 5 * 60 * 1000);
     window.addEventListener('online', function () {
       sync().then(function () { apply(state); }).catch(function () {});
     });
@@ -495,7 +612,7 @@ function apply(st, opts) {
     document.addEventListener('visibilitychange', function () {
       if (document.visibilityState !== 'visible') return;
       var now = Date.now();
-      if (now - lastVis < 30 * 60 * 1000) return;
+      if (now - lastVis < 2 * 60 * 1000) return;
       lastVis = now;
       sync().then(function () { apply(state); }).catch(function () {});
     });
