@@ -78,9 +78,12 @@ export type KeyApi = {
   createdAt: string
 }
 
-/** Situação efetiva (calculada no servidor). */
+/** Situação efetiva (calculada no servidor). - 1 SELO */
 export function statusInfo(s: { mode: string; reason?: string | null; daysLeft?: number | null }) {
-  if (s.mode === 'licensed') return { label: 'ATIVA', cls: 'text-[#8fd48f] border-[rgba(143,212,143,.5)] bg-[rgba(143,212,143,.08)]' }
+  if (s.mode === 'licensed') {
+    if (s.daysLeft == null) return { label: 'ATIVADA • VITALÍCIA', cls: 'text-[#8fd48f] border-[rgba(143,212,143,.5)] bg-[rgba(143,212,143,.08)]' }
+    return { label: `ATIVADA • ${s.daysLeft} DIAS`, cls: 'text-[#8fd48f] border-[rgba(143,212,143,.5)] bg-[rgba(143,212,143,.08)]' }
+  }
   if (s.mode === 'trial') return { label: 'TRIAL', cls: 'text-[#d9c26a] border-[rgba(217,194,106,.45)] bg-[rgba(217,194,106,.08)]' }
   if (s.reason === 'blocked') return { label: 'BLOQUEADA', cls: 'text-[#9b9b9b] border-[#333] bg-[rgba(255,255,255,.04)]' }
   return { label: 'VENCIDA', cls: 'text-[#e07070] border-[rgba(224,112,112,.55)] bg-[rgba(224,112,112,.1)]' }
