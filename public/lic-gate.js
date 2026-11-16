@@ -421,9 +421,9 @@
     setTimeout(function () { location.reload(); }, 1600);
   }
 
-  function bannerDismissed() {
-    try { return sessionStorage.getItem('negrets_lic_banner') === '1'; } catch (e) { return false; }
-  }
+function bannerDismissed() {
+  return false;
+}
   function bannerDismiss() {
     try { sessionStorage.setItem('negrets_lic_banner', '1'); } catch (e) {}
     if (bannerEl) bannerEl.style.display = 'none';
@@ -450,20 +450,24 @@
     if (x) x.onclick = bannerDismiss;
   }
 
-  function apply(st, opts) {
-    state = st || state;
-    var s = state;
-    if (!s) return;
-    if (s.mode === 'licensed' || s.mode === 'trial') {
-      if (overlayEl) { overlayEl.classList.remove('on'); document.body.style.overflow = ''; }
-      if (s.mode === 'trial' && typeof s.daysLeft === 'number' && s.daysLeft >= 0) {
-        if (!(bannerDismissed() && s.daysLeft > 5)) bannerShow(s.daysLeft);
-      } else if (bannerEl) bannerEl.style.display = 'none';
-    } else {
-      if (bannerEl) bannerEl.style.display = 'none';
-      lockOpen(opts);
-    }
+function apply(st, opts) {
+  state = st || state;
+  var s = state;
+  if (!s) return;
+  if (s.mode === 'licensed') {
+    if (overlayEl) { overlayEl.classList.remove('on'); document.body.style.overflow = ''; }
+    if (bannerEl) bannerEl.style.display = 'none';
+    return;
   }
+  if (s.mode === 'trial') {
+    if (overlayEl) { overlayEl.classList.remove('on'); document.body.style.overflow = ''; }
+    var dl = (typeof s.daysLeft === 'number') ? s.daysLeft : 30;
+    bannerShow(dl);
+    return;
+  }
+  if (bannerEl) bannerEl.style.display = 'none';
+  lockOpen(opts);
+}
 
   function boot() {
     DID = didGet();
