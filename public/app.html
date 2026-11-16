@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<script src="/lic-gate.js?v=2"></script>
+<script src="/lic-gate.js?v=3"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#080808">
 <link rel="manifest" href="manifest.json">
@@ -362,57 +362,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
 <section class="tab on" id="painel">
   <div class="t-title">PAINEL DO DIA<button class="ibtn eye" id="btnOlho" data-act="olhoTgl" type="button" title="Esconder/mostrar os valores" aria-label="Esconder ou mostrar os valores" style="margin-left:auto"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
 
-  <!-- ===== SELO LICENÇA - DINÂMICO ===== -->
-  <div id="seloLicenca" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:10px 0 14px;padding:9px 12px;border-radius:999px;border:1px solid #d4af37;background:linear-gradient(180deg,#3a2c00,#1a1400);box-shadow:0 0 20px rgba(212,175,55,.5),inset 0 0 14px rgba(212,175,55,.25);text-align:center">
-    <span id="seloIcone" style="font-size:18px;line-height:1;filter:drop-shadow(0 0 6px rgba(255,215,0,.9))">👑</span>
-    <span id="seloTexto" style="font-size:11px;font-weight:900;letter-spacing:.14em;color:#ffd700;text-shadow:0 0 12px rgba(255,215,0,.9)">LICENÇA ATIVADA • VITALÍCIA</span>
-    <span style="display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;border-radius:50%;background:#22c55e;color:#fff;font-size:11px;font-weight:900;line-height:1;box-shadow:0 0 8px rgba(34,197,94,.8)">✔</span>
-  </div>
-
-  <script>
-  (function atualizarSelo(){
-    // MUDA AQUI se o seu campo tiver outro nome
-    var loja = JSON.parse(localStorage.getItem('loja') || localStorage.getItem('licenca') || '{}');
-    var dias = parseInt(loja.dias || loja.plano_dias || localStorage.getItem('licenca_dias') || 0);
-    var tipo = String(loja.tipo || loja.plano || localStorage.getItem('licenca_tipo') || '').toLowerCase();
-
-    var selo = document.getElementById('seloLicenca');
-    var icone = document.getElementById('seloIcone');
-    var texto = document.getElementById('seloTexto');
-    if(!selo) return;
-
-    var config = {
-      'vitalicia': { texto: 'LICENÇA ATIVADA • VITALÍCIA', icone: '👑', borda: '#d4af37', fundo: 'linear-gradient(180deg,#3a2c00,#1a1400)', sombra: '0 0 20px rgba(212,175,55,.5),inset 0 0 14px rgba(212,175,55,.25)', corTexto: '#ffd700', brilho: '0 0 12px rgba(255,215,0,.9)' },
-      '30':  { texto: 'LICENÇA ATIVADA • 30 DIAS',  icone: '🔵', borda: '#2563eb', fundo: 'linear-gradient(180deg,#1e3a8a,#0f172a)', sombra: '0 0 20px rgba(37,99,235,.5)', corTexto: '#dbeafe', brilho: 'none' },
-      '60':  { texto: 'LICENÇA ATIVADA • 60 DIAS',  icone: '🟣', borda: '#7c3aed', fundo: 'linear-gradient(180deg,#4c1d95,#1e1b4b)', sombra: '0 0 20px rgba(124,58,237,.5)', corTexto: '#ede9fe', brilho: 'none' },
-      '90':  { texto: 'LICENÇA ATIVADA • 90 DIAS',  icone: '🟠', borda: '#ea580c', fundo: 'linear-gradient(180deg,#7c2d12,#1a0f00)', sombra: '0 0 20px rgba(234,88,12,.5)', corTexto: '#ffedd5', brilho: 'none' },
-      '365': { texto: 'LICENÇA ATIVADA • 1 ANO',    icone: '⚫', borda: '#334155', fundo: 'linear-gradient(180deg,#1e293b,#020617)', sombra: '0 0 20px rgba(51,65,85,.5)', corTexto: '#e2e8f0', brilho: 'none' }
-    };
-
-    var chave = 'vitalicia';
-    if(tipo === 'vitalicia' || dias >= 36500) chave = 'vitalicia';
-    else if(dias === 30) chave = '30';
-    else if(dias === 60) chave = '60';
-    else if(dias === 90) chave = '90';
-    else if(dias === 365) chave = '365';
-
-    var c = config[chave];
-    selo.style.borderColor = c.borda;
-    selo.style.background = c.fundo;
-    selo.style.boxShadow = c.sombra;
-    icone.textContent = c.icone;
-    texto.textContent = c.texto;
-    texto.style.color = c.corTexto;
-    texto.style.textShadow = c.brilho;
-
-    // Esconde o banner "Teste gratuito" se já tiver licença
-    if(dias > 0 || tipo === 'vitalicia'){
-      var banner = document.querySelector('[id*="teste"], [class*="teste"]');
-      if(banner) banner.style.display = 'none';
-    }
-  })();
-  </script>
-  <!-- ===== FIM DO SELO ===== -->
+  
 
   <div id="pnSmart"></div>
   <div class="stats" id="pnStats"></div>
