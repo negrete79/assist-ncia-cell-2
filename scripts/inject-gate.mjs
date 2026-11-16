@@ -4,7 +4,7 @@
 import { readFileSync, writeFileSync } from 'fs'
 
 const src = readFileSync('app-source/app-original.html', 'utf8')
-const tag = '<script src="/lic-gate.js?v=2"></script>'
+const tag = '<script src="/lic-gate.js?v=3"></script>'
 
 if (src.includes('/lic-gate.js')) {
   writeFileSync('public/app.html', src)

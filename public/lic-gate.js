@@ -1,5 +1,5 @@
 /* ================================================================
-   NEGRET'S — CAMADA DE LICENCIAMENTO v1.1
+   NEGRET'S — CAMADA DE LICENCIAMENTO v1.2
    Injetada no app original SEM alterar nenhuma lógica existente.
    - Trial de 30 dias por aparelho + WhatsApp (anti-reset no servidor)
    - Bloqueio total ao vencer, com Pix QR (Mercado Pago) na tela
@@ -7,6 +7,9 @@
    - Tolerância offline de 72h com o último estado válido
    - v1.1: selo verde "SISTEMA ATIVO" (com a data de validade) e
      guia de instalação PWA quando o navegador não oferece o prompt
+   - v1.2: selo dinâmico por plano (30/60/90/1 ano/vitalício/mensal)
+     seguindo o painel; sync a cada 5 min; mudança de plano faz o
+     selo voltar a aparecer mesmo depois de ocultado com o ×
    ================================================================ */
 (function () {
   'use strict';
@@ -163,7 +166,7 @@
       'align-items:center;gap:7px;max-width:72vw;background:rgba(10,24,13,.92);border:1px solid rgba(110,200,130,.45);',
       'border-radius:99px;padding:6px 9px 6px 11px;color:#bfe8c8;font-family:Jost,"Segoe UI",sans-serif;font-size:11px;',
       'letter-spacing:.05em;box-shadow:0 6px 20px rgba(0,0,0,.45)}',
-      '#licActive .dot{width:7px;height:7px;border-radius:99px;background:#4fd06a;box-shadow:0 0 8px rgba(79,208,106,.8);flex:0 0 auto}',
+      '#licActive .ic{font-size:13px;line-height:1;flex:0 0 auto;filter:drop-shadow(0 0 5px rgba(0,0,0,.55))}',
       '#licActive .atxt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
       '#licActive .ax{flex:0 0 auto;background:none;border:0;color:#7fae8a;font-size:14px;line-height:1;cursor:pointer;padding:2px 3px;font-family:inherit}',
       '#licPwaOv{position:fixed;inset:0;z-index:999998;background:rgba(0,0,0,.8);display:flex;align-items:center;',
@@ -393,8 +396,40 @@
   }
 
   /* ---------------- selo "SISTEMA ATIVO" (licença paga) ---------------- */
-  /* Pequeno indicador verde para o lojista saber que o sistema está ativo.
-     O × oculta por 24h — volta no dia seguinte como confirmação diária. */
+  /* Mostra o PLANO atual exatamente como no painel (30/60/90/1 ano/
+     vitalício/mensal), a data de validade e os dias restantes.
+     Mudou o plano no painel? O selo troca de cor/texto sozinho
+     (sync a cada 5 min) e volta a aparecer, mesmo ocultado com ×.
+     O × oculta por 24h — volta no dia seguinte como confirmação. */
+  var PLAN_STYLES = {
+    vital:   { icon: '👑', label: 'VITALÍCIA',     border: 'rgba(212,175,55,.8)',  bg: 'rgba(26,20,0,.94)',  color: '#ffd700' },
+    ano:     { icon: '⬛', label: 'PLANO 1 ANO',   border: 'rgba(51,65,85,.85)',   bg: 'rgba(2,6,23,.94)',   color: '#e2e8f0' },
+    d90:     { icon: '🟠', label: 'PLANO 90 DIAS', border: 'rgba(234,88,12,.75)',  bg: 'rgba(26,15,0,.94)',  color: '#ffedd5' },
+    d60:     { icon: '🟣', label: 'PLANO 60 DIAS', border: 'rgba(124,58,237,.75)', bg: 'rgba(30,27,75,.94)', color: '#ede9fe' },
+    d30:     { icon: '🔵', label: 'PLANO 30 DIAS', border: 'rgba(37,99,235,.75)',  bg: 'rgba(15,23,42,.94)', color: '#dbeafe' },
+    mensal:  { icon: '🔁', label: 'MENSAL',        border: 'rgba(13,148,136,.75)', bg: 'rgba(4,47,46,.94)',  color: '#ccfbf1' },
+    generic: { icon: '●',  label: '',              border: 'rgba(110,200,130,.45)', bg: 'rgba(10,24,13,.92)', color: '#bfe8c8' }
+  };
+  function planStyleFor(s) {
+    var note = String((s && s.planNote) || '').toLowerCase();
+    if (note.indexOf('vital') >= 0) return PLAN_STYLES.vital;
+    if (!s || !s.untilIso) return syncedOnce ? PLAN_STYLES.vital : PLAN_STYLES.generic;
+    if (note.indexOf('ano') >= 0 || note.indexOf('365') >= 0) return PLAN_STYLES.ano;
+    if (note.indexOf('90') >= 0) return PLAN_STYLES.d90;
+    if (note.indexOf('60') >= 0) return PLAN_STYLES.d60;
+    if (note.indexOf('30') >= 0) return PLAN_STYLES.d30;
+    if (note.indexOf('mensal') >= 0) return PLAN_STYLES.mensal;
+    return PLAN_STYLES.generic;
+  }
+  function badgeSigOf(s) {
+    return s ? [s.mode, s.planNote || '', s.untilIso || ''].join('|') : '';
+  }
+  function badgeLastSig() {
+    try { return localStorage.getItem('negrets_st_badge_sig') || ''; } catch (e) { return ''; }
+  }
+  function badgeSaveSig(sig) {
+    try { localStorage.setItem('negrets_st_badge_sig', sig); } catch (e) {}
+  }
   function activeHiddenToday() {
     try {
       var t = +(localStorage.getItem('negrets_st_badge_at') || 0);
@@ -407,22 +442,30 @@
   }
   function activeHide() { if (activeEl) activeEl.style.display = 'none'; }
   function activeShow(s) {
+    var sig = badgeSigOf(s);
+    if (sig !== badgeLastSig()) {
+      badgeSaveSig(sig); // plano mudou no painel → o selo volta a aparecer
+      try { localStorage.removeItem('negrets_st_badge_at'); } catch (e) {}
+    }
     if (activeHiddenToday()) return;
+    var c = planStyleFor(s);
     if (!activeEl) {
       activeEl = h('div', { id: 'licActive' });
       document.body.appendChild(activeEl);
     }
     var txt = 'SISTEMA ATIVO';
+    if (c.label) txt += ' · ' + c.label;
     if (s && s.untilIso) {
       txt += ' · até ' + fmtDate(s.untilIso);
       if (typeof s.daysLeft === 'number') txt += ' (' + s.daysLeft + (s.daysLeft === 1 ? ' dia' : ' dias') + ')';
-    } else if (syncedOnce) {
-      txt += ' · licença vitalícia'; // sync recente sem data = plano vitalício
     }
     activeEl.innerHTML =
-      '<span class="dot"></span>' +
-      '<span class="atxt" title="Licença verificada no servidor — tudo em dia.">' + txt + '</span>' +
+      '<span class="ic">' + c.icon + '</span>' +
+      '<span class="atxt" title="' + (s && s.planNote ? 'Plano: ' + String(s.planNote).replace(/"/g, '') : 'Licença verificada no servidor — tudo em dia.') + '">' + txt + '</span>' +
       '<button type="button" class="ax" aria-label="Ocultar por hoje">×</button>';
+    activeEl.style.borderColor = c.border;
+    activeEl.style.background = c.bg;
+    activeEl.style.color = c.color;
     activeEl.style.display = 'flex';
     var x = activeEl.querySelector('.ax');
     if (x) x.onclick = activeDismiss;
@@ -541,8 +584,9 @@
       }
     });
 
-    // re-sincroniza periodicamente e ao voltar a conexão
-    setInterval(function () { sync().then(function () { apply(state); }).catch(function () {}); }, 6 * 3600 * 1000);
+    // re-sincroniza a cada 5 min (mudanças de plano no painel aparecem no
+    // selo sem recarregar) e ao voltar a conexão
+    setInterval(function () { sync().then(function () { apply(state); }).catch(function () {}); }, 5 * 60 * 1000);
     window.addEventListener('online', function () {
       sync().then(function () { apply(state); }).catch(function () {});
     });
@@ -550,7 +594,7 @@
     document.addEventListener('visibilitychange', function () {
       if (document.visibilityState !== 'visible') return;
       var now = Date.now();
-      if (now - lastVis < 30 * 60 * 1000) return;
+      if (now - lastVis < 2 * 60 * 1000) return;
       lastVis = now;
       sync().then(function () { apply(state); }).catch(function () {});
     });

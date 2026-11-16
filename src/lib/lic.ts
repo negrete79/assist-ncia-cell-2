@@ -159,6 +159,7 @@ export function storeState(store: StoreRow) {
         : eff.mode === 'trial'
           ? eff.daysLeft
           : undefined,
+    planNote: store.planNote ?? null,
   }
 }
 
