@@ -7,6 +7,8 @@
    - v1.8: ATIVAÇÃO MANUAL REMOVIDA — acabou a chave NEG-XXXX-XXXX-XXXX
      (tela do Pix) e o botão ATIVAR do painel. A licença agora vem
      EXCLUSIVAMENTE do Pix dinâmico aprovado pelo webhook do Mercado Pago.
+   - v1.8.1: o selo de licença paga mostra SÓ "ATIVADO ✅" — sem plano,
+     sem data de vencimento (detalhe continua só no painel)
    - v1.1: selo verde "SISTEMA ATIVO" (com a data de validade) e
      guia de instalação PWA quando o navegador não oferece o prompt
    - v1.2: selo dinâmico por plano (30/60/90/1 ano/vitalício/mensal)
@@ -477,15 +479,10 @@
       return { key: 'trial', icon: '💎', label: tl, txt: ttxt, clientOk: false };
     }
     if (state.mode !== 'licensed') return null;
-    var c = planStyleFor(state);
-    var txt;
-    if (state.untilIso) {
-      txt = c.label + ' ATIVADO · vence em ' + fmtDate(state.untilIso);
-      if (typeof state.daysLeft === 'number') txt += ' (restam ' + state.daysLeft + (state.daysLeft === 1 ? ' dia' : ' dias') + ')';
-    } else {
-      txt = 'VITALÍCIA ATIVADA · sem data de vencimento';
-    }
-    return { key: c.key, icon: c.icon, label: c.label, txt: txt, clientOk: true };
+    /* v1.8.1: o selo mostra SÓ "ATIVADO ✅" — sem plano nem data de
+       vencimento (esse detalhe continua no painel). Igual para toda
+       licença paga: Pix aprovado ou legado vitalício. */
+    return { key: 'ativo', icon: '', label: 'ATIVADO', txt: 'ATIVADO \u2705', clientOk: true };
   };
 
   /* ---------------- limpeza do selo manual antigo ---------------- */
