@@ -218,3 +218,18 @@ Vercel está rodando **arquivos antigos**. Checklist de atualização:
 5. **Teste rápido:** no computador, F12 → Console dentro do app:
    `window.NEGRETS_LICENSE()?.mode` → `"trial"` ou `"licensed"`; e
    `window.NEGRETS_SELO()` → o texto exato que o selo está mostrando.
+
+## 10. MIGRAÇÃO PARA POSTGRES (NEON) — conserto definitivo das licenças
+
+O banco atual é SQLite num disco temporário da Vercel: cada instância tem sua
+própria cópia e cada deploy zera tudo. Já causou 3 sintomas — dados apagados
+no redeploy, loja fantasma e **painel mostrando 30 dias enquanto o app mostra
+VITALÍCIO** (cada um leu uma instância diferente). Nenhum ajuste de código
+resolve; a solução é migrar para o Postgres gerenciado do Neon (grátis).
+
+O kit está pronto: `prisma/schema.postgres.prisma` (no projeto) +
+`vercel.json` + passo a passo completo em `migracao-postgres/LEIA-ME-MIGRACAO.md`.
+Resumo: criar o banco no Neon → colar a connection string em
+`DATABASE_URL` na Vercel → copiar o `vercel.json` do kit para a raiz →
+deploy completo → reativar as lojas **uma** última vez. A partir daí painel e
+app sempre mostram a mesma coisa, e os dados sobrevivem a qualquer deploy.
