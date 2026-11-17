@@ -166,7 +166,7 @@ Para testar antes, use um token `TEST-` (sandbox).
   automaticamente e o app libera na hora. Cada pagamento aprovado soma
   +30 dias ao vencimento atual.
 - **Não existe mais** chave de ativação (`NEG-XXXX`) nem botão ATIVAR no
-  painel — removidos na v1.8 (gate `?v=10`): a rota `/api/lic/redeem`,
+  painel — removidos na v1.8 (gate `?v=11`): a rota `/api/lic/redeem`,
   a `/api/admin/keys`, a aba CHAVES e a ação `activate` do PATCH foram
   apagadas do código. Bloqueio/desbloqueio, edição e exclusão continuam
   no painel.
@@ -191,7 +191,7 @@ Vercel está rodando **arquivos antigos**. Checklist de atualização:
 1. **Suba os arquivos desta versão e faça o deploy de novo:**
    - `public/app.html` — SEM selo no topo (cabeça do app fica só com
      NEGRET'S) e com o selo dentro de **Configurações**; carrega
-     `lic-gate.js?v=10`;
+     `lic-gate.js?v=11`;
    - `public/lic-gate.js` (v1.8) — única fonte do selo
      (`window.NEGRETS_SELO()`), espelha o painel, remove o bloco manual
      antigo do HTML original e **não tem mais botão de chave** na tela do
@@ -204,20 +204,20 @@ Vercel está rodando **arquivos antigos**. Checklist de atualização:
    - **arquivos APAGADOS** (não devem existir no deploy):
      `src/app/api/lic/redeem/`, `src/app/api/admin/keys/`,
      `src/components/admin/chaves.tsx`;
-   - `scripts/inject-gate.mjs` — versão do gate atualizada para `?v=10`.
+   - `scripts/inject-gate.mjs` — versão do gate atualizada para `?v=11`.
 2. **Confira no ar** (abra no navegador do computador):
-   - `https://SEU-DOMINIO/lic-gate.js?v=10` → deve conter `NEGRETS_SELO`
+   - `https://SEU-DOMINIO/lic-gate.js?v=11` → deve conter `NEGRETS_SELO`
      e NÃO conter `TENHO UMA CHAVE`;
    - `https://SEU-DOMINIO/api/lic/redeem` → deve dar **404**;
    - `https://SEU-DOMINIO/app.html` → o código-fonte NÃO deve conter
      `LICENÇA ATIVADA • VITALÍCIA`, `seloLicenca` nem `seloLicTop`.
 3. **No celular, force a atualização:** Chrome → ⋮ → *Configurações do site* →
-   *Limpar dados* (ou reabra em aba nova). O app baixa o `?v=10` fresco.
+   *Limpar dados* (ou reabra em aba nova). O app baixa o `?v=11` fresco.
 4. **O selo fica SÓ nas Configurações e espelha o servidor, sem bypass de
    dono/master (nem o dono tem):**
    - trial rodando → `💎 TRIAL · X dias · até <data>`;
-   - Pix aprovado → `🔵 PLANO 30 DIAS ATIVADO · vence em <data> (restam X
-     dias)` — cada pagamento novo soma +30 dias ao vencimento;
+   - licença paga (Pix aprovado ou legado) → **`ATIVADO ✅`** — só isso,
+     sem plano nem data de vencimento (v1.8.1; o detalhe fica no painel);
    - licença bloqueada/vencida → selo some (a tela de bloqueio assume).
    Muda sozinho: o gate ressincroniza a cada 5 min, ao voltar a conexão e ao
    reabrir o app — sem subir arquivo de novo. No rastreio do cliente o selo
