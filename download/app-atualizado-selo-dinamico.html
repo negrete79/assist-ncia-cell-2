@@ -625,6 +625,21 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
 <div class="mask" id="mProd"><div class="sheet">
   <div class="m-head"><h3 id="mProdT">Novo Produto</h3><button class="m-x" data-act="mclose">×</button></div>
   <label class="fld req"><span>NOME</span><input id="pNome" placeholder="Ex.: Capinha Moto G15"></label>
+  <div style="border:1px solid rgba(212,175,55,.35);border-radius:12px;padding:12px;margin:10px 0">
+    <div class="cs-t" style="margin:0 0 10px">IMAGEM DO PRODUTO</div>
+    <div style="display:flex;gap:12px;align-items:center">
+      <div id="pImgPrev" style="width:76px;height:76px;border-radius:10px;background:#101010;border:1px solid #2e2e2e;display:flex;align-items:center;justify-content:center;overflow:hidden;flex:0 0 auto"><span style="color:#555;font-size:10.5px">SEM FOTO</span></div>
+      <div style="flex:1;min-width:0">
+        <input id="pImgUrl" type="url" placeholder="Cole o link da foto PNG/JPG (https://…)" style="width:100%" onchange="pImgUrlAplicar()">
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <button class="btn ghost sm" data-act="pImgArquivo" type="button" style="flex:1">PUXAR DO DISPOSITIVO</button>
+          <button class="btn ghost sm" data-act="pImgLimpar" type="button">REMOVER</button>
+        </div>
+      </div>
+    </div>
+    <p class="m-note" style="margin-bottom:0">Do dispositivo, a foto é reduzida automaticamente pra não encher a memória do aparelho. No link, use uma imagem direta (terminando em .png, .jpg ou .jpeg) — link de página tipo Google Fotos não abre.</p>
+    <input id="pImgFile" type="file" accept="image/*" style="display:none" onchange="pImgFilePick(this)">
+  </div>
   <label class="fld"><span>CÓDIGO DE BARRAS / QR (OPCIONAL)</span><div class="cod-row"><input id="pCod" placeholder="Bata o código com a câmera ou digite" autocomplete="off"><button class="btn ghost" data-act="prodScan" type="button" title="Ler código com a câmera"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" aria-hidden="true" style="flex:0 0 auto"><path d="M3 8V5.2C3 4 4 3 5.2 3H8M16 3h2.8C20 3 21 4 21 5.2V8M21 16v2.8c0 1.2-1 2.2-2.2 2.2H16M8 21H5.2C4 21 3 20 3 18.8V16" stroke-width="2" stroke-linecap="round"/><rect x="6.6" y="6.6" width="3.7" height="3.7" rx=".7" stroke-width="1.6"/><rect x="13.7" y="6.6" width="3.7" height="3.7" rx=".7" stroke-width="1.6"/><rect x="6.6" y="13.7" width="3.7" height="3.7" rx=".7" stroke-width="1.6"/><g fill="currentColor" stroke="none"><rect x="13.9" y="13.9" width="1.7" height="1.7" rx=".35"/><rect x="16.5" y="13.9" width="1.7" height="1.7" rx=".35"/><rect x="15.2" y="15.7" width="1.7" height="1.7" rx=".35"/><rect x="13.9" y="17.4" width="1.7" height="1.7" rx=".35"/><rect x="16.5" y="17.4" width="1.7" height="1.7" rx=".35"/></g></svg>LER</button></div></label>
   <div class="f2">
     <label class="fld req"><span>CUSTO (R$)</span><input id="pCusto" inputmode="decimal" placeholder="0,00"></label>
@@ -929,7 +944,7 @@ const sameMonth=(ts,y,m)=>{const d=new Date(ts);return d.getFullYear()===y&&d.ge
 function fornNome(id){const f=DB.fornecedores.find(x=>x.id===id);return f?f.nome:'';}
 
 /* ---------- armazenamento + migração ---------- */
-function save(){localStorage.setItem(KEY,JSON.stringify(DB));}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){toast('⚠ Memória do aparelho cheia — a alteração pode não ter sido salva. Remova fotos antigas de produtos ou dados desnecessários.');}}
 function load(){
   let raw=localStorage.getItem(KEY);
   if(!raw){raw=localStorage.getItem(OLD);if(raw)try{DB=JSON.parse(raw);DB.config=null;}catch(e){DB={};}}
@@ -2048,6 +2063,14 @@ function pixPayload(valor){
 }
 function openPix(valor,confirmLabel){
   if(window.pixPollTimer){clearInterval(window.pixPollTimer);window.pixPollTimer=null;}
+  /* v1.9.2: valida ANTES de abrir o modal — sem token próprio e sem
+     chave Pix não há o que gerar (nada fica preso em "GERANDO QR..."). */
+  const MP_TOKEN=(localStorage.getItem('mp_token_cliente')||'').trim();
+  if(!MP_TOKEN&&!DB.config.pix.chave){
+    pendingPix=null;
+    toast('Configure a chave Pix da loja: Mais → Configurações → PIX — CHAVE REAL.');
+    return false;
+  }
   $('pixVal').textContent=money(valor);
   $('pixVal').style.color='#080808';
   $('pixCode').textContent='';
@@ -2061,12 +2084,20 @@ function openPix(valor,confirmLabel){
      Pix dinâmico só com o token PRÓPRIO da loja (Configurações → Pix
      Automático, fica neste aparelho). Sem token próprio → QR estático
      com a chave Pix da loja. O token do licenciador (mensalidade do
-     app) e o MP_ACCESS_TOKEN do servidor NUNCA entram aqui. */
-  const MP_TOKEN=(localStorage.getItem('mp_token_cliente')||'').trim();
+     app) e o MP_ACCESS_TOKEN do servidor NUNCA entram aqui.
+     v1.9.2: servidor negou ou demorou (12s)? cai no QR estático na
+     hora — se o token for o do licenciador, avisa o motivo. */
   if(!MP_TOKEN){return openPixStatic(valor,confirmLabel);}
+  var pixDone=false;
+  var pixTmo=setTimeout(function(){if(!pixDone){pixDone=true;openPixStatic(valor,confirmLabel);}},12000);
   fetch('/api/pix',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({valor:Number(valor),descricao:"NEGRET'S - Venda",token:MP_TOKEN})})
   .then(r=>r.json()).then(d=>{
-    if(!d||!d.qr_code){return openPixStatic(valor,confirmLabel);}
+    if(pixDone)return;
+    pixDone=true;clearTimeout(pixTmo);
+    if(!d||!d.qr_code){
+      if(d&&d.error&&String(d.error).indexOf('LICENCIADOR')>=0){toast('O token salvo neste aparelho é do LICENCIADOR — não pode receber vendas da loja. Use a chave Pix da loja ou o token do próprio lojista.');}
+      return openPixStatic(valor,confirmLabel);
+    }
     $('pixInfo').textContent='QR DINÂMICO - APROVAÇÃO AUTOMÁTICA';
     $('pixCode').textContent=d.qr_code;
     el.innerHTML='';
@@ -2087,12 +2118,16 @@ function openPix(valor,confirmLabel){
         }
       }).catch(()=>{});
     },8000);
-  }).catch(()=>openPixStatic(valor,confirmLabel));
+  }).catch(function(){if(!pixDone){pixDone=true;clearTimeout(pixTmo);openPixStatic(valor,confirmLabel);}});
   return true;
 }
 function openPixStatic(valor,confirmLabel){
   const payload=pixPayload(valor);
-  if(!payload){toast('Configure a chave Pix: Mais → Configurações → Pix.');return false;}
+  if(!payload){
+    mclose('mPix');pendingPix=null;
+    toast('Configure a chave Pix da loja: Mais → Configurações → PIX — CHAVE REAL.');
+    return false;
+  }
   $('pixVal').textContent=money(valor);
   $('pixVal').style.color='#080808';
   $('pixCode').textContent=payload;
@@ -2170,6 +2205,7 @@ function renderProdutos(){
     return `<div class="os-card">
       <div class="os-top"><span class="os-cli" style="font-size:15.5px;margin-top:0">${esc(p.nome)}</span>
       <span class="badge ${low?'st-analise':'st-pronto'}" style="margin-left:auto">${low?'ESTOQUE BAIXO':'ESTOQUE '+est}</span></div>
+      ${p.img?`<div style="margin-top:8px"><img src="${esc(p.img)}" alt="" loading="lazy" onerror="this.parentNode.style.display='none'" style="width:100%;max-height:150px;object-fit:cover;border-radius:8px;border:1px solid #2a2a2a;display:block"></div>`:''}
       ${p.cod?`<div class="os-dev" style="margin-top:4px">Código: ${esc(p.cod)}</div>`:''}
       ${fn?`<div class="os-dev" style="margin-top:4px">Fornecedor: ${esc(fn)}</div>`:''}
       <div class="os-val" style="margin-top:10px">
@@ -2187,12 +2223,64 @@ function renderFornSel(){
   const sel=$('pForn');if(!sel)return;
   sel.innerHTML='<option value="">— Sem fornecedor —</option>'+DB.fornecedores.map(f=>`<option value="${esc(f.id)}">${esc(f.nome)}</option>`).join('');
 }
-function prodNew(){editingProd=null;$('mProdT').textContent='Novo Produto';$('pNome').value='';$('pCod').value='';$('pCusto').value='';$('pPreco').value='';$('pEst').value='';$('pMin').value='';renderFornSel();$('pForn').value='';mopen('mProd');setTimeout(()=>$('pNome').focus(),80);}
-function prodEdit(id){const p=DB.produtos.find(x=>x.id===id);if(!p)return;editingProd=p;$('mProdT').textContent='Editar Produto';$('pNome').value=p.nome;$('pCod').value=p.cod||'';$('pCusto').value=campoDec(p.custo);$('pPreco').value=campoDec(p.preco);$('pEst').value=p.estoque;$('pMin').value=p.min;renderFornSel();$('pForn').value=p.forn||'';mopen('mProd');}
+/* ---------- IMAGEM DO PRODUTO (v1.9.3): link PNG/JPG ou foto do dispositivo ---------- */
+let pImgData='';
+function pImgRender(){
+  const box=$('pImgPrev');if(!box)return;
+  if(!pImgData){box.innerHTML='<span style="color:#555;font-size:10.5px">SEM FOTO</span>';return;}
+  const img=new Image();
+  img.style.cssText='width:100%;height:100%;object-fit:cover;display:block';
+  img.onload=function(){box.innerHTML='';box.appendChild(img);};
+  img.onerror=function(){box.innerHTML='<span style="color:#e07070;font-size:9.5px">LINK NÃO ABRIU</span>';};
+  img.src=pImgData;
+}
+function pImgSet(v){
+  pImgData=String(v||'');
+  const u=$('pImgUrl');if(u)u.value=(pImgData&&pImgData.indexOf('data:')!==0)?pImgData:'';
+  pImgRender();
+}
+function pImgUrlAplicar(){
+  const v=($('pImgUrl').value||'').trim();
+  if(v&&!/^https?:\/\/\S+$/i.test(v)){toast('O link precisa começar com https:// e apontar direto pra imagem.');return;}
+  pImgSet(v);if(v)toast('Link aplicado — se a prévia não abrir, o link não é de imagem direta.');
+}
+function pImgArquivo(){const f=$('pImgFile');if(f){f.value='';f.click();}}
+function pImgFilePick(inp){
+  const f=inp.files&&inp.files[0];if(!f)return;
+  if(!/^image\//.test(f.type)){toast('Escolha um arquivo de imagem (PNG/JPG).');inp.value='';return;}
+  if(f.size>12*1024*1024){toast('Imagem muito grande — o limite é 12 MB.');inp.value='';return;}
+  const rd=new FileReader();
+  rd.onload=function(){pImgReduzir(rd.result);inp.value='';};
+  rd.onerror=function(){toast('Não consegui abrir o arquivo.');inp.value='';};
+  rd.readAsDataURL(f);
+}
+function pImgReduzir(dataUrl){
+  const im=new Image();
+  im.onload=function(){
+    try{
+      let w=im.naturalWidth||im.width,h=im.naturalHeight||im.height;
+      if(!w||!h){toast('Imagem inválida.');return;}
+      const sc=Math.min(1,360/Math.max(w,h));
+      w=Math.max(1,Math.round(w*sc));h=Math.max(1,Math.round(h*sc));
+      const cv=document.createElement('canvas');cv.width=w;cv.height=h;
+      const cx=cv.getContext('2d');
+      cx.fillStyle='#ffffff';cx.fillRect(0,0,w,h);
+      cx.drawImage(im,0,0,w,h);
+      const out=cv.toDataURL('image/jpeg',0.72);
+      pImgSet(out);
+      toast('Foto pronta — reduzida pra '+w+'×'+h+' ✔');
+    }catch(e){toast('Erro ao processar a imagem.');}
+  };
+  im.onerror=function(){toast('Imagem inválida.');};
+  im.src=dataUrl;
+}
+function pImgLimpar(){pImgSet('');toast('Imagem removida.');}
+function prodNew(){editingProd=null;$('mProdT').textContent='Novo Produto';$('pNome').value='';$('pCod').value='';$('pCusto').value='';$('pPreco').value='';$('pEst').value='';$('pMin').value='';pImgSet('');renderFornSel();$('pForn').value='';mopen('mProd');setTimeout(()=>$('pNome').focus(),80);}
+function prodEdit(id){const p=DB.produtos.find(x=>x.id===id);if(!p)return;editingProd=p;$('mProdT').textContent='Editar Produto';$('pNome').value=p.nome;$('pCod').value=p.cod||'';$('pCusto').value=campoDec(p.custo);$('pPreco').value=campoDec(p.preco);$('pEst').value=p.estoque;$('pMin').value=p.min;pImgSet(p.img||'');renderFornSel();$('pForn').value=p.forn||'';mopen('mProd');}
 function prodSave(){
   const nome=$('pNome').value.trim();
   if(!nome){toast('Informe o nome do produto.');return;}
-  const data={nome,cod:$('pCod').value.trim(),custo:dec($('pCusto').value),preco:dec($('pPreco').value),estoque:Math.max(0,parseInt($('pEst').value)||0),min:Math.max(0,parseInt($('pMin').value)||0),forn:$('pForn').value||''};
+  const data={nome,cod:$('pCod').value.trim(),custo:dec($('pCusto').value),preco:dec($('pPreco').value),estoque:Math.max(0,parseInt($('pEst').value)||0),min:Math.max(0,parseInt($('pMin').value)||0),forn:$('pForn').value||'',img:pImgData||''};
   if(editingProd)Object.assign(editingProd,data);
   else DB.produtos.unshift({id:uid(),...data});
   save();mclose('mProd');renderProdutos();toast('Produto salvo.');
@@ -3172,6 +3260,8 @@ document.addEventListener('click',e=>{
     case 'prodNew':prodNew();break;
     case 'prodEdit':prodEdit(id);break;
     case 'prodSave':prodSave();break;
+    case 'pImgArquivo':pImgArquivo();break;
+    case 'pImgLimpar':pImgLimpar();break;
     case 'prodDel':prodDel(id);break;
     case 'entNew':entNew(id);break;
     case 'entSave':entSave();break;

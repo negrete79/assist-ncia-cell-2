@@ -213,6 +213,23 @@ Para testar antes, use um token `TEST-` (sandbox).
   automática, caindo na conta DELE. O token do revendedor só serve para
   a mensalidade (painel), nunca para venda de loja.
 
+### 7.2 Imagem no produto (v1.9.3)
+
+- No cadastro do produto (**ESTOQUE → + NOVO PRODUTO / EDITAR**) apareceu
+  a seção **IMAGEM DO PRODUTO**, com duas formas:
+  1. **Link PNG/JPG** — cole a URL direta da imagem (que comece com
+     `https://` e de preferência termine em `.png`, `.jpg` ou `.jpeg`).
+     Links de página (Google Fotos, WhatsApp, site de anúncio) não abrem.
+  2. **Puxar do dispositivo** — botão que abre a galeria/câmera do
+     celular. A foto é **reduzida automaticamente** para até 360px em
+     JPEG (~15–40 KB) para não encher a memória do aparelho.
+- A prévia aparece na hora no cadastro; removendo com **REMOVER**.
+- No card do produto no ESTOQUE a foto aparece como banner; se um link
+  quebrar um dia, o card simplesmente oculta a imagem (nada quebra).
+- O campo novo no cadastro é `img` (URL ou dataURL) e o `save()` agora
+  avisa se a memória do aparelho encher (raro: precisaria de ~100 fotos).
+- Sobem apenas `public/app.html` nesta parte — não precisa `npm run build`.
+
 ## 8. Manutenção
 
 - **Editou o sistema original?** Coloque o novo HTML em
