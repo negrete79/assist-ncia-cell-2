@@ -2057,7 +2057,7 @@ function openPix(valor,confirmLabel){
   const el=$('qrEl');el.innerHTML='<small>Gerando QR...</small>';
   mopen('mPix');
   const MP_TOKEN=localStorage.getItem('mp_token_cliente')||'';
-fetch('/api/pix',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({valor:Number(valor),descricao:"NEGRET'S - Venda",token:MP_TOKEN,mpToken:MP_TOKEN})})
+  fetch('/api/pix',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({valor:Number(valor),descricao:"NEGRET'S - Venda",token:MP_TOKEN,mpToken:MP_TOKEN})})
   .then(r=>r.json()).then(d=>{
     if(!d||!d.qr_code){return openPixStatic(valor,confirmLabel);}
     $('pixInfo').textContent='QR DINÂMICO - APROVAÇÃO AUTOMÁTICA';
@@ -2066,7 +2066,7 @@ fetch('/api/pix',{method:'POST',headers:{'Content-Type':'application/json'},body
     if(d.qr_code_base64){el.innerHTML='<img src="data:image/png;base64,'+d.qr_code_base64+'" style="width:216px;height:216px">';}
     else if(typeof QRCode!=='undefined'){new QRCode(el,{text:d.qr_code,width:216,height:216,colorDark:'#080808',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});}
     window.pixPollTimer=setInterval(()=>{
-fetch('/api/pix?id='+d.id+'&token='+MP_TOKEN+'&mpToken='+MP_TOKEN
+      fetch('/api/pix?id='+d.id+'&token='+encodeURIComponent(MP_TOKEN)).then(r=>r.json()).then(s=>{
         if(s&&(s.status==='approved'||s.status==='paid')){
           clearInterval(window.pixPollTimer);window.pixPollTimer=null;
           window._pixAutoPrint=!!(pendingPix&&pendingPix.finalize===true);
