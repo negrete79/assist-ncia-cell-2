@@ -2048,6 +2048,14 @@ function pixPayload(valor){
 }
 function openPix(valor,confirmLabel){
   if(window.pixPollTimer){clearInterval(window.pixPollTimer);window.pixPollTimer=null;}
+  /* v1.9.2: valida ANTES de abrir o modal — sem token próprio e sem
+     chave Pix não há o que gerar (nada fica preso em "GERANDO QR..."). */
+  const MP_TOKEN=(localStorage.getItem('mp_token_cliente')||'').trim();
+  if(!MP_TOKEN&&!DB.config.pix.chave){
+    pendingPix=null;
+    toast('Configure a chave Pix da loja: Mais → Configurações → PIX — CHAVE REAL.');
+    return false;
+  }
   $('pixVal').textContent=money(valor);
   $('pixVal').style.color='#080808';
   $('pixCode').textContent='';
@@ -2061,12 +2069,20 @@ function openPix(valor,confirmLabel){
      Pix dinâmico só com o token PRÓPRIO da loja (Configurações → Pix
      Automático, fica neste aparelho). Sem token próprio → QR estático
      com a chave Pix da loja. O token do licenciador (mensalidade do
-     app) e o MP_ACCESS_TOKEN do servidor NUNCA entram aqui. */
-  const MP_TOKEN=(localStorage.getItem('mp_token_cliente')||'').trim();
+     app) e o MP_ACCESS_TOKEN do servidor NUNCA entram aqui.
+     v1.9.2: servidor negou ou demorou (12s)? cai no QR estático na
+     hora — se o token for o do licenciador, avisa o motivo. */
   if(!MP_TOKEN){return openPixStatic(valor,confirmLabel);}
+  var pixDone=false;
+  var pixTmo=setTimeout(function(){if(!pixDone){pixDone=true;openPixStatic(valor,confirmLabel);}},12000);
   fetch('/api/pix',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({valor:Number(valor),descricao:"NEGRET'S - Venda",token:MP_TOKEN})})
   .then(r=>r.json()).then(d=>{
-    if(!d||!d.qr_code){return openPixStatic(valor,confirmLabel);}
+    if(pixDone)return;
+    pixDone=true;clearTimeout(pixTmo);
+    if(!d||!d.qr_code){
+      if(d&&d.error&&String(d.error).indexOf('LICENCIADOR')>=0){toast('O token salvo neste aparelho é do LICENCIADOR — não pode receber vendas da loja. Use a chave Pix da loja ou o token do próprio lojista.');}
+      return openPixStatic(valor,confirmLabel);
+    }
     $('pixInfo').textContent='QR DINÂMICO - APROVAÇÃO AUTOMÁTICA';
     $('pixCode').textContent=d.qr_code;
     el.innerHTML='';
@@ -2087,12 +2103,16 @@ function openPix(valor,confirmLabel){
         }
       }).catch(()=>{});
     },8000);
-  }).catch(()=>openPixStatic(valor,confirmLabel));
+  }).catch(function(){if(!pixDone){pixDone=true;clearTimeout(pixTmo);openPixStatic(valor,confirmLabel);}});
   return true;
 }
 function openPixStatic(valor,confirmLabel){
   const payload=pixPayload(valor);
-  if(!payload){toast('Configure a chave Pix: Mais → Configurações → Pix.');return false;}
+  if(!payload){
+    mclose('mPix');pendingPix=null;
+    toast('Configure a chave Pix da loja: Mais → Configurações → PIX — CHAVE REAL.');
+    return false;
+  }
   $('pixVal').textContent=money(valor);
   $('pixVal').style.color='#080808';
   $('pixCode').textContent=payload;

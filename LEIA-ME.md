@@ -200,6 +200,18 @@ Para testar antes, use um token `TEST-` (sandbox).
   até para aparelhos que ainda estejam com o app.html antigo em cache.
   **Para subir esta parte é obrigatório `npm run build`** (mudou rota de
   servidor) — subir só o HTML não ativa a trava.
+- **Interface (v1.9.2)**: o modal de Pix nunca fica preso em "GERANDO
+  QR...". Sem token e sem chave, o modal nem abre — aparece o aviso
+  "Configure a chave Pix da loja: Mais → Configurações → PIX — CHAVE
+  REAL". Token negado pelo servidor ou servidor demorar mais de 12s? Cai
+  no QR estático na hora; se o token for o do licenciador, o aviso diz o
+  motivo. **Esta parte sobe só o `public/app.html`** (não precisa build).
+- **Resumo do modelo**: lojista SEM conta no Mercado Pago → usa a própria
+  chave Pix (QR estático, dinheiro cai na conta dele, confirmação
+  manual). Lojista COM conta no Mercado Pago → salva o token DELE
+  (Configurações → Pix Automático) e ganha QR dinâmico com baixa
+  automática, caindo na conta DELE. O token do revendedor só serve para
+  a mensalidade (painel), nunca para venda de loja.
 
 ## 8. Manutenção
 
