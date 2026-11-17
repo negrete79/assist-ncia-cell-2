@@ -166,10 +166,17 @@ Para testar antes, use um token `TEST-` (sandbox).
   automaticamente e o app libera na hora. Cada pagamento aprovado soma
   +30 dias ao vencimento atual.
 - **Não existe mais** chave de ativação (`NEG-XXXX`) nem botão ATIVAR no
-  painel — removidos na v1.8 (gate `?v=11`): a rota `/api/lic/redeem`,
+  painel — removidos na v1.8 (gate `?v=10`): a rota `/api/lic/redeem`,
   a `/api/admin/keys`, a aba CHAVES e a ação `activate` do PATCH foram
   apagadas do código. Bloqueio/desbloqueio, edição e exclusão continuam
   no painel.
+- **Reativação por WhatsApp (v1.9, gate `?v=12`)** — quem está bloqueado vê
+  a tela "ACESSO SUSPENSO" com botão `💬 REATIVAR VIA WHATSAPP`, que abre o
+  chat do suporte com a mensagem pronta: **nome da loja + código de licença
+  (NEG-XXXX) + DID do aparelho**. O número do suporte fica em
+  **PAINEL → CONFIGURAÇÕES → COBRANÇA → WHATSAPP DE SUPORTE** (padrão
+  `5531982517147`); a mensagem vai para o cliente identificando a loja
+  automaticamente.
 
 ## 8. Manutenção
 
@@ -191,7 +198,7 @@ Vercel está rodando **arquivos antigos**. Checklist de atualização:
 1. **Suba os arquivos desta versão e faça o deploy de novo:**
    - `public/app.html` — SEM selo no topo (cabeça do app fica só com
      NEGRET'S) e com o selo dentro de **Configurações**; carrega
-     `lic-gate.js?v=11`;
+     `lic-gate.js?v=12`;
    - `public/lic-gate.js` (v1.8) — única fonte do selo
      (`window.NEGRETS_SELO()`), espelha o painel, remove o bloco manual
      antigo do HTML original e **não tem mais botão de chave** na tela do
@@ -204,15 +211,15 @@ Vercel está rodando **arquivos antigos**. Checklist de atualização:
    - **arquivos APAGADOS** (não devem existir no deploy):
      `src/app/api/lic/redeem/`, `src/app/api/admin/keys/`,
      `src/components/admin/chaves.tsx`;
-   - `scripts/inject-gate.mjs` — versão do gate atualizada para `?v=11`.
+   - `scripts/inject-gate.mjs` — versão do gate atualizada para `?v=12`.
 2. **Confira no ar** (abra no navegador do computador):
-   - `https://SEU-DOMINIO/lic-gate.js?v=11` → deve conter `NEGRETS_SELO`
+   - `https://SEU-DOMINIO/lic-gate.js?v=12` → deve conter `NEGRETS_SELO`
      e NÃO conter `TENHO UMA CHAVE`;
    - `https://SEU-DOMINIO/api/lic/redeem` → deve dar **404**;
    - `https://SEU-DOMINIO/app.html` → o código-fonte NÃO deve conter
      `LICENÇA ATIVADA • VITALÍCIA`, `seloLicenca` nem `seloLicTop`.
 3. **No celular, force a atualização:** Chrome → ⋮ → *Configurações do site* →
-   *Limpar dados* (ou reabra em aba nova). O app baixa o `?v=11` fresco.
+   *Limpar dados* (ou reabra em aba nova). O app baixa o `?v=12` fresco.
 4. **O selo fica SÓ nas Configurações e espelha o servidor, sem bypass de
    dono/master (nem o dono tem):**
    - trial rodando → `💎 TRIAL · X dias · até <data>`;

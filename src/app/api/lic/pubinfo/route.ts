@@ -10,6 +10,7 @@ export async function GET() {
     price: c.price,
     trialDays: c.trialDays,
     mpMode: c.mpMode,
+    suporteZap: c.suporteZap,
     product: "NEGRET'S",
   })
 }

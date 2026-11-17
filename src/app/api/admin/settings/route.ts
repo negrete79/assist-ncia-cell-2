@@ -25,6 +25,7 @@ export async function GET(req: Request) {
   return Response.json({
     price: commerce.price,
     trialDays: commerce.trialDays,
+    suporteZap: commerce.suporteZap,
     mpMode: mp.mode,
     tokenSet: !!enc,
     tokenMasked: enc
@@ -42,6 +43,7 @@ export async function PATCH(req: Request) {
   const body = (await req.json().catch(() => ({}))) as {
     price?: number
     trialDays?: number
+    suporteZap?: string
     mpToken?: string | null
     currentPass?: string
     nextPass?: string
@@ -57,6 +59,14 @@ export async function PATCH(req: Request) {
     const d = parseInt(String(body.trialDays), 10) || 0
     if (d < 1 || d > 365) return Response.json({ error: 'Dias de trial inválido (1–365).' }, { status: 400 })
     await setSetting(S.TRIAL_DAYS, String(d))
+  }
+
+  if (body.suporteZap !== undefined) {
+    const zap = String(body.suporteZap).replace(/\D/g, '')
+    if (zap.length < 10 || zap.length > 15) {
+      return Response.json({ error: 'WhatsApp de suporte inválido (com DDD e país, só números).' }, { status: 400 })
+    }
+    await setSetting(S.SUPPORT_ZAP, zap)
   }
 
   if (body.mpToken !== undefined) {

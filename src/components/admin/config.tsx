@@ -12,6 +12,7 @@ import { api, money, SectionTitle, copyToClipboard } from './shared'
 type Cfg = {
   price: number
   trialDays: number
+  suporteZap: string
   mpMode: 'demo' | 'test' | 'prod'
   tokenSet: boolean
   tokenMasked: string | null
@@ -29,6 +30,7 @@ export default function ConfigView() {
   const [cfg, setCfg] = useState<Cfg | null>(null)
   const [price, setPrice] = useState('')
   const [trialDays, setTrialDays] = useState('')
+  const [suporteZap, setSuporteZap] = useState('')
   const [token, setToken] = useState('')
   const [curPass, setCurPass] = useState('')
   const [nextPass, setNextPass] = useState('')
@@ -41,6 +43,7 @@ export default function ConfigView() {
         setCfg(j)
         setPrice(j.price.toFixed(2).replace('.', ','))
         setTrialDays(String(j.trialDays))
+        setSuporteZap(j.suporteZap || '')
       })
       .catch((e) => toast({ title: 'Erro', description: e.message, variant: 'destructive' }))
   }, [toast])
@@ -54,9 +57,16 @@ export default function ConfigView() {
     try {
       await api('/api/admin/settings', {
         method: 'PATCH',
-        body: JSON.stringify({ price: parseFloat(price.replace(',', '.')), trialDays: parseInt(trialDays, 10) }),
+        body: JSON.stringify({
+          price: parseFloat(price.replace(',', '.')),
+          trialDays: parseInt(trialDays, 10),
+          suporteZap,
+        }),
       })
-      toast({ title: 'Cobrança atualizada ✔', description: `R$ ${price}/mês · trial ${trialDays} dias.` })
+      toast({
+        title: 'Cobrança atualizada ✔',
+        description: `R$ ${price}/mês · trial ${trialDays} dias · suporte ${suporteZap}.`,
+      })
       load()
     } catch (e) {
       toast({ title: 'Erro', description: e instanceof Error ? e.message : '', variant: 'destructive' })
@@ -142,6 +152,22 @@ export default function ConfigView() {
               className="bg-[#0d0d0d] border-[#242218] rounded-xl h-10"
             />
           </div>
+        </div>
+        <div className="space-y-1.5">
+          <Label className="text-[10px] tracking-[.18em] text-[#8f897a]">
+            WHATSAPP DE SUPORTE (REATIVAÇÃO — COM PAÍS E DDD, SÓ NÚMEROS)
+          </Label>
+          <Input
+            value={suporteZap}
+            onChange={(e) => setSuporteZap(e.target.value.replace(/\D/g, '').slice(0, 15))}
+            inputMode="numeric"
+            placeholder="5531982517147"
+            className="bg-[#0d0d0d] border-[#242218] rounded-xl h-10 font-mono text-[12px]"
+          />
+          <p className="text-[11.5px] text-[#8f897a]">
+            Aparece no botão de reativação da tela de bloqueio. A mensagem já sai preenchida com o nome da loja,
+            o código de licença (NEG-XXXX) e o Device ID do cliente.
+          </p>
         </div>
         <p className="text-[11.5px] text-[#8f897a]">
           Modelo atual: trial de {cfg?.trialDays ?? '—'} dias + mensalidade de{' '}
