@@ -1,14 +1,12 @@
 /* ================================================================
-   NEGRET'S — CAMADA DE LICENCIAMENTO v1.9
+   NEGRET'S — CAMADA DE LICENCIAMENTO v2.0
    Base = v1.7 que já estava funcionando perfeitamente.
-   O QUE MUDOU NESTA VERSÃO:
-   - SELO SIMPLIFICADO: em TODOS os lugares é só "👑ATIVO".
-     Sem VITALÍCIA, sem PLANO 1 ANO, sem data. Só ✅ ATIVO.
-     Pausado = "⏸️ PAUSADO".
-   - TELA DE DESATIVADO melhorada igual ao print: título
-     'SEU ACESSO ESTÁ PAUSADO', texto acolhedor, caixinha com
-     SUA LOJA / CÓDIGO DO APARELHO / STATUS / PLANO, botão
-     FALAR NO WHATSAPP + LIBERAR 10 MIN POR CONFIANÇA (1x só).
+   O QUE MUDOU:
+   - SELO MODERNO: não é mais emoji ✅, é um check verde moderno
+     em círculo com degradê + sombra. Em todos os lugares é só
+     [check] ATIVO. Sem VITALÍCIA, sem plano, sem data.
+     Pausado = ⏸️ PAUSADO.
+   - TELA DE DESATIVADO igual ao print.
    - NADA da lógica foi alterada: trial, Pix, chave, offline, sync, PWA.
    ================================================================ */
 (function () {
@@ -41,6 +39,11 @@
   function money(v) { return 'R$ ' + (+v || 0).toFixed(2).replace('.', ','); }
   function fmtDate(iso) { try { return new Date(iso).toLocaleDateString('pt-BR'); } catch (e) { return '—'; } }
   function brlDigits(s) { return String(s || '').replace(/\D/g, ''); }
+
+  /* ✅ MODERNO E BONITO - check verde em círculo com degradê */
+  function checkModerno() {
+    return '<svg width="18" height="18" viewBox="0 0 24 24" style="flex:0 0 auto;vertical-align:middle;filter:drop-shadow(0 1px 3px rgba(0,0,0,.4))"><defs><linearGradient id="negCheckG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34d399"/><stop offset="1" stop-color="#059669"/></linearGradient></defs><circle cx="12" cy="12" r="11" fill="url(#negCheckG)"/><circle cx="12" cy="12" r="11" fill="none" stroke="#a7f3d0" stroke-width="1" opacity=".7"/><path d="M7.2 12.3l3.1 3.1 6.5-7.2" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  }
 
   function didGet() {
     var d = null;
@@ -172,8 +175,9 @@
       '.lic-info b:first-child{margin-top:0}',
       '.lic-info span{display:block;font-size:14.5px;color:#ece7dc;font-family:Jost,sans-serif;word-break:break-all;margin-top:3px}',
       '.lic-info .did{font-family:monospace;font-size:13.5px}',
-      '.lic-seal-line{display:inline-flex;align-items:center;gap:6px;justify-content:center;background:rgba(37,211,102,.12);border:1px solid rgba(37,211,102,.45);color:#7ee8a8;border-radius:99px;padding:6px 12px;font-size:11.5px;font-weight:700;letter-spacing:.06em;font-family:Jost,sans-serif;margin-bottom:12px}',
-      '.lic-seal-line.paused{background:rgba(232,164,76,.1);border-color:rgba(232,164,76,.5);color:#f5c07a}',
+      '.lic-info .status-line{display:flex;align-items:center;gap:8px}',
+      '.lic-seal-line{display:inline-flex;align-items:center;gap:8px;justify-content:center;background:linear-gradient(180deg,rgba(52,211,153,.18),rgba(5,150,105,.12));border:1px solid rgba(52,211,153,.55);color:#a7f3d0;border-radius:99px;padding:7px 14px;font-size:12.5px;font-weight:800;letter-spacing:.08em;font-family:Jost,sans-serif;margin-bottom:12px;box-shadow:0 2px 12px rgba(5,150,105,.25)}',
+      '.lic-seal-line.paused{background:rgba(232,164,76,.1);border-color:rgba(232,164,76,.5);color:#f5c07a;box-shadow:none}',
       '.lic-trust-top{background:#1a0e08;border:1px solid #d4af37;border-radius:14px;padding:11px 12px;margin-bottom:12px}',
       '.lic-trust-top b{color:#e7c94f;font-size:14px;letter-spacing:.06em}',
       '.lic-trust-top p{color:#efe8cf;font-size:12.5px;margin:5px 0 0;line-height:1.5}'
@@ -198,11 +202,10 @@
   function infoBox() {
     var cfg = appCfg();
     var isPaused = !!(state && (state.reason === 'blocked' || state.reason === 'license_over'));
-    var statusTxt = isPaused ? '⏸️ PAUSADO' : '👑 ATIVO';
     var box = h('div', { class: 'lic-info' });
     box.innerHTML = '<b>SUA LOJA</b><span>' + (cfg.name ? cfg.name.replace(/</g, '&lt;') : '—') + '</span>' +
       '<b>CÓDIGO DO APARELHO</b><span class="did">' + DID + '</span>' +
-      '<b>STATUS</b><span>' + statusTxt + '</span>' +
+      '<b>STATUS</b><span class="status-line">' + (isPaused ? '⏸️ PAUSADO' : checkModerno() + '<span style="margin-top:0">ATIVO</span>') + '</span>' +
       '<b>PLANO</b><span>' + money(commerce.price) + ' / MÊS</span>';
     return box;
   }
@@ -234,7 +237,7 @@
         '<br>Seus dados continuam salvos neste aparelho.';
     }
     var sealLine = h('div', { class: 'lic-seal-line' + ((state && state.reason === 'blocked') ? ' paused' : '') });
-    sealLine.textContent = (state && state.reason === 'blocked') ? '⏸️ PAUSADO' : '✅ ATIVO';
+    sealLine.innerHTML = (state && state.reason === 'blocked') ? '⏸️ PAUSADO' : checkModerno() + 'ATIVO';
     inner.innerHTML = LOGO +
       '<h1 class="lic-t">' + title + '</h1>' +
       '<p class="lic-s">' + sub + '</p>';
@@ -535,17 +538,17 @@
     if (x) x.onclick = bannerDismiss;
   }
 
-  /* ---------------- SELO ✅ ATIVO - SIMPLES, SEM VITALÍCIO ---------------- */
+  /* ---------------- SELO MODERNO - SÓ [check] ATIVO ---------------- */
   window.NEGRETS_LICENSE = function () {
     return syncedOnce && state ? JSON.parse(JSON.stringify(state)) : null;
   };
   window.NEGRETS_SELO = function () {
     if (!syncedOnce || !state) return null;
     if (state.mode === 'trial') {
-      return { key: 'ativo', icon: '👑, label: 'ATIVO', txt: '✅ ATIVO', clientOk: false };
+      return { key: 'ativo', icon: checkModerno(), label: 'ATIVO', txt: 'ATIVO', clientOk: false };
     }
     if (state.mode !== 'licensed') return null;
-    return { key: 'ativo', icon: '👑, label: 'ATIVO', txt: '✅ ATIVO', clientOk: true };
+    return { key: 'ativo', icon: checkModerno(), label: 'ATIVO', txt: 'ATIVO', clientOk: true };
   };
 
   function activeHide() { if (activeEl) activeEl.style.display = 'none'; }
