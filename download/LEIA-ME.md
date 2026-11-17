@@ -193,6 +193,13 @@ Para testar antes, use um token `TEST-` (sandbox).
   dinheiro de venda nunca cair na conta de quem revende o app. Testado:
   venda sem token próprio → 0 chamadas ao servidor e QR com a chave da
   loja; `/api/pix` sem token → HTTP 400.
+- **Trava no servidor (v1.9.1)**: se o aparelho da loja mandar o token do
+  LICENCIADOR (o mesmo da mensalidade — ex.: revendedor salvou o token DELE
+  no celular do cliente) ou o `MP_ACCESS_TOKEN` do ambiente, `/api/pix`
+  responde **HTTP 403** e o app cai no QR estático da chave da loja. Vale
+  até para aparelhos que ainda estejam com o app.html antigo em cache.
+  **Para subir esta parte é obrigatório `npm run build`** (mudou rota de
+  servidor) — subir só o HTML não ativa a trava.
 
 ## 8. Manutenção
 
