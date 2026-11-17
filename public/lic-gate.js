@@ -1,15 +1,15 @@
 /* ================================================================
-   NEGRET'S — CAMADA DE LICENCIAMENTO v1.8
-   Base = v1.7 que já estava funcionando perfeitamente. NÃO foi
-   alterada nenhuma lógica: trial, Pix, chave, offline, sync, PWA.
+   NEGRET'S — CAMADA DE LICENCIAMENTO v1.9
+   Base = v1.7 que já estava funcionando perfeitamente.
    O QUE MUDOU NESTA VERSÃO:
-   - v1.8: SELO ✅ EM TODOS: corrigido erro de sintaxe no PLAN_STYLES
-     (faltava vírgula e 'VATIVADO') e todos os planos agora usam
-     icon '✅'. NEGRETS_SELO() sempre devolve ✅.
-   - v1.8: TELA DE DESATIVADO melhorada igual ao print: título
+   - SELO SIMPLIFICADO: em TODOS os lugares é só "✅ ATIVO".
+     Sem VITALÍCIA, sem PLANO 1 ANO, sem data. Só ✅ ATIVO.
+     Pausado = "⏸️ PAUSADO".
+   - TELA DE DESATIVADO melhorada igual ao print: título
      'SEU ACESSO ESTÁ PAUSADO', texto acolhedor, caixinha com
      SUA LOJA / CÓDIGO DO APARELHO / STATUS / PLANO, botão
      FALAR NO WHATSAPP + LIBERAR 10 MIN POR CONFIANÇA (1x só).
+   - NADA da lógica foi alterada: trial, Pix, chave, offline, sync, PWA.
    ================================================================ */
 (function () {
   'use strict';
@@ -75,7 +75,6 @@
   function cacheRead() { try { return JSON.parse(localStorage.getItem(LS_LIC) || 'null'); } catch (e) { return null; } }
   function cacheWrite(st) { try { localStorage.setItem(LS_LIC, JSON.stringify({ state: st, at: Date.now() })); } catch (e) {} }
 
-  /* 10 min por confiança - igual já funcionava */
   function trustActive() { try { var u = parseInt(localStorage.getItem(LS_TRUST) || '0', 10); return !!(u && Date.now() < u); } catch (e) { return false; } }
   function trustLeftMin() { try { var u = parseInt(localStorage.getItem(LS_TRUST) || '0', 10); if (!u) return 0; return Math.max(0, Math.ceil((u - Date.now()) / 60000)); } catch (e) { return 0; } }
   function trustJaUsou() { try { return localStorage.getItem(LS_TRUST_USED) === '1'; } catch (e) { return false; } }
@@ -168,7 +167,6 @@
       'justify-content:center;padding:22px 16px;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}',
       '.lic-steps{display:flex;gap:6px;justify-content:center;margin-top:10px;flex-wrap:wrap}',
       '.lic-steps span{font-size:10px;color:#8f897a;border:1px solid #242218;border-radius:99px;padding:4px 9px;letter-spacing:.04em}',
-      /* NOVO v1.8 - só visual: caixinha e selo da tela pausado */
       '.lic-info{background:#131313;border:1px solid #2a2a2a;border-radius:16px;padding:16px;margin-top:18px;text-align:left}',
       '.lic-info b{display:block;font-size:10.5px;letter-spacing:.18em;color:#8f897a;font-family:Jost,sans-serif;margin-top:12px}',
       '.lic-info b:first-child{margin-top:0}',
@@ -209,7 +207,6 @@
     return box;
   }
 
-  /* ---------------- bloqueio total / tela pausado melhorada ---------------- */
   function lockOpen(opts) {
     opts = opts || {};
     if (!overlayEl) {
@@ -316,4 +313,377 @@
       currentPayId = j.payId;
       payPollTries = 0;
       qrZone.innerHTML = '';
-      var qr = h('div', { class: 'lic-q
+      var qr = h('div', { class: 'lic-qr' });
+      var img = h('img', { alt: 'Pix QR Code' });
+      img.src = 'data:image/png;base64,' + j.qrBase64;
+      qr.appendChild(img);
+      qrZone.appendChild(qr);
+      if (j.demo) qrZone.appendChild(h('div', { class: 'lic-demo', style: 'margin:0 0 10px' }, 'PAGAMENTO SIMULADO (DEMONSTRAÇÃO)'));
+      var code = h('div', { class: 'lic-code' }, (j.copiaCola || '').replace(/</g, '&lt;'));
+      qrZone.appendChild(code);
+      var btnCopy = h('button', { class: 'lic-btn ghost sm', type: 'button' }, 'COPIAR CÓDIGO PIX (COPIA E COLA)');
+      btnCopy.onclick = function () {
+        copyText(j.copiaCola || '').then(function () {
+          btnCopy.textContent = 'CÓDIGO COPIADO ✔';
+          setTimeout(function () { btnCopy.textContent = 'COPIAR CÓDIGO PIX (COPIA E COLA)'; }, 2200);
+        });
+      };
+      qrZone.appendChild(btnCopy);
+      btnVerify.style.display = '';
+      card.appendChild(btnVerify);
+      card.appendChild(btnKey);
+      card.appendChild(keyRow);
+      startPoll();
+    }).catch(function (e) {
+      qrZone.innerHTML = '<p class="lic-s">' + (e.message || 'Falha ao gerar o Pix.') + '</p>';
+      var retry = h('button', { class: 'lic-btn ghost sm', type: 'button' }, 'GERAR NOVAMENTE');
+      retry.onclick = function () { overlayEl.classList.remove('on'); overlayEl = null; lockOpen(); };
+      qrZone.appendChild(retry);
+    });
+
+    var canLeave = !opts.offline && state && state.mode === 'trial';
+    var btnExit = h('button', { class: 'lic-btn ghost', type: 'button' },
+      canLeave ? 'SAIR — VOLTAR AO SISTEMA' : 'SAIR');
+    btnExit.onclick = function () {
+      if (canLeave) {
+        overlayEl.classList.remove('on');
+        document.body.style.overflow = '';
+        overlayEl = null;
+        return;
+      }
+      window.close();
+      setTimeout(function () {
+        if (!overlayEl) return;
+        var bye = h('div', { class: 'lic-in' });
+        bye.innerHTML = LOGO +
+          '<h1 class="lic-t">VOCÊ JÁ PODE FECHAR ESTA ABA</h1>' +
+          '<p class="lic-s">O sistema permanece bloqueado até a ativação — seus dados ficam salvos neste aparelho.<br>Volte quando quiser para pagar ou digitar uma chave.</p>';
+        var back = h('button', { class: 'lic-btn ghost sm', type: 'button', style: 'margin-top:6px' }, 'VOLTAR PARA O PAGAMENTO');
+        back.onclick = function () { lockOpen(); };
+        bye.appendChild(back);
+        bye.appendChild(h('div', { class: 'lic-foot' }, "NEGRET'S · LICENCIADORA"));
+        overlayEl.innerHTML = '';
+        overlayEl.appendChild(bye);
+      }, 400);
+    };
+    inner.appendChild(btnExit);
+    inner.appendChild(h('div', { class: 'lic-foot' }, "NEGRET'S · LICENCIADORA · SEUS DADOS FICAM SALVOS NESTE APARELHO"));
+  }
+
+  function openTrustActivation() {
+    if (!overlayEl) { overlayEl = h('div', { id: 'licOverlay' }); document.body.appendChild(overlayEl); }
+    document.body.style.overflow = 'hidden'; overlayEl.classList.add('on');
+    var inner = h('div', { class: 'lic-in' });
+    var top = h('div', { class: 'lic-trust-top' });
+    top.innerHTML = '<b>VOCÊ TEM ' + trustLeftMin() + ' MIN POR CONFIANÇA</b><p>Ative agora como se fosse a primeira vez para não pausar de novo. Seu Pix já está aqui embaixo, é só pagar.</p>';
+    inner.innerHTML = LOGO + '<h1 class="lic-t">ATIVE AGORA</h1>';
+    inner.appendChild(top);
+    inner.appendChild(infoBox());
+    overlayEl.innerHTML = ''; overlayEl.appendChild(inner);
+    openPayScreen(inner, { isTrust: true });
+    var iv = setInterval(function () {
+      var left = trustLeftMin();
+      var b = top.querySelector('b');
+      if (b) b.textContent = 'VOCÊ TEM ' + left + ' MIN POR CONFIANÇA';
+      if (left <= 0) { clearInterval(iv); location.reload(); }
+    }, 10000);
+  }
+  function openPayScreen(inner, opts) {
+    opts = opts || {};
+    inner.appendChild(h('div', { class: 'lic-price' }, money(commerce.price) + '<small>POR MÊS · PAGUE O PIX E LIBERA NA HORA</small>'));
+    var card = h('div', { class: 'lic-card' }); inner.appendChild(card);
+    if (commerce.mpMode === 'demo') card.appendChild(h('div', { class: 'lic-demo' }, 'MODO DEMONSTRAÇÃO — QR DE TESTE'));
+    card.appendChild(h('div', { class: 'lic-steps' }, '<span>1 · Escaneie ou copie o Pix</span><span>2 · Pague no app do banco</span><span>3 · Toque em VERIFICAR</span>'));
+    var err = h('div', { class: 'lic-err' }); inner.appendChild(err);
+    var qrZone = h('div'); qrZone.innerHTML = '<div class="lic-spin"></div>'; card.appendChild(qrZone);
+    var btnVerify = h('button', { class: 'lic-btn', type: 'button', style: 'display:none' }, 'JÁ PAGUEI — VERIFICAR AGORA');
+    btnVerify.onclick = function () { checkPay(true); };
+    var btnKey = h('button', { class: 'lic-btn ghost', type: 'button' }, 'TENHO UMA CHAVE DE ATIVAÇÃO');
+    var keyRow = h('div', { class: 'lic-keyrow', style: 'display:none' });
+    var keyInput = h('input', { placeholder: 'NEG-XXXX-XXXX-XXXX', autocomplete: 'off', spellcheck: 'false' });
+    var keyBtn = h('button', { class: 'lic-btn sm ghost', type: 'button', style: 'margin-top:0;width:auto' }, 'ATIVAR');
+    keyBtn.onclick = function () {
+      var k = keyInput.value.trim().toUpperCase(); if (!k) return;
+      keyBtn.disabled = true; keyBtn.textContent = '...';
+      api('/api/lic/redeem', { body: JSON.stringify({ did: DID, key: k }) }).then(function (j) { success(j && j.state); }).catch(function (e) { showErr(e.message); keyBtn.disabled = false; keyBtn.textContent = 'ATIVAR'; });
+    };
+    keyRow.appendChild(keyInput); keyRow.appendChild(keyBtn);
+    btnKey.onclick = function () { keyRow.style.display = keyRow.style.display === 'none' ? 'flex' : 'none'; if (keyRow.style.display !== 'none') keyInput.focus(); };
+    api('/api/lic/pay', { body: JSON.stringify({ did: DID }) }).then(function (j) {
+      currentPayId = j.payId; payPollTries = 0; qrZone.innerHTML = '';
+      var qr = h('div', { class: 'lic-qr' }); var img = h('img', { alt: 'Pix QR Code' }); img.src = 'data:image/png;base64,' + j.qrBase64; qr.appendChild(img); qrZone.appendChild(qr);
+      if (j.demo) qrZone.appendChild(h('div', { class: 'lic-demo', style: 'margin:0 0 10px' }, 'PAGAMENTO SIMULADO (DEMONSTRAÇÃO)'));
+      qrZone.appendChild(h('div', { class: 'lic-code' }, (j.copiaCola || '').replace(/</g, '&lt;')));
+      var btnCopy = h('button', { class: 'lic-btn ghost sm', type: 'button' }, 'COPIAR CÓDIGO PIX (COPIA E COLA)');
+      btnCopy.onclick = function () { copyText(j.copiaCola || '').then(function () { btnCopy.textContent = 'CÓDIGO COPIADO ✔'; setTimeout(function () { btnCopy.textContent = 'COPIAR CÓDIGO PIX (COPIA E COLA)'; }, 2200); }); };
+      qrZone.appendChild(btnCopy); btnVerify.style.display = ''; card.appendChild(btnVerify); card.appendChild(btnKey); card.appendChild(keyRow); startPoll();
+    }).catch(function (e) {
+      qrZone.innerHTML = '<p class="lic-s">' + (e.message || 'Falha ao gerar o Pix.') + '</p>';
+      var retry = h('button', { class: 'lic-btn ghost sm', type: 'button' }, 'GERAR NOVAMENTE'); retry.onclick = function () { overlayEl.classList.remove('on'); overlayEl = null; lockOpen(); }; qrZone.appendChild(retry);
+    });
+    var btnWpp2 = h('a', { class: 'lic-btn wpp', href: wppLink(), target: '_blank', rel: 'noopener' }, ''); btnWpp2.innerHTML = WPP_ICON + '<span>FALAR NO WHATSAPP</span>'; inner.appendChild(btnWpp2);
+    if (opts.isTrust) {
+      var btnUse = h('button', { class: 'lic-btn ghost', type: 'button' }, 'USAR MEUS 10 MIN AGORA - IR PRO SISTEMA');
+      btnUse.onclick = function () {
+        overlayEl.classList.remove('on'); document.body.style.overflow = ''; overlayEl = null;
+        showTrustBanner();
+        if (trustRemindTimer) clearTimeout(trustRemindTimer);
+        trustRemindTimer = setTimeout(function () { if (trustActive()) openTrustActivation(); }, 60 * 1000);
+      };
+      inner.appendChild(btnUse);
+      inner.appendChild(h('p', { class: 'lic-s', style: 'margin-top:10px' }, 'Se você sair sem pagar, o Pix vai aparecer de novo em 1 minuto pra te lembrar.'));
+    }
+    inner.appendChild(h('div', { class: 'lic-foot' }, "NEGRET'S · LICENCIADORA"));
+  }
+  function showTrustBanner() {
+    if ($('licTrustBanner')) return;
+    var bar = h('div', { id: 'licTrustBanner' });
+    bar.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:2147483647;background:#d4af37;color:#000;padding:12px 12px 10px;display:block;font-family:Jost,sans-serif;box-shadow:0 4px 20px rgba(0,0,0,.6);';
+    bar.innerHTML = '<div style="text-align:center;font-size:13px;font-weight:700;line-height:1.4">⚠️ ATIVE AGORA - RESTAM <span id="licTrustMin">' + trustLeftMin() + '</span> MIN POR CONFIANÇA</div><div style="text-align:center;font-size:11.5px;margin-top:2px">Seu acesso vai pausar de novo. Toque no botão dourado abaixo.</div>';
+    document.body.appendChild(bar);
+    var fl = h('button', { id: 'licTrustFloat', type: 'button' }, 'PAGAR AGORA - ABRIR PIX');
+    fl.style.cssText = 'position:fixed;left:12px;right:12px;bottom:88px;z-index:2147483647;background:linear-gradient(160deg,#e7c94f,#b8912a);color:#000;border:2px solid #fff;border-radius:14px;padding:15px 10px;font-weight:800;font-size:14px;letter-spacing:.05em;box-shadow:0 8px 30px rgba(0,0,0,.7);cursor:pointer;';
+    fl.onclick = function () { openTrustActivation(); };
+    document.body.appendChild(fl);
+    document.body.style.paddingTop = '58px';
+    var check = setInterval(function () {
+      var left = trustLeftMin();
+      var el = $('licTrustMin'); if (el) el.textContent = left;
+      if (left > 0) return;
+      clearInterval(check); location.reload();
+    }, 5000);
+  }
+
+  function showErr(m) {
+    var e = document.querySelector('#licOverlay .lic-err');
+    if (e) { e.textContent = m; e.style.display = 'block'; }
+  }
+  function copyText(t) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(t).catch(function () { return legacyCopy(t); });
+    }
+    return Promise.resolve(legacyCopy(t));
+  }
+  function legacyCopy(t) {
+    var ta = document.createElement('textarea');
+    ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    ta.remove();
+  }
+  function startPoll() {
+    stopPoll();
+    pollTimer = setInterval(function () {
+      payPollTries++;
+      if (payPollTries > 40) { stopPoll(); return; }
+      checkPay(false);
+    }, 8000);
+  }
+  function stopPoll() { if (pollTimer) { clearInterval(pollTimer); pollTimer = null; } }
+  function checkPay(manual) {
+    if (!currentPayId) return;
+    api('/api/lic/pay?id=' + encodeURIComponent(currentPayId) + '&did=' + encodeURIComponent(DID))
+      .then(function (j) {
+        if (j.status === 'approved') { success(j.state); return; }
+        if (manual) {
+          if (j.status === 'pending') showErr('Ainda não identificamos o pagamento. O Pix costuma cair em segundos — aguarde um instante e toque de novo.');
+          else showErr('Pagamento não aprovado (' + j.status + '). Gere um novo Pix se necessário.');
+        }
+      })
+      .catch(function (e) { if (manual) showErr(e.message || 'Falha ao verificar.'); });
+  }
+  function success(st) {
+    stopPoll();
+    state = st || { mode: 'licensed' };
+    cacheWrite(state);
+    var inner = document.querySelector('#licOverlay .lic-in');
+    if (inner) {
+      inner.innerHTML = LOGO +
+        '<h1 class="lic-t" style="color:#8fd48f">LICENÇA ATIVADA ✔</h1>' +
+        '<p class="lic-s">Tudo pronto! O sistema vai abrir com todos os recursos liberados.</p>' +
+        '<div class="lic-spin"></div>';
+    }
+    setTimeout(function () { location.reload(); }, 1600);
+  }
+
+  function bannerDismissed() {
+    try { return localStorage.getItem('negrets_lic_banner') === '1'; } catch (e) { return false; }
+  }
+  function bannerDismiss() {
+    try { localStorage.setItem('negrets_lic_banner', '1'); } catch (e) {}
+    if (bannerEl) bannerEl.style.display = 'none';
+  }
+  function bannerShow(daysLeft) {
+    if (!bannerEl) {
+      bannerEl = h('div', { id: 'licBanner' });
+      document.body.appendChild(bannerEl);
+    }
+    var urgent = daysLeft <= 5;
+    bannerEl.className = urgent ? 'urgent' : '';
+    var txt = daysLeft === 1
+      ? 'Último dia do seu teste gratuito!'
+      : 'Teste gratuito — restam <b>' + daysLeft + ' dias</b> com tudo liberado.';
+    bannerEl.innerHTML =
+      '<span class="lb">' + txt + '</span>' +
+      '<button type="button" id="licBanAct">ATIVAR AGORA</button>' +
+      '<button type="button" class="bx" id="licBanX" aria-label="Fechar e não mostrar mais">×</button>';
+    document.body.appendChild(bannerEl);
+    bannerEl.style.display = 'flex';
+    var act = $('licBanAct');
+    if (act) act.onclick = function () { lockOpen(); };
+    var x = $('licBanX');
+    if (x) x.onclick = bannerDismiss;
+  }
+
+  /* ---------------- SELO ✅ ATIVO - SIMPLES, SEM VITALÍCIO ---------------- */
+  window.NEGRETS_LICENSE = function () {
+    return syncedOnce && state ? JSON.parse(JSON.stringify(state)) : null;
+  };
+  window.NEGRETS_SELO = function () {
+    if (!syncedOnce || !state) return null;
+    if (state.mode === 'trial') {
+      return { key: 'ativo', icon: '✅', label: 'ATIVO', txt: '✅ ATIVO', clientOk: false };
+    }
+    if (state.mode !== 'licensed') return null;
+    return { key: 'ativo', icon: '✅', label: 'ATIVO', txt: '✅ ATIVO', clientOk: true };
+  };
+
+  function activeHide() { if (activeEl) activeEl.style.display = 'none'; }
+  function activeShow(s) {
+    try { localStorage.removeItem('negrets_st_badge_at'); } catch (e) {}
+    if (activeEl) activeHide();
+  }
+
+  function scrubLegacySelo() {
+    try {
+      var els = document.querySelectorAll('#seloLicenca,#seloIcone,#seloTexto,[id*="seloLicenca"]');
+      for (var i = 0; i < els.length; i++) {
+        var el = els[i];
+        if (el && el.parentNode) el.parentNode.removeChild(el);
+      }
+    } catch (e) {}
+  }
+
+  function pwaStandalone() {
+    try {
+      return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+        navigator.standalone === true;
+    } catch (e) { return false; }
+  }
+  function pwaBtnShow() {
+    var b = $('installBtn');
+    if (b) b.classList.add('show');
+  }
+  function pwaHelpHide() {
+    if (pwaOvEl) { pwaOvEl.remove(); pwaOvEl = null; }
+  }
+  function pwaHelpShow() {
+    injectCss();
+    if (pwaOvEl) return;
+    var ua = navigator.userAgent || '';
+    var ios = /iphone|ipad|ipod/i.test(ua);
+    var steps = ios
+      ? 'No <b>iPhone/iPad (Safari)</b>: toque no ícone <b>Compartilhar</b> (quadrado com a seta) e depois em <b>“Adicionar à Tela de Início”</b>.'
+      : /android/i.test(ua)
+        ? 'No <b>Chrome do Android</b>: abra o menu <b>⋮</b> no canto superior direito e toque em <b>“Instalar app”</b> (ou “Adicionar à tela inicial”).'
+        : 'No <b>computador (Chrome/Edge)</b>: clique no ícone de instalação na barra de endereço, ou abra o menu <b>⋮</b> e escolha <b>“Instalar NEGRET\u2019S…”</b>.';
+    var secure = window.isSecureContext !== false ||
+      /localhost|127\.0\.0\.1/.test(location.hostname);
+    var obs = secure ? '' :
+      '<br><br><b>Dica:</b> a instalação automática exige acesso seguro (https:// ou http://localhost). ' +
+      'No iPhone a opção “Adicionar à Tela de Início” funciona em qualquer endereço.';
+    pwaOvEl = h('div', { id: 'licPwaOv' });
+    var inner = h('div', { class: 'lic-in' });
+    inner.innerHTML = LOGO +
+      '<h1 class="lic-t" style="font-size:15px">INSTALAR O SISTEMA</h1>' +
+      '<p class="lic-s">Adicione o NEGRET\u2019S à tela inicial para abrir como aplicativo, em tela cheia e com ícone próprio.</p>' +
+      '<p class="lic-s" style="text-align:left">' + steps + obs + '</p>';
+    var ok = h('button', { class: 'lic-btn', type: 'button' }, 'ENTENDI');
+    ok.onclick = pwaHelpHide;
+    inner.appendChild(ok);
+    pwaOvEl.appendChild(inner);
+    pwaOvEl.onclick = function (e) { if (e.target === pwaOvEl) pwaHelpHide(); };
+    document.body.appendChild(pwaOvEl);
+  }
+  function pwaInit() {
+    if (!$('installBtn')) return;
+    window.addEventListener('appinstalled', pwaHelpHide);
+    document.addEventListener('click', function (ev) {
+      var t = ev.target;
+      var b = t && t.closest ? t.closest('#installBtn') : (t && t.id === 'installBtn' ? t : null);
+      if (!b) return;
+      if (pwaEvt) return;
+      pwaHelpShow();
+    }, false);
+    setTimeout(function () {
+      if (pwaEvt || pwaStandalone()) return;
+      pwaBtnShow();
+    }, 4000);
+  }
+  window.addEventListener('beforeinstallprompt', function (e) {
+    pwaEvt = e;
+    pwaBtnShow();
+  });
+
+  function apply(st, opts) {
+    state = st || state;
+    var s = state;
+    if (!s) return;
+    if (s.mode === 'licensed' || s.mode === 'trial') {
+      if (overlayEl) { overlayEl.classList.remove('on'); document.body.style.overflow = ''; }
+      if (s.mode === 'trial' && typeof s.daysLeft === 'number' && s.daysLeft >= 0) {
+        activeHide();
+        if (!bannerDismissed()) bannerShow(s.daysLeft);
+      } else if (bannerEl) bannerEl.style.display = 'none';
+      if (s.mode === 'licensed') activeShow(s); else activeHide();
+    } else {
+      activeHide();
+      if (bannerEl) bannerEl.style.display = 'none';
+      if (s.reason === 'blocked' && trustActive()) { openTrustActivation(); return; }
+      lockOpen(opts);
+    }
+    scrubLegacySelo();
+    try { window.dispatchEvent(new CustomEvent('negrets-lic')); } catch (e) {}
+  }
+
+  function boot() {
+    DID = didGet();
+    injectCss();
+    scrubLegacySelo();
+    window.addEventListener('load', scrubLegacySelo);
+    pwaInit();
+
+    var cached = cacheRead();
+    var cacheFresh = cached && (Date.now() - cached.at) < GRACE_MS;
+
+    sync().then(function () {
+      apply(state);
+    }).catch(function () {
+      if (cached && cached.state) {
+        if (cached.state.mode === 'locked' || !cacheFresh) {
+          state = cached.state;
+          lockOpen({ offline: true });
+        }
+      }
+    });
+
+    setInterval(function () { sync().then(function () { apply(state); }).catch(function () {}); }, 5 * 60 * 1000);
+    window.addEventListener('online', function () {
+      sync().then(function () { apply(state); }).catch(function () {});
+    });
+    var lastVis = 0;
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState !== 'visible') return;
+      var now = Date.now();
+      if (now - lastVis < 2 * 60 * 1000) return;
+      lastVis = now;
+      sync().then(function () { apply(state); }).catch(function () {});
+    });
+  }
+
+  function ready(fn) {
+    if (document.readyState !== 'loading') fn();
+    else document.addEventListener('DOMContentLoaded', fn);
+  }
+  ready(boot);
+})();
