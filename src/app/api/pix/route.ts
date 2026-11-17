@@ -1,22 +1,25 @@
-/* Pix dinâmico do próprio sistema NEGRET'S (a loja cobra seus clientes).
+/* Pix de VENDAS da loja (caixa/OS/bancada) — o dinheiro é do LOJISTA.
    Contrato:
    POST /api/pix  { valor, descricao?, token?, payer_email? }
      → { id, status, qr_code, qr_code_base64 }  (QR dinâmico Mercado Pago)
    GET  /api/pix?id=...&token=...
      → { id, status, status_detail }
 
-   Token resolvido nesta ordem:
-   1. enviado pelo app (salvo no localStorage via Configurações → Pix Automático);
+   Token aceito APENAS nesta ordem:
+   1. enviado pelo app (token PRÓPRIO da loja, salvo no aparelho via
+      Configurações → Pix Automático);
    2. header Authorization: Bearer ...;
-   3. variável de ambiente MP_ACCESS_TOKEN.
-   (O token do licenciador — usado em /api/lic/pay — fica separado no banco.) */
+   NUNCA usa o token do licenciador (mensalidade, fica em /api/lic/pay)
+   nem o MP_ACCESS_TOKEN do servidor — senão as vendas caem na conta
+   de quem revende o app. Sem token próprio, o app gera o QR estático
+   com a chave Pix do próprio lojista. */
 import { NextRequest, NextResponse } from 'next/server'
 
 const MP_PAYMENTS = 'https://api.mercadopago.com/v1/payments'
 
 function resolveToken(bodyToken: string | undefined, req: NextRequest): string {
   const auth = req.headers.get('authorization')?.replace(/^Bearer\s+/i, '') || ''
-  return String(bodyToken || auth || process.env.MP_ACCESS_TOKEN || '').trim()
+  return String(bodyToken || auth || '').trim()
 }
 
 export async function POST(req: NextRequest) {
@@ -25,7 +28,7 @@ export async function POST(req: NextRequest) {
   }
   const token = resolveToken(body.token, req)
   if (!token) {
-    return NextResponse.json({ error: 'Sem token do Mercado Pago. Salve o token nas Configurações do sistema ou defina MP_ACCESS_TOKEN.' }, { status: 400 })
+    return NextResponse.json({ error: 'Sem token do Mercado Pago. Salve o SEU token em Configurações → Pix Automático, ou use a chave Pix (QR estático).' }, { status: 400 })
   }
   const valor = Number(body.valor)
   if (!valor || valor <= 0 || !isFinite(valor)) {

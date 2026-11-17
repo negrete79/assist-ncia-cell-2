@@ -580,12 +580,13 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
     <label class="fld"><span>RODAPÉ DO CUPOM</span><input id="cRod" placeholder="Obrigado pela confiança!"></label>
   </div>
   <div class="cfg-sec"><div class="cs-t">PIX — CHAVE REAL</div>
+    <p class="m-note">⚠ O dinheiro de <b>TODA venda</b> (caixa, OS e bancada) cai na conta da chave abaixo. Use a <b>sua</b> chave Pix — nunca a de outra pessoa. A cobrança mensal do app é separada e não passa por aqui.</p>
     <label class="fld req"><span>CHAVE PIX (CPF/CNPJ, celular, e-mail ou aleatória)</span><input id="cPixChave" placeholder="Ex.: 31982517147"></label>
     <label class="fld req"><span>NOME DO RECEBEDOR</span><input id="cPixNome" placeholder="Como aparece no banco"></label>
     <button class="btn ghost blk" data-act="pixTest" type="button">TESTAR PIX (QR de R$ 1,00)</button>
   </div>
   <div class="cfg-sec" style="border-color:rgba(212,175,55,.5)"><div class="cs-t">PIX AUTOMÁTICO — MERCADO PAGO</div>
-    <p class="m-note">Com o token de produção (APP_USR-…) salvo aqui, as vendas no Pix geram QR <b>dinâmico</b> e, quando o cliente paga, o sistema mostra <b>APROVADO</b>, imprime o cupom 58mm e dá baixa sozinho. Sem token, continua o QR estático da chave acima. O token fica salvo apenas neste aparelho.</p>
+    <p class="m-note">Com o SEU token de produção (APP_USR-…) salvo aqui, as vendas no Pix geram QR <b>dinâmico</b> e, quando o cliente paga, o sistema mostra <b>APROVADO</b>, imprime o cupom 58mm e dá baixa sozinho — e o dinheiro cai na <b>sua conta MP</b>. Sem token, continua o QR estático da chave acima. O token fica salvo apenas neste aparelho.</p>
     <label class="fld"><span>TOKEN DO MERCADO PAGO</span><input id="cPixTok" type="password" autocomplete="off" placeholder="APP_USR-..."></label>
     <div style="display:flex;gap:8px;margin-top:8px">
       <button class="btn" data-act="pixTokSave" type="button" style="flex:1">SALVAR TOKEN</button>
@@ -2051,12 +2052,18 @@ function openPix(valor,confirmLabel){
   $('pixVal').style.color='#080808';
   $('pixCode').textContent='';
   $('pixMeta').innerHTML='Recebedor: <b>'+esc(ascii(DB.config.pix.recebedor||DB.config.loja.nome||'—'))+'</b>';
-  $('pixInfo').textContent='GERANDO QR DINÂMICO...';
+  $('pixInfo').textContent='GERANDO QR...';
   $('pixConfirmBtn').textContent=confirmLabel||'CONFIRMAR RECEBIMENTO';
   $('pixConfirmBtn').style.display=pendingPix&&(pendingPix.finalize||pendingPix.after)?'':'none';
   const el=$('qrEl');el.innerHTML='<small>Gerando QR...</small>';
   mopen('mPix');
-  const MP_TOKEN=localStorage.getItem('mp_token_cliente')||'';
+  /* v1.9.1: o dinheiro da venda vai SEMPRE para o próprio lojista.
+     Pix dinâmico só com o token PRÓPRIO da loja (Configurações → Pix
+     Automático, fica neste aparelho). Sem token próprio → QR estático
+     com a chave Pix da loja. O token do licenciador (mensalidade do
+     app) e o MP_ACCESS_TOKEN do servidor NUNCA entram aqui. */
+  const MP_TOKEN=(localStorage.getItem('mp_token_cliente')||'').trim();
+  if(!MP_TOKEN){return openPixStatic(valor,confirmLabel);}
   fetch('/api/pix',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({valor:Number(valor),descricao:"NEGRET'S - Venda",token:MP_TOKEN})})
   .then(r=>r.json()).then(d=>{
     if(!d||!d.qr_code){return openPixStatic(valor,confirmLabel);}

@@ -178,6 +178,22 @@ Para testar antes, use um token `TEST-` (sandbox).
   `5531982517147`); a mensagem vai para o cliente identificando a loja
   automaticamente.
 
+### 7.1 Dinheiro: mensalidade × vendas da loja (SEPARADOS — v1.9.1)
+
+- **Mensalidade do app** — gerada com o token do LICENCIADOR
+  (`/api/lic/pay`, token salvo no painel). Esse dinheiro é do revendedor.
+- **Vendas da loja** (caixa, OS e bancada) — o dinheiro cai SEMPRE na conta
+  do LOJISTA: ele configura a própria chave em **Configurações → PIX —
+  CHAVE REAL** (QR estático padrão Banco Central, recebimento confirmado
+  manualmente) ou o próprio token MP em **Pix Automático** (QR dinâmico
+  com baixa automática). Antes disso o botão de Pix avisa "Configure a
+  chave Pix: Mais → Configurações → Pix".
+- O `/api/pix` (vendas) só aceita o token enviado pelo aparelho da loja —
+  o fallback para o `MP_ACCESS_TOKEN` do servidor foi **removido**, para o
+  dinheiro de venda nunca cair na conta de quem revende o app. Testado:
+  venda sem token próprio → 0 chamadas ao servidor e QR com a chave da
+  loja; `/api/pix` sem token → HTTP 400.
+
 ## 8. Manutenção
 
 - **Editou o sistema original?** Coloque o novo HTML em
