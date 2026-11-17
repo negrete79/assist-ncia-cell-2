@@ -335,13 +335,30 @@ no redeploy, loja fantasma e **painel mostrando 30 dias enquanto o app mostra
 VITALÍCIO** (cada um leu uma instância diferente). Nenhum ajuste de código
 resolve; a solução é migrar para o Postgres gerenciado do Neon (grátis).
 
-O kit está pronto: `prisma/schema.postgres.prisma` (no projeto — já inclui o
-modelo `BackupLoja` do capítulo 11). Resumo: criar o banco no Neon → trocar a
-`DATABASE_URL` na Vercel pela connection string do Neon → trocar o
-`provider` do `prisma/schema.prisma` de `"sqlite"` para `"postgresql"` →
-deploy completo → reativar as lojas **uma** última vez. A partir daí painel e
-app sempre mostram a mesma coisa, os dados sobrevivem a qualquer deploy e o
-backup na nuvem fica permanente.
+O kit está pronto e faz o trabalho sozinho no deploy: `vercel.json` (na raiz)
++ `scripts/vercel-build.sh` + `prisma/schema.postgres.prisma` (já inclui o
+modelo `BackupLoja` do capítulo 11). O script detecta sozinho o tipo de
+banco pela `DATABASE_URL`: se começar com `postgres`, gera o client
+Postgres e cria/atualiza as tabelas no Neon no próprio deploy.
+
+**Passo a passo definitivo (resolve o Erro 500 do painel administrativo):**
+
+1. Criar a conta grátis em **neon.tech** → novo projeto → copiar a
+   **connection string** (`postgresql://...`);
+2. Na Vercel: **Settings → Environment Variables** → trocar/criar
+   `DATABASE_URL` com essa string (marcar para Production, Preview e
+   Development);
+3. **Redeploy** (Deployments → Redeploy). O build detecta o Neon, cria as
+   tabelas e sobe tudo — sem trocar código, sem comando manual;
+4. Entrar no **painel administrativo** (o Erro 500 some — agora o login
+   encontra o banco) e **reativar as lojas uma última vez** (o Neon começa
+   vazio; as licenças de teste recomeçam de lá).
+
+A partir daí painel e app sempre mostram a mesma coisa, os dados sobrevivem
+a qualquer deploy e o **backup na nuvem (cap. 11) fica permanente**. Obs.: o
+`db push` do build não usa `--accept-data-loss` — se um deploy falhar por
+mudança de schema, o erro aparece no log do deploy em vez de apagar dados
+sem avisar.
 
 ## 11. BACKUP NA NUVEM (v1.9.6) — "volta como era antes"
 
