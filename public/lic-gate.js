@@ -1,5 +1,5 @@
 /* ================================================================
-   NEGRET'S — CAMADA DE LICENCIAMENTO v1.6
+   NEGRET'S — CAMADA DE LICENCIAMENTO v1.7
    Injetada no app original SEM alterar nenhuma lógica existente.
    - Trial de 30 dias por aparelho + WhatsApp (anti-reset no servidor)
    - Bloqueio total ao vencer, com Pix QR (Mercado Pago) na tela
@@ -26,6 +26,10 @@
      VITALÍCIA que ignorava o painel) é removido do DOM automaticamente
      pelo scrubLegacySelo(), mesmo em app.html velho já publicado. No
      rastreio do cliente o selo só vai com licença paga (clientOk).
+   - v1.7: o selo fica SÓ nas Configurações (saiu do topo do app), com o
+     texto "<PLANO> ATIVADO · vence em <data> (restam X dias)" — 30/60/90
+     dias/1 ano espelhando o plano escolhido no painel, e VITALÍCIA sem
+     data de vencimento. Continua trocando sozinho a cada sync.
    ================================================================ */
 (function () {
   'use strict';
@@ -495,10 +499,12 @@
     }
     if (state.mode !== 'licensed') return null;
     var c = planStyleFor(state);
-    var txt = 'SISTEMA ATIVO' + (c.label ? ' · ' + c.label : '');
+    var txt;
     if (state.untilIso) {
-      txt += ' · até ' + fmtDate(state.untilIso);
-      if (typeof state.daysLeft === 'number') txt += ' (' + state.daysLeft + (state.daysLeft === 1 ? ' dia' : ' dias') + ')';
+      txt = c.label + ' ATIVADO · vence em ' + fmtDate(state.untilIso);
+      if (typeof state.daysLeft === 'number') txt += ' (restam ' + state.daysLeft + (state.daysLeft === 1 ? ' dia' : ' dias') + ')';
+    } else {
+      txt = 'VITALÍCIA ATIVADA · sem data de vencimento';
     }
     return { key: c.key, icon: c.icon, label: c.label, txt: txt, clientOk: true };
   };

@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<script src="/lic-gate.js?v=8"></script>
+<script src="/lic-gate.js?v=9"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#080808">
 <link rel="manifest" href="manifest.json">
@@ -47,14 +47,9 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
 .brand svg{flex:0 0 auto;filter:drop-shadow(0 0 10px rgba(212,175,55,.18))}
 .wm{display:block;font-family:var(--serif);font-weight:700;font-size:21px;letter-spacing:.26em;margin-right:-.26em;color:var(--gold);line-height:1.1}
 .brand small{display:block;font-size:9px;letter-spacing:.3em;color:var(--mut);margin-top:3px;font-weight:400}
-/* selo dourado da licença (componente único, repintado por renderSeloLic) */
+/* selo dourado da licença — só nas Configurações, repintado por renderSeloLic */
 .seloLic{display:none;align-items:center;gap:6px;padding:7px 13px;border:1px solid rgba(212,175,55,.5);background:rgba(212,175,55,.12);color:#d4af37;border-radius:99px;font-size:10px;letter-spacing:.16em;font-weight:600;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto}
 .seloWrap{display:flex;justify-content:center;padding:0 0 10px}
-/* celular: o selo do topo desce inteiro para a linha de baixo (sem corte na borda) */
-@media (max-width:430px){
-  .brand{flex-wrap:wrap;row-gap:9px}
-  .brand .seloLic{flex:0 0 auto;order:9}
-}
 .gear{margin-left:auto;background:none;border:1px solid #26241d;border-radius:12px;width:42px;height:42px;color:var(--gold);display:flex;align-items:center;justify-content:center;flex:0 0 auto;transition:.2s}
 .gear:active{transform:scale(.92);background:rgba(212,175,55,.08)}
 
@@ -351,7 +346,6 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
   <div class="brand">
     <svg width="46" height="46" viewBox="0 0 72 72"><path d="M36 4 68 36 36 68 4 36Z" fill="#080808" stroke="#d4af37" stroke-width="3"/><path d="M36 16 56 36 36 56 16 36Z" fill="none" stroke="#d4af37" stroke-width="1.4"/><text x="36" y="48" font-family="Georgia,serif" font-size="30" font-weight="bold" fill="#d4af37" text-anchor="middle">N</text></svg>
     <div><span class="wm">NEGRET'S</span><small>ASSISTÊNCIA TÉCNICA &amp; VENDAS</small></div>
-    <span class="seloLic" id="seloLicTop" title="Licença do sistema"></span>
     <button class="bell" id="alertBell" data-act="goAlertas" title="Aparelhos prontos há 3+ dias aguardando retirada" style="display:none" aria-label="Alertas de retirada"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="bdg" id="bellN">0</span></button>
   </div>
 </div></header>
@@ -3246,16 +3240,15 @@ window.addEventListener('online',()=>sseSync());
 if(alertasProntos().length)setTimeout(()=>toast('⚠ '+alertasProntos().length+' aparelho(s) pronto(s) há 3+ dias aguardando retirada — veja o PAINEL.'),900);
 /* atalhos do PWA (manifest shortcuts): abre direto na aba pedida */
 (function(){const HB=(location.hash||'').replace('#','');if(['painel','os','nova','caixa','estoque'].indexOf(HB)>=0)goTab(HB);})();
-/* SELO DA LICENÇA (componente único .seloLic): preenchido em todos os lugares
-   com a mesma função — topo do app e Configurações — lendo window.NEGRETS_SELO()
-   (camada de licenciamento). Sem estado vindo do painel, o selo fica escondido:
-   não há texto fixo no HTML nem bypass de dono — só o lic-gate preenche. */
+/* SELO DA LICENÇA (componente único .seloLic): fica SÓ nas Configurações,
+   lendo window.NEGRETS_SELO() (camada de licenciamento). Sem estado vindo
+   do painel, o selo fica escondido: não há texto fixo no HTML nem bypass
+   de dono — só o lic-gate preenche. */
 function renderSeloLic(){
   const s=window.NEGRETS_SELO&&window.NEGRETS_SELO();
   document.querySelectorAll('.seloLic').forEach(el=>{
     if(!s){el.textContent='';el.style.display='none';return;}
-    if(el.id==='seloLicTop')el.textContent=(s.icon?s.icon+' ':'')+(s.label||'SISTEMA ATIVO');
-    else el.textContent=(s.icon?s.icon+' ':'')+s.txt;
+    el.textContent=(s.icon?s.icon+' ':'')+s.txt;
     el.style.display='inline-flex';
   });
 }

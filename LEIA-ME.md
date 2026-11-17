@@ -177,38 +177,44 @@ Para testar antes, use um token `TEST-` (sandbox).
 - **Backup:** basta copiar o arquivo `db/custom.db` (contém tudo: lojas,
   pagamentos, chaves e configurações).
 
-## 9. Atualização na Vercel — selo no topo e painel no celular
+## 9. Atualização na Vercel — selo nas Configurações e painel no celular
 
-Se no site publicado o selo mostra "LICENÇA ATIVADA • VITALÍCIA" travado, ou
+Se no site publicado ainda aparece "LICENÇA ATIVADA • VITALÍCIA" travado, ou
 o header do painel continua embolado com o EXCLUIR cortado no celular, a
 Vercel está rodando **arquivos antigos**. Checklist de atualização:
 
 1. **Suba os arquivos desta versão e faça o deploy de novo:**
-   - `public/app.html` — selo no topo SEM texto fixo (span vazio; desce
-     inteiro para a linha de baixo em telas até 430px) e carrega
-     `lic-gate.js?v=8`;
-   - `public/lic-gate.js` (v1.6) — única fonte do selo
+   - `public/app.html` — SEM selo no topo (cabeça do app fica só com
+     NEGRET'S) e com o selo dentro de **Configurações**; carrega
+     `lic-gate.js?v=9`;
+   - `public/lic-gate.js` (v1.7) — única fonte do selo
      (`window.NEGRETS_SELO()`), espelha o painel e remove automaticamente
      o bloco manual antigo "SELO LICENÇA - DINÂMICO" (texto fixo
      LICENÇA ATIVADA • VITALÍCIA do HTML original) em tempo de execução;
    - `public/track.html` — selo no rastreio (só com licença paga);
    - `src/components/admin/lojas.tsx` e `admin-app.tsx` — header e linha de
      botões do painel (exigem **build novo** do Next: `npm run build`);
-   - `scripts/inject-gate.mjs` — versão do gate atualizada para `?v=8`.
+   - `scripts/inject-gate.mjs` — versão do gate atualizada para `?v=9`.
 2. **Confira no ar** (abra no navegador do computador):
-   - `https://SEU-DOMINIO/lic-gate.js?v=8` → o texto deve conter
+   - `https://SEU-DOMINIO/lic-gate.js?v=9` → o texto deve conter
      `NEGRETS_SELO` e `scrubLegacySelo`;
    - `https://SEU-DOMINIO/app.html` → o código-fonte NÃO deve conter
-     `LICENÇA ATIVADA • VITALÍCIA` nem `seloLicenca`.
+     `LICENÇA ATIVADA • VITALÍCIA`, `seloLicenca` nem `seloLicTop`.
 3. **No celular, force a atualização:** Chrome → ⋮ → *Configurações do site* →
-   *Limpar dados* (ou reabra em aba nova). O app baixa o `?v=8` fresco.
-4. **O selo espelha o painel, sem bypass de dono/master (nem o dono tem):**
-   - painel TRIAL 30 dias → app mostra `💎 TRIAL · 30 dias`;
-   - painel ATIVADA 60 dias → app mostra `🟣 SISTEMA ATIVO · PLANO 60 DIAS`;
+   *Limpar dados* (ou reabra em aba nova). O app baixa o `?v=9` fresco.
+4. **O selo fica SÓ nas Configurações e espelha o painel, sem bypass de
+   dono/master (nem o dono tem):**
+   - painel TRIAL 30 dias → `💎 TRIAL · 30 dias · até 17/12/2026`;
+   - painel 30/60/90 dias → `🔵/🟣/🟠 PLANO 30/60/90 DIAS ATIVADO · vence em
+     <data> (restam X dias)`;
+   - painel 1 ANO → `⬛ PLANO 1 ANO ATIVADO · vence em <data>`;
+   - painel VITALÍCIO → `👑 VITALÍCIA ATIVADA · sem data de vencimento`;
    - licença bloqueada/vencida → selo some (a tela de bloqueio assume).
    Muda sozinho: o gate ressincroniza a cada 5 min, ao voltar a conexão e ao
    reabrir o app — sem subir arquivo de novo. No rastreio do cliente o selo
    só aparece com licença paga (TRIAL nunca vai para o cliente).
+   Detalhe: ativar uma loja **já ativa prorroga** a partir do vencimento
+   atual (renovação soma; só a primeira ativação parte de hoje).
 5. **Teste rápido:** no computador, F12 → Console dentro do app:
    `window.NEGRETS_LICENSE()?.mode` → `"trial"` ou `"licensed"`; e
    `window.NEGRETS_SELO()` → o texto exato que o selo está mostrando.
