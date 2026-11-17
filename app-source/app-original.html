@@ -46,6 +46,9 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
 .brand svg{flex:0 0 auto;filter:drop-shadow(0 0 10px rgba(212,175,55,.18))}
 .wm{display:block;font-family:var(--serif);font-weight:700;font-size:21px;letter-spacing:.26em;margin-right:-.26em;color:var(--gold);line-height:1.1}
 .brand small{display:block;font-size:9px;letter-spacing:.3em;color:var(--mut);margin-top:3px;font-weight:400}
+/* selo dourado da licença — só nas Configurações, repintado por renderSeloLic */
+.seloLic{display:none;align-items:center;gap:6px;padding:7px 13px;border:1px solid rgba(212,175,55,.5);background:rgba(212,175,55,.12);color:#d4af37;border-radius:99px;font-size:10px;letter-spacing:.16em;font-weight:600;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto}
+.seloWrap{display:flex;justify-content:center;padding:0 0 10px}
 .gear{margin-left:auto;background:none;border:1px solid #26241d;border-radius:12px;width:42px;height:42px;color:var(--gold);display:flex;align-items:center;justify-content:center;flex:0 0 auto;transition:.2s}
 .gear:active{transform:scale(.92);background:rgba(212,175,55,.08)}
 
@@ -360,6 +363,9 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
 <!-- ===== PAINEL ===== -->
 <section class="tab on" id="painel">
   <div class="t-title">PAINEL DO DIA<button class="ibtn eye" id="btnOlho" data-act="olhoTgl" type="button" title="Esconder/mostrar os valores" aria-label="Esconder ou mostrar os valores" style="margin-left:auto"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+
+  
+
   <div id="pnSmart"></div>
   <div class="stats" id="pnStats"></div>
   <div class="bars" id="pnBars"></div>
@@ -367,7 +373,6 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
   <div class="t-title">A RECEBER NAS OS</div>
   <div id="pnReceber"></div>
 </section>
-
 <!-- ===== ORDENS ===== -->
 <section class="tab" id="os">
   <div class="t-title">ORDENS DE SERVIÇO</div>
@@ -562,6 +567,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
 
 <div class="mask" id="mCfg"><div class="sheet">
   <div class="m-head"><h3>Configurações</h3><button class="m-x" data-act="mclose">×</button></div>
+  <div class="seloWrap"><span class="seloLic" id="seloLicCfg" title="Licença do sistema"></span></div>
   <div class="cfg-sec"><div class="cs-t">LOJA &amp; CUPOM</div>
     <label class="fld req"><span>NOME DA LOJA</span><input id="cNome" placeholder="NEGRET'S ASSISTÊNCIA"></label>
     <label class="fld"><span>CNPJ (SAI NO CUPOM E NAS OS)</span><input id="cCnpj" inputmode="numeric" placeholder="00.000.000/0000-00" oninput="maskCnpj(this)"></label>
@@ -1493,7 +1499,9 @@ const AVISO={
 const NTFY='https://ntfy.sh/';
 const rnd=n=>Array.from(crypto.getRandomValues(new Uint8Array(n))).map(b=>'abcdefghijklmnopqrstuvwxyz234567'[b%32]).join('');
 function trackSnap(o){
-  const s={n:o.num,st:o.status,h:(o.hist||[]).map(x=>[x.s,x.t]),up:Date.now(),c:o.cliente,m:(o.marca+' '+o.modelo).trim(),d:o.defeito||'',sv:(o.servicos||[]).join(', '),v:+o.valor||0,e:+o.entrada||0,pg:pagoTotal(o),z:limpaTel(DB.config.loja.zap),l:DB.config.loja.nome||"NEGRET'S",g:o.gar||90,tn:o.trackTopic||''};
+  /* lic: selo do rastreio do cliente — só com licença paga (clientOk); TRIAL não vai */
+  const selo=(window.NEGRETS_SELO&&window.NEGRETS_SELO())||null;
+  const s={n:o.num,st:o.status,h:(o.hist||[]).map(x=>[x.s,x.t]),up:Date.now(),c:o.cliente,m:(o.marca+' '+o.modelo).trim(),d:o.defeito||'',sv:(o.servicos||[]).join(', '),v:+o.valor||0,e:+o.entrada||0,pg:pagoTotal(o),z:limpaTel(DB.config.loja.zap),l:DB.config.loja.nome||"NEGRET'S",g:o.gar||90,tn:o.trackTopic||'',lic:(selo&&selo.clientOk!==false)?(selo.key+'|'+selo.txt):''};
   if(JSON.stringify(s).length>3200){if(s.sv.length>140)s.sv=s.sv.slice(0,137)+'…';if(s.d.length>120)s.d=s.d.slice(0,117)+'…';if(s.h.length>8)s.h=s.h.slice(-8);}
   return s;
 }
@@ -1526,9 +1534,11 @@ async function flushTrack(boot){
    Nada do status/histórico/valores vai no link, então não precisa reenviar depois de um avanço. */
 function trackLink(o){
   trackEnsure(o);
-  const base=location.href.split('#')[0].replace(/index\.html.*$/,'');
-  /* ?v=3 quebra o cache heurístico do navegador do cliente, garantindo o track.html novo */
-  return base+'track.html?v=3#'+b64e({v:3,n:o.num,tn:o.trackTopic||''});
+  var base = location.href.split('#')[0].split('?')[0];
+  base = base.replace(/[^\/]*\.html.*$/, '');
+  if(!base.endsWith('/')) base += '/';
+  /* ?v=4 quebra o cache heurístico do navegador do cliente, garantindo o track.html novo */
+  return base+'track.html?v=4#'+b64e({v:4,n:o.num,tn:o.trackTopic||''});
 }
 /* --- comandos do cliente: o track.html publica no canal privado da OS e o app processa (confirmação de recebimento) --- */
 let sseSrc=null,sseSig='';
@@ -2874,7 +2884,7 @@ function svcDel(i){
 
 /* ---------- CONFIGURAÇÕES (protegidas por senha adm) ---------- */
 function cfgOpen(){
-  if(sessionStorage.getItem('negretsAdm')==='1'){cfgFill();mclose('mMais');mopen('mCfg');return;}
+  if(sessionStorage.getItem('negretsAdm')==='1'){cfgFill();renderSeloLic();mclose('mMais');mopen('mCfg');return;}
   admCtx={purpose:'cfg'};$('admNote').textContent='Digite a senha de administrador para abrir as Configurações.';mclose('mMais');mopen('mSenha');setTimeout(()=>$('admPass').focus(),80);
 }
 function maskCnpj(el){const d=String(el.value||'').replace(/\D/g,'').slice(0,14);let v=d;
@@ -3229,6 +3239,21 @@ window.addEventListener('online',()=>sseSync());
 if(alertasProntos().length)setTimeout(()=>toast('⚠ '+alertasProntos().length+' aparelho(s) pronto(s) há 3+ dias aguardando retirada — veja o PAINEL.'),900);
 /* atalhos do PWA (manifest shortcuts): abre direto na aba pedida */
 (function(){const HB=(location.hash||'').replace('#','');if(['painel','os','nova','caixa','estoque'].indexOf(HB)>=0)goTab(HB);})();
+/* SELO DA LICENÇA (componente único .seloLic): fica SÓ nas Configurações,
+   lendo window.NEGRETS_SELO() (camada de licenciamento). Sem estado vindo
+   do painel, o selo fica escondido: não há texto fixo no HTML nem bypass
+   de dono — só o lic-gate preenche. */
+function renderSeloLic(){
+  const s=window.NEGRETS_SELO&&window.NEGRETS_SELO();
+  document.querySelectorAll('.seloLic').forEach(el=>{
+    if(!s){el.textContent='';el.style.display='none';return;}
+    el.textContent=(s.icon?s.icon+' ':'')+s.txt;
+    el.style.display='inline-flex';
+  });
+}
+document.querySelectorAll('.seloLic').forEach(el=>{el.style.display='none';});
+renderSeloLic();
+window.addEventListener('negrets-lic',renderSeloLic);
 window.addEventListener('load',()=>{
   if('serviceWorker' in navigator){try{navigator.serviceWorker.register('./sw.js');}catch(e){}}
 });
