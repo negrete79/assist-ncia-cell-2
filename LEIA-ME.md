@@ -322,9 +322,38 @@ no redeploy, loja fantasma e **painel mostrando 30 dias enquanto o app mostra
 VITALÍCIO** (cada um leu uma instância diferente). Nenhum ajuste de código
 resolve; a solução é migrar para o Postgres gerenciado do Neon (grátis).
 
-O kit está pronto: `prisma/schema.postgres.prisma` (no projeto) +
-`vercel.json` + passo a passo completo em `migracao-postgres/LEIA-ME-MIGRACAO.md`.
-Resumo: criar o banco no Neon → colar a connection string em
-`DATABASE_URL` na Vercel → copiar o `vercel.json` do kit para a raiz →
+O kit está pronto: `prisma/schema.postgres.prisma` (no projeto — já inclui o
+modelo `BackupLoja` do capítulo 11). Resumo: criar o banco no Neon → trocar a
+`DATABASE_URL` na Vercel pela connection string do Neon → trocar o
+`provider` do `prisma/schema.prisma` de `"sqlite"` para `"postgresql"` →
 deploy completo → reativar as lojas **uma** última vez. A partir daí painel e
-app sempre mostram a mesma coisa, e os dados sobrevivem a qualquer deploy.
+app sempre mostram a mesma coisa, os dados sobrevivem a qualquer deploy e o
+backup na nuvem fica permanente.
+
+## 11. BACKUP NA NUVEM (v1.9.6) — "volta como era antes"
+
+- Em **Configurações → BACKUP NA NUVEM** a loja define um **CÓDIGO DA LOJA**
+  (4–24 letras/números, ex.: `NEGRETS-ELIAS`) e um **PIN de 4–8 dígitos**.
+  - **SALVAR NA NUVEM**: manda o banco inteiro do aparelho (ordens, vendas,
+    estoque, clientes, caixa, configurações — **com fotos**) para o
+    servidor, na tabela `BackupLoja`. O PIN não fica salvo (só o hash
+    SHA-256).
+  - **RESTAURAR DA NUVEM**: pede a senha de administrador, baixa o backup
+    que corresponde ao código + PIN e **troca os dados do aparelho pelo
+    conteúdo da nuvem** — o app recarrega exatamente como estava no
+    momento do backup. Casos de uso: troca de celular, celular perdido/
+    roubado, dados apagados sem querer.
+- **Aviso automático**: passou de 7 dias sem salvar, o painel lembra.
+- Limites: 6 MB por backup (cobre uma loja com centenas de fotos);
+  PIN errado é recusado; cada novo SAVE substitui o anterior (é o
+  "estado atual" da loja, não histórico de versões — para histórico,
+  use também o EXPORTAR/IMPORTAR local).
+- **Onde os dados ficam**: na mesma database da licenciadora. Em
+  **desenvolvimento local** já funciona (SQLite). **Na Vercel, só fica
+  permanente depois da migração do capítulo 10** (Neon, grátis) — antes
+  disso a API responde "Servidor de backup indisponível".
+- Subir esta parte: `public/app.html` + `src/app/api/backup/route.ts` +
+  `prisma/schema.prisma` → **requer `npm run build`** (mudou rota de
+  servidor) e `npx prisma db push` no banco (aditivo, não apaga nada).
+- Testado de ponta a ponta: salvar → bagunçar os dados locais →
+  restaurar → recarregar → tudo idêntico ao momento do backup.

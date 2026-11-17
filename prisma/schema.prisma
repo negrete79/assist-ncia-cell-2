@@ -70,3 +70,12 @@ model Event {
   createdAt DateTime  @default(now())
   @@index([storeId])
 }
+
+// Backup completo do aparelho da loja — a loja salva/restaura com código + PIN (v1.9.6)
+model BackupLoja {
+  cod     String   @id // código da loja escolhido no app (ex.: NEGRETS-ELIAS)
+  pinHash String // sha256 do PIN — o PIN nunca fica salvo
+  data    String // JSON completo do banco do aparelho, com fotos
+  tam     Int // tamanho do backup em bytes
+  ts      DateTime @default(now())
+}

@@ -622,6 +622,18 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
     </div>
     <input type="file" id="bkFile" accept="application/json,.json" style="display:none">
   </div>
+  <div class="cfg-sec"><div class="cs-t">BACKUP NA NUVEM — VOLTA COMO ERA (v1.9.6)</div>
+    <p class="m-note" style="margin-top:-4px">Salva o banco inteiro no servidor (com fotos). Trocou de aparelho, perdeu o celular ou apagou os dados? Restaura e o app volta exatamente como era.</p>
+    <div class="f2">
+      <label class="fld"><span>CÓDIGO DA LOJA (EX.: NEGRETS-ELIAS)</span><input id="bkcCod" placeholder="4–24 letras/números" autocomplete="off"></label>
+      <label class="fld"><span>PIN DO BACKUP (4–8 DÍGITOS)</span><input id="bkcPin" type="password" inputmode="numeric" placeholder="Ex.: 1234" autocomplete="off"></label>
+    </div>
+    <div class="f2">
+      <button class="btn blk" data-act="bkcSalvar" type="button" style="padding:11px">SALVAR NA NUVEM</button>
+      <button class="btn ghost blk" data-act="bkcRestaurar" type="button" style="padding:11px">RESTAURAR DA NUVEM</button>
+    </div>
+    <p class="m-note" id="bkcSt" style="margin-bottom:0">Ainda sem backup na nuvem neste aparelho.</p>
+  </div>
   <div class="cfg-sec"><div class="cs-t">DADOS DE DEMONSTRAÇÃO</div>
     <p class="m-note" style="margin-top:-4px">Adiciona ordens, vendas e estoque de exemplo para testar o app — inclui um aparelho PRONTO há 5 dias para você ver o alerta de retirada funcionando. Não apaga seus dados atuais.</p>
     <button class="btn ghost blk" data-act="demoLoad" type="button">CARREGAR DEMONSTRAÇÃO</button>
@@ -1882,6 +1894,10 @@ function puxAdd(id){
 const EYE_ON='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
 const EYE_OFF='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
 function renderPainel(){
+  if(DB.config.bkc&&DB.config.bkc.ts&&!window._bkcWarn&&Date.now()-DB.config.bkc.ts>7*86400000){
+    window._bkcWarn=true;
+    toast('⚠ Faz '+Math.floor((Date.now()-DB.config.bkc.ts)/86400000)+' dias sem backup na nuvem — salve de novo: Configurações → Backup na nuvem.');
+  }
   const hoje=new Date().toDateString();
   let fat=0,luc=0,nv=0;
   DB.vendas.forEach(v=>{
@@ -3083,6 +3099,12 @@ function cfgFill(){
   $('cNovaSenha').value='';
   $('cPixTok').value='';
   pixTokStatus();
+  bkcStFill();
+}
+function bkcStFill(){
+  const b=DB.config.bkc;
+  if(b&&b.cod)bkcSt('✔ Último backup na nuvem: '+new Date(b.ts).toLocaleString('pt-BR')+' — código <b>'+esc(b.cod)+'</b>.');
+  else bkcSt('Ainda sem backup na nuvem neste aparelho.');
 }
 function cfgSave(){
   const c=DB.config;
@@ -3126,6 +3148,7 @@ function admOk(){
   else if(ctx.purpose==='delEq'){DB.config.equipe.splice(ctx.i,1);save();renderCad();toast('Pessoa removida da equipe.');}
   else if(ctx.purpose==='delForn'){DB.fornecedores.splice(ctx.i,1);DB.produtos.forEach(p=>{if(p.forn&&fornNome(p.forn)==='')p.forn='';});save();renderCad();renderProdutos();toast('Fornecedor excluído.');}
   else if(ctx.purpose==='delSvc'){DB.config.servicos.splice(ctx.i,1);save();renderCad();renderSvcChips();toast('Serviço excluído.');}
+  else if(ctx.purpose==='bkcRestaurar'){bkcRestaurarGo(ctx.cod,ctx.pin);}
   else if(ctx.purpose==='zerarTudo'){sistemaZerar();}
 }
 
@@ -3213,6 +3236,48 @@ async function bkExp(){
 }
 function bkImp(){$('bkFile').click();}
 
+/* ---------- BACKUP NA NUVEM (v1.9.6): o banco inteiro no servidor, volta como era ---------- */
+function bkcSt(msg){const el=$('bkcSt');if(el)el.innerHTML=msg;}
+function bkcAbrirCheck(){
+  const cod=($('bkcCod').value||'').trim().toUpperCase(),pin=($('bkcPin').value||'').trim();
+  if(!/^[A-Z0-9._-]{4,24}$/.test(cod)){toast('Informe o código da loja (4–24 letras/números).');return null;}
+  if(!/^[0-9]{4,8}$/.test(pin)){toast('O PIN precisa ter de 4 a 8 dígitos.');return null;}
+  return{cod,pin};
+}
+async function bkcSalvar(){
+  const id=bkcAbrirCheck();if(!id)return;
+  bkcSt('Salvando na nuvem…');
+  try{
+    const r=await fetch('/api/backup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({act:'save',cod:id.cod,pin:id.pin,data:JSON.stringify(DB)})});
+    const d=await r.json();
+    if(!r.ok||!d.ok){bkcSt('<span style="color:#e07070">'+esc(d.error||'Falhou.')+'</span>');toast(d.error||'Falhou.');return;}
+    DB.config.bkc={cod:id.cod,ts:Date.now()};save();
+    bkcSt('✔ Salvo na nuvem: '+new Date(d.ts).toLocaleString('pt-BR')+' ('+Math.round(d.tam/1365)+' KB) — código '+esc(id.cod)+'.');
+    toast('Backup na nuvem salvo ✔');
+  }catch(e){bkcSt('<span style="color:#e07070">Servidor não respondeu — confira a internet.</span>');}
+}
+function bkcRestaurar(){
+  const id=bkcAbrirCheck();if(!id)return;
+  admCtx={purpose:'bkcRestaurar',cod:id.cod,pin:id.pin};
+  $('admNote').textContent='Digite a senha de administrador para SUBSTITUIR os dados deste aparelho pelo backup da nuvem ("'+id.cod+'"). Tudo que está aqui agora será trocado pelo que está na nuvem.';
+  mopen('mSenha');setTimeout(()=>$('admPass').focus(),80);
+}
+async function bkcRestaurarGo(cod,pin){
+  bkcSt('Restaurando da nuvem…');
+  try{
+    const r=await fetch('/api/backup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({act:'load',cod,pin})});
+    const d=await r.json();
+    if(!r.ok||!d.ok||!d.data){toast(d.error||'Backup não encontrado.');bkcSt('<span style="color:#e07070">'+esc(d.error||'Não encontrado.')+'</span>');return;}
+    let novo;
+    try{novo=JSON.parse(d.data);}catch(e){toast('Backup na nuvem está corrompido.');return;}
+    if(!novo||typeof novo!=='object'||!Array.isArray(novo.produtos)||!novo.config){toast('Backup inválido (estrutura).');return;}
+    localStorage.setItem(KEY,JSON.stringify(novo));
+    bkcSt('✔ Restaurado — recarregando como era antes…');
+    toast('Restaurado ✔ — o app volta como era…');
+    setTimeout(()=>location.reload(),900);
+  }catch(e){bkcSt('<span style="color:#e07070">Servidor não respondeu.</span>');}
+}
+
 /* ---------- delegação de eventos (AUDITORIA: todo data-act tem case) ---------- */
 document.addEventListener('click',e=>{
   const t=e.target.closest('[data-act],[data-tab]');
@@ -3233,6 +3298,8 @@ document.addEventListener('click',e=>{
     case 'pixTokDel':pixTokDel();break;
     case 'bkExp':bkExp();break;
     case 'bkImp':bkImp();break;
+    case 'bkcSalvar':bkcSalvar();break;
+    case 'bkcRestaurar':bkcRestaurar();break;
     case 'chkTgl':{const k=tempCheck.indexOf(s);if(k>=0)tempCheck.splice(k,1);else tempCheck.push(s);renderCheckChips();break;}
     case 'echkTgl':{const k=tempCheck.indexOf(s);if(k>=0)tempCheck.splice(k,1);else tempCheck.push(s);renderECheck();break;}
     case 'svcAddOs':{const val=$('svcManual').value.trim();if(val){if(!tempSvcs.includes(val))tempSvcs.push(val);$('svcManual').value='';renderSvcChips();}break;}
