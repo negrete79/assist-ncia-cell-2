@@ -350,6 +350,20 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
 .cat-rod{display:flex;justify-content:space-between;align-items:center;margin-top:7px;font-size:12.5px;color:#d4af37}
 .cat-rod span{color:#8fd48f;font-size:10.5px;letter-spacing:.05em}
 .cat-out{opacity:.55}
+/* ---------- SELO ESTILO POOLAPP: banner no topo + modal Gerenciar (v1.9.7) ---------- */
+.licTopBox{display:flex;align-items:center;gap:10px;justify-content:space-between;border:1px solid rgba(110,200,130,.55);background:rgba(16,40,24,.5);border-radius:14px;padding:12px 14px;margin-bottom:14px}
+.licTopBox.lic-tr{border-color:rgba(212,175,55,.55);background:rgba(40,30,0,.5)}
+.licTopBox.lic-urg{border-color:rgba(224,112,112,.7);background:rgba(50,12,12,.5)}
+.licTopTxt{font-size:12.5px;color:#dfe7df;line-height:1.35;text-align:left}
+.licTopTxt b{display:block;color:#8fd48f;font-size:14.5px;margin-top:2px}
+.lic-tr .licTopTxt b{color:#ffd97a}
+.lic-urg .licTopTxt b{color:#ff9c9c}
+.licBox{border:1px solid rgba(110,200,130,.55);background:rgba(16,40,24,.45);border-radius:14px;padding:12px 14px;font-size:13px;color:#dfe7df;line-height:1.45}
+.licBox.lic-tr{border-color:rgba(212,175,55,.55);background:rgba(40,30,0,.45)}
+.licBox.lic-urg{border-color:rgba(224,112,112,.7);background:rgba(50,12,12,.45)}
+.licBig{border:1px solid rgba(110,200,130,.55);border-radius:14px;padding:18px 12px;text-align:center;margin-top:10px}
+.licBig b{font-size:clamp(20px,5.5vw,26px);color:#8fd48f;letter-spacing:.02em;display:block}
+.licBig small{display:block;margin-top:5px;color:#9aa89a;font-size:12px}
 </style>
 </head>
 <body>
@@ -378,6 +392,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
 
   
 
+  <div id="licTop" style="display:none"></div>
   <div id="pnSmart"></div>
   <div class="stats" id="pnStats"></div>
   <div class="bars" id="pnBars"></div>
@@ -690,6 +705,16 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
   <div style="background:#0d0d0d;border-radius:12px;padding:10px;overflow:hidden"><img id="zoomImg" src="" alt="" style="max-width:100%;max-height:56vh;object-fit:contain;border-radius:8px;transition:transform .25s;cursor:zoom-in" onclick="this.style.transform=this.style.transform?'':'scale(2.1)';this.style.cursor=this.style.transform?'zoom-out':'zoom-in'"></div>
   <p class="m-note" id="zoomDesc" style="text-align:left;margin-bottom:10px"></p>
   <button class="btn blk" data-act="mclose">FECHAR</button>
+</div></div>
+
+<div class="mask" id="mLic"><div class="sheet" style="max-width:430px">
+  <div class="m-head"><h3>Licença do NEGRET’S</h3><button class="m-x" data-act="mclose">×</button></div>
+  <div class="licBox" id="licSt">—</div>
+  <div class="licBig" id="licBig">—</div>
+  <button class="btn blk" data-act="licAtivar" id="licAtivarBtn" type="button" style="display:none;margin-top:10px">ATIVAR AGORA — R$ 147</button>
+  <button class="btn ghost blk" data-act="licVerificar" type="button" style="margin-top:8px">VERIFICAR AGORA</button>
+  <p class="m-note" id="licHelp" style="text-align:left;margin-top:10px;margin-bottom:0;display:none"></p>
+  <p class="m-note" style="text-align:center;margin-top:8px;margin-bottom:0"><button class="btn ghost sm" data-act="licAjuda" type="button" style="color:#8fd48f;font-weight:700;border-style:dashed">PAGUEI E NÃO ATIVOU? AJUDA</button></p>
 </div></div>
 
 <div class="mask" id="mEntrada"><div class="sheet">
@@ -3300,6 +3325,10 @@ document.addEventListener('click',e=>{
     case 'bkImp':bkImp();break;
     case 'bkcSalvar':bkcSalvar();break;
     case 'bkcRestaurar':bkcRestaurar();break;
+    case 'licAbrir':licAbrir();break;
+    case 'licVerificar':licVerificar();break;
+    case 'licAtivar':licAtivar();break;
+    case 'licAjuda':licAjuda();break;
     case 'chkTgl':{const k=tempCheck.indexOf(s);if(k>=0)tempCheck.splice(k,1);else tempCheck.push(s);renderCheckChips();break;}
     case 'echkTgl':{const k=tempCheck.indexOf(s);if(k>=0)tempCheck.splice(k,1);else tempCheck.push(s);renderECheck();break;}
     case 'svcAddOs':{const val=$('svcManual').value.trim();if(val){if(!tempSvcs.includes(val))tempSvcs.push(val);$('svcManual').value='';renderSvcChips();}break;}
@@ -3504,9 +3533,67 @@ function renderSeloLic(){
     el.style.display='inline-flex';
   });
 }
+/* ---------- SELO ESTILO POOLAPP (v1.9.7): banner no topo do painel +
+   modal "Gerenciar" com o selão verde ATIVO ATÉ + verificação manual ---------- */
+function fmtLicDate(iso){try{return new Date(iso).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});}catch(e){return '';}}
+function renderLicTop(){
+  const box=$('licTop');if(!box)return;
+  const L=window.NEGRETS_LICENSE&&window.NEGRETS_LICENSE();
+  if(!L||(L.mode!=='licensed'&&L.mode!=='trial')){box.style.display='none';return;}
+  const ate=L.untilIso?fmtLicDate(L.untilIso):'';
+  if(L.mode==='licensed'){
+    const dias=(typeof L.daysLeft==='number'&&L.daysLeft>=0)?(' — '+L.daysLeft+(L.daysLeft===1?' dia':' dias')+' restantes'):'';
+    box.innerHTML='<div class="licTopBox"><div class="licTopTxt">✔ Licença ativa<b>'+dias+(ate?' até '+ate:'')+'</b></div><button class="btn sm" data-act="licAbrir" type="button">GERENCIAR</button></div>';
+  }else{
+    const dias=(typeof L.daysLeft==='number')?L.daysLeft:0;
+    const urg=dias<=5?' lic-urg':'';
+    box.innerHTML='<div class="licTopBox lic-tr'+urg+'"><div class="licTopTxt">💎 Teste gratuito<b> — restam '+dias+' dias até '+ate+'</b></div><button class="btn sm" data-act="licAbrir" type="button">GERENCIAR</button></div>';
+  }
+  box.style.display='block';
+}
+function licAbrir(){licFill();mopen('mLic');}
+function licFill(){
+  const L=window.NEGRETS_LICENSE&&window.NEGRETS_LICENSE();
+  const st=$('licSt'),big=$('licBig'),act=$('licAtivarBtn');
+  if(!L||(L.mode!=='licensed'&&L.mode!=='trial')){
+    st.className='licBox lic-urg';st.innerHTML='⚠ Sem confirmação da licenciadora agora. Toque em VERIFICAR AGORA (precisa de internet).';
+    big.innerHTML='—';act.style.display='none';return;
+  }
+  const ate=L.untilIso?fmtLicDate(L.untilIso):'';
+  const loja=(DB.config&&DB.config.loja&&DB.config.loja.nome)||'';
+  if(L.mode==='licensed'){
+    const dias=(typeof L.daysLeft==='number'&&L.daysLeft>=0)?(' — '+L.daysLeft+(L.daysLeft===1?' dia':' dias')+' restantes'):'';
+    st.className='licBox';st.innerHTML='✔ <b>Licença ativa</b>'+dias+(ate?', até '+ate:'')+'. Tudo liberado neste aparelho.';
+    big.innerHTML='<b>✔ ATIVO'+(ate?' ATÉ '+ate:'')+'</b><small>'+esc(loja)+'</small>';
+    act.style.display='none';
+  }else{
+    const dias=(typeof L.daysLeft==='number')?L.daysLeft:0;
+    st.className='licBox lic-tr';st.innerHTML='💎 <b>Teste gratuito</b> — restam '+dias+(dias===1?' dia':' dias')+(ate?', até '+ate:'')+'.';
+    big.innerHTML='<b>💎 TESTE ATÉ '+ate+'</b><small>'+esc(loja)+'</small>';
+    act.style.display='block';
+  }
+  $('licHelp').style.display='none';
+}
+function licVerificar(){
+  if(!(window.NEGRETS_SYNC)){toast('Camada de licença indisponível.');return;}
+  toast('Verificando com a licenciadora…');
+  window.NEGRETS_SYNC().then(function(L){
+    renderLicTop();licFill();
+    toast(L&&L.mode!=='locked'?'✔ Confirmado com a licenciadora.':'⚠ Sem resposta da licenciadora — tente de novo.');
+  }).catch(function(){toast('Falha ao verificar — confira a internet.');});
+}
+function licAtivar(){
+  if(window.NEGRETS_ATIVAR){mclose('mLic');window.NEGRETS_ATIVAR();}
+}
+function licAjuda(){
+  const h=$('licHelp');
+  h.innerHTML='<b>Pagou e continua travado?</b><br>1. O Pix costuma cair em segundos — espere cerca de 1 minuto;<br>2. Toque em VERIFICAR AGORA aqui no modal;<br>3. Ainda nada? Chame o suporte que te vendeu o sistema pelo WhatsApp — a ativação cai direto do painel deles.';
+  h.style.display='block';
+}
 document.querySelectorAll('.seloLic').forEach(el=>{el.style.display='none';});
-renderSeloLic();
+renderSeloLic();renderLicTop();
 window.addEventListener('negrets-lic',renderSeloLic);
+window.addEventListener('negrets-lic',renderLicTop);
 window.addEventListener('load',()=>{
   if('serviceWorker' in navigator){try{navigator.serviceWorker.register('./sw.js');}catch(e){}}
 });

@@ -270,6 +270,19 @@ Para testar antes, use um token `TEST-` (sandbox).
 
 ## 9. Atualização na Vercel — selo nas Configurações e painel no celular
 
+**Selo estilo PoolApp (v1.9.7)**: no topo do PAINEL ficou o banner de
+licença — **"✔ Licença ativa — X dias restantes até DD/MM" + botão
+GERENCIAR** (verde; no trial fica âmbar "💎 Teste gratuito", e vermelho
+quando faltam 5 dias ou menos). O GERENCIAR abre o modal **"Licença do
+NEGRET'S"**: caixa de status, selão verde **"✔ ATIVO ATÉ 16/12"** com o
+nome da loja embaixo, botão **VERIFICAR AGORA** (sync manual com a
+licenciadora — `window.NEGRETS_SYNC()`), **ATIVAR AGORA — R$ 147** no
+trial e o link **PAGUEI E NÃO ATIVOU? AJUDA** com o passo a passo. O
+lic-gate passa a expor `window.NEGRETS_SYNC` e `window.NEGRETS_ATIVAR`;
+o julgamento continua 100% no painel. O selo dourado nas Configurações
+continua como estava. Subir `public/app.html` + `public/lic-gate.js`
+(sem build).
+
 Se no site publicado ainda aparece "LICENÇA ATIVADA • VITALÍCIA" travado, ou
 o header do painel continua embolado com o EXCLUIR cortado no celular, a
 Vercel está rodando **arquivos antigos**. Checklist de atualização:
