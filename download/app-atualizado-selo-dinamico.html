@@ -586,7 +586,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
     <button class="btn ghost blk" data-act="pixTest" type="button">TESTAR PIX (QR de R$ 1,00)</button>
   </div>
   <div class="cfg-sec" style="border-color:rgba(212,175,55,.5)"><div class="cs-t">PIX AUTOMÁTICO — MERCADO PAGO</div>
-    <p class="m-note">Com o SEU token de produção (APP_USR-…) salvo aqui, as vendas no Pix geram QR <b>dinâmico</b> e, quando o cliente paga, o sistema mostra <b>APROVADO</b>, imprime o cupom 58mm e dá baixa sozinho — e o dinheiro cai na <b>sua conta MP</b>. Sem token, continua o QR estático da chave acima. O token fica salvo apenas neste aparelho.</p>
+    <p class="m-note">Com o SEU token de produção (APP_USR-…) salvo aqui, as vendas no Pix geram QR <b>dinâmico</b> e, quando o cliente paga, o sistema mostra <b>APROVADO</b>, imprime o cupom 58mm e dá baixa sozinho — e o dinheiro cai na <b>sua conta MP</b>. Sem token, continua o QR estático da chave acima. O token fica salvo apenas neste aparelho. <b>Depois de SALVAR TOKEN, aperte TESTAR PIX (abaixo): apareceu QR DINÂMICO = token funcionou; apareceu o QR da chave = o token foi recusado — copie ele COMPLETO de novo.</b></p>
     <label class="fld"><span>TOKEN DO MERCADO PAGO</span><input id="cPixTok" type="password" autocomplete="off" placeholder="APP_USR-..."></label>
     <div style="display:flex;gap:8px;margin-top:8px">
       <button class="btn" data-act="pixTokSave" type="button" style="flex:1">SALVAR TOKEN</button>
@@ -2089,14 +2089,16 @@ function openPix(valor,confirmLabel){
      hora — se o token for o do licenciador, avisa o motivo. */
   if(!MP_TOKEN){return openPixStatic(valor,confirmLabel);}
   var pixDone=false;
-  var pixTmo=setTimeout(function(){if(!pixDone){pixDone=true;openPixStatic(valor,confirmLabel);}},12000);
+  var pixTmo=setTimeout(function(){if(!pixDone){pixDone=true;pixCaiuNoEstatico(valor,confirmLabel,'O servidor do Pix não respondeu (12s) — usando o QR da chave Pix da loja.');}},12000);
   fetch('/api/pix',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({valor:Number(valor),descricao:"NEGRET'S - Venda",token:MP_TOKEN})})
   .then(r=>r.json()).then(d=>{
     if(pixDone)return;
     pixDone=true;clearTimeout(pixTmo);
     if(!d||!d.qr_code){
-      if(d&&d.error&&String(d.error).indexOf('LICENCIADOR')>=0){toast('O token salvo neste aparelho é do LICENCIADOR — não pode receber vendas da loja. Use a chave Pix da loja ou o token do próprio lojista.');}
-      return openPixStatic(valor,confirmLabel);
+      var why='';
+      if(d&&d.error&&String(d.error).indexOf('LICENCIADOR')>=0){why='O token salvo neste aparelho é do LICENCIADOR (mensalidade) — não pode receber venda de loja. Use a chave Pix da loja ou troque pelo token do próprio lojista.';}
+      else if(d&&d.error){why='O Mercado Pago RECUSOU o token salvo: '+String(d.error).slice(0,90)+'. Confira se copiou o token COMPLETO (APP_USR-…, sem espaços ou pedaço faltando) da conta que vai receber — ou cadastre a chave Pix da loja.';}
+      return pixCaiuNoEstatico(valor,confirmLabel,why);
     }
     $('pixInfo').textContent='QR DINÂMICO - APROVAÇÃO AUTOMÁTICA';
     $('pixCode').textContent=d.qr_code;
@@ -2118,8 +2120,18 @@ function openPix(valor,confirmLabel){
         }
       }).catch(()=>{});
     },8000);
-  }).catch(function(){if(!pixDone){pixDone=true;clearTimeout(pixTmo);openPixStatic(valor,confirmLabel);}});
+  }).catch(function(){if(!pixDone){pixDone=true;clearTimeout(pixTmo);pixCaiuNoEstatico(valor,confirmLabel,'Sem resposta do servidor do Pix — usando o QR da chave Pix da loja.');}});
   return true;
+}
+/* v1.9.4: quando o caminho do token falha, o MOTIVO aparece no aviso —
+   o lojista sabe se o problema é o token (recusado pelo Mercado Pago /
+   token do licenciador) ou a falta de chave Pix cadastrada. */
+let pixFalhaMsg='';
+function pixCaiuNoEstatico(valor,confirmLabel,msg){
+  pixFalhaMsg=msg||'';
+  var ok=openPixStatic(valor,confirmLabel);
+  if(pixFalhaMsg){toast(pixFalhaMsg);pixFalhaMsg='';}
+  return ok;
 }
 function openPixStatic(valor,confirmLabel){
   const payload=pixPayload(valor);

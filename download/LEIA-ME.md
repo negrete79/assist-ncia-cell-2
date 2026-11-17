@@ -204,8 +204,19 @@ Para testar antes, use um token `TEST-` (sandbox).
   QR...". Sem token e sem chave, o modal nem abre — aparece o aviso
   "Configure a chave Pix da loja: Mais → Configurações → PIX — CHAVE
   REAL". Token negado pelo servidor ou servidor demorar mais de 12s? Cai
-  no QR estático na hora; se o token for o do licenciador, o aviso diz o
+  no QR estático na hora; se o token for do licenciador, o aviso diz o
   motivo. **Esta parte sobe só o `public/app.html`** (não precisa build).
+- **Diagnóstico do token (v1.9.4)**: quando o QR dinâmico falha, o aviso
+  mostra O MOTIVO: "O Mercado Pago RECUSOU o token salvo: (detalhe do
+  MP)…" (token incompleto/expirado/TEST-), "token do LICENCIADOR…"
+  (token da mensalidade num aparelho de loja) ou "servidor não
+  respondeu…". Checklist do lojista: 1) em Configurações → Pix
+  Automático, a linha embaixo do campo tem que dizer "✔ Token salvo";
+  2) o token tem que começar com APP_USR- (TEST- só funciona em teste);
+  3) copiar o token COMPLETO, sem espaços; 4) depois de salvar, apertar
+  TESTAR PIX — apareceu QR DINÂMICO = token ok; apareceu o QR da chave =
+  token recusado, copiar de novo. Cadastrar a chave Pix garante que a
+  venda nunca para enquanto o token não estiver certo.
 - **Resumo do modelo**: lojista SEM conta no Mercado Pago → usa a própria
   chave Pix (QR estático, dinheiro cai na conta dele, confirmação
   manual). Lojista COM conta no Mercado Pago → salva o token DELE
