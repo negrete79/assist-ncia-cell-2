@@ -1,20 +1,22 @@
 /* ================================================================
-   NEGRET'S — CAMADA DE LICENCIAMENTO v1.8
+   NEGRET'S — CAMADA DE LICENCIAMENTO v1.9
    - Trial de 30 dias por aparelho + WhatsApp
    - Bloqueio total ao vencer, com Pix QR (Mercado Pago) na tela
    - Chave de ativação manual (NEG-XXXX-XXXX-XXXX)
    - Tolerância offline de 72h
-   - v1.8: ACESSO SUSPENSO vira SEU ACESSO ESTÁ PAUSADO e já
-     mostra o Pix QR direto (sem precisar chamar no WhatsApp).
-     Botão WhatsApp adicionado abaixo do Pix. Selo continua
-     SÓ nas Configurações via evento "negrets-lic".
+   - v1.9: PAUSADO (blocked) NÃO mostra mais QR / GERAR NOVAMENTE.
+     Mostra botão WhatsApp com ícone SVG real + botão
+     LIBERAR 10 MIN POR CONFIANÇA. Selo continua SÓ nas
+     Configurações via evento "negrets-lic".
    ================================================================ */
 (function () {
   'use strict';
 
   var LS_DID = 'negrets_did';
   var LS_LIC = 'negrets_lic_v1';
+  var LS_TRUST = 'negrets_trust_until';
   var GRACE_MS = 72 * 3600 * 1000;
+  var TRUST_MS = 10 * 60 * 1000; // 10 minutos por confiança
   var DID = null;
 
   var state = null;
@@ -75,6 +77,20 @@
     try { localStorage.setItem(LS_LIC, JSON.stringify({ state: st, at: Date.now() })); } catch (e) {}
   }
 
+  function trustActive() {
+    try {
+      var until = parseInt(localStorage.getItem(LS_TRUST) || '0', 10);
+      return !!(until && Date.now() < until);
+    } catch (e) { return false; }
+  }
+  function trustLeftMin() {
+    try {
+      var until = parseInt(localStorage.getItem(LS_TRUST) || '0', 10);
+      if (!until) return 0;
+      return Math.max(0, Math.ceil((until - Date.now()) / 60000));
+    } catch (e) { return 0; }
+  }
+
   function api(path, opts) {
     opts = opts || {};
     opts.cache = 'no-store';
@@ -100,7 +116,6 @@
       syncedOnce = true;
       if (j.commerce) commerce = j.commerce;
       cacheWrite(state);
-      // Avisa o app.html para repintar o selo (só Configurações)
       try { document.dispatchEvent(new CustomEvent('negrets-lic', { detail: state })); } catch (e) {}
       return j;
     }).finally(function () { syncing = false; });
@@ -128,11 +143,12 @@
       'word-break:break-all;color:#b6b0a0;line-height:1.45;max-height:92px;overflow-y:auto;font-family:monospace;text-align:left}',
       '.lic-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:10px;',
       'background:linear-gradient(160deg,#e7c94f,#b8912a);color:#080808;border:0;border-radius:13px;padding:13px 16px;',
-      'font-weight:600;font-size:13.5px;letter-spacing:.1em;font-family:Jost,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}',
+      'font-weight:600;font-size:13.5px;letter-spacing:.1em;font-family:Jost,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent;text-decoration:none}',
       '.lic-btn:active{transform:scale(.97)}',
       '.lic-btn.ghost{background:none;border:1px solid #2e2a1f;color:#d4af37}',
       '.lic-btn.sm{padding:10px 12px;font-size:12.5px}',
       '.lic-btn.wpp{background:#25D366 !important;color:#000 !important;border:0 !important}',
+      '.lic-btn.wpp svg{flex:0 0 auto}',
       '.lic-demo{display:inline-block;font-size:10px;letter-spacing:.14em;color:#e8a44c;border:1px solid rgba(232,164,76,.5);',
       'background:rgba(232,164,76,.08);border-radius:99px;padding:4px 10px;margin-bottom:10px}',
       '.lic-err{background:rgba(224,112,112,.1);border:1px solid rgba(224,112,112,.4);color:#ffb3b3;border-radius:12px;',
@@ -177,6 +193,9 @@
     '<path d="M36 16 56 36 36 56 16 36Z" fill="none" stroke="#d4af37" stroke-width="1.4"/>' +
     '<text x="36" y="48" font-family="Georgia,serif" font-size="30" font-weight="bold" fill="#d4af37" text-anchor="middle">N</text></svg>';
 
+  // ÍCONE REAL DO WHATSAPP - SVG OFICIAL
+  var WPP_ICON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="#000"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>';
+
   /* ---------------- bloqueio total ---------------- */
   function lockOpen(opts) {
     opts = opts || {};
@@ -189,10 +208,9 @@
 
     var inner = h('div', { class: 'lic-in' });
     var title, sub;
-    // MELHORIA v1.8: blocked agora tem texto amigável e CAI NO PIX
     if (state && state.reason === 'blocked') {
       title = 'SEU ACESSO ESTÁ PAUSADO';
-      sub = 'Olá! Tudo bem?<br>Seu acesso está pausado no momento. Pode ter sido só um esquecimento ou um imprevisto, e tá tudo bem.<br>Queremos continuar com você usando o NEGRET\u2019S normalmente.<br>Pague o Pix abaixo e o sistema libera na hora — seus dados estão todos salvos.';
+      sub = 'Olá! Tudo bem?<br>Seu acesso está pausado no momento. Pode ter sido só um esquecimento ou um imprevisto, e tá tudo bem.<br>Queremos continuar com você usando o NEGRET\u2019S normalmente.<br>Seus dados estão todos salvos.';
     } else if (state && state.reason === 'license_over') {
       title = 'MENSALIDADE PENDENTE';
       sub = 'Sua licença venceu em <b style="color:#ece7dc">' + fmtDate(state.untilIso) + '</b>.' +
@@ -211,7 +229,31 @@
     overlayEl.innerHTML = '';
     overlayEl.appendChild(inner);
 
-    // MELHORIA v1.8: REMOVIDO o return do blocked — agora ele continua e mostra o QR Code
+    // ===== v1.9: PAUSADO = SEM QR, SEM GERAR NOVAMENTE =====
+    if (state && state.reason === 'blocked') {
+      var btnWpp = h('a', {
+        class: 'lic-btn wpp',
+        href: 'https://wa.me/5531982517147?text=' + encodeURIComponent('Olá! Meu acesso está pausado, pode me ajudar a regularizar?'),
+        target: '_blank', rel: 'noopener'
+      }, '');
+      btnWpp.innerHTML = WPP_ICON + '<span>FALAR NO WHATSAPP</span>';
+      inner.appendChild(btnWpp);
+
+      var btnTrust = h('button', { class: 'lic-btn', type: 'button' }, 'LIBERAR 10 MIN POR CONFIANÇA');
+      btnTrust.onclick = function () {
+        try { localStorage.setItem(LS_TRUST, String(Date.now() + TRUST_MS)); } catch (e) {}
+        overlayEl.classList.remove('on');
+        document.body.style.overflow = '';
+        overlayEl = null;
+        location.reload();
+      };
+      inner.appendChild(btnTrust);
+
+      inner.appendChild(h('p', { class: 'lic-s', style: 'margin-top:12px' }, 'Você ganha 10 minutos para usar o sistema e regularizar com a gente. Depois desse tempo, o acesso pausa de novo.'));
+      inner.appendChild(h('div', { class: 'lic-foot' }, "NEGRET'S · LICENCIADORA"));
+      return;
+    }
+
     if (opts.offline) {
       var b0 = h('button', { class: 'lic-btn', type: 'button' }, 'TENTAR DE NOVO');
       b0.onclick = function () { location.reload(); };
@@ -219,7 +261,7 @@
       return;
     }
 
-    // preço
+    // preço - só para vencido / trial, NÃO para pausado
     var priceBox = h('div', { class: 'lic-price' }, money(commerce.price) + '<small>POR MÊS · RENOVAÇÃO VIA PIX · CANCELE QUANDO QUISER</small>');
     inner.appendChild(priceBox);
 
@@ -261,7 +303,7 @@
       if (keyRow.style.display !== 'none') keyInput.focus();
     };
 
-    // gera o Pix
+    // gera o Pix - só para vencido / trial
     api('/api/lic/pay', { body: JSON.stringify({ did: DID }) }).then(function (j) {
       currentPayId = j.payId;
       payPollTries = 0;
@@ -294,10 +336,14 @@
       qrZone.appendChild(retry);
     });
 
-    // MELHORIA v1.8: Botão WhatsApp sempre visível abaixo do Pix
-    var btnWpp = h('a', { class: 'lic-btn wpp', href: 'https://wa.me/5531982517147?text=' + encodeURIComponent('Olá! Quero continuar usando o NEGRET’S. Pode me ajudar a regularizar meu acesso?'), target: '_blank', rel: 'noopener' }, '💬 FALAR NO WHATSAPP');
-    btnWpp.style.textDecoration = 'none';
-    inner.appendChild(btnWpp);
+    // Botão WhatsApp com ícone real - também nas telas de vencido / trial
+    var btnWpp2 = h('a', {
+      class: 'lic-btn wpp',
+      href: 'https://wa.me/5531982517147?text=' + encodeURIComponent('Olá! Quero continuar usando o NEGRET’S. Pode me ajudar a regularizar meu acesso?'),
+      target: '_blank', rel: 'noopener'
+    }, '');
+    btnWpp2.innerHTML = WPP_ICON + '<span>FALAR NO WHATSAPP</span>';
+    inner.appendChild(btnWpp2);
 
     var canLeave = !opts.offline && state && state.mode === 'trial';
     var btnExit = h('button', { class: 'lic-btn ghost', type: 'button' },
@@ -365,6 +411,7 @@
   function success(newState) {
     stopPoll();
     if (newState) { state = newState; cacheWrite(state); }
+    try { localStorage.removeItem(LS_TRUST); } catch (e) {}
     try { document.dispatchEvent(new CustomEvent('negrets-lic', { detail: state })); } catch (e) {}
     if (overlayEl) { overlayEl.classList.remove('on'); overlayEl = null; }
     document.body.style.overflow = '';
@@ -372,7 +419,6 @@
   }
 
   function scrubLegacySelo() {
-    // Remove selo antigo fixo que ignorava o painel — o selo atual é .seloLic no app.html
     try {
       document.querySelectorAll('[data-legacy-selo]').forEach(function (el) { el.remove(); });
     } catch (e) {}
@@ -384,7 +430,15 @@
     scrubLegacySelo();
     sync().then(function () {
       if (!state) return;
-      // Decide bloqueio: bloqueado / vencido / trial vencido
+      // v1.9: se está dentro dos 10 min de confiança, deixa usar mesmo pausado
+      if (state.reason === 'blocked' && trustActive()) {
+        setTimeout(function () {
+          var left = trustLeftMin();
+          if (left > 0) console.log('NEGRET\'S confiança: restam ' + left + ' min');
+        }, 500);
+        setTimeout(function () { location.reload(); }, 60 * 1000);
+        return;
+      }
       if (state.reason === 'blocked' || state.reason === 'license_over' || (state.mode === 'trial' && state.trialOver)) {
         lockOpen();
       }
