@@ -2,7 +2,7 @@
    NEGRET'S — CAMADA DE LICENCIAMENTO v1.9
    Base = v1.7 que já estava funcionando perfeitamente.
    O QUE MUDOU NESTA VERSÃO:
-   - SELO SIMPLIFICADO: em TODOS os lugares é só "✅ ATIVO".
+   - SELO SIMPLIFICADO: em TODOS os lugares é só "👑ATIVO".
      Sem VITALÍCIA, sem PLANO 1 ANO, sem data. Só ✅ ATIVO.
      Pausado = "⏸️ PAUSADO".
    - TELA DE DESATIVADO melhorada igual ao print: título
@@ -198,7 +198,7 @@
   function infoBox() {
     var cfg = appCfg();
     var isPaused = !!(state && (state.reason === 'blocked' || state.reason === 'license_over'));
-    var statusTxt = isPaused ? '⏸️ PAUSADO' : '✅ ATIVO';
+    var statusTxt = isPaused ? '⏸️ PAUSADO' : '👑 ATIVO';
     var box = h('div', { class: 'lic-info' });
     box.innerHTML = '<b>SUA LOJA</b><span>' + (cfg.name ? cfg.name.replace(/</g, '&lt;') : '—') + '</span>' +
       '<b>CÓDIGO DO APARELHO</b><span class="did">' + DID + '</span>' +
@@ -542,10 +542,10 @@
   window.NEGRETS_SELO = function () {
     if (!syncedOnce || !state) return null;
     if (state.mode === 'trial') {
-      return { key: 'ativo', icon: '✅', label: 'ATIVO', txt: '✅ ATIVO', clientOk: false };
+      return { key: 'ativo', icon: '👑, label: 'ATIVO', txt: '✅ ATIVO', clientOk: false };
     }
     if (state.mode !== 'licensed') return null;
-    return { key: 'ativo', icon: '✅', label: 'ATIVO', txt: '✅ ATIVO', clientOk: true };
+    return { key: 'ativo', icon: '👑, label: 'ATIVO', txt: '✅ ATIVO', clientOk: true };
   };
 
   function activeHide() { if (activeEl) activeEl.style.display = 'none'; }
