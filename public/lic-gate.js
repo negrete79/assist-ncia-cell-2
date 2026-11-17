@@ -1,5 +1,5 @@
 /* ================================================================
-   NEGRET'S — CAMADA DE LICENCIAMENTO v1.8
+   NEGRET'S — CAMADA DE LICENCIAMENTO v1.9
    Injetada no app original SEM alterar nenhuma lógica existente.
    - Trial de 30 dias por aparelho + WhatsApp (anti-reset no servidor)
    - Bloqueio total ao vencer, com Pix QR (Mercado Pago) na tela
@@ -9,6 +9,9 @@
      EXCLUSIVAMENTE do Pix dinâmico aprovado pelo webhook do Mercado Pago.
    - v1.8.1: o selo de licença paga mostra SÓ "ATIVADO ✅" — sem plano,
      sem data de vencimento (detalhe continua só no painel)
+   - v1.9: tela ACESSO SUSPENSO ganhou mensagem de reativação + botão
+     WhatsApp do suporte (número configurável no painel) com a mensagem
+     já preenchida: nome da loja + código de licença + DID do aparelho
    - v1.1: selo verde "SISTEMA ATIVO" (com a data de validade) e
      guia de instalação PWA quando o navegador não oferece o prompt
    - v1.2: selo dinâmico por plano (30/60/90/1 ano/vitalício/mensal)
@@ -44,7 +47,7 @@
   var DID = null;
 
   var state = null;            // estado atual vindo do servidor
-  var commerce = { price: 147, trialDays: 30, mpMode: 'demo' };
+  var commerce = { price: 147, trialDays: 30, mpMode: 'demo', suporteZap: '5531982517147' };
   var overlayEl = null, bannerEl = null, activeEl = null, pwaOvEl = null;
   var pwaEvt = null;           // evento beforeinstallprompt capturado
   var syncedOnce = false;      // já falou com o servidor nesta sessão?
@@ -219,7 +222,8 @@
     var title, sub;
     if (state && state.reason === 'blocked') {
       title = 'ACESSO SUSPENSO';
-      sub = 'Esta licença foi suspensa pelo administrador do sistema.<br>Fale com o suporte NEGRET\u2019S para regularizar.';
+      sub = 'Esta licença foi suspensa pelo administrador do sistema.<br>Seus dados continuam salvos neste aparelho.' +
+        '<br>Para reativar, fale com o suporte NEGRET\u2019S pelo WhatsApp — a mensagem já sai com o nome da sua loja e o código da licença.';
     } else if (state && state.reason === 'license_over') {
       title = 'MENSALIDADE PENDENTE';
       sub = 'Sua licença venceu em <b style="color:#ece7dc">' + fmtDate(state.untilIso) + '</b>.' +
@@ -239,6 +243,20 @@
     overlayEl.appendChild(inner);
 
     if (state && state.reason === 'blocked') {
+      /* v1.9: reativação pelo WhatsApp do suporte — mensagem preenchida
+         com nome da loja + código de licença + DID (número editável no
+         painel: CONFIGURAÇÕES → WHATSAPP DE SUPORTE). */
+      var zapN = String(commerce.suporteZap || '5531982517147').replace(/\D/g, '') || '5531982517147';
+      var waMsg = 'Olá! Quero reativar meu sistema NEGRET\u2019S.\n' +
+        'Loja: ' + ((state && state.name) || '—') + '\n' +
+        'Código de licença: ' + ((state && state.licenseKey) || '—') + '\n' +
+        'Aparelho (DID): ' + DID;
+      var waBtn = h('a', {
+        class: 'lic-btn',
+        href: 'https://wa.me/' + zapN + '?text=' + encodeURIComponent(waMsg),
+        target: '_blank', rel: 'noopener', style: 'text-decoration:none',
+      }, '💬 REATIVAR VIA WHATSAPP');
+      inner.appendChild(waBtn);
       inner.appendChild(h('div', { class: 'lic-foot' }, "NEGRET'S · LICENCIADORA"));
       return;
     }
