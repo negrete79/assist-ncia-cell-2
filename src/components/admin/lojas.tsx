@@ -35,99 +35,10 @@ import {
   type StoreApi,
 } from './shared'
 
-/* ===================== LOJAS — lista e ações ===================== */
-
-const PLANS: Array<{ days: number | null; title: string; sub: string }> = [
-  { days: 30, title: '30 DIAS', sub: '1 mês de licença' },
-  { days: 60, title: '60 DIAS', sub: '2 meses de licença' },
-  { days: 90, title: '90 DIAS', sub: '3 meses de licença' },
-  { days: 365, title: '1 ANO', sub: '12 meses de licença' },
-  { days: null, title: 'VITALÍCIO', sub: 'nunca mais vence' },
-]
-
-function ActivateDialog({
-  store,
-  onClose,
-  onDone,
-}: {
-  store: StoreApi
-  onClose: () => void
-  onDone: () => void
-}) {
-  const { toast } = useToast()
-  const [sel, setSel] = useState<number | null>(30)
-  const [note, setNote] = useState('')
-  const [busy, setBusy] = useState(false)
-
-  const run = async () => {
-    setBusy(true)
-    try {
-      await api(`/api/admin/stores/${store.id}`, {
-        method: 'PATCH',
-        body: JSON.stringify({ action: 'activate', days: sel, note }),
-      })
-      toast({
-        title: 'Licença ativada ✔',
-        description: `${store.name || 'Loja'} — ${sel == null ? 'vitalícia' : sel + ' dias'}.`,
-      })
-      onDone()
-      onClose()
-    } catch (e) {
-      toast({ title: 'Erro ao ativar', description: e instanceof Error ? e.message : '', variant: 'destructive' })
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  return (
-    <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="bg-[#101010] border-[#242218] text-[#ece7dc] max-w-[440px] rounded-2xl">
-        <DialogHeader>
-          <DialogTitle className="text-[#d4af37] tracking-[.08em]" style={{ fontFamily: 'var(--font-cinzel), Georgia, serif' }}>
-            ATIVAR LICENÇA
-          </DialogTitle>
-          <DialogDescription className="text-[#8f897a]">
-            {store.name || 'Loja sem nome'} {store.whatsapp ? `· ${store.whatsapp}` : ''} — escolha o período concedido manualmente.
-          </DialogDescription>
-        </DialogHeader>
-        <div className="grid grid-cols-2 gap-2 mt-1">
-          {PLANS.map((p) => (
-            <button
-              key={p.title}
-              onClick={() => setSel(p.days)}
-              className={`rounded-xl border px-3 py-3 text-left transition-colors ${
-                sel === p.days
-                  ? 'border-[#d4af37] bg-[rgba(212,175,55,.14)]'
-                  : 'border-[#242218] bg-[#0d0d0d] hover:border-[#3a352a]'
-              } ${p.days == null ? 'col-span-2' : ''}`}
-            >
-              <div className={`text-[13px] font-bold tracking-[.1em] ${sel === p.days ? 'text-[#d4af37]' : 'text-[#ece7dc]'}`}>
-                {p.title}
-              </div>
-              <div className="text-[10.5px] text-[#8f897a] mt-0.5">{p.sub}</div>
-            </button>
-          ))}
-        </div>
-        <div className="space-y-1.5 mt-2">
-          <Label className="text-[10px] tracking-[.18em] text-[#8f897a]">OBSERVAÇÃO (OPCIONAL)</Label>
-          <Input
-            value={note}
-            onChange={(e) => setNote(e.target.value)}
-            placeholder="Ex.: pagamento no balcão, cortesia…"
-            className="bg-[#0d0d0d] border-[#242218] rounded-xl h-10"
-          />
-        </div>
-        <Button
-          onClick={run}
-          disabled={busy}
-          className="w-full mt-2 h-11 rounded-xl bg-gradient-to-b from-[#e7c94f] to-[#b8912a] text-[#080808] font-bold tracking-[.08em] hover:brightness-110"
-        >
-          {busy ? 'ATIVANDO…' : 'CONFIRMAR ATIVAÇÃO'}
-        </Button>
-      </DialogContent>
-    </Dialog>
-  )
-}
+/* ===================== LOJAS — lista e ações =====================
+   ATIVAÇÃO MANUAL REMOVIDA: a licença agora vem EXCLUSIVAMENTE do
+   Pix dinâmico (Mercado Pago) aprovado pelo webhook. O painel mantém
+   apenas gerência: editar, bloquear/desbloquear e excluir. */
 
 function EditDialog({ store, onClose, onDone }: { store: StoreApi; onClose: () => void; onDone: () => void }) {
   const { toast } = useToast()
@@ -300,7 +211,6 @@ export default function LojasView({ refreshKey }: { refreshKey: number }) {
   const [list, setList] = useState<StoreApi[]>([])
   const [q, setQ] = useState('')
   const [loading, setLoading] = useState(true)
-  const [act, setAct] = useState<StoreApi | null>(null)
   const [edit, setEdit] = useState<StoreApi | null>(null)
   const [del, setDel] = useState<StoreApi | null>(null)
 
@@ -391,13 +301,6 @@ export default function LojasView({ refreshKey }: { refreshKey: number }) {
                 <div className="flex gap-2 flex-wrap">
                   <Button
                     size="sm"
-                    onClick={() => setAct(s)}
-                    className="h-9 rounded-lg bg-gradient-to-b from-[#e7c94f] to-[#b8912a] text-[#080808] text-[11px] font-bold hover:brightness-110"
-                  >
-                    ATIVAR
-                  </Button>
-                  <Button
-                    size="sm"
                     variant="ghost"
                     onClick={() => setEdit(s)}
                     className="h-9 rounded-lg border border-[#2e2a1f] text-[#d4af37] text-[11px] hover:bg-[rgba(212,175,55,.08)]"
@@ -436,7 +339,6 @@ export default function LojasView({ refreshKey }: { refreshKey: number }) {
         </div>
       )}
 
-      {act && <ActivateDialog store={act} onClose={() => setAct(null)} onDone={load} />}
       {edit && <EditDialog store={edit} onClose={() => setEdit(null)} onDone={load} />}
       {del && <DeleteDialog store={del} onClose={() => setDel(null)} onDone={load} />}
     </div>

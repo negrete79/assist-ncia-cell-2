@@ -20,7 +20,6 @@ import {
 } from './shared'
 import LojasView from './lojas'
 import PagamentosView from './pagamentos'
-import ChavesView from './chaves'
 import ConfigView from './config'
 
 /* ===================== NEGRET'S — Painel Administrativo ===================== */
@@ -51,7 +50,6 @@ const EV_LABEL: Record<string, string> = {
   bloqueio: 'Bloqueio',
   desbloqueio: 'Desbloqueio',
   pagamento: 'Pagamento',
-  chave: 'Chave',
   edicao: 'Edição',
   exclusao: 'Exclusão',
   webhook: 'Webhook MP',
@@ -62,7 +60,6 @@ const TABS = [
   { id: 'dashboard', label: 'DASHBOARD' },
   { id: 'lojas', label: 'LOJAS' },
   { id: 'pagamentos', label: 'PAGAMENTOS' },
-  { id: 'chaves', label: 'CHAVES' },
   { id: 'config', label: 'CONFIGURAÇÕES' },
 ] as const
 
@@ -414,7 +411,6 @@ export default function AdminApp() {
         {tab === 'dashboard' && <DashboardView onGoTab={setTab} refreshKey={refreshKey} />}
         {tab === 'lojas' && <LojasView refreshKey={refreshKey} />}
         {tab === 'pagamentos' && <PagamentosView refreshKey={refreshKey} />}
-        {tab === 'chaves' && <ChavesView />}
         {tab === 'config' && <ConfigView />}
       </main>
 

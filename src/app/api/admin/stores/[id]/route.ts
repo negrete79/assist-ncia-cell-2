@@ -1,12 +1,11 @@
 import { db } from '@/lib/db'
 import { guard, verifyAdminPass } from '@/lib/admin-auth'
-import { grantActivation, logEvent, planLabelFor } from '@/lib/lic'
+import { logEvent } from '@/lib/lic'
 
 export const dynamic = 'force-dynamic'
 
-const VALID_DAYS = [30, 60, 90, 365] as const
-
-/** Ações sobre uma loja: ativar (manual), editar, bloquear, desbloquear. */
+/** Ações sobre uma loja: editar, bloquear, desbloquear.
+    ATIVAÇÃO MANUAL REMOVIDA — a licença só vem do Pix dinâmico (webhook MP). */
 export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }> }) {
   const g = await guard()
   if (g) return g
@@ -14,8 +13,6 @@ export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }>
   const { id } = await ctx.params
   const body = (await req.json().catch(() => ({}))) as {
     action?: string
-    days?: number | null
-    note?: string
     name?: string
     whatsapp?: string
     cnpj?: string
@@ -27,19 +24,6 @@ export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }>
   if (!store) return Response.json({ error: 'Loja não encontrada.' }, { status: 404 })
 
   switch (body.action) {
-    case 'activate': {
-      let days: number | null = null
-      if (body.days != null) {
-        if (!VALID_DAYS.includes(body.days as (typeof VALID_DAYS)[number])) {
-          return Response.json({ error: 'Duração inválida (30, 60, 90, 365 ou vitalício).' }, { status: 400 })
-        }
-        days = body.days
-      }
-      const label = planLabelFor(days, 'manual')
-      const updated = await grantActivation(store.id, days, 'manual', label + (body.note ? ` — ${body.note.slice(0, 120)}` : ''))
-      return Response.json({ ok: true, store: { id: updated.id, status: updated.status, licensedUntil: updated.licensedUntil } })
-    }
-
     case 'edit': {
       const data: {
         name?: string | null

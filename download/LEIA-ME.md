@@ -2,7 +2,9 @@
 
 Pacote completo do sistema NEGRET'S com a camada comercial adicionada:
 painel administrativo de licenças, teste grátis de 30 dias por loja e
-ativação por Pix (Mercado Pago) ou por chave de ativação.
+ativação **exclusivamente por Pix dinâmico** (Mercado Pago), aprovado
+automaticamente pelo webhook — sem chave de ativação e sem ativação
+manual no painel (removidos na v1.8).
 
 O sistema original (HTML/JS do sistema de ordens de serviço, estoque,
 caixa e clientes) permanece **intacto** — a camada de licença foi
@@ -157,14 +159,17 @@ Para Pix real:
 
 Para testar antes, use um token `TEST-` (sandbox).
 
-## 7. Formas de ativação
+## 7. Forma de ativação (única: Pix dinâmico)
 
 - **Pix mensal** — o cliente paga R$ 147/mês (valor editável nas configurações);
-  aprovado o pagamento, os dias são lançados automaticamente.
-- **Chave de ativação** — gere chaves no painel (formato `NEG-XXXX-XXXX-XXXX`)
-  e entregue ao cliente; ele digita a chave na tela de bloqueio.
-- **Ativação manual** — no painel, em *Lojas*, adicione 30 / 60 / 90 / 365 dias
-  ou vitalício (os dias somam ao saldo restante).
+  aprovado o pagamento (webhook do Mercado Pago), os dias são lançados
+  automaticamente e o app libera na hora. Cada pagamento aprovado soma
+  +30 dias ao vencimento atual.
+- **Não existe mais** chave de ativação (`NEG-XXXX`) nem botão ATIVAR no
+  painel — removidos na v1.8 (gate `?v=10`): a rota `/api/lic/redeem`,
+  a `/api/admin/keys`, a aba CHAVES e a ação `activate` do PATCH foram
+  apagadas do código. Bloqueio/desbloqueio, edição e exclusão continuam
+  no painel.
 
 ## 8. Manutenção
 
@@ -175,7 +180,7 @@ Para testar antes, use um token `TEST-` (sandbox).
   ```
   Isso regenera `public/app.html` com a porta de licença (uma única linha adicionada).
 - **Backup:** basta copiar o arquivo `db/custom.db` (contém tudo: lojas,
-  pagamentos, chaves e configurações).
+  pagamentos e configurações).
 
 ## 9. Atualização na Vercel — selo nas Configurações e painel no celular
 
@@ -186,29 +191,33 @@ Vercel está rodando **arquivos antigos**. Checklist de atualização:
 1. **Suba os arquivos desta versão e faça o deploy de novo:**
    - `public/app.html` — SEM selo no topo (cabeça do app fica só com
      NEGRET'S) e com o selo dentro de **Configurações**; carrega
-     `lic-gate.js?v=9`;
-   - `public/lic-gate.js` (v1.7) — única fonte do selo
-     (`window.NEGRETS_SELO()`), espelha o painel e remove automaticamente
-     o bloco manual antigo "SELO LICENÇA - DINÂMICO" (texto fixo
-     LICENÇA ATIVADA • VITALÍCIA do HTML original) em tempo de execução;
+     `lic-gate.js?v=10`;
+   - `public/lic-gate.js` (v1.8) — única fonte do selo
+     (`window.NEGRETS_SELO()`), espelha o painel, remove o bloco manual
+     antigo do HTML original e **não tem mais botão de chave** na tela do
+     Pix (só QR + copia-e-cola + JÁ PAGUEI);
    - `public/track.html` — selo no rastreio (só com licença paga);
-   - `src/components/admin/lojas.tsx` e `admin-app.tsx` — header e linha de
-     botões do painel (exigem **build novo** do Next: `npm run build`);
-   - `scripts/inject-gate.mjs` — versão do gate atualizada para `?v=9`.
+   - `src/components/admin/lojas.tsx` e `admin-app.tsx` — header do painel,
+     **sem botão ATIVAR e sem aba CHAVES** (exigem **build novo** do Next:
+     `npm run build`);
+   - `src/app/api/admin/stores/[id]/route.ts` — PATCH sem a ação `activate`;
+   - **arquivos APAGADOS** (não devem existir no deploy):
+     `src/app/api/lic/redeem/`, `src/app/api/admin/keys/`,
+     `src/components/admin/chaves.tsx`;
+   - `scripts/inject-gate.mjs` — versão do gate atualizada para `?v=10`.
 2. **Confira no ar** (abra no navegador do computador):
-   - `https://SEU-DOMINIO/lic-gate.js?v=9` → o texto deve conter
-     `NEGRETS_SELO` e `scrubLegacySelo`;
+   - `https://SEU-DOMINIO/lic-gate.js?v=10` → deve conter `NEGRETS_SELO`
+     e NÃO conter `TENHO UMA CHAVE`;
+   - `https://SEU-DOMINIO/api/lic/redeem` → deve dar **404**;
    - `https://SEU-DOMINIO/app.html` → o código-fonte NÃO deve conter
      `LICENÇA ATIVADA • VITALÍCIA`, `seloLicenca` nem `seloLicTop`.
 3. **No celular, force a atualização:** Chrome → ⋮ → *Configurações do site* →
-   *Limpar dados* (ou reabra em aba nova). O app baixa o `?v=9` fresco.
-4. **O selo fica SÓ nas Configurações e espelha o painel, sem bypass de
+   *Limpar dados* (ou reabra em aba nova). O app baixa o `?v=10` fresco.
+4. **O selo fica SÓ nas Configurações e espelha o servidor, sem bypass de
    dono/master (nem o dono tem):**
-   - painel TRIAL 30 dias → `💎 TRIAL · 30 dias · até 17/12/2026`;
-   - painel 30/60/90 dias → `🔵/🟣/🟠 PLANO 30/60/90 DIAS ATIVADO · vence em
-     <data> (restam X dias)`;
-   - painel 1 ANO → `⬛ PLANO 1 ANO ATIVADO · vence em <data>`;
-   - painel VITALÍCIO → `👑 VITALÍCIA ATIVADA · sem data de vencimento`;
+   - trial rodando → `💎 TRIAL · X dias · até <data>`;
+   - Pix aprovado → `🔵 PLANO 30 DIAS ATIVADO · vence em <data> (restam X
+     dias)` — cada pagamento novo soma +30 dias ao vencimento;
    - licença bloqueada/vencida → selo some (a tela de bloqueio assume).
    Muda sozinho: o gate ressincroniza a cada 5 min, ao voltar a conexão e ao
    reabrir o app — sem subir arquivo de novo. No rastreio do cliente o selo

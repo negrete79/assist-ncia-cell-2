@@ -1,10 +1,12 @@
 /* ================================================================
-   NEGRET'S — CAMADA DE LICENCIAMENTO v1.7
+   NEGRET'S — CAMADA DE LICENCIAMENTO v1.8
    Injetada no app original SEM alterar nenhuma lógica existente.
    - Trial de 30 dias por aparelho + WhatsApp (anti-reset no servidor)
    - Bloqueio total ao vencer, com Pix QR (Mercado Pago) na tela
-   - Chave de ativação manual (NEG-XXXX-XXXX-XXXX)
    - Tolerância offline de 72h com o último estado válido
+   - v1.8: ATIVAÇÃO MANUAL REMOVIDA — acabou a chave NEG-XXXX-XXXX-XXXX
+     (tela do Pix) e o botão ATIVAR do painel. A licença agora vem
+     EXCLUSIVAMENTE do Pix dinâmico aprovado pelo webhook do Mercado Pago.
    - v1.1: selo verde "SISTEMA ATIVO" (com a data de validade) e
      guia de instalação PWA quando o navegador não oferece o prompt
    - v1.2: selo dinâmico por plano (30/60/90/1 ano/vitalício/mensal)
@@ -169,10 +171,6 @@
       '.lic-spin{width:32px;height:32px;border:3px solid #26241d;border-top-color:#d4af37;border-radius:99px;',
       'animation:licSp 1s linear infinite;margin:26px auto}',
       '@keyframes licSp{to{transform:rotate(360deg)}}',
-      '.lic-keyrow{display:flex;gap:8px;margin-top:10px}',
-      '.lic-keyrow input{flex:1;min-width:0;background:#0d0d0d;border:1px solid #242218;border-radius:12px;padding:11px 13px;',
-      'color:#ece7dc;font-family:Jost,sans-serif;font-size:14px;outline:none;text-transform:uppercase}',
-      '.lic-keyrow input:focus{border-color:#a8842c}',
       '#licBanner{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(88px + env(safe-area-inset-bottom,0px));',
       'z-index:80;display:none;align-items:center;gap:10px;width:min(94vw,540px);background:#141208;',
       'border:1px solid rgba(212,175,55,.55);border-radius:14px;padding:9px 12px;color:#efe8cf;',
@@ -270,26 +268,9 @@
     qrZone.innerHTML = '<div class="lic-spin"></div>';
     card.appendChild(qrZone);
 
-    var btnVerify = null, btnKey = null, keyRow = null;
+    var btnVerify = null;
     btnVerify = h('button', { class: 'lic-btn', type: 'button', style: 'display:none' }, 'JÁ PAGUEI — VERIFICAR AGORA');
     btnVerify.onclick = function () { checkPay(true); };
-    btnKey = h('button', { class: 'lic-btn ghost', type: 'button' }, 'TENHO UMA CHAVE DE ATIVAÇÃO');
-    keyRow = h('div', { class: 'lic-keyrow', style: 'display:none' });
-    var keyInput = h('input', { placeholder: 'NEG-XXXX-XXXX-XXXX', autocomplete: 'off', spellcheck: 'false' });
-    var keyBtn = h('button', { class: 'lic-btn sm ghost', type: 'button', style: 'margin-top:0;width:auto' }, 'ATIVAR');
-    keyBtn.onclick = function () {
-      var k = keyInput.value.trim().toUpperCase();
-      if (!k) return;
-      keyBtn.disabled = true; keyBtn.textContent = '...';
-      api('/api/lic/redeem', { body: JSON.stringify({ did: DID, key: k }) })
-        .then(function (j) { success(j && j.state); })
-        .catch(function (e) { showErr(e.message); keyBtn.disabled = false; keyBtn.textContent = 'ATIVAR'; });
-    };
-    keyRow.appendChild(keyInput); keyRow.appendChild(keyBtn);
-    btnKey.onclick = function () {
-      keyRow.style.display = keyRow.style.display === 'none' ? 'flex' : 'none';
-      if (keyRow.style.display !== 'none') keyInput.focus();
-    };
 
     // gera o Pix
     api('/api/lic/pay', { body: JSON.stringify({ did: DID }) }).then(function (j) {
@@ -314,8 +295,6 @@
       qrZone.appendChild(btnCopy);
       btnVerify.style.display = '';
       card.appendChild(btnVerify);
-      card.appendChild(btnKey);
-      card.appendChild(keyRow);
       startPoll();
     }).catch(function (e) {
       qrZone.innerHTML = '<p class="lic-s">' + (e.message || 'Falha ao gerar o Pix.') + '</p>';
@@ -342,7 +321,7 @@
         var bye = h('div', { class: 'lic-in' });
         bye.innerHTML = LOGO +
           '<h1 class="lic-t">VOCÊ JÁ PODE FECHAR ESTA ABA</h1>' +
-          '<p class="lic-s">O sistema permanece bloqueado até a ativação — seus dados ficam salvos neste aparelho.<br>Volte quando quiser para pagar ou digitar uma chave.</p>';
+          '<p class="lic-s">O sistema permanece bloqueado até o pagamento — seus dados ficam salvos neste aparelho.<br>Volte quando quiser para pagar.</p>';
         var back = h('button', { class: 'lic-btn ghost sm', type: 'button', style: 'margin-top:6px' }, 'VOLTAR PARA O PAGAMENTO');
         back.onclick = function () { lockOpen(); };
         bye.appendChild(back);
