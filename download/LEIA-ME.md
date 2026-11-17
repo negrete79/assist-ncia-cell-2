@@ -241,6 +241,22 @@ Para testar antes, use um token `TEST-` (sandbox).
   avisa se a memória do aparelho encher (raro: precisaria de ~100 fotos).
 - Sobem apenas `public/app.html` nesta parte — não precisa `npm run build`.
 
+### 7.3 Catálogo visual com zoom (v1.9.5)
+
+- **Descrição do produto**: campo novo no cadastro (opcional). Aparece no
+  card do ESTOQUE e no catálogo, e entra na busca (nome, código, descrição).
+- **CATÁLOGO COM FOTOS no CAIXA (PDV)** — botão abaixo da lupa. Abre um
+  modal em grade com foto, nome, descrição, preço e estoque de cada
+  produto. **Toque no produto → vai pro carrinho** (mantém o catálogo
+  aberto pra lançar vários; sem estoque, avisa). **Toque na FOTO →
+  zoom**: a imagem abre grande; toque de novo nela para ampliar 2x mais.
+- **CATÁLOGO na OS** — dentro da OS (EDITAR), ao lado de "+ ADD" das
+  peças. Mesma grade; **toque na peça → lança 1 un. na OS e dá baixa no
+  estoque** na hora. Toque na foto amplia igual.
+- A foto no card do ESTOQUE também abre o zoom ao toque.
+- Produtos sem foto aparecem com o quadro "SEM FOTO" (e sem estoque,
+  esmaecidos). Funciona igual no celular e no desktop.
+
 ## 8. Manutenção
 
 - **Editou o sistema original?** Coloque o novo HTML em

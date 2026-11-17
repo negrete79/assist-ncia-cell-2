@@ -339,6 +339,17 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
   .chip:hover,.payb:hover{border-color:var(--gold-d)}
   .gear:hover{border-color:var(--gold-d)}
 }
+/* ---------- CATÁLOGO VISUAL + ZOOM (v1.9.5) ---------- */
+.cat-card{background:#141414;border:1px solid #2a2a2a;border-radius:12px;padding:10px;cursor:pointer;text-align:left}
+.cat-card:active{border-color:var(--gold,#d4af37)}
+.cat-img{height:110px;border-radius:8px;background:#0d0d0d;border:1px solid #2a2a2a;display:flex;align-items:center;justify-content:center;overflow:hidden;margin-bottom:8px}
+.cat-img img{width:100%;height:100%;object-fit:cover;display:block}
+.cat-img span{color:#555;font-size:10.5px;letter-spacing:.1em}
+.cat-nome{font-size:13.5px;font-weight:700;color:#eee;line-height:1.25}
+.cat-desc{font-size:11px;color:#9a9a9a;margin-top:3px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cat-rod{display:flex;justify-content:space-between;align-items:center;margin-top:7px;font-size:12.5px;color:#d4af37}
+.cat-rod span{color:#8fd48f;font-size:10.5px;letter-spacing:.05em}
+.cat-out{opacity:.55}
 </style>
 </head>
 <body>
@@ -451,6 +462,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
   <div class="pdv-left">
     <div class="pdv-hoje" id="pdvStats"></div>
     <div class="scan-row"><div class="search"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="qPdv" placeholder="Lupa: achar produto ou bater o código…" autocomplete="off"></div><button class="scan-btn" data-act="pdvScan" type="button" title="Ler código de barras/QR com a câmera" aria-label="Ler código de barras ou QR Code"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" aria-hidden="true"><path d="M3 8V5.2C3 4 4 3 5.2 3H8M16 3h2.8C20 3 21 4 21 5.2V8M21 16v2.8c0 1.2-1 2.2-2.2 2.2H16M8 21H5.2C4 21 3 20 3 18.8V16" stroke-width="2" stroke-linecap="round"/><rect x="6.6" y="6.6" width="3.7" height="3.7" rx=".7" stroke-width="1.6"/><rect x="13.7" y="6.6" width="3.7" height="3.7" rx=".7" stroke-width="1.6"/><rect x="6.6" y="13.7" width="3.7" height="3.7" rx=".7" stroke-width="1.6"/><g fill="currentColor" stroke="none"><rect x="13.9" y="13.9" width="1.7" height="1.7" rx=".35"/><rect x="16.5" y="13.9" width="1.7" height="1.7" rx=".35"/><rect x="15.2" y="15.7" width="1.7" height="1.7" rx=".35"/><rect x="13.9" y="17.4" width="1.7" height="1.7" rx=".35"/><rect x="16.5" y="17.4" width="1.7" height="1.7" rx=".35"/></g></svg></button></div>
+    <button class="btn ghost blk" data-act="catAbrirPdv" type="button" style="margin-top:8px">CATÁLOGO COM FOTOS — TOQUE NO PRODUTO PRA ADICIONAR</button>
     <div class="pgrid" id="pgrid"></div>
   </div>
   <div class="pdv-right">
@@ -640,6 +652,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
     <p class="m-note" style="margin-bottom:0">Do dispositivo, a foto é reduzida automaticamente pra não encher a memória do aparelho. No link, use uma imagem direta (terminando em .png, .jpg ou .jpeg) — link de página tipo Google Fotos não abre.</p>
     <input id="pImgFile" type="file" accept="image/*" style="display:none" onchange="pImgFilePick(this)">
   </div>
+  <label class="fld"><span>DESCRIÇÃO DO PRODUTO (OPCIONAL — APARECE NO CATÁLOGO)</span><textarea id="pDesc" rows="2" placeholder="Ex.: Capinha anti-impacto, bordas reforçadas, várias cores"></textarea></label>
   <label class="fld"><span>CÓDIGO DE BARRAS / QR (OPCIONAL)</span><div class="cod-row"><input id="pCod" placeholder="Bata o código com a câmera ou digite" autocomplete="off"><button class="btn ghost" data-act="prodScan" type="button" title="Ler código com a câmera"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" aria-hidden="true" style="flex:0 0 auto"><path d="M3 8V5.2C3 4 4 3 5.2 3H8M16 3h2.8C20 3 21 4 21 5.2V8M21 16v2.8c0 1.2-1 2.2-2.2 2.2H16M8 21H5.2C4 21 3 20 3 18.8V16" stroke-width="2" stroke-linecap="round"/><rect x="6.6" y="6.6" width="3.7" height="3.7" rx=".7" stroke-width="1.6"/><rect x="13.7" y="6.6" width="3.7" height="3.7" rx=".7" stroke-width="1.6"/><rect x="6.6" y="13.7" width="3.7" height="3.7" rx=".7" stroke-width="1.6"/><g fill="currentColor" stroke="none"><rect x="13.9" y="13.9" width="1.7" height="1.7" rx=".35"/><rect x="16.5" y="13.9" width="1.7" height="1.7" rx=".35"/><rect x="15.2" y="15.7" width="1.7" height="1.7" rx=".35"/><rect x="13.9" y="17.4" width="1.7" height="1.7" rx=".35"/><rect x="16.5" y="17.4" width="1.7" height="1.7" rx=".35"/></g></svg>LER</button></div></label>
   <div class="f2">
     <label class="fld req"><span>CUSTO (R$)</span><input id="pCusto" inputmode="decimal" placeholder="0,00"></label>
@@ -651,6 +664,20 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
   </div>
   <label class="fld"><span>FORNECEDOR</span><select id="pForn"></select></label>
   <button class="btn blk" data-act="prodSave">SALVAR PRODUTO</button>
+</div></div>
+
+<div class="mask" id="mCat"><div class="sheet" style="max-width:560px">
+  <div class="m-head"><h3 id="mCatT">Catálogo de Produtos</h3><button class="m-x" data-act="mclose">×</button></div>
+  <label class="fld"><span>BUSCAR</span><input id="qCat" placeholder="Nome, código ou descrição…" autocomplete="off" oninput="renderCat()"></label>
+  <div id="catGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px;max-height:58vh;overflow:auto;padding:2px"></div>
+  <p class="m-note" id="catHint" style="margin-bottom:0"></p>
+</div></div>
+
+<div class="mask" id="mZoom" style="z-index:400"><div class="sheet" style="max-width:520px;text-align:center">
+  <div class="m-head"><h3 id="zoomT">Foto</h3><button class="m-x" data-act="mclose">×</button></div>
+  <div style="background:#0d0d0d;border-radius:12px;padding:10px;overflow:hidden"><img id="zoomImg" src="" alt="" style="max-width:100%;max-height:56vh;object-fit:contain;border-radius:8px;transition:transform .25s;cursor:zoom-in" onclick="this.style.transform=this.style.transform?'':'scale(2.1)';this.style.cursor=this.style.transform?'zoom-out':'zoom-in'"></div>
+  <p class="m-note" id="zoomDesc" style="text-align:left;margin-bottom:10px"></p>
+  <button class="btn blk" data-act="mclose">FECHAR</button>
 </div></div>
 
 <div class="mask" id="mEntrada"><div class="sheet">
@@ -690,6 +717,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
       <select id="ePecaSel" style="flex:1;background:#0d0d0d;border:1px solid #242218;border-radius:10px;padding:9px 12px;color:var(--ink)"></select>
       <input id="ePecaQtd" type="number" min="1" value="1" inputmode="numeric" style="width:64px;background:#0d0d0d;border:1px solid #242218;border-radius:10px;padding:9px 10px;color:var(--ink)">
       <button class="btn ghost sm" data-act="pecaAddOs" type="button">+ ADD</button>
+      <button class="btn ghost sm" data-act="catAbrirOs" type="button" title="Catálogo com fotos — toque pra lançar na OS">CATÁLOGO</button>
     </div>
   </label>
   <label class="fld"><span>RESPONSÁVEL TÉCNICO</span><select id="eResp"></select></label>
@@ -2217,8 +2245,9 @@ function renderProdutos(){
     return `<div class="os-card">
       <div class="os-top"><span class="os-cli" style="font-size:15.5px;margin-top:0">${esc(p.nome)}</span>
       <span class="badge ${low?'st-analise':'st-pronto'}" style="margin-left:auto">${low?'ESTOQUE BAIXO':'ESTOQUE '+est}</span></div>
-      ${p.img?`<div style="margin-top:8px"><img src="${esc(p.img)}" alt="" loading="lazy" onerror="this.parentNode.style.display='none'" style="width:100%;max-height:150px;object-fit:cover;border-radius:8px;border:1px solid #2a2a2a;display:block"></div>`:''}
+      ${p.img?`<div data-act="prodZoom" data-id="${p.id}" style="margin-top:8px;cursor:zoom-in"><img src="${esc(p.img)}" alt="" loading="lazy" onerror="this.parentNode.style.display='none'" style="width:100%;max-height:150px;object-fit:cover;border-radius:8px;border:1px solid #2a2a2a;display:block"></div>`:''}
       ${p.cod?`<div class="os-dev" style="margin-top:4px">Código: ${esc(p.cod)}</div>`:''}
+      ${p.desc?`<div class="os-dev" style="margin-top:4px">${esc(p.desc)}</div>`:''}
       ${fn?`<div class="os-dev" style="margin-top:4px">Fornecedor: ${esc(fn)}</div>`:''}
       <div class="os-val" style="margin-top:10px">
         <span>Preço <b>${money(p.preco)}</b></span>
@@ -2287,12 +2316,54 @@ function pImgReduzir(dataUrl){
   im.src=dataUrl;
 }
 function pImgLimpar(){pImgSet('');toast('Imagem removida.');}
-function prodNew(){editingProd=null;$('mProdT').textContent='Novo Produto';$('pNome').value='';$('pCod').value='';$('pCusto').value='';$('pPreco').value='';$('pEst').value='';$('pMin').value='';pImgSet('');renderFornSel();$('pForn').value='';mopen('mProd');setTimeout(()=>$('pNome').focus(),80);}
-function prodEdit(id){const p=DB.produtos.find(x=>x.id===id);if(!p)return;editingProd=p;$('mProdT').textContent='Editar Produto';$('pNome').value=p.nome;$('pCod').value=p.cod||'';$('pCusto').value=campoDec(p.custo);$('pPreco').value=campoDec(p.preco);$('pEst').value=p.estoque;$('pMin').value=p.min;pImgSet(p.img||'');renderFornSel();$('pForn').value=p.forn||'';mopen('mProd');}
+/* ---------- CATÁLOGO VISUAL + ZOOM (v1.9.5): toque no produto adiciona; toque na foto amplia ---------- */
+let catCtx='';
+function catAbrir(ctx){
+  catCtx=ctx;
+  $('mCatT').textContent=catCtx==='os'?'Catálogo de Peças (OS)':'Catálogo de Produtos';
+  $('catHint').textContent=catCtx==='os'?'Toque na peça para lançar na OS (1 un., dá baixa no estoque). Toque na FOTO para ampliar.':'Toque no produto para ir pro carrinho. Toque na FOTO para ampliar.';
+  $('qCat').value='';renderCat();mopen('mCat');
+}
+function renderCat(){
+  const q=norm($('qCat').value).trim();
+  let ps=DB.produtos.slice().sort((a,b)=>String(a.nome).localeCompare(String(b.nome)));
+  if(q)ps=ps.filter(p=>norm(p.nome+' '+(p.cod||'')+' '+(p.desc||'')).includes(q));
+  $('catGrid').innerHTML=ps.length?ps.map(p=>`
+    <div class="cat-card${(+p.estoque||0)<=0?' cat-out':''}" data-act="catAdd" data-id="${p.id}">
+      <div class="cat-img" data-act="catZoom" data-id="${p.id}">${p.img?`<img src="${esc(p.img)}" alt="" loading="lazy">`:'<span>SEM FOTO</span>'}</div>
+      <div class="cat-nome">${esc(p.nome)}</div>
+      ${p.desc?`<div class="cat-desc">${esc(p.desc)}</div>`:''}
+      <div class="cat-rod"><b>${money(p.preco)}</b><span>${(+p.estoque||0)>0?(+p.estoque||0)+' un.':'SEM ESTOQUE'}</span></div>
+    </div>`).join(''):'<div class="empty">Nada encontrado.'+(q?' Tente outro termo.':' Cadastre produtos no Estoque.')+'</div>';
+}
+function catAdd(id){
+  const p=DB.produtos.find(x=>x.id===id);if(!p)return;
+  if(catCtx==='os'){catAddOs(p);return;}
+  pdvAdd(id);toast('No carrinho: '+p.nome+' ✔');
+}
+function catAddOs(p){
+  if(!editTarget){toast('Abra uma OS (EDITAR) para lançar peças.');return;}
+  if((+p.estoque||0)<1){toast('Estoque insuficiente ('+p.estoque+' un.).');return;}
+  p.estoque=(+p.estoque||0)-1;
+  editTarget.pecas=(editTarget.pecas||[]).concat([{pid:p.id,nome:p.nome,qtd:1,preco:+p.preco||0,custo:+p.custo||0,t:Date.now()}]);
+  save();renderEPecaSel();renderEPecas();toast('1x '+p.nome+' lançada na OS — estoque baixado.');
+}
+function catZoom(id){
+  const p=DB.produtos.find(x=>x.id===id);if(!p||!p.img)return;
+  zoomAbrir(p.img,p.nome,(p.desc?p.desc+' — ':'')+'Preço: '+money(p.preco)+(p.cod?' · Código: '+p.cod:''));
+}
+function zoomAbrir(src,titulo,desc){
+  $('zoomT').textContent=titulo||'Foto';
+  const im=$('zoomImg');im.src=src;im.style.transform='';
+  $('zoomDesc').textContent=desc||'';
+  mopen('mZoom');
+}
+function prodNew(){editingProd=null;$('mProdT').textContent='Novo Produto';$('pNome').value='';$('pCod').value='';$('pCusto').value='';$('pPreco').value='';$('pEst').value='';$('pMin').value='';$('pDesc').value='';pImgSet('');renderFornSel();$('pForn').value='';mopen('mProd');setTimeout(()=>$('pNome').focus(),80);}
+function prodEdit(id){const p=DB.produtos.find(x=>x.id===id);if(!p)return;editingProd=p;$('mProdT').textContent='Editar Produto';$('pNome').value=p.nome;$('pCod').value=p.cod||'';$('pCusto').value=campoDec(p.custo);$('pPreco').value=campoDec(p.preco);$('pEst').value=p.estoque;$('pMin').value=p.min;$('pDesc').value=p.desc||'';pImgSet(p.img||'');renderFornSel();$('pForn').value=p.forn||'';mopen('mProd');}
 function prodSave(){
   const nome=$('pNome').value.trim();
   if(!nome){toast('Informe o nome do produto.');return;}
-  const data={nome,cod:$('pCod').value.trim(),custo:dec($('pCusto').value),preco:dec($('pPreco').value),estoque:Math.max(0,parseInt($('pEst').value)||0),min:Math.max(0,parseInt($('pMin').value)||0),forn:$('pForn').value||'',img:pImgData||''};
+  const data={nome,cod:$('pCod').value.trim(),custo:dec($('pCusto').value),preco:dec($('pPreco').value),estoque:Math.max(0,parseInt($('pEst').value)||0),min:Math.max(0,parseInt($('pMin').value)||0),forn:$('pForn').value||'',img:pImgData||'',desc:$('pDesc').value.trim()};
   if(editingProd)Object.assign(editingProd,data);
   else DB.produtos.unshift({id:uid(),...data});
   save();mclose('mProd');renderProdutos();toast('Produto salvo.');
@@ -3274,6 +3345,11 @@ document.addEventListener('click',e=>{
     case 'prodSave':prodSave();break;
     case 'pImgArquivo':pImgArquivo();break;
     case 'pImgLimpar':pImgLimpar();break;
+    case 'catAbrirPdv':catAbrir('pdv');break;
+    case 'catAbrirOs':catAbrir('os');break;
+    case 'catAdd':catAdd(id);break;
+    case 'catZoom':catZoom(id);break;
+    case 'prodZoom':{const pp=DB.produtos.find(x=>x.id===id);if(pp&&pp.img)zoomAbrir(pp.img,pp.nome,(pp.desc?pp.desc+' — ':'')+'Preço: '+money(pp.preco));break;}
     case 'prodDel':prodDel(id);break;
     case 'entNew':entNew(id);break;
     case 'entSave':entSave();break;
