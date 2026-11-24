@@ -21,6 +21,11 @@ export async function GET(req: Request) {
   const [commerce, enc] = await Promise.all([getCommerce(), getSetting(S.MP_TOKEN)])
   const mp = await getMp()
   const origin = new URL(req.url).origin
+  const [pOn, pT, pM] = await Promise.all([
+    getSetting(S.PROMO_ON, '0'),
+    getSetting(S.PROMO_TITULO, ''),
+    getSetting(S.PROMO_MSG, ''),
+  ])
 
   return Response.json({
     price: commerce.price,
@@ -32,6 +37,7 @@ export async function GET(req: Request) {
       ? (mp.token as string).slice(0, 7) + '••••••••' + (mp.token as string).slice(-4)
       : null,
     webhookUrl: `${origin}/api/webhooks/mercadopago`,
+    promo: { on: pOn === '1', titulo: pT, msg: pM },
   })
 }
 
@@ -47,6 +53,21 @@ export async function PATCH(req: Request) {
     mpToken?: string | null
     currentPass?: string
     nextPass?: string
+    promoOn?: boolean
+    promoTitulo?: string
+    promoMsg?: string
+  }
+
+  if (body.promoOn !== undefined) {
+    await setSetting(S.PROMO_ON, body.promoOn ? '1' : '0')
+  }
+
+  if (body.promoTitulo !== undefined) {
+    await setSetting(S.PROMO_TITULO, String(body.promoTitulo).trim().slice(0, 60))
+  }
+
+  if (body.promoMsg !== undefined) {
+    await setSetting(S.PROMO_MSG, String(body.promoMsg).trim().slice(0, 220))
   }
 
   if (body.price !== undefined) {

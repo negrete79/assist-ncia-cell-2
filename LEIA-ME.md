@@ -446,6 +446,17 @@ sem avisar.
   câmera/Google Lens com botão ABRIR (QR de texto puro era o motivo de
   "não mostrar nada"). Sem zap cadastrado, cai para o texto simples.
   Decodificado e conferido no teste.
+- **Preço da mensalidade chega no app (v1.9.8.6)**: o valor editado no
+  painel admin (CONFIGURAÇÕES → Mensalidade) agora aparece de verdade
+  no app da loja — o botão "ATIVAR AGORA" e a tela de bloqueio mostram
+  o preço do servidor. Antes o painel salvava, mas o app continuava
+  mostrando R$ 147 fixo (o lic-gate nunca lia o valor do painel).
+- **Banner de promoção — todas as lojas (v1.9.8.6)**: no painel admin,
+  CONFIGURAÇÕES → BANNER DE PROMOÇÃO: liga/desliga, título, mensagem e
+  atalhos prontos (BLACK FRIDAY, BAIXOU OS PREÇOS, SORTEIO). Salvo o
+  banner, o cartaz dourado animado aparece no topo do PAINEL DO DIA de
+  todas as lojas — visível pro cliente no balcão. Desligou, some em
+  todo lugar.
 - **Financeiro por forma de pagamento (v1.9.8.5)**: o FINANCEIRO DO MÊS
   ganhou o card "RECEBIDO POR FORMA DE PAGAMENTO — MÊS" com PIX,
   DINHEIRO, CARTÃO DE CRÉDITO e CARTÃO DE DÉBITO (e "outras / a

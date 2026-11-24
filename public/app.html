@@ -194,6 +194,13 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
 .chip.on{background:rgba(212,175,55,.16);border-color:var(--gold-d);color:var(--gold)}
 .chips{display:flex;flex-wrap:wrap;gap:7px}
 .chip-add{display:flex;gap:8px;margin-top:9px}
+/* banner de promoção no painel — broadcast da licenciadora */
+.promoBanner{position:relative;overflow:hidden;border:1px solid rgba(212,175,55,.55);border-radius:14px;background:linear-gradient(120deg,#171104,#0e0e0e 55%,#171104);padding:14px 16px;text-align:center}
+.promoBanner .pbShine{position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgba(231,201,79,.18) 50%,transparent 60%);transform:translateX(-120%);animation:pbShine 2.8s infinite}
+@keyframes pbShine{0%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+.promoBanner .pbTag{font-size:9.5px;letter-spacing:.3em;color:#b8912a;margin-bottom:4px}
+.promoBanner .pbTtl{font-family:var(--serif);font-size:19px;color:var(--gold);letter-spacing:.06em;line-height:1.15}
+.promoBanner .pbMsg{font-size:12.5px;color:#d9d4c5;margin-top:5px;line-height:1.45}
 /* busca de peças na OS — sugestões com foto do produto */
 #ePecaSug{position:absolute;left:0;right:0;top:100%;background:#141310;border:1px solid #2a2a1f;border-radius:12px;margin-top:4px;max-height:216px;overflow:auto;z-index:60;display:none;box-shadow:0 8px 24px rgba(0,0,0,.55)}
 #ePecaSug.on{display:block}
@@ -431,6 +438,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
 
   
 
+  <div id="pnPromo" style="display:none"></div>
   <div id="licTop" style="display:none"></div>
   <div id="pnSmart"></div>
   <div class="stats" id="pnStats"></div>
@@ -2048,6 +2056,7 @@ function puxAdd(id){
 const EYE_ON='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
 const EYE_OFF='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
 function renderPainel(){
+  renderPromoBanner();
   if(DB.config.bkc&&DB.config.bkc.ts&&!window._bkcWarn&&Date.now()-DB.config.bkc.ts>7*86400000){
     window._bkcWarn=true;
     toast('⚠ Faz '+Math.floor((Date.now()-DB.config.bkc.ts)/86400000)+' dias sem backup na nuvem — salve de novo: Configurações → Backup na nuvem.');
@@ -3698,6 +3707,21 @@ function renderSeloLic(){
 /* ---------- SELO DA LICENÇA (v1.9.7): banner no topo do painel +
    modal "Gerenciar" com o selão verde ATIVO ATÉ + verificação manual ---------- */
 function fmtLicDate(iso){try{return new Date(iso).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});}catch(e){return '';}}
+/* preço da mensalidade vindo do painel da licenciadora (pubinfo) */
+function licPrecoTxt(){
+  const p=+(window.NEGRETS_COMPRICE||147);
+  const s=p.toFixed(2).replace('.',',');
+  return s.endsWith(',00')?s.slice(0,-3):s;
+}
+/* banner de promoção vindo do painel da licenciadora — visível pro cliente no painel */
+function renderPromoBanner(){
+  const w=$('pnPromo');if(!w)return;
+  const p=window.NEGRETS_PROMO;
+  if(!p||!p.on||!p.titulo){w.style.display='none';return;}
+  w.style.display='block';
+  w.innerHTML='<div class="promoBanner"><div class="pbShine"></div><div class="pbTag">✦ PROMOÇÃO ✦</div><div class="pbTtl">'+esc(p.titulo)+'</div>'+(p.msg?'<div class="pbMsg">'+esc(p.msg)+'</div>':'')+'</div>';
+}
+try{window.__negretsPromoHook=function(){try{renderPromoBanner()}catch(e){}}}catch(e){}
 function renderLicTop(){
   const box=$('licTop');if(!box)return;
   const L=window.NEGRETS_LICENSE&&window.NEGRETS_LICENSE();
@@ -3733,6 +3757,7 @@ function licFill(){
     st.className='licBox lic-tr';st.innerHTML='💎 <b>Teste gratuito</b> — restam '+dias+(dias===1?' dia':' dias')+(ate?', até '+ate:'')+'.';
     big.innerHTML='<b>💎 TESTE ATÉ '+ate+'</b><small>'+esc(loja)+'</small>';
     act.style.display='block';
+    act.textContent='ATIVAR AGORA — R$ '+licPrecoTxt();
   }
   $('licHelp').style.display='none';
 }

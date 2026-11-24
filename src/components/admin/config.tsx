@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { Textarea } from '@/components/ui/textarea'
 import { useToast } from '@/hooks/use-toast'
 import { api, money, SectionTitle, copyToClipboard } from './shared'
 
@@ -17,6 +18,7 @@ type Cfg = {
   tokenSet: boolean
   tokenMasked: string | null
   webhookUrl: string
+  promo: { on: boolean; titulo: string; msg: string }
 }
 
 const MP_MODE_BADGE: Record<string, { l: string; c: string }> = {
@@ -36,6 +38,9 @@ export default function ConfigView() {
   const [nextPass, setNextPass] = useState('')
   const [repPass, setRepPass] = useState('')
   const [busy, setBusy] = useState('')
+  const [promoOn, setPromoOn] = useState(false)
+  const [promoT, setPromoT] = useState('')
+  const [promoM, setPromoM] = useState('')
 
   const load = useCallback(() => {
     api<Cfg>('/api/admin/settings')
@@ -44,6 +49,9 @@ export default function ConfigView() {
         setPrice(j.price.toFixed(2).replace('.', ','))
         setTrialDays(String(j.trialDays))
         setSuporteZap(j.suporteZap || '')
+        setPromoOn(!!j.promo?.on)
+        setPromoT(j.promo?.titulo || '')
+        setPromoM(j.promo?.msg || '')
       })
       .catch((e) => toast({ title: 'Erro', description: e.message, variant: 'destructive' }))
   }, [toast])
@@ -101,6 +109,29 @@ export default function ConfigView() {
       await api('/api/admin/settings', { method: 'PATCH', body: JSON.stringify({ mpToken: null }) })
       toast({ title: 'Token removido — voltou para MODO DEMO' })
       load()
+    } finally {
+      setBusy('')
+    }
+  }
+
+  const savePromo = async () => {
+    if (promoOn && !promoT.trim()) {
+      toast({ title: 'Escreva o título do banner', variant: 'destructive' })
+      return
+    }
+    setBusy('promo')
+    try {
+      await api('/api/admin/settings', {
+        method: 'PATCH',
+        body: JSON.stringify({ promoOn, promoTitulo: promoT, promoMsg: promoM }),
+      })
+      toast({
+        title: promoOn ? 'Banner no ar ✔' : 'Banner desligado ✔',
+        description: promoOn ? 'A promoção já aparece no painel de todas as lojas.' : 'Nenhuma loja mostra promoção agora.',
+      })
+      load()
+    } catch (e) {
+      toast({ title: 'Erro', description: e instanceof Error ? e.message : '', variant: 'destructive' })
     } finally {
       setBusy('')
     }
@@ -180,6 +211,68 @@ export default function ConfigView() {
           className="h-10 rounded-xl bg-gradient-to-b from-[#e7c94f] to-[#b8912a] text-[#080808] font-bold text-[12px]"
         >
           {busy === 'billing' ? 'SALVANDO…' : 'SALVAR COBRANÇA'}
+        </Button>
+      </div>
+
+      {/* BANNER DE PROMOÇÃO */}
+      <SectionTitle>BANNER DE PROMOÇÃO — TODAS AS LOJAS</SectionTitle>
+      <div className="rounded-2xl border border-[#1e1e1e] bg-[#0e0e0e] p-4 space-y-3">
+        <p className="text-[11.5px] text-[#8f897a] leading-relaxed">
+          Cartaz dourado no topo do PAINEL DO DIA do app de cada loja — visível pro cliente que está no balcão.
+          Ex.: Black Friday, baixou os preços, sorteio, lançamento.
+        </p>
+        <div className="flex gap-2 flex-wrap">
+          <Button
+            onClick={() => setPromoOn(!promoOn)}
+            className={
+              promoOn
+                ? 'h-9 rounded-xl bg-gradient-to-b from-[#8fd48f] to-[#4f9d55] text-[#08130a] font-bold text-[11px]'
+                : 'h-9 rounded-xl border border-[#2e2a1f] text-[#8f897a] text-[11px]'
+            }
+          >
+            {promoOn ? '✔ LIGADO — TOQUE PRA DESLIGAR' : 'DESLIGADO — TOQUE PRA LIGAR'}
+          </Button>
+        </div>
+        <div className="flex gap-2 flex-wrap">
+          {[
+            { l: 'BLACK FRIDAY', t: 'BLACK FRIDAY ✦ SÓ HOJE', m: 'Baixou os preços! Descontos em toda a loja — corre que é por tempo limitado.' },
+            { l: 'BAIXOU OS PREÇOS', t: 'BAIXOU OS PREÇOS!', m: 'Preços novos na manutenção e nos acessórios — venha conferir!' },
+            { l: 'SORTEIO', t: 'SORTEIO ESPECIAL ✦', m: 'Toda compra deste mês concorre a um brinde exclusivo. Pergunte como participar!' },
+          ].map((p) => (
+            <Button
+              key={p.l}
+              onClick={() => { setPromoT(p.t); setPromoM(p.m) }}
+              variant="ghost"
+              className="h-8 rounded-lg border border-[#26241d] text-[#d4af37] text-[10.5px]"
+            >
+              {p.l}
+            </Button>
+          ))}
+        </div>
+        <div className="space-y-1.5">
+          <Label className="text-[10px] tracking-[.18em] text-[#8f897a]">TÍTULO DO BANNER (DESTAQUE)</Label>
+          <Input
+            value={promoT}
+            onChange={(e) => setPromoT(e.target.value.slice(0, 60))}
+            placeholder="BLACK FRIDAY ✦ SÓ HOJE"
+            className="bg-[#0d0d0d] border-[#242218] rounded-xl h-10"
+          />
+        </div>
+        <div className="space-y-1.5">
+          <Label className="text-[10px] tracking-[.18em] text-[#8f897a]">MENSAGEM (OPCIONAL)</Label>
+          <Textarea
+            value={promoM}
+            onChange={(e) => setPromoM(e.target.value.slice(0, 220))}
+            placeholder="Baixou os preços! Descontos em toda a loja…"
+            className="bg-[#0d0d0d] border-[#242218] rounded-xl min-h-[70px] text-[13px]"
+          />
+        </div>
+        <Button
+          onClick={savePromo}
+          disabled={busy === 'promo'}
+          className="h-10 rounded-xl bg-gradient-to-b from-[#e7c94f] to-[#b8912a] text-[#080808] font-bold text-[12px]"
+        >
+          {busy === 'promo' ? 'SALVANDO…' : 'SALVAR BANNER'}
         </Button>
       </div>
 

@@ -18,6 +18,9 @@ export const S = {
   ENC_KEY: 'enc_key',
   ADMIN_SECRET: 'admin_secret',
   ADMIN_HASH: 'admin_pass_hash',
+  PROMO_ON: 'promo_on',
+  PROMO_TITULO: 'promo_titulo',
+  PROMO_MSG: 'promo_msg',
 }
 
 /* ------------------------------ Settings ------------------------------ */
@@ -44,6 +47,9 @@ export async function ensureSeed(): Promise<void> {
         await setSetting(S.TRIAL_DAYS, '30')
         await setSetting(S.SUPPORT_ZAP, '5531982517147')
         await setSetting(S.MP_TOKEN, '')
+        await setSetting(S.PROMO_ON, '0')
+        await setSetting(S.PROMO_TITULO, '')
+        await setSetting(S.PROMO_MSG, '')
         await setSetting(S.SEEDED, '1')
       }
     })()
