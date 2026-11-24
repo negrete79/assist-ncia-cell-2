@@ -420,6 +420,14 @@ sem avisar.
   que ficava torta na borda do input (ACESSO RESTRITO, nova senha nas
   Configurações) — agora é o ícone puro, centrado no campo, cor
   discreta.
+- **PDF de 1 página só (v1.9.8.2)**: o PDF saía com páginas em branco
+  (e no celular, só o cabeçalho renderizado). Três correções: o
+  html2pdf agora captura o **próprio A4** (não o embrulho div), o
+  `min-height:297mm` vira `auto` na hora de gerar (era ele que
+  transbordava 1 pixel e criava a página em branco) e o `scrollY:0`
+  corrige o celular (sem isso o html2canvas deixava em branco tudo
+  abaixo da dobra da tela). Compressão ligada: PDF ~300KB, leve pro
+  WhatsApp. IMPRIMIR também sem página em branco.
 - Testado: OS real → prefill completo (NEG-2026-001, Apple iPhone 11,
   IMEI, 350,00, 90 dias → 21/02/2027); venda real → prefill (VD-…,
   produto, 45,00 → 22/02/2027); WhatsApp puxado do cadastro (cliente

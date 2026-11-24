@@ -390,7 +390,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
 .gA4foot{text-align:center;font-size:11px;color:#666;margin-top:18px;border-top:1px solid #ddd;padding-top:9px}
 #gPrevWrap{background:#2a2a2a;border-radius:12px;padding:10px;overflow-x:auto}
 @media(max-width:640px){#gPrevWrap .gA4{transform:scale(.5);transform-origin:top left;margin-bottom:-48%}}
-@media print{body{background:#fff!important}body *{visibility:hidden!important}#garPrint{display:block!important;position:absolute;left:0;top:0;width:100%}#garPrint *{visibility:visible!important}}
+@media print{body{background:#fff!important}body *{visibility:hidden!important}#garPrint{display:block!important;position:absolute;left:0;top:0;width:100%}#garPrint *{visibility:visible!important}#garPrint .gA4{min-height:auto}}
 </style>
 </head>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
@@ -3768,23 +3768,28 @@ async function garPDF(){
   const d=garDados(),L=DB.config.loja||{};
   const nomeLoja=(L.nome||'NEGRETS').replace(/\s+/g,'');
   const el=document.createElement('div');el.innerHTML=garMontar();document.body.appendChild(el);
+  const a4=el.querySelector('.gA4');
+  /* PDF de 1 página: captura direto no A4 (não no embrulho), sem min-height
+     (não transborda 297mm) e com scrollY fixado — no celular o html2canvas
+     deixava em branco tudo abaixo da dobra da tela */
+  a4.style.minHeight='auto';a4.style.margin='0';
   const nome='Garantia-'+nomeLoja+'-'+String(d.os).replace(/[^\w-]/g,'')+'.pdf';
   const texto='Olá '+(d.cliente||'')+'! Aqui é da '+(L.nome||"NEGRET'S")+'. Sua garantia Nº '+d.os+' está pronta! Válida até '+d.validade+'.';
+  const opts={margin:0,filename:nome,image:{type:'jpeg',quality:.98},html2canvas:{scale:2,useCORS:true,scrollX:0,scrollY:0},jsPDF:{unit:'mm',format:'a4',orientation:'portrait',compress:true}};
   try{
     if(typeof html2pdf==='undefined')throw new Error('sem-cdn');
-    const blob=await html2pdf().from(el).set({margin:0,filename:nome,image:{type:'jpeg',quality:.98},html2canvas:{scale:2,useCORS:true},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}}).outputPdf('blob');
-    el.remove();
+    const blob=await html2pdf().from(a4).set(opts).outputPdf('blob');
     const file=new File([blob],nome,{type:'application/pdf'});
-    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Garantia',text:texto});return;}
+    if(navigator.canShare&&navigator.canShare({files:[file]})){el.remove();await navigator.share({files:[file],title:'Garantia',text:texto});return;}
     throw new Error('sem-share');
   }catch(e){
     let avisou=false;
-    if(typeof html2pdf!=='undefined'){try{await html2pdf().from(el).set({margin:0,filename:nome,html2canvas:{scale:2,useCORS:true},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}}).save();avisou=true;}catch(e2){}}
-    el.remove();
+    if(typeof html2pdf!=='undefined'){try{await html2pdf().from(a4).set(opts).save();avisou=true;}catch(e2){}}
     const url='https://wa.me/'+(d.fone?'55'+d.fone:'')+'?text='+encodeURIComponent(texto+(avisou?' Envio o PDF em seguida — é só tocar no clipe.':''));
     window.open(url,'_blank');
     toast(typeof html2pdf==='undefined'?'PDF precisa de internet (biblioteca online) — use IMPRIMIR offline.':'PDF baixado! Anexe no WhatsApp pelo clipe.');
   }
+  el.remove();
 }
 document.querySelectorAll('.seloLic').forEach(el=>{el.style.display='none';});
 renderSeloLic();renderLicTop();
