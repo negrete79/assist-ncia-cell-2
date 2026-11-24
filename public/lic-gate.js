@@ -503,8 +503,8 @@
     return { key: 'ativo', icon: '', label: 'ATIVADO', txt: 'ATIVADO \u2705', clientOk: true };
   };
 
-  /* v1.9.7: banner "Licença ativa / Gerenciar" no topo do painel (modelo
-     PoolApp) — expõe o sync manual e o fluxo de ativação para o modal
+  /* v1.9.7: banner "Licença ativa / Gerenciar" no topo do painel —
+     expõe o sync manual e o fluxo de ativação para o modal
      de licença do app. Nada do julgamento muda: continua tudo vindo do
      painel via /api/lic/sync. */
   window.NEGRETS_SYNC = function () {
