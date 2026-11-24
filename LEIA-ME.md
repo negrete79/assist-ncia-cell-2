@@ -428,6 +428,18 @@ sem avisar.
   corrige o celular (sem isso o html2canvas deixava em branco tudo
   abaixo da dobra da tela). Compressão ligada: PDF ~300KB, leve pro
   WhatsApp. IMPRIMIR também sem página em branco.
+- **Garantia da OS puxa tudo (v1.9.8.3)**: o prefill aceita os dois
+  formatos de serviço e peça (texto antigo e objeto novo), junta VÁRIOS
+  serviços na ordem marcada, mostra quantidades nas peças ("2x Tela
+  Original") e continua priorizando o cadastro do cliente para nome e
+  WhatsApp.
+- **Busca de peças na OS, com foto (v1.9.8.3)**: o select antigo das
+  PEÇAS USADAS virou campo de pesquisa — digita nome ou código, aparece
+  a lista com FOTO, estoque e preço, e tocar na sugestão lança a peça e
+  dá baixa no estoque. O CATÁLOGO continua lá para escolher vendo fotos.
+- **Foto do produto na lupa do PDV (v1.9.8.3)**: os cards da pesquisa do
+  CAIXA agora mostram a foto do produto (quando cadastrada), igual ao
+  Estoque.
 - Testado: OS real → prefill completo (NEG-2026-001, Apple iPhone 11,
   IMEI, 350,00, 90 dias → 21/02/2027); venda real → prefill (VD-…,
   produto, 45,00 → 22/02/2027); WhatsApp puxado do cadastro (cliente

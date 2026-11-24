@@ -194,6 +194,17 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
 .chip.on{background:rgba(212,175,55,.16);border-color:var(--gold-d);color:var(--gold)}
 .chips{display:flex;flex-wrap:wrap;gap:7px}
 .chip-add{display:flex;gap:8px;margin-top:9px}
+/* busca de peças na OS — sugestões com foto do produto */
+#ePecaSug{position:absolute;left:0;right:0;top:100%;background:#141310;border:1px solid #2a2a1f;border-radius:12px;margin-top:4px;max-height:216px;overflow:auto;z-index:60;display:none;box-shadow:0 8px 24px rgba(0,0,0,.55)}
+#ePecaSug.on{display:block}
+.osPecaSug{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;border-bottom:1px solid #1f1d16;padding:8px 10px;color:var(--ink);text-align:left;cursor:pointer;font-family:inherit}
+.osPecaSug:last-child{border-bottom:0}
+.osPecaSug img,.osPecaSug .osPh{width:38px;height:38px;border-radius:8px;flex:0 0 auto;object-fit:cover;border:1px solid #2a2a2a;background:#0d0d0d;display:block}
+.osPecaSug .osPh{display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:8px;letter-spacing:.1em}
+.osPecaSug .osSn{flex:1;min-width:0}
+.osPecaSug .osSn b{display:block;font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.osPecaSug .osSn small{color:var(--mut);font-size:11px}
+.pitem .pim{width:calc(100% + 24px);margin:-12px -12px 8px;height:88px;object-fit:cover;border-radius:13px 13px 0 0;display:block;border-bottom:1px solid var(--line)}
 .chip-add input{flex:1;background:#0d0d0d;border:1px solid #242218;border-radius:10px;padding:9px 12px;outline:none;color:var(--ink)}
 </style>
 <style>
@@ -835,7 +846,10 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
   <label class="fld"><span>PEÇAS USADAS — DÁ BAIXA NO ESTOQUE</span>
     <div id="ePecas"></div>
     <div class="chip-add">
-      <select id="ePecaSel" style="flex:1;background:#0d0d0d;border:1px solid #242218;border-radius:10px;padding:9px 12px;color:var(--ink)"></select>
+      <span style="position:relative;flex:1;display:block">
+        <input id="ePecaBusca" type="text" placeholder="Buscar produto por nome ou código…" autocomplete="off" style="width:100%;background:#0d0d0d;border:1px solid #242218;border-radius:10px;padding:9px 12px;color:var(--ink);outline:none">
+        <div id="ePecaSug"></div>
+      </span>
       <input id="ePecaQtd" type="number" min="1" value="1" inputmode="numeric" style="width:64px;background:#0d0d0d;border:1px solid #242218;border-radius:10px;padding:9px 10px;color:var(--ink)">
       <button class="btn ghost sm" data-act="pecaAddOs" type="button">+ ADD</button>
       <button class="btn ghost sm" data-act="catAbrirOs" type="button" title="Catálogo com fotos — toque pra lançar na OS">CATÁLOGO</button>
@@ -1510,27 +1524,56 @@ function camStop(){
 
 /* ---------- PEÇAS USADAS NA OS — baixa automática no estoque ---------- */
 function renderEPecaSel(){
-  const sel=$('ePecaSel');if(!sel)return;
-  const ps=DB.produtos.filter(p=>(+p.estoque||0)>0);
-  sel.innerHTML=ps.length?ps.map(p=>`<option value="${p.id}">${esc(p.nome)} — ${p.estoque} un. · ${money(p.preco)}</option>`).join(''):'<option value="">— sem produtos em estoque —</option>';
+  /* atualizações de dados fecham a busca (input livre não existe mais) */
+  const s=$('ePecaSug');if(s){s.classList.remove('on');s.innerHTML='';}
+  const b=$('ePecaBusca');if(b)b.value='';
 }
 function renderEPecas(){
   const w=$('ePecas');if(!w)return;
   const ps=(editTarget&&editTarget.pecas)||[];
   w.innerHTML=ps.length?ps.map((p,i)=>`
-    <div class="list-row"><span class="rn">🔧 ${p.qtd}x ${esc(p.nome)}<small>${money(p.preco)} un. — estoque já baixado</small></span>
+    <div class="list-row"><span class="rn">🔧 ${p.qtd}x ${esc(p.nome||p.n||'')}<small>${money(p.preco)} un. — estoque já baixado</small></span>
     <button class="ibtn del" data-act="pecaDelOs" data-i="${i}" title="Remover e devolver ao estoque">×</button></div>`).join(''):'<div class="fg-empty">Nenhuma peça usada ainda.</div>';
 }
-function pecaAddOs(){
+/* busca de produtos com foto — digita e toca na sugestão */
+function osPecaSugRender(){
+  const s=$('ePecaSug'),b=$('ePecaBusca');if(!s||!b)return;
+  const q=norm(b.value).trim();
+  if(q.length<2){s.classList.remove('on');s.innerHTML='';return;}
+  const ps=DB.produtos.filter(p=>norm(p.nome).includes(q)||(p.cod&&String(p.cod).includes(q))).slice(0,6);
+  if(!ps.length){s.innerHTML='<div style="padding:10px;color:var(--mut);font-size:12px">Nada encontrado — cadastre no Estoque ou use o CATÁLOGO.</div>';s.classList.add('on');return;}
+  s.innerHTML=ps.map(p=>`<button type="button" class="osPecaSug" data-act="osPecaPick" data-id="${p.id}">${p.img?`<img src="${esc(p.img)}" alt="" loading="lazy">`:'<span class="osPh">SEM FOTO</span>'}<span class="osSn"><b>${esc(p.nome)}</b><small>${p.cod?'cód. '+esc(p.cod)+' · ':''}estoque ${p.estoque} un. · ${money(p.preco)}</small></span></button>`).join('');
+  s.classList.add('on');
+}
+function osPecaFind(txt){
+  const q=norm(txt).trim();if(!q)return null;
+  return DB.produtos.find(p=>norm(p.nome)===q||(p.cod&&String(p.cod)===q))||null;
+}
+function osPecaAddById(id){
   if(!editTarget)return;
-  const pid=$('ePecaSel').value;if(!pid){toast('Cadastre produtos no Estoque primeiro.');return;}
-  const p=DB.produtos.find(x=>x.id===pid);if(!p)return;
+  const p=DB.produtos.find(x=>x.id===id);if(!p)return;
   const q=Math.max(1,parseInt($('ePecaQtd').value)||1);
   if(q>(+p.estoque||0)){toast('Estoque insuficiente ('+p.estoque+' un.).');return;}
   p.estoque=(+p.estoque||0)-q;
   editTarget.pecas=(editTarget.pecas||[]).concat([{pid:p.id,nome:p.nome,qtd:q,preco:+p.preco||0,custo:+p.custo||0,t:Date.now()}]);
   save();renderEPecaSel();renderEPecas();toast('Peça lançada — estoque baixado.');
 }
+function pecaAddOs(){
+  if(!editTarget)return;
+  const b=$('ePecaBusca');const p=b?osPecaFind(b.value):null;
+  if(!p){toast('Busque o produto e toque na sugestão, ou use o CATÁLOGO.');return;}
+  osPecaAddById(p.id);
+}
+(function(){
+  const b=$('ePecaBusca');if(!b)return;
+  b.addEventListener('input',osPecaSugRender);
+  b.addEventListener('focus',function(){if(b.value.trim().length>=2)osPecaSugRender();});
+  document.addEventListener('click',function(e){
+    const s=$('ePecaSug');if(!s)return;
+    if(e.target===b||(e.target.closest&&e.target.closest('#ePecaSug')))return;
+    s.classList.remove('on');
+  });
+})();
 function pecaDelOs(i){
   if(!editTarget)return;
   const ps=editTarget.pecas||[];const it=ps[i];if(!it)return;
@@ -2098,6 +2141,7 @@ function renderVendas(){
   if(q)ps=ps.filter(p=>norm(p.nome+' '+fornNome(p.forn)+' '+(p.cod||'')).includes(q));
   $('pgrid').innerHTML=ps.length?ps.map(p=>`
     <button class="pitem" data-act="pdvAdd" data-id="${p.id}" ${(+p.estoque||0)<=0?'style="opacity:.45"':''}>
+      ${p.img?`<img class="pim" src="${esc(p.img)}" alt="" loading="lazy">`:''}
       <div class="pn">${esc(p.nome)}</div>
       <div class="pp">${money(p.preco)}</div>
     </button>`).join(''):'<div class="empty" style="grid-column:1/-1">'+(q?'Nada encontrado na lupa.':'Cadastre produtos no Estoque ou use Item Avulso / Puxar OS.')+'</div>';
@@ -3471,6 +3515,7 @@ document.addEventListener('click',e=>{
     case 'camFlip':camFlip();break;
     case 'camStop':camStop();break;
     case 'pecaAddOs':pecaAddOs();break;
+    case 'osPecaPick':osPecaAddById(id);break;
     case 'pecaDelOs':pecaDelOs(i);break;
     case 'osView':{osViewM=t.dataset.v;document.querySelectorAll('#segOs button').forEach(b=>b.classList.toggle('on',b.dataset.v===osViewM));renderOs();break;}
     case 'fltSet':{osFlt=t.dataset.v;renderOsLista();break;}
@@ -3702,13 +3747,16 @@ function garAbrirOs(id){
   garT={tipo:'servico',osId:o.id};
   /* dados completos do cliente: prioriza o cadastro (nome + telefone atualizados), cai para os dados da OS */
   const c=(o.cliId&&DB.clientes.find(x=>x.id===o.cliId))||null;
+  /* serviços e peças: aceita os dois formatos (texto antigo e objeto novo) */
+  const svs=(o.servicos||[]).map(s=>typeof s==='string'?s:((s&&(s.n||s.nome||s.descricao))||'')).filter(Boolean).join(', ');
+  const pcs=(o.pecas||[]).map(p=>((+p.qtd>1?(+p.qtd)+'x ':'')+((p&&(p.n||p.nome))||''))).filter(Boolean).join(', ');
   $('gOs').value=o.num||'';
   $('gCli').value=(c&&c.nome)||o.cliente||'';
   $('gFone').value=limpaTel((c&&(c.tel||c.whats))||o.whats||'');
   $('gAparelho').value=((o.marca||'')+' '+(o.modelo||'')).trim();
   $('gImei').value=o.imei||'';
-  $('gServico').value=(o.servicos||[]).map(s=>(s&&(s.n||s.nome))||s).filter(Boolean).join(', ')||o.defeito||'';
-  $('gPeca').value=(o.pecas||[]).map(p=>(p&&(p.n||p.nome))||p).filter(Boolean).join(', ');
+  $('gServico').value=svs||o.defeito||'';
+  $('gPeca').value=pcs;
   $('gValor').value=garNum(o.valor);$('gData').value=garIsoDate(o.data);garSel(o.gar);
   garSetTipo('servico');mopen('mGar');
 }
