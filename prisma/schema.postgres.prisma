@@ -1,0 +1,87 @@
+// Schema para o BANCO DE PRODUÇÃO (Neon / Postgres na Vercel).
+// Idêntico ao prisma/schema.prisma (SQLite, usado no desenvolvimento local),
+// mudando apenas o provider. O build da Vercel usa ESTE arquivo quando o
+// vercel.json do kit de migração está na raiz do projeto.
+// Referência: download/migracao-postgres/LEIA-ME-MIGRACAO.md
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Loja instalada (tenant do sistema NEGRET'S)
+model Store {
+  id            String    @id @default(cuid())
+  deviceId      String    @unique
+  name          String?
+  whatsapp      String?
+  cnpj          String?
+  status        String    @default("trial") // trial | active | blocked
+  trialStart    DateTime  @default(now())
+  trialEnd      DateTime
+  licensedUntil DateTime? // null + status active = vitalício
+  licenseKey    String?   @unique
+  planNote      String?
+  lastSeen      DateTime  @default(now())
+  createdAt     DateTime  @default(now())
+  payments      Payment[]
+  events        Event[]
+}
+
+model Payment {
+  id           String    @id @default(cuid())
+  storeId      String
+  store        Store     @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  mpPaymentId  String?
+  amount       Float
+  status       String    @default("pending") // pending | approved | rejected | cancelled
+  origin       String    @default("pix") // pix | demo | manual | key
+  planLabel    String?
+  daysGranted  Int?
+  copiaCola    String?
+  qrBase64     String?
+  externalRef  String?
+  createdAt    DateTime  @default(now())
+  approvedAt   DateTime?
+  @@index([storeId])
+  @@index([status])
+}
+
+// Chaves de ativação avulsas (para vendas por fora do Pix)
+model LicenseKey {
+  id            String    @id @default(cuid())
+  key           String    @unique
+  days          Int? // null = vitalício
+  note          String?
+  usedByStoreId String?
+  usedAt        DateTime?
+  createdAt     DateTime  @default(now())
+}
+
+model Setting {
+  key   String @id
+  value String
+}
+
+model Event {
+  id        String    @id @default(cuid())
+  storeId   String?
+  store     Store?    @relation(fields: [storeId], references: [id], onDelete: SetNull)
+  type      String // registro | ativacao | bloqueio | desbloqueio | pagamento | chave | edicao | exclusao | webhook
+  detail    String?
+  createdAt DateTime  @default(now())
+  @@index([storeId])
+}
+
+// Backup completo do aparelho da loja — a loja salva/restaura com código + PIN (v1.9.6)
+model BackupLoja {
+  cod     String   @id // código da loja escolhido no app (ex.: NEGRETS-ELIAS)
+  pinHash String // sha256 do PIN — o PIN nunca fica salvo
+  data    String // JSON completo do banco do aparelho, com fotos
+  tam     Int // tamanho do backup em bytes
+  ts      DateTime @default(now())
+}
