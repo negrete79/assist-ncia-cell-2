@@ -23,7 +23,9 @@ adicionada por fora, sem alterar nenhuma função existente.
 | `src/` | Código Next.js: portal, painel admin e APIs de licença |
 | `prisma/schema.prisma` | Banco de dados (SQLite): lojas, pagamentos, chaves, configurações, eventos |
 | `db/custom.db` | Banco já criado e vazio (só com as configurações iniciais) |
-| `scripts/inject-gate.mjs` | Regenera `public/app.html` a partir de `app-original.html` |
+| `scripts/` | Ferramentas do projeto: `vercel-build.sh` (build da Vercel), `inject-gate.mjs` (regenera `public/app.html`), `sync-from-app.mjs` (sincroniza a fonte oficial com o app atual), utilitários e testes |
+| `app-source/app-original.html` | Fonte oficial do app da loja, SEM a linha do gate — o `public/app.html` é gerado dela + 1 linha. Mantenha sempre sincronizada (`node scripts/sync-from-app.mjs`) |
+| `vercel.json` | Aponta o build da Vercel para `scripts/vercel-build.sh` |
 | `.env` | Configuração do caminho do banco de dados |
 
 ## 2. Requisitos
@@ -466,6 +468,19 @@ sem avisar.
   título/mensagem por cima. Sem imagem, continua o cartaz dourado de
   texto. Banners antigos de lojas sem atualização continuam vendo o
   1º banner ativo (compatibilidade automática).
+- **Pasta scripts atualizada p/ deploy (v1.9.8.9)**: o ZIP agora traz a
+  `scripts/` completa — o Vercel executa `scripts/vercel-build.sh`
+  (vercel.json) e sem ela o build quebra. E o risco silencioso foi
+  resolvido: a fonte oficial `app-source/app-original.html` estava na
+  versão antiga; se alguém rodasse `inject-gate.mjs`, o app publicado
+  PERDERIA tudo que veio depois (banner, PDFs, selo, contratos…). Agora
+  a fonte está sincronizada byte a byte com o app atual e entrou no
+  ZIP, junto com um utilitário novo: depois de editar o
+  `public/app.html` direto, rode `node scripts/sync-from-app.mjs` e
+  depois `node scripts/inject-gate.mjs` — o regenerado sai idêntico.
+  Também entraram no ZIP `prisma/schema.prisma`,
+  `prisma/schema.postgres.prisma`, `vercel.json` e `package.json` pra o
+  build do Vercel ser autossuficiente.
 - **PDF do financeiro (v1.9.8.7)**: o FINANCEIRO DO MÊS ganhou o botão
   de baixar (seta ⬇ ao lado do título). Gera o relatório A4 com a
   moldura dourada: cartões de entradas/saídas/saldo/lucro, recebido por
