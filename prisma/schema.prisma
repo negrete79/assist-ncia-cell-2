@@ -61,6 +61,15 @@ model Setting {
   value String
 }
 
+/* Push de notificações — inscrições dos navegadores das lojas (v1.9.8.10) */
+model PushSub {
+  id        String   @id @default(cuid())
+  endpoint  String   @unique
+  keys      String // JSON {p256dh, auth}
+  loja      String?
+  createdAt DateTime @default(now())
+}
+
 model Event {
   id        String    @id @default(cuid())
   storeId   String?

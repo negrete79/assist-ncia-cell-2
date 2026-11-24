@@ -481,6 +481,23 @@ sem avisar.
   Também entraram no ZIP `prisma/schema.prisma`,
   `prisma/schema.postgres.prisma`, `vercel.json` e `package.json` pra o
   build do Vercel ser autossuficiente.
+- **Link ao clicar + notificação no celular (v1.9.8.10)**: cada banner
+  ganhou o campo LINK AO CLICAR (opcional) — o cartaz fica clicável no
+  app da loja e abre o link (WhatsApp, Instagram, catálogo…). E o botão
+  ✓ ENVIAR COMO NOTIFICAÇÃO TAMBÉM no formulário: ao salvar marcado, o
+  aviso chega como notificação de verdade no celular das lojas (com o
+  app fechado, ícone NEGRET'S), não só dentro do Painel do Dia. Na
+  lista, o botão 🔔 NOTIFICAR reenvia qualquer banner quando quiser.
+  Nas lojas, aparece o chip 🔔 RECEBER AVISOS DE PROMOÇÃO no painel —
+  o dono da loja toca, permite e os avisos começam a chegar. Regra do
+  iOS: iPhone só recebe com o app instalado na tela de início (limite
+  do próprio iOS); Android recebe de boa. A infra é Web Push oficial
+  (chaves VAPID geradas e guardadas no banco, tabela PushSub, rotas
+  /api/lic/push/subscribe e /api/admin/push-broadcast, biblioteca
+  web-push). O remetente foi verificado criptograficamente: a mesma
+  chave pública que o navegador usa pra se inscrever assina o JWT — o
+  Google aceita. Novo no ZIP: `public/sw.js` (recebe o push),
+  package-lock.json e as duas rotas novas.
 - **PDF do financeiro (v1.9.8.7)**: o FINANCEIRO DO MÊS ganhou o botão
   de baixar (seta ⬇ ao lado do título). Gera o relatório A4 com a
   moldura dourada: cartões de entradas/saídas/saldo/lucro, recebido por

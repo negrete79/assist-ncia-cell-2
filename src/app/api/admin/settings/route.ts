@@ -55,7 +55,7 @@ export async function PATCH(req: Request) {
     promoOn?: boolean
     promoTitulo?: string
     promoMsg?: string
-    banners?: { id?: string; titulo?: string; msg?: string; img?: string; on?: boolean }[]
+    banners?: { id?: string; titulo?: string; msg?: string; img?: string; link?: string; on?: boolean }[]
   }
 
   if (body.banners !== undefined) {
@@ -73,6 +73,7 @@ export async function PATCH(req: Request) {
         typeof b.img === 'string' && b.img.startsWith('data:image/')
           ? b.img.slice(0, 2_600_000)
           : '',
+      link: String(b.link || '').trim().slice(0, 300),
       on: !!b.on,
     }))
     await setBanners(clean)

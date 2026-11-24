@@ -49,3 +49,36 @@ self.addEventListener('fetch', (e) => {
   }
   // todo o resto: rede direta
 });
+
+/* ===== Notificações push (v1.9.8.10) — o aviso chega até com o app fechado ===== */
+self.addEventListener('push', (e) => {
+  let p = {};
+  try { p = e.data ? e.data.json() : {}; } catch (_) {}
+  const ic = new URL('./icon-192.png', self.registration.scope).href;
+  e.waitUntil(
+    self.registration.showNotification(p.title || "NEGRET'S", {
+      body: p.body || 'Toque para abrir o app',
+      icon: ic,
+      badge: ic,
+      data: { link: p.link || '' },
+    })
+  );
+});
+
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  const link = (e.notification.data && e.notification.data.link) || '';
+  e.waitUntil(
+    (async () => {
+      const cs = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+      if (link) {
+        const hit = cs.find((c) => c.url === link);
+        if (hit) return hit.focus();
+        return self.clients.openWindow(link);
+      }
+      const app = cs.find((c) => (c.url || '').includes('app.html'));
+      if (app) return app.focus();
+      return self.clients.openWindow('./app.html');
+    })()
+  );
+});
