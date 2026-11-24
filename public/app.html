@@ -202,6 +202,11 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
 .promoBanner .pbImg{display:block;width:100%;height:auto;border-radius:10px;margin-bottom:9px;background:#0b0b0b}
 .promoBanner .pbTtl{font-family:var(--serif);font-size:19px;color:var(--gold);letter-spacing:.06em;line-height:1.15}
 .promoBanner .pbMsg{font-size:12.5px;color:#d9d4c5;margin-top:5px;line-height:1.45}
+.promoBanner.linkado{cursor:pointer}
+.promoBanner .pbAbrir{margin-top:9px;font-size:9.5px;letter-spacing:.22em;color:#b8912a}
+.avisoChip{margin:-4px 0 10px;padding:11px 14px;border:1px dashed rgba(212,175,55,.5);border-radius:12px;background:rgba(212,175,55,.06);color:#d4af37;font-size:12px;font-weight:600;letter-spacing:.08em;display:flex;gap:9px;align-items:center;cursor:pointer}
+.avisoChip small{color:var(--mut);font-weight:400;font-size:10.5px;letter-spacing:0}
+.avisoChip.on{border-style:solid;background:rgba(143,212,143,.06);color:#8fd48f;cursor:default}
 /* busca de peças na OS — sugestões com foto do produto */
 #ePecaSug{position:absolute;left:0;right:0;top:100%;background:#141310;border:1px solid #2a2a1f;border-radius:12px;margin-top:4px;max-height:216px;overflow:auto;z-index:60;display:none;box-shadow:0 8px 24px rgba(0,0,0,.55)}
 #ePecaSug.on{display:block}
@@ -440,6 +445,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
   
 
   <div id="pnPromo" style="display:none"></div>
+  <div id="pnAviso" class="avisoChip" style="display:none"></div>
   <div id="licTop" style="display:none"></div>
   <div id="pnSmart"></div>
   <div class="stats" id="pnStats"></div>
@@ -2058,6 +2064,8 @@ const EYE_ON='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke
 const EYE_OFF='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
 function renderPainel(){
   renderPromoBanner();
+  try{window.NEGRETS_LOJANOME=(DB.config.loja&&DB.config.loja.nome)||'';}catch(e){}
+  try{renderAvisoPush();}catch(e){}
   if(DB.config.bkc&&DB.config.bkc.ts&&!window._bkcWarn&&Date.now()-DB.config.bkc.ts>7*86400000){
     window._bkcWarn=true;
     toast('⚠ Faz '+Math.floor((Date.now()-DB.config.bkc.ts)/86400000)+' dias sem backup na nuvem — salve de novo: Configurações → Backup na nuvem.');
@@ -3816,13 +3824,47 @@ function renderPromoBanner(){
   if(!act.length){w.style.display='none';return;}
   w.style.display='block';
   w.innerHTML=act.map(b=>
-    '<div class="promoBanner">'+(b.img?'<img class="pbImg" src="'+b.img+'" alt="Promoção">':'')+
+    '<div class="promoBanner'+(b.link?' linkado" data-link="'+esc(b.link):'')+'">'+
+    (b.img?'<img class="pbImg" src="'+b.img+'" alt="Promoção">':'')+
     '<div class="pbShine"></div><div class="pbTag">✦ PROMOÇÃO ✦</div>'+
     (b.titulo?'<div class="pbTtl">'+esc(b.titulo)+'</div>':'')+
-    (b.msg?'<div class="pbMsg">'+esc(b.msg)+'</div>':'')+'</div>'
+    (b.msg?'<div class="pbMsg">'+esc(b.msg)+'</div>':'')+
+    (b.link?'<div class="pbAbrir">TOQUE PRA ABRIR ↗</div>':'')+'</div>'
   ).join('');
+  w.onclick=function(e){
+    const b=e.target&&e.target.closest?e.target.closest('.promoBanner'):null;
+    if(!b||!b.dataset.link)return;
+    try{window.open(b.dataset.link,'_blank','noopener');}catch(err){try{location.href=b.dataset.link;}catch(e2){}}
+  };
 }
-try{window.__negretsPromoHook=function(){try{renderPromoBanner()}catch(e){}}}catch(e){}
+/* chip 🔔 do painel: o cliente ativa os avisos de promoção no celular */
+function renderAvisoPush(){
+  const el=$('pnAviso');if(!el)return;
+  let ok=false;try{ok=('Notification' in window)&&('PushManager' in window)&&('serviceWorker' in navigator);}catch(e){}
+  if(!ok||!window.NEGRETS_VAPID){el.style.display='none';return;}
+  if(Notification.permission==='granted'){
+    let on=false;try{on=localStorage.getItem('negrets_push_on')==='1';}catch(e){}
+    el.style.display=on?'none':'flex';
+    el.className='avisoChip on';
+    el.innerHTML='🔔 AVISOS ATIVADOS<small>as promoções chegam como notificação neste aparelho</small>';
+    el.onclick=null;
+    return;
+  }
+  if(Notification.permission==='denied'){el.style.display='none';return;}
+  el.style.display='flex';
+  el.className='avisoChip';
+  el.innerHTML='🔔 RECEBER AVISOS DE PROMOÇÃO<small>toque e permita — chega até com o app fechado</small>';
+  el.onclick=function(){
+    if(!window.__negretsPushAtivar)return;
+    window.__negretsPushAtivar(function(r){
+      if(r.ok)toast('Pronto! Os avisos de promoção vão chegar neste aparelho ✓');
+      else if(r.why==='permissao')toast('Permissão negada — libere as notificações do site nas configurações do navegador.');
+      else toast('Não deu pra ativar agora — tenta de novo mais tarde.');
+      renderAvisoPush();
+    });
+  };
+}
+try{window.__negretsPromoHook=function(){try{renderPromoBanner()}catch(e){}try{renderAvisoPush()}catch(e){}}}catch(e){}
 function renderLicTop(){
   const box=$('licTop');if(!box)return;
   const L=window.NEGRETS_LICENSE&&window.NEGRETS_LICENSE();
