@@ -170,6 +170,92 @@ Para testar antes, use um token `TEST-` (sandbox).
   a `/api/admin/keys`, a aba CHAVES e a ação `activate` do PATCH foram
   apagadas do código. Bloqueio/desbloqueio, edição e exclusão continuam
   no painel.
+- **Reativação por WhatsApp (v1.9, gate `?v=12`)** — quem está bloqueado vê
+  a tela "ACESSO SUSPENSO" com botão `💬 REATIVAR VIA WHATSAPP`, que abre o
+  chat do suporte com a mensagem pronta: **nome da loja + código de licença
+  (NEG-XXXX) + DID do aparelho**. O número do suporte fica em
+  **PAINEL → CONFIGURAÇÕES → COBRANÇA → WHATSAPP DE SUPORTE** (padrão
+  `5531982517147`); a mensagem vai para o cliente identificando a loja
+  automaticamente.
+
+### 7.1 Dinheiro: mensalidade × vendas da loja (SEPARADOS — v1.9.1)
+
+- **Mensalidade do app** — gerada com o token do LICENCIADOR
+  (`/api/lic/pay`, token salvo no painel). Esse dinheiro é do revendedor.
+- **Vendas da loja** (caixa, OS e bancada) — o dinheiro cai SEMPRE na conta
+  do LOJISTA: ele configura a própria chave em **Configurações → PIX —
+  CHAVE REAL** (QR estático padrão Banco Central, recebimento confirmado
+  manualmente) ou o próprio token MP em **Pix Automático** (QR dinâmico
+  com baixa automática). Antes disso o botão de Pix avisa "Configure a
+  chave Pix: Mais → Configurações → Pix".
+- O `/api/pix` (vendas) só aceita o token enviado pelo aparelho da loja —
+  o fallback para o `MP_ACCESS_TOKEN` do servidor foi **removido**, para o
+  dinheiro de venda nunca cair na conta de quem revende o app. Testado:
+  venda sem token próprio → 0 chamadas ao servidor e QR com a chave da
+  loja; `/api/pix` sem token → HTTP 400.
+- **Trava no servidor (v1.9.1)**: se o aparelho da loja mandar o token do
+  LICENCIADOR (o mesmo da mensalidade — ex.: revendedor salvou o token DELE
+  no celular do cliente) ou o `MP_ACCESS_TOKEN` do ambiente, `/api/pix`
+  responde **HTTP 403** e o app cai no QR estático da chave da loja. Vale
+  até para aparelhos que ainda estejam com o app.html antigo em cache.
+  **Para subir esta parte é obrigatório `npm run build`** (mudou rota de
+  servidor) — subir só o HTML não ativa a trava.
+- **Interface (v1.9.2)**: o modal de Pix nunca fica preso em "GERANDO
+  QR...". Sem token e sem chave, o modal nem abre — aparece o aviso
+  "Configure a chave Pix da loja: Mais → Configurações → PIX — CHAVE
+  REAL". Token negado pelo servidor ou servidor demorar mais de 12s? Cai
+  no QR estático na hora; se o token for do licenciador, o aviso diz o
+  motivo. **Esta parte sobe só o `public/app.html`** (não precisa build).
+- **Diagnóstico do token (v1.9.4)**: quando o QR dinâmico falha, o aviso
+  mostra O MOTIVO: "O Mercado Pago RECUSOU o token salvo: (detalhe do
+  MP)…" (token incompleto/expirado/TEST-), "token do LICENCIADOR…"
+  (token da mensalidade num aparelho de loja) ou "servidor não
+  respondeu…". Checklist do lojista: 1) em Configurações → Pix
+  Automático, a linha embaixo do campo tem que dizer "✔ Token salvo";
+  2) o token tem que começar com APP_USR- (TEST- só funciona em teste);
+  3) copiar o token COMPLETO, sem espaços; 4) depois de salvar, apertar
+  TESTAR PIX — apareceu QR DINÂMICO = token ok; apareceu o QR da chave =
+  token recusado, copiar de novo. Cadastrar a chave Pix garante que a
+  venda nunca para enquanto o token não estiver certo.
+- **Resumo do modelo**: lojista SEM conta no Mercado Pago → usa a própria
+  chave Pix (QR estático, dinheiro cai na conta dele, confirmação
+  manual). Lojista COM conta no Mercado Pago → salva o token DELE
+  (Configurações → Pix Automático) e ganha QR dinâmico com baixa
+  automática, caindo na conta DELE. O token do revendedor só serve para
+  a mensalidade (painel), nunca para venda de loja.
+
+### 7.2 Imagem no produto (v1.9.3)
+
+- No cadastro do produto (**ESTOQUE → + NOVO PRODUTO / EDITAR**) apareceu
+  a seção **IMAGEM DO PRODUTO**, com duas formas:
+  1. **Link PNG/JPG** — cole a URL direta da imagem (que comece com
+     `https://` e de preferência termine em `.png`, `.jpg` ou `.jpeg`).
+     Links de página (Google Fotos, WhatsApp, site de anúncio) não abrem.
+  2. **Puxar do dispositivo** — botão que abre a galeria/câmera do
+     celular. A foto é **reduzida automaticamente** para até 360px em
+     JPEG (~15–40 KB) para não encher a memória do aparelho.
+- A prévia aparece na hora no cadastro; removendo com **REMOVER**.
+- No card do produto no ESTOQUE a foto aparece como banner; se um link
+  quebrar um dia, o card simplesmente oculta a imagem (nada quebra).
+- O campo novo no cadastro é `img` (URL ou dataURL) e o `save()` agora
+  avisa se a memória do aparelho encher (raro: precisaria de ~100 fotos).
+- Sobem apenas `public/app.html` nesta parte — não precisa `npm run build`.
+
+### 7.3 Catálogo visual com zoom (v1.9.5)
+
+- **Descrição do produto**: campo novo no cadastro (opcional). Aparece no
+  card do ESTOQUE e no catálogo, e entra na busca (nome, código, descrição).
+- **CATÁLOGO COM FOTOS no CAIXA (PDV)** — botão abaixo da lupa. Abre um
+  modal em grade com foto, nome, descrição, preço e estoque de cada
+  produto. **Toque no produto → vai pro carrinho** (mantém o catálogo
+  aberto pra lançar vários; sem estoque, avisa). **Toque na FOTO →
+  zoom**: a imagem abre grande; toque de novo nela para ampliar 2x mais.
+- **CATÁLOGO na OS** — dentro da OS (EDITAR), ao lado de "+ ADD" das
+  peças. Mesma grade; **toque na peça → lança 1 un. na OS e dá baixa no
+  estoque** na hora. Toque na foto amplia igual.
+- A foto no card do ESTOQUE também abre o zoom ao toque.
+- Produtos sem foto aparecem com o quadro "SEM FOTO" (e sem estoque,
+  esmaecidos). Funciona igual no celular e no desktop.
 
 ## 8. Manutenção
 
@@ -184,6 +270,19 @@ Para testar antes, use um token `TEST-` (sandbox).
 
 ## 9. Atualização na Vercel — selo nas Configurações e painel no celular
 
+**Selo estilo PoolApp (v1.9.7)**: no topo do PAINEL ficou o banner de
+licença — **"✔ Licença ativa — X dias restantes até DD/MM" + botão
+GERENCIAR** (verde; no trial fica âmbar "💎 Teste gratuito", e vermelho
+quando faltam 5 dias ou menos). O GERENCIAR abre o modal **"Licença do
+NEGRET'S"**: caixa de status, selão verde **"✔ ATIVO ATÉ 16/12"** com o
+nome da loja embaixo, botão **VERIFICAR AGORA** (sync manual com a
+licenciadora — `window.NEGRETS_SYNC()`), **ATIVAR AGORA — R$ 147** no
+trial e o link **PAGUEI E NÃO ATIVOU? AJUDA** com o passo a passo. O
+lic-gate passa a expor `window.NEGRETS_SYNC` e `window.NEGRETS_ATIVAR`;
+o julgamento continua 100% no painel. O selo dourado nas Configurações
+continua como estava. Subir `public/app.html` + `public/lic-gate.js`
+(sem build).
+
 Se no site publicado ainda aparece "LICENÇA ATIVADA • VITALÍCIA" travado, ou
 o header do painel continua embolado com o EXCLUIR cortado no celular, a
 Vercel está rodando **arquivos antigos**. Checklist de atualização:
@@ -191,7 +290,7 @@ Vercel está rodando **arquivos antigos**. Checklist de atualização:
 1. **Suba os arquivos desta versão e faça o deploy de novo:**
    - `public/app.html` — SEM selo no topo (cabeça do app fica só com
      NEGRET'S) e com o selo dentro de **Configurações**; carrega
-     `lic-gate.js?v=10`;
+     `lic-gate.js?v=12`;
    - `public/lic-gate.js` (v1.8) — única fonte do selo
      (`window.NEGRETS_SELO()`), espelha o painel, remove o bloco manual
      antigo do HTML original e **não tem mais botão de chave** na tela do
@@ -204,20 +303,20 @@ Vercel está rodando **arquivos antigos**. Checklist de atualização:
    - **arquivos APAGADOS** (não devem existir no deploy):
      `src/app/api/lic/redeem/`, `src/app/api/admin/keys/`,
      `src/components/admin/chaves.tsx`;
-   - `scripts/inject-gate.mjs` — versão do gate atualizada para `?v=10`.
+   - `scripts/inject-gate.mjs` — versão do gate atualizada para `?v=12`.
 2. **Confira no ar** (abra no navegador do computador):
-   - `https://SEU-DOMINIO/lic-gate.js?v=10` → deve conter `NEGRETS_SELO`
+   - `https://SEU-DOMINIO/lic-gate.js?v=12` → deve conter `NEGRETS_SELO`
      e NÃO conter `TENHO UMA CHAVE`;
    - `https://SEU-DOMINIO/api/lic/redeem` → deve dar **404**;
    - `https://SEU-DOMINIO/app.html` → o código-fonte NÃO deve conter
      `LICENÇA ATIVADA • VITALÍCIA`, `seloLicenca` nem `seloLicTop`.
 3. **No celular, force a atualização:** Chrome → ⋮ → *Configurações do site* →
-   *Limpar dados* (ou reabra em aba nova). O app baixa o `?v=10` fresco.
+   *Limpar dados* (ou reabra em aba nova). O app baixa o `?v=12` fresco.
 4. **O selo fica SÓ nas Configurações e espelha o servidor, sem bypass de
    dono/master (nem o dono tem):**
    - trial rodando → `💎 TRIAL · X dias · até <data>`;
-   - Pix aprovado → `🔵 PLANO 30 DIAS ATIVADO · vence em <data> (restam X
-     dias)` — cada pagamento novo soma +30 dias ao vencimento;
+   - licença paga (Pix aprovado ou legado) → **`ATIVADO ✅`** — só isso,
+     sem plano nem data de vencimento (v1.8.1; o detalhe fica no painel);
    - licença bloqueada/vencida → selo some (a tela de bloqueio assume).
    Muda sozinho: o gate ressincroniza a cada 5 min, ao voltar a conexão e ao
    reabrir o app — sem subir arquivo de novo. No rastreio do cliente o selo
@@ -236,9 +335,83 @@ no redeploy, loja fantasma e **painel mostrando 30 dias enquanto o app mostra
 VITALÍCIO** (cada um leu uma instância diferente). Nenhum ajuste de código
 resolve; a solução é migrar para o Postgres gerenciado do Neon (grátis).
 
-O kit está pronto: `prisma/schema.postgres.prisma` (no projeto) +
-`vercel.json` + passo a passo completo em `migracao-postgres/LEIA-ME-MIGRACAO.md`.
-Resumo: criar o banco no Neon → colar a connection string em
-`DATABASE_URL` na Vercel → copiar o `vercel.json` do kit para a raiz →
-deploy completo → reativar as lojas **uma** última vez. A partir daí painel e
-app sempre mostram a mesma coisa, e os dados sobrevivem a qualquer deploy.
+O kit está pronto e faz o trabalho sozinho no deploy: `vercel.json` (na raiz)
++ `scripts/vercel-build.sh` + `prisma/schema.postgres.prisma` (já inclui o
+modelo `BackupLoja` do capítulo 11). O script detecta sozinho o tipo de
+banco pela `DATABASE_URL`: se começar com `postgres`, gera o client
+Postgres e cria/atualiza as tabelas no Neon no próprio deploy.
+
+**Passo a passo definitivo (resolve o Erro 500 do painel administrativo):**
+
+1. Criar a conta grátis em **neon.tech** → novo projeto → copiar a
+   **connection string** (`postgresql://...`);
+2. Na Vercel: **Settings → Environment Variables** → trocar/criar
+   `DATABASE_URL` com essa string (marcar para Production, Preview e
+   Development);
+3. **Redeploy** (Deployments → Redeploy). O build detecta o Neon, cria as
+   tabelas e sobe tudo — sem trocar código, sem comando manual;
+4. Entrar no **painel administrativo** (o Erro 500 some — agora o login
+   encontra o banco) e **reativar as lojas uma última vez** (o Neon começa
+   vazio; as licenças de teste recomeçam de lá).
+
+A partir daí painel e app sempre mostram a mesma coisa, os dados sobrevivem
+a qualquer deploy e o **backup na nuvem (cap. 11) fica permanente**. Obs.: o
+`db push` do build não usa `--accept-data-loss` — se um deploy falhar por
+mudança de schema, o erro aparece no log do deploy em vez de apagar dados
+sem avisar.
+
+## 11. BACKUP NA NUVEM (v1.9.6) — "volta como era antes"
+
+- Em **Configurações → BACKUP NA NUVEM** a loja define um **CÓDIGO DA LOJA**
+  (4–24 letras/números, ex.: `NEGRETS-ELIAS`) e um **PIN de 4–8 dígitos**.
+  - **SALVAR NA NUVEM**: manda o banco inteiro do aparelho (ordens, vendas,
+    estoque, clientes, caixa, configurações — **com fotos**) para o
+    servidor, na tabela `BackupLoja`. O PIN não fica salvo (só o hash
+    SHA-256).
+  - **RESTAURAR DA NUVEM**: pede a senha de administrador, baixa o backup
+    que corresponde ao código + PIN e **troca os dados do aparelho pelo
+    conteúdo da nuvem** — o app recarrega exatamente como estava no
+    momento do backup. Casos de uso: troca de celular, celular perdido/
+    roubado, dados apagados sem querer.
+- **Aviso automático**: passou de 7 dias sem salvar, o painel lembra.
+- Limites: 6 MB por backup (cobre uma loja com centenas de fotos);
+  PIN errado é recusado; cada novo SAVE substitui o anterior (é o
+  "estado atual" da loja, não histórico de versões — para histórico,
+  use também o EXPORTAR/IMPORTAR local).
+- **Onde os dados ficam**: na mesma database da licenciadora. Em
+  **desenvolvimento local** já funciona (SQLite). **Na Vercel, só fica
+  permanente depois da migração do capítulo 10** (Neon, grátis) — antes
+  disso a API responde "Servidor de backup indisponível".
+- Subir esta parte: `public/app.html` + `src/app/api/backup/route.ts` +
+  `prisma/schema.prisma` → **requer `npm run build`** (mudou rota de
+  servidor) e `npx prisma db push` no banco (aditivo, não apaga nada).
+- Testado de ponta a ponta: salvar → bagunçar os dados locais →
+  restaurar → recarregar → tudo idêntico ao momento do backup.
+
+## 12. GERADOR DE GARANTIA (v1.9.8) — certificado A4 puxando a OS/venda
+
+- **Dois pontos de entrada** (nada nas Configurações mudou):
+  - Lista de OS → botão **🏆 GARANTIA** em cada ordem;
+  - Comprovante da venda → botão **🏆 GERAR GARANTIA DO PRODUTO**.
+- O modal **"Garantia — Certificado"** abre **já preenchido com os dados
+  reais**: OS → nº, cliente, WhatsApp, aparelho (marca+modelo), IMEI,
+  serviço, peça, valor, data e os dias de garantia do campo da própria
+  OS; venda → nº (VD-xxxx ou nº da OS de origem), cliente, produto(s),
+  quantidade e total. Tudo segue editável antes de gerar. O tipo
+  SERVIÇO/OS ↔ VENDA/PRODUTO alterna os campos.
+- Certificado A4 com cabeçalho da loja (usa nome, WhatsApp, endereço e
+  CNPJ **das Configurações existentes**), termos próprios por tipo,
+  QR Code de validação (api.qrserver.com), assinatura do cliente e
+  rodapé. Pré-visualização com scroll horizontal no celular e escala
+  reduzida.
+- **Visualizar** (modal de preview) → **IMPRIMIR / SALVAR PDF**
+  (window.print, só o certificado na folha) e **BAIXAR PDF + ENVIAR NO
+  WHATSAPP** (html2pdf do CDN: compartilha o PDF direto no celular se
+  o navegador permitir; senão baixa o arquivo e abre o WhatsApp com a
+  mensagem pronta — a biblioteca precisa de internet; offline, use
+  IMPRIMIR).
+- Subir esta parte: **só `public/app.html`** (sem build, sem servidor).
+- Testado: OS real → prefill completo (NEG-2026-001, Apple iPhone 11,
+  IMEI, 350,00, 90 dias → 21/02/2027); venda real → prefill (VD-…,
+  produto, 45,00 → 22/02/2027); QR carregando; selo, backup e PDV
+  intactos.
