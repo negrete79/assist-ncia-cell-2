@@ -194,6 +194,13 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
 .chip.on{background:rgba(212,175,55,.16);border-color:var(--gold-d);color:var(--gold)}
 .chips{display:flex;flex-wrap:wrap;gap:7px}
 .chip-add{display:flex;gap:8px;margin-top:9px}
+/* banner de promoção no painel — broadcast da licenciadora */
+.promoBanner{position:relative;overflow:hidden;border:1px solid rgba(212,175,55,.55);border-radius:14px;background:linear-gradient(120deg,#171104,#0e0e0e 55%,#171104);padding:14px 16px;text-align:center}
+.promoBanner .pbShine{position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgba(231,201,79,.18) 50%,transparent 60%);transform:translateX(-120%);animation:pbShine 2.8s infinite}
+@keyframes pbShine{0%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+.promoBanner .pbTag{font-size:9.5px;letter-spacing:.3em;color:#b8912a;margin-bottom:4px}
+.promoBanner .pbTtl{font-family:var(--serif);font-size:19px;color:var(--gold);letter-spacing:.06em;line-height:1.15}
+.promoBanner .pbMsg{font-size:12.5px;color:#d9d4c5;margin-top:5px;line-height:1.45}
 /* busca de peças na OS — sugestões com foto do produto */
 #ePecaSug{position:absolute;left:0;right:0;top:100%;background:#141310;border:1px solid #2a2a1f;border-radius:12px;margin-top:4px;max-height:216px;overflow:auto;z-index:60;display:none;box-shadow:0 8px 24px rgba(0,0,0,.55)}
 #ePecaSug.on{display:block}
@@ -431,6 +438,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
 
   
 
+  <div id="pnPromo" style="display:none"></div>
   <div id="licTop" style="display:none"></div>
   <div id="pnSmart"></div>
   <div class="stats" id="pnStats"></div>
@@ -572,7 +580,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
 
 <!-- ===== FINANCEIRO ===== -->
 <section class="tab" id="financeiro">
-  <div class="t-title">FINANCEIRO DO MÊS</div>
+  <div class="t-title">FINANCEIRO DO MÊS<button class="ibtn" data-act="finPDF" type="button" title="Baixar relatório do mês em PDF" aria-label="Baixar relatório do mês em PDF" style="margin-left:auto"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m6 11 6 6 6-6"/><path d="M5 21h14"/></svg></button></div>
   <div class="stats" id="finCards"></div>
   <div class="cfg-sec">
     <div class="cs-t">CAIXA FÍSICO — MOVIMENTAÇÃO DE HOJE</div>
@@ -2048,6 +2056,7 @@ function puxAdd(id){
 const EYE_ON='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
 const EYE_OFF='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
 function renderPainel(){
+  renderPromoBanner();
   if(DB.config.bkc&&DB.config.bkc.ts&&!window._bkcWarn&&Date.now()-DB.config.bkc.ts>7*86400000){
     window._bkcWarn=true;
     toast('⚠ Faz '+Math.floor((Date.now()-DB.config.bkc.ts)/86400000)+' dias sem backup na nuvem — salve de novo: Configurações → Backup na nuvem.');
@@ -2850,6 +2859,95 @@ function fallbackPrint(o){
   setTimeout(()=>{window.print();setTimeout(()=>{$('printArea').classList.remove('on');st.textContent='@page{size:A4;margin:12mm}';},400);},60);
 }
 
+/* ---------- PDF DO FINANCEIRO DO MÊS (jsPDF) — resumo, formas, comissões e saídas ---------- */
+async function finPDF(){
+  try{await ensureJsPDF();}catch(e){finPrint();return;}
+  const {jsPDF}=window.jspdf;
+  const doc=new jsPDF({unit:'mm',format:'a4'});
+  /* cabeçalho igual ao da OS: moldura, losango, NEGRET'S */
+  doc.setDrawColor(212,175,55);doc.setLineWidth(.8);doc.rect(12,12,186,273);
+  doc.setLineWidth(.2);doc.rect(14.5,14.5,181,268);
+  doc.setDrawColor(212,175,55);doc.setLineWidth(.9);
+  doc.line(105,26,127,48);doc.line(127,48,105,70);doc.line(105,70,83,48);doc.line(83,48,105,26);
+  doc.setLineWidth(.3);
+  doc.line(105,35,116,48);doc.line(116,48,105,61);doc.line(105,61,94,48);doc.line(94,48,105,35);
+  doc.setFont('times','bold');doc.setFontSize(22);doc.setTextColor(212,175,55);doc.text('N',105,55.5,{align:'center'});
+  doc.setFontSize(24);doc.setTextColor(20,20,20);tracked(doc,105,80,"NEGRET'S",3.4,'center');
+  doc.setFontSize(9);doc.setTextColor(140,125,70);tracked(doc,105,87,'ASSISTENCIA TECNICA & VENDAS',1.4,'center');
+  const L=DB.config.loja;
+  const cont=[L.cnpj?'CNPJ: '+L.cnpj:'',L.endereco,L.zap?'WhatsApp: '+limpaTel(L.zap):''].filter(Boolean).join('  •  ');
+  if(cont){doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(120,112,90);doc.text(cont.slice(0,95),105,93,{align:'center'});}
+  const now=new Date(),Y=now.getFullYear(),M=now.getMonth();
+  const MES=['JANEIRO','FEVEREIRO','MARCO','ABRIL','MAIO','JUNHO','JULHO','AGOSTO','SETEMBRO','OUTUBRO','NOVEMBRO','DEZEMBRO'][M];
+  doc.setFontSize(15);doc.setTextColor(30,30,30);tracked(doc,105,103,'RELATORIO FINANCEIRO',2.2,'center');
+  doc.setFont('helvetica','bold');doc.setFontSize(12);doc.setTextColor(212,175,55);doc.text(MES+' / '+Y,105,110,{align:'center'});
+  doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(110,105,95);
+  doc.text('Emitido em '+fmtDT(Date.now()),105,115,{align:'center'});
+  /* mesmos calculos do renderFin */
+  let ent=0,custo=0;
+  DB.vendas.forEach(v=>{if(!sameMonth(v.data,Y,M))return;ent+=v.total||0;(v.itens||[]).forEach(i=>custo+=(i.custo||0)*i.qtd);});
+  const sai=DB.despesas.filter(d=>sameMonth(d.ts,Y,M)).reduce((a,d)=>a+d.v,0);
+  const saldo=ent-sai,lucro=ent-custo-sai;
+  const ff=pagsPorForma(DB.vendas.filter(v=>sameMonth(v.data,Y,M)));
+  const ffRows=[['PIX',ff.pix],['DINHEIRO',ff.din],['CARTAO DE CREDITO',ff.cred],['CARTAO DE DEBITO',ff.deb]];
+  if(ff.out>0.005)ffRows.push(['OUTRAS / A COMBINAR',ff.out]);
+  let y=124;
+  const card=(lab,val,xx,col)=>{
+    doc.setFillColor(253,251,245);doc.setDrawColor(220,205,160);doc.roundedRect(xx,y,42.5,20,2.5,2.5,'FD');
+    doc.setFont('helvetica','bold');doc.setFontSize(6.3);doc.setTextColor(150,130,70);doc.text(lab,xx+21.25,y+6,{align:'center'});
+    doc.setFontSize(10.5);doc.setTextColor(col[0],col[1],col[2]);doc.text(val,xx+21.25,y+14.5,{align:'center'});
+  };
+  card('ENTRADAS DO MES',money(ent),22,[20,110,50]);
+  card('SAIDAS DO MES',money(sai),66.5,[175,60,60]);
+  card('SALDO DO MES',money(saldo),111,[35,32,25]);
+  card('LUCRO ESTIMADO',money(lucro),155.5,[35,32,25]);
+  y+=27;
+  const sec=t=>{doc.setFont('helvetica','bold');doc.setFontSize(7);doc.setTextColor(150,130,70);doc.text(t,22,y);};
+  const row=(a,b)=>{
+    y+=6.4;
+    doc.setDrawColor(228,218,190);doc.setLineWidth(.15);doc.line(22,y+1.6,188,y+1.6);
+    doc.setFont('helvetica','bold');doc.setFontSize(9.5);doc.setTextColor(60,55,42);doc.text(String(a).substring(0,58),24,y);
+    doc.setFont('helvetica','normal');doc.setFontSize(11);doc.setTextColor(35,32,25);doc.text(String(b),186,y,{align:'right'});
+  };
+  sec('RECEBIDO POR FORMA DE PAGAMENTO');y+=2;
+  ffRows.forEach(r=>row(r[0],money(r[1])));
+  /* comissões do mês (mesmo cálculo do financeiro) */
+  const coms=DB.config.equipe.filter(e=>(+e.com||0)>0);
+  if(coms.length){
+    y+=8;sec('COMISSOES DO MES (ESTIMADAS)');y+=2;
+    coms.forEach(e=>{
+      let base=0;
+      if(e.cargo==='vendedor')base=DB.vendas.filter(v=>v.vendedor===e.nome&&sameMonth(v.data,Y,M)).reduce((a,v)=>a+(+v.total||0),0);
+      else base=DB.ordens.reduce((a,o)=>{if(o.resp!==e.nome)return a;return a+(o.pags||[]).filter(p=>sameMonth(p.ts,Y,M)).reduce((x,p)=>x+(+p.v||0),0);},0);
+      row(e.nome+' — '+(e.cargo==='tecnico'?'TECNICO':'VENDEDOR')+' · '+e.com+'% sobre '+money(base),money(base*(+e.com||0)/100));
+    });
+  }
+  /* saídas do mês */
+  const ds=DB.despesas.filter(d=>sameMonth(d.ts,Y,M)).sort((a,b)=>b.ts-a.ts);
+  y+=8;sec('SAIDAS DO MES — '+ds.length+' LANCAMENTO(S)');y+=2;
+  if(!ds.length)row('Nenhuma saida lancada neste mes.','—');
+  ds.slice(0,9).forEach(d=>row(d.desc+' — '+fmtD(d.ts),'-'+money(d.v)));
+  if(ds.length>9)row('+'+(ds.length-9)+' outras saidas','('+money(ds.slice(9).reduce((a,d)=>a+d.v,0))+')');
+  doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(120,112,90);
+  doc.text("Documento interno gerado pelo sistema NEGRET'S — "+((L&&L.nome)||'').substring(0,40),105,281,{align:'center'});
+  doc.save('financeiro-'+String(M+1).padStart(2,'0')+'-'+Y+'.pdf');
+  toast('Relatório do mês baixado ✓');
+}
+function finPrint(){
+  const now=new Date(),Y=now.getFullYear(),M=now.getMonth();
+  let ent=0,custo=0;
+  DB.vendas.forEach(v=>{if(!sameMonth(v.data,Y,M))return;ent+=v.total||0;(v.itens||[]).forEach(i=>custo+=(i.custo||0)*i.qtd);});
+  const sai=DB.despesas.filter(d=>sameMonth(d.ts,Y,M)).reduce((a,d)=>a+d.v,0);
+  const ff=pagsPorForma(DB.vendas.filter(v=>sameMonth(v.data,Y,M)));
+  $('printArea').innerHTML=`<div style="font-family:Georgia,serif;color:#000">
+    <h2 style="text-align:center">NEGRET'S — RELATORIO FINANCEIRO ${String(M+1).padStart(2,'0')}/${Y}</h2>
+    <p style="text-align:center"><b>Entradas:</b> ${money(ent)} — <b>Saídas:</b> ${money(sai)} — <b>Saldo:</b> ${money(ent-sai)} — <b>Lucro:</b> ${money(ent-custo-sai)}</p>
+    <p style="text-align:center">Pix: ${money(ff.pix)} · Dinheiro: ${money(ff.din)} · Crédito: ${money(ff.cred)} · Débito: ${money(ff.deb)}</p></div>`;
+  $('printArea').classList.add('on');
+  const st=$('pstyle');st.textContent='@page{size:A4;margin:14mm}';
+  setTimeout(()=>{window.print();setTimeout(()=>{$('printArea').classList.remove('on');st.textContent='@page{size:A4;margin:12mm}';},400);},60);
+}
+
 /* ---------- PDF COMPLETO DE RESGUARDO (jsPDF) — fotos, assinatura e termo ---------- */
 /* ---- loader resiliente do jsPDF: tenta 3 CDNs antes de desistir (fix do botão PDF) ---- */
 let _jsPDFP=null;
@@ -3557,6 +3655,7 @@ document.addEventListener('click',e=>{
     case 'demoLoad':demoCarregar();break;
     case 'zerarTudo':zerarTudo();break;
     case 'olhoTgl':DB.config.olho=DB.config.olho==='1'?'':'1';save();renderPainel();toast(DB.config.olho==='1'?'Valores escondidos.':'Valores visíveis.');break;
+    case 'finPDF':finPDF();break;
     case 'pdvScan':scanAbrir('pdv');break;
     case 'estScan':scanAbrir('est');break;
     case 'prodScan':scanAbrir('prod');break;
@@ -3698,6 +3797,21 @@ function renderSeloLic(){
 /* ---------- SELO DA LICENÇA (v1.9.7): banner no topo do painel +
    modal "Gerenciar" com o selão verde ATIVO ATÉ + verificação manual ---------- */
 function fmtLicDate(iso){try{return new Date(iso).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});}catch(e){return '';}}
+/* preço da mensalidade vindo do painel da licenciadora (pubinfo) */
+function licPrecoTxt(){
+  const p=+(window.NEGRETS_COMPRICE||147);
+  const s=p.toFixed(2).replace('.',',');
+  return s.endsWith(',00')?s.slice(0,-3):s;
+}
+/* banner de promoção vindo do painel da licenciadora — visível pro cliente no painel */
+function renderPromoBanner(){
+  const w=$('pnPromo');if(!w)return;
+  const p=window.NEGRETS_PROMO;
+  if(!p||!p.on||!p.titulo){w.style.display='none';return;}
+  w.style.display='block';
+  w.innerHTML='<div class="promoBanner"><div class="pbShine"></div><div class="pbTag">✦ PROMOÇÃO ✦</div><div class="pbTtl">'+esc(p.titulo)+'</div>'+(p.msg?'<div class="pbMsg">'+esc(p.msg)+'</div>':'')+'</div>';
+}
+try{window.__negretsPromoHook=function(){try{renderPromoBanner()}catch(e){}}}catch(e){}
 function renderLicTop(){
   const box=$('licTop');if(!box)return;
   const L=window.NEGRETS_LICENSE&&window.NEGRETS_LICENSE();
@@ -3733,6 +3847,7 @@ function licFill(){
     st.className='licBox lic-tr';st.innerHTML='💎 <b>Teste gratuito</b> — restam '+dias+(dias===1?' dia':' dias')+(ate?', até '+ate:'')+'.';
     big.innerHTML='<b>💎 TESTE ATÉ '+ate+'</b><small>'+esc(loja)+'</small>';
     act.style.display='block';
+    act.textContent='ATIVAR AGORA — R$ '+licPrecoTxt();
   }
   $('licHelp').style.display='none';
 }
