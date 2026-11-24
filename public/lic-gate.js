@@ -503,6 +503,15 @@
     return { key: 'ativo', icon: '', label: 'ATIVADO', txt: 'ATIVADO \u2705', clientOk: true };
   };
 
+  /* v1.9.7: banner "Licença ativa / Gerenciar" no topo do painel (modelo
+     PoolApp) — expõe o sync manual e o fluxo de ativação para o modal
+     de licença do app. Nada do julgamento muda: continua tudo vindo do
+     painel via /api/lic/sync. */
+  window.NEGRETS_SYNC = function () {
+    return sync().then(function () { apply(state); return window.NEGRETS_LICENSE(); });
+  };
+  window.NEGRETS_ATIVAR = function () { lockOpen(); };
+
   /* ---------------- limpeza do selo manual antigo ---------------- */
   /* O HTML original do usuário tinha o bloco "SELO LICENÇA - DINÂMICO"
      (#seloLicenca/#seloIcone/#seloTexto) com texto fixo "LICENÇA ATIVADA •
