@@ -457,6 +457,12 @@ sem avisar.
   banner, o cartaz dourado animado aparece no topo do PAINEL DO DIA de
   todas as lojas — visível pro cliente no balcão. Desligou, some em
   todo lugar.
+- **PDF do financeiro (v1.9.8.7)**: o FINANCEIRO DO MÊS ganhou o botão
+  de baixar (seta ⬇ ao lado do título). Gera o relatório A4 com a
+  moldura dourada: cartões de entradas/saídas/saldo/lucro, recebido por
+  forma (Pix, dinheiro, crédito, débito, outras), comissões estimadas
+  da equipe e a lista de saídas do mês com datas. Arquivo
+  "financeiro-MMAAAA.pdf". Sem internet, cai para a impressão simples.
 - **Financeiro por forma de pagamento (v1.9.8.5)**: o FINANCEIRO DO MÊS
   ganhou o card "RECEBIDO POR FORMA DE PAGAMENTO — MÊS" com PIX,
   DINHEIRO, CARTÃO DE CRÉDITO e CARTÃO DE DÉBITO (e "outras / a
