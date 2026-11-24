@@ -182,9 +182,10 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
 .ibtn.eye:hover{opacity:1}
 .ibtn.eye.act{border-color:rgba(200,164,74,.28);background:rgba(200,164,74,.06);opacity:1}
 .ibtn.eye svg{display:block;margin:auto}
-.pass-wrap{position:relative;display:block}
-.pass-wrap input{padding-right:48px}
-.pass-eye{position:absolute;right:7px;top:50%;transform:translateY(-50%);width:32px;height:32px;border-radius:9px;border:1px solid #26241d;background:none;color:var(--gold);display:inline-flex;align-items:center;justify-content:center;padding:0}
+.pass-wrap{position:relative;display:block;line-height:0}
+.pass-wrap input{display:block;padding-right:48px}
+.pass-eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:34px;height:34px;border:none;background:none;color:var(--mut);display:inline-flex;align-items:center;justify-content:center;padding:0;opacity:.85}
+.pass-eye:hover,.pass-eye:active{opacity:1;color:var(--gold)}
 .pass-eye svg{display:block}
 .adm-hero{display:flex;flex-direction:column;align-items:center;text-align:center;margin:-2px 0 14px}
 .adm-lock{width:56px;height:56px;border-radius:50%;border:1.5px solid rgba(200,164,74,.45);background:radial-gradient(circle at 30% 25%,rgba(200,164,74,.16),rgba(200,164,74,.04));display:inline-flex;align-items:center;justify-content:center;color:var(--gold);margin-bottom:10px}
@@ -3699,7 +3700,11 @@ function garSel(dias){const g=$('gGar');g.value=['90','30','7','0'].indexOf(Stri
 function garAbrirOs(id){
   const o=DB.ordens.find(x=>x.id===id);if(!o)return;
   garT={tipo:'servico',osId:o.id};
-  $('gOs').value=o.num||'';$('gCli').value=o.cliente||'';$('gFone').value=limpaTel(o.whats||'');
+  /* dados completos do cliente: prioriza o cadastro (nome + telefone atualizados), cai para os dados da OS */
+  const c=(o.cliId&&DB.clientes.find(x=>x.id===o.cliId))||null;
+  $('gOs').value=o.num||'';
+  $('gCli').value=(c&&c.nome)||o.cliente||'';
+  $('gFone').value=limpaTel((c&&(c.tel||c.whats))||o.whats||'');
   $('gAparelho').value=((o.marca||'')+' '+(o.modelo||'')).trim();
   $('gImei').value=o.imei||'';
   $('gServico').value=(o.servicos||[]).map(s=>(s&&(s.n||s.nome))||s).filter(Boolean).join(', ')||o.defeito||'';
@@ -3710,8 +3715,11 @@ function garAbrirOs(id){
 function garAbrirVenda(){
   const v=cupomTarget;if(!v)return;
   garT={tipo:'venda',vendaId:v.id};
+  /* puxa o cadastro completo do cliente pelo nome (nome + WhatsApp do cadastro) */
+  const c=v.cliente?(DB.clientes.find(x=>x.id===v.cliente)||DB.clientes.find(x=>norm(x.nome)===norm(v.cliente))):null;
   $('gOsV').value=v.origemOS||('VD-'+String(v.id).slice(-6).toUpperCase());
-  $('gCli').value=v.cliente||'';$('gFone').value='';
+  $('gCli').value=(c&&c.nome)||v.cliente||'';
+  $('gFone').value=limpaTel((c&&(c.tel||c.whats))||'');
   $('gProduto').value=(v.itens||[]).map(i=>i.nome+(i.qtd>1?' ×'+i.qtd:'')).filter(Boolean).join(' + ');
   $('gQtd').value=(v.itens||[]).reduce((a,i)=>a+(+i.qtd||1),0)||1;
   $('gMarca').value='';$('gSerie').value='';

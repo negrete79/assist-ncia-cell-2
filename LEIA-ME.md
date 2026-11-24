@@ -411,7 +411,18 @@ sem avisar.
   mensagem pronta — a biblioteca precisa de internet; offline, use
   IMPRIMIR).
 - Subir esta parte: **só `public/app.html`** (sem build, sem servidor).
+- **Puxa o cadastro completo do cliente (v1.9.8.1)**: na OS, se o cliente
+  estiver no cadastro, o certificado usa o nome e o telefone ATUALIZADOS
+  do cadastro (fallback: dados digitados na OS); na venda, o WhatsApp é
+  encontrado pelo nome do cliente no cadastro — campo preenchido
+  automaticamente mesmo quando a venda só guardou o nome.
+- **Olho dos campos de senha reposicionado (v1.9.8.1)**: sumiu a caixa
+  que ficava torta na borda do input (ACESSO RESTRITO, nova senha nas
+  Configurações) — agora é o ícone puro, centrado no campo, cor
+  discreta.
 - Testado: OS real → prefill completo (NEG-2026-001, Apple iPhone 11,
   IMEI, 350,00, 90 dias → 21/02/2027); venda real → prefill (VD-…,
-  produto, 45,00 → 22/02/2027); QR carregando; selo, backup e PDV
-  intactos.
+  produto, 45,00 → 22/02/2027); WhatsApp puxado do cadastro (cliente
+  "Delio": venda sem telefone → campo preenchido com o tel do cadastro;
+  OS com telefone antigo → cadastro atualizado vence); olho centrado a
+  0px; QR carregando; selo, backup e PDV intactos.
