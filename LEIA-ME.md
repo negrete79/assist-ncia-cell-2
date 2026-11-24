@@ -498,6 +498,16 @@ sem avisar.
   chave pública que o navegador usa pra se inscrever assina o JWT — o
   Google aceita. Novo no ZIP: `public/sw.js` (recebe o push),
   package-lock.json e as duas rotas novas.
+- **Correção do "Erro 500" ao notificar (v1.9.8.11)**: se o 🔔
+  NOTIFICAR devolvia 500 no deploy da Vercel, era porque a rota não
+  contava o que aconteceu — agora ela tem try/catch e mostra a causa
+  REAL no aviso vermelho do painel (e no log da Vercel via
+  console.error). O web-push saiu do bundle do Next e passa a carregar
+  nativamente em runtime (serverExternalPackages no next.config.ts —
+  entre no ZIP), e se o banco ainda não tiver a tabela PushSub a
+  mensagem manda fazer um novo deploy pro build criar a tabela. Se
+  mesmo assim aparecer erro, mande o print do aviso vermelho: agora ele
+  diz o motivo exato.
 - **PDF do financeiro (v1.9.8.7)**: o FINANCEIRO DO MÊS ganhou o botão
   de baixar (seta ⬇ ao lado do título). Gera o relatório A4 com a
   moldura dourada: cartões de entradas/saídas/saldo/lucro, recebido por

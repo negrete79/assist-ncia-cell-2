@@ -101,6 +101,10 @@ export type PushPayload = { title: string; body: string; link?: string }
 export async function pushBroadcast(payload: PushPayload): Promise<{ sent: number; removed: number }> {
   const vapid = await ensureVapid()
   const subs = await db.pushSub.findMany()
+  /* guardião: se o bundler não expôs a função, o erro fica claro (em vez de TypeError genérico) */
+  if (typeof webpush.sendNotification !== 'function') {
+    throw new Error('biblioteca web-push não carregou no servidor (bundling) — confira serverExternalPackages')
+  }
   let sent = 0
   let removed = 0
   const pl = JSON.stringify(payload)
