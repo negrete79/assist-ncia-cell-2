@@ -1,6 +1,7 @@
 import crypto from 'crypto'
 import bcrypt from 'bcryptjs'
 import QRCode from 'qrcode'
+import * as webpush from 'web-push'
 import { db } from '@/lib/db'
 import { mpCreatePix, mpGetPayment } from '@/lib/mp'
 
@@ -22,6 +23,8 @@ export const S = {
   PROMO_TITULO: 'promo_titulo',
   PROMO_MSG: 'promo_msg',
   PROMO_LIST: 'promo_list',
+  VAPID_PUB: 'vapid_pub',
+  VAPID_PRIV: 'vapid_priv',
 }
 
 /* ------------------------------ Settings ------------------------------ */
@@ -37,7 +40,14 @@ export async function setSetting(key: string, value: string): Promise<void> {
 
 /* ------------------------ Banner de promoção (lista) ------------------------ */
 
-export type PromoBanner = { id: string; titulo: string; msg: string; img: string; on: boolean }
+export type PromoBanner = {
+  id: string
+  titulo: string
+  msg: string
+  img: string
+  link: string
+  on: boolean
+}
 
 export async function getBanners(): Promise<PromoBanner[]> {
   const raw = await getSetting(S.PROMO_LIST, '')
@@ -64,6 +74,62 @@ export async function setBanners(list: PromoBanner[]): Promise<void> {
   await setSetting(S.PROMO_ON, first ? '1' : '0')
   await setSetting(S.PROMO_TITULO, first ? first.titulo : '')
   await setSetting(S.PROMO_MSG, first ? first.msg : '')
+}
+
+/* ---------------- Push de notificações (Web Push/VAPID) — v1.9.8.10 ---------------- */
+
+let _vapid: { pub: string; priv: string } | null = null
+
+/** Chaves VAPID: gera na primeira uso e guarda criptograficamente simples no banco. */
+export async function ensureVapid(): Promise<{ pub: string; priv: string }> {
+  if (_vapid) return _vapid
+  const [pub, priv] = await Promise.all([getSetting(S.VAPID_PUB, ''), getSetting(S.VAPID_PRIV, '')])
+  if (pub && priv) {
+    _vapid = { pub, priv }
+    return _vapid
+  }
+  const keys = webpush.generateVAPIDKeys()
+  await setSetting(S.VAPID_PUB, keys.publicKey)
+  await setSetting(S.VAPID_PRIV, keys.privateKey)
+  _vapid = { pub: keys.publicKey, priv: keys.privateKey }
+  return _vapid
+}
+
+export type PushPayload = { title: string; body: string; link?: string }
+
+/** Manda a notificação para todos os navegadores inscritos; descarta inscrições mortas. */
+export async function pushBroadcast(payload: PushPayload): Promise<{ sent: number; removed: number }> {
+  const vapid = await ensureVapid()
+  const subs = await db.pushSub.findMany()
+  let sent = 0
+  let removed = 0
+  const pl = JSON.stringify(payload)
+  const details = {
+    vapidDetails: {
+      subject: 'mailto:contato@negrets.app',
+      publicKey: vapid.pub,
+      privateKey: vapid.priv,
+    },
+  }
+  await Promise.all(
+    subs.map(async (s) => {
+      try {
+        let keys: { p256dh: string; auth: string } = { p256dh: '', auth: '' }
+        try {
+          keys = JSON.parse(s.keys)
+        } catch {}
+        await webpush.sendNotification({ endpoint: s.endpoint, keys }, pl, details)
+        sent++
+      } catch (e: unknown) {
+        const code = (e as { statusCode?: number })?.statusCode
+        if (code === 404 || code === 410) {
+          await db.pushSub.delete({ where: { id: s.id } }).catch(() => {})
+          removed++
+        }
+      }
+    })
+  )
+  return { sent, removed }
 }
 
 let seedPromise: Promise<void> | null = null
