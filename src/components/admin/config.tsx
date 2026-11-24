@@ -10,7 +10,7 @@ import { api, money, SectionTitle, copyToClipboard } from './shared'
 
 /* ===================== CONFIGURAÇÕES do sistema comercial ===================== */
 
-type Banner = { id: string; titulo: string; msg: string; img: string; on: boolean }
+type Banner = { id: string; titulo: string; msg: string; img: string; link: string; on: boolean }
 
 type Cfg = {
   price: number
@@ -45,7 +45,9 @@ export default function ConfigView() {
   const [editId, setEditId] = useState('') // '' = form fechado · 'novo' = adicionando · id = editando
   const [fT, setFT] = useState('')
   const [fM, setFM] = useState('')
+  const [fL, setFL] = useState('')
   const [fImg, setFImg] = useState('')
+  const [fNotify, setFNotify] = useState(false)
   const [delId, setDelId] = useState('')
   const [imgBusy, setImgBusy] = useState(false)
   const imgInputRef = useRef<HTMLInputElement>(null)
@@ -144,11 +146,11 @@ export default function ConfigView() {
   }
 
   const openAdd = () => {
-    setEditId('novo'); setFT(''); setFM(''); setFImg(''); setDelId('')
+    setEditId('novo'); setFT(''); setFM(''); setFL(''); setFImg(''); setFNotify(false); setDelId('')
   }
 
   const openEdit = (b: Banner) => {
-    setEditId(b.id); setFT(b.titulo); setFM(b.msg); setFImg(b.img || ''); setDelId('')
+    setEditId(b.id); setFT(b.titulo); setFM(b.msg); setFL(b.link || ''); setFImg(b.img || ''); setFNotify(false); setDelId('')
   }
 
   const salvarBanner = async () => {
@@ -161,11 +163,19 @@ export default function ConfigView() {
       titulo: fT.trim(),
       msg: fM.trim(),
       img: fImg,
+      link: fL.trim(),
       on: true,
     }
     const next = editId === 'novo' ? [...banners, b] : banners.map((x) => (x.id === editId ? b : x))
     await saveBanners(next)
     setEditId('')
+    if (fNotify) {
+      await notificarBanner({
+        titulo: b.titulo || '✦ PROMOÇÃO ✦',
+        msg: b.msg,
+        link: b.link,
+      })
+    }
   }
 
   const excluirBanner = async (b: Banner) => {
@@ -180,6 +190,27 @@ export default function ConfigView() {
 
   const togBanner = async (b: Banner) => {
     await saveBanners(banners.map((x) => (x.id === b.id ? { ...x, on: !x.on } : x)))
+  }
+
+  /* notificação push: o aviso chega no celular das lojas (v1.9.8.10) */
+  const notificarBanner = async (n: { titulo: string; msg?: string; link?: string }) => {
+    setBusy('push')
+    try {
+      const r = await api<{ sent: number; removed: number }>('/api/admin/push-broadcast', {
+        method: 'POST',
+        body: JSON.stringify({ titulo: n.titulo, msg: n.msg || '', link: n.link || '' }),
+      })
+      toast({
+        title: 'Notificação enviada ✔',
+        description: r.sent > 0
+          ? `${r.sent} aparelho(s) de loja receberam o aviso${r.removed ? ` · ${r.removed} cadastro(s) vencido(s) limpo(s)` : ''}.`
+          : 'Nenhum aparelho inscrito ainda — as lojas precisam tocar no 🔔 RECEBER AVISOS no painel do app.',
+      })
+    } catch (e) {
+      toast({ title: 'Erro', description: e instanceof Error ? e.message : '', variant: 'destructive' })
+    } finally {
+      setBusy('')
+    }
   }
 
   /* imagem PNG: redimensiona pra 800px de largura antes de salvar (carrega rápido nas lojas) */
@@ -300,8 +331,9 @@ export default function ConfigView() {
       <SectionTitle>BANNER DE PROMOÇÃO — TODAS AS LOJAS</SectionTitle>
       <div className="rounded-2xl border border-[#1e1e1e] bg-[#0e0e0e] p-4 space-y-3">
         <p className="text-[11.5px] text-[#8f897a] leading-relaxed">
-          Cartazes no topo do PAINEL DO DIA do app de cada loja — visíveis pro cliente no balcão. Adicione quantos
-          quiser (até 12), ligue/desligue, edite ou exclua. Cada banner pode ser só texto ou com imagem PNG.
+          Cartazes no topo do PAINEL DO DIA do app de cada loja — visíveis pro cliente no balcão. Título e mensagem
+          totalmente livres, imagem PNG opcional, link ao clicar opcional — adicione quantos quiser (até 12),
+          ligue/desligue, edite ou exclua. Marque ENVIAR COMO NOTIFICAÇÃO pra o aviso chegar no celular das lojas.
         </p>
 
         {banners.length === 0 && !editId && (
@@ -320,16 +352,28 @@ export default function ConfigView() {
             <div className="flex-1 min-w-0">
               <div className="text-[13px] text-[#ece7dc] font-semibold truncate">{b.titulo || '(sem título)'}</div>
               {b.msg && <div className="text-[11px] text-[#8f897a] truncate">{b.msg}</div>}
-              <span
-                className={
-                  'inline-block mt-1 text-[9px] tracking-[.14em] px-2 py-0.5 rounded-full border ' +
-                  (b.on
-                    ? 'text-[#8fd48f] border-[rgba(143,212,143,.5)] bg-[rgba(143,212,143,.08)]'
-                    : 'text-[#8f897a] border-[#2e2a1f]')
-                }
-              >
-                {b.on ? 'NO AR' : 'DESLIGADO'}
-              </span>
+              <div className="flex gap-1.5 flex-wrap items-center mt-1">
+                <span
+                  className={
+                    'inline-block text-[9px] tracking-[.14em] px-2 py-0.5 rounded-full border ' +
+                    (b.on
+                      ? 'text-[#8fd48f] border-[rgba(143,212,143,.5)] bg-[rgba(143,212,143,.08)]'
+                      : 'text-[#8f897a] border-[#2e2a1f]')
+                  }
+                >
+                  {b.on ? 'NO AR' : 'DESLIGADO'}
+                </span>
+                {b.img && (
+                  <span className="inline-block text-[9px] tracking-[.14em] px-2 py-0.5 rounded-full border border-[rgba(127,184,232,.45)] text-[#7fb8e8]">
+                    IMAGEM
+                  </span>
+                )}
+                {b.link && (
+                  <span className="inline-block text-[9px] tracking-[.14em] px-2 py-0.5 rounded-full border border-[rgba(212,175,55,.5)] text-[#d4af37]">
+                    LINK ↗
+                  </span>
+                )}
+              </div>
             </div>
             <div className="flex flex-col gap-1.5 shrink-0">
               <Button
@@ -340,6 +384,15 @@ export default function ConfigView() {
                 className="h-7 rounded-lg border border-[#26241d] text-[#8fd48f] text-[10px] px-2"
               >
                 {b.on ? 'DESLIGAR' : 'LIGAR'}
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => notificarBanner({ titulo: b.titulo || '✦ PROMOÇÃO ✦', msg: b.msg, link: b.link })}
+                disabled={busy === 'push'}
+                className="h-7 rounded-lg border border-[#26241d] text-[#7fb8e8] text-[10px] px-2"
+              >
+                {busy === 'push' ? 'ENVIANDO…' : '🔔 NOTIFICAR'}
               </Button>
               <Button
                 size="sm"
@@ -417,6 +470,20 @@ export default function ConfigView() {
               />
             </div>
             <div className="space-y-1.5">
+              <Label className="text-[10px] tracking-[.18em] text-[#8f897a]">LINK AO CLICAR (OPCIONAL)</Label>
+              <Input
+                value={fL}
+                onChange={(e) => setFL(e.target.value.slice(0, 300))}
+                placeholder="https://wa.me/5531982517147 ou https://instagram.com/…"
+                className="bg-[#0d0d0d] border-[#242218] rounded-xl h-10 text-[12px]"
+                inputMode="url"
+              />
+              <p className="text-[11px] text-[#8f897a]">
+                Se preencher, o cartaz vira clicável no app da loja e abre este link (ótimo pra WhatsApp da loja,
+                catálogo ou Instagram).
+              </p>
+            </div>
+            <div className="space-y-1.5">
               <Label className="text-[10px] tracking-[.18em] text-[#8f897a]">IMAGEM DO BANNER (PNG — OPCIONAL)</Label>
               {fImg && (
                 <img src={fImg} alt="Prévia do banner" className="w-full rounded-lg border border-[#242218]" />
@@ -453,6 +520,26 @@ export default function ConfigView() {
               </div>
               <p className="text-[11px] text-[#8f897a]">
                 A imagem é redimensionada pra 800px de largura automaticamente. Sem imagem, o cartaz fica no estilo dourado com o texto.
+              </p>
+            </div>
+            <div className="space-y-1.5">
+              <Button
+                onClick={() => setFNotify(!fNotify)}
+                disabled={busy === 'promo'}
+                className={
+                  fNotify
+                    ? 'h-9 rounded-xl bg-gradient-to-b from-[#8fd48f] to-[#4f9d55] text-[#08130a] font-bold text-[11px]'
+                    : 'h-9 rounded-xl border border-[#2e2a1f] text-[#8f897a] text-[11px]'
+                }
+              >
+                {fNotify ? '✓ ENVIAR COMO NOTIFICAÇÃO TAMBÉM' : 'ENVIAR COMO NOTIFICAÇÃO TAMBÉM'}
+              </Button>
+              <p className="text-[11px] text-[#8f897a]">
+                Marcando, ao SALVAR o banner ele também chega como notificação no celular das lojas (inclusive com o
+                app fechado). As lojas precisam ter tocado no 🔔 RECEBER AVISOS do painel do app pra se inscrever.
+                iPhones: só recebem com o app instalado na tela de início (regra do próprio iOS). Não marcou? O banner
+                só aparece dentro do PAINEL DO DIA, como sempre. Depois dá pra reenviar pelo botão 🔔 NOTIFICAR da
+                lista.
               </p>
             </div>
             <div className="flex gap-2 flex-wrap">
