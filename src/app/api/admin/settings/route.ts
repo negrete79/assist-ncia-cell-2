@@ -21,16 +21,23 @@ export async function GET(req: Request) {
   const [commerce, enc] = await Promise.all([getCommerce(), getSetting(S.MP_TOKEN)])
   const mp = await getMp()
   const origin = new URL(req.url).origin
+  const [pOn, pT, pM] = await Promise.all([
+    getSetting(S.PROMO_ON, '0'),
+    getSetting(S.PROMO_TITULO, ''),
+    getSetting(S.PROMO_MSG, ''),
+  ])
 
   return Response.json({
     price: commerce.price,
     trialDays: commerce.trialDays,
+    suporteZap: commerce.suporteZap,
     mpMode: mp.mode,
     tokenSet: !!enc,
     tokenMasked: enc
       ? (mp.token as string).slice(0, 7) + '••••••••' + (mp.token as string).slice(-4)
       : null,
     webhookUrl: `${origin}/api/webhooks/mercadopago`,
+    promo: { on: pOn === '1', titulo: pT, msg: pM },
   })
 }
 
@@ -42,9 +49,25 @@ export async function PATCH(req: Request) {
   const body = (await req.json().catch(() => ({}))) as {
     price?: number
     trialDays?: number
+    suporteZap?: string
     mpToken?: string | null
     currentPass?: string
     nextPass?: string
+    promoOn?: boolean
+    promoTitulo?: string
+    promoMsg?: string
+  }
+
+  if (body.promoOn !== undefined) {
+    await setSetting(S.PROMO_ON, body.promoOn ? '1' : '0')
+  }
+
+  if (body.promoTitulo !== undefined) {
+    await setSetting(S.PROMO_TITULO, String(body.promoTitulo).trim().slice(0, 60))
+  }
+
+  if (body.promoMsg !== undefined) {
+    await setSetting(S.PROMO_MSG, String(body.promoMsg).trim().slice(0, 220))
   }
 
   if (body.price !== undefined) {
@@ -57,6 +80,14 @@ export async function PATCH(req: Request) {
     const d = parseInt(String(body.trialDays), 10) || 0
     if (d < 1 || d > 365) return Response.json({ error: 'Dias de trial inválido (1–365).' }, { status: 400 })
     await setSetting(S.TRIAL_DAYS, String(d))
+  }
+
+  if (body.suporteZap !== undefined) {
+    const zap = String(body.suporteZap).replace(/\D/g, '')
+    if (zap.length < 10 || zap.length > 15) {
+      return Response.json({ error: 'WhatsApp de suporte inválido (com DDD e país, só números).' }, { status: 400 })
+    }
+    await setSetting(S.SUPPORT_ZAP, zap)
   }
 
   if (body.mpToken !== undefined) {
