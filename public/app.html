@@ -3744,7 +3744,7 @@ function garIsoDate(ts){try{return new Date(ts).toISOString().split('T')[0];}cat
 function garSel(dias){const g=$('gGar');g.value=['90','30','7','0'].indexOf(String(dias))>=0?String(dias):'90';garCalc();}
 function garAbrirOs(id){
   const o=DB.ordens.find(x=>x.id===id);if(!o)return;
-  garT={tipo:'servico',osId:o.id};
+  garT={tipo:'servico',osId:o.id};garLastPull=o.id;
   /* dados completos do cliente: prioriza o cadastro (nome + telefone atualizados), cai para os dados da OS */
   const c=(o.cliId&&DB.clientes.find(x=>x.id===o.cliId))||null;
   /* serviços e peças: aceita os dois formatos (texto antigo e objeto novo) */
@@ -3774,6 +3774,35 @@ function garAbrirVenda(){
   $('gValor').value=garNum(v.total);$('gData').value=garIsoDate(v.data);garSel(90);
   garSetTipo('venda');mopen('mGar');
 }
+/* digitar o nº da OS no modal da garantia puxa os dados da ordem automaticamente */
+function garPullOs(q){
+  const v=norm(q).replace(/[^a-z0-9]/g,'');if(!v)return null;
+  let m=DB.ordens.find(o=>norm(o.num||'').replace(/[^a-z0-9]/g,'')===v)||null;
+  if(!m&&v.length>=3)m=DB.ordens.filter(o=>norm(o.num||'').replace(/[^a-z0-9]/g,'').endsWith(v)).sort((a,b)=>b.data-a.data)[0]||null;
+  return m;
+}
+let garLastPull=null;
+function garAutoPull(){
+  const o=garPullOs($('gOs').value);if(!o)return;
+  garT={tipo:'servico',osId:o.id};garSetTipo('servico');
+  const c=(o.cliId&&DB.clientes.find(x=>x.id===o.cliId))||null;
+  const svs=(o.servicos||[]).map(s=>typeof s==='string'?s:((s&&(s.n||s.nome||s.descricao))||'')).filter(Boolean).join(', ');
+  const pcs=(o.pecas||[]).map(p=>((+p.qtd>1?(+p.qtd)+'x ':'')+((p&&(p.n||p.nome))||''))).filter(Boolean).join(', ');
+  $('gCli').value=(c&&c.nome)||o.cliente||'';
+  $('gFone').value=limpaTel((c&&(c.tel||c.whats))||o.whats||'');
+  $('gAparelho').value=((o.marca||'')+' '+(o.modelo||'')).trim();
+  $('gImei').value=o.imei||'';
+  $('gServico').value=svs||o.defeito||'';
+  $('gPeca').value=pcs;
+  $('gValor').value=garNum(o.valor);$('gData').value=garIsoDate(o.data);garSel(o.gar);
+  if(garLastPull!==o.id){garLastPull=o.id;toast('OS '+o.num+' carregada ✓');}
+}
+(function(){
+  const g=$('gOs');if(!g)return;let t=null;
+  g.addEventListener('input',function(){clearTimeout(t);t=setTimeout(garAutoPull,300);});
+  g.addEventListener('change',garAutoPull);
+  g.addEventListener('blur',garAutoPull);
+})();
 function garCalc(){
   const d=$('gData').value;if(!d){$('gValidade').value='';return;}
   const dt=new Date(d+'T12:00:00');dt.setDate(dt.getDate()+parseInt($('gGar').value||'0',10));

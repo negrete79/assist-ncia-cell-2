@@ -433,6 +433,12 @@ sem avisar.
   serviços na ordem marcada, mostra quantidades nas peças ("2x Tela
   Original") e continua priorizando o cadastro do cliente para nome e
   WhatsApp.
+- **Digitar o nº da OS no modal puxa a OS (v1.9.8.4)**: no campo Nº DA
+  OS da garantia, ao digitar o número (inteiro, colado, ou só o final —
+  "002" — com ou sem pontuação), o app encontra a ordem e preenche
+  cliente, WhatsApp, aparelho, IMEI, serviços, peças, valor, data e
+  garantia sozinho, com o aviso "OS … carregada ✓". Se o número não
+  existe, mantém o que já estava digitado.
 - **Busca de peças na OS, com foto (v1.9.8.3)**: o select antigo das
   PEÇAS USADAS virou campo de pesquisa — digita nome ou código, aparece
   a lista com FOTO, estoque e preço, e tocar na sugestão lança a peça e
