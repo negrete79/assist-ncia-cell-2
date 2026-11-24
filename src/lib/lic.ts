@@ -21,6 +21,7 @@ export const S = {
   PROMO_ON: 'promo_on',
   PROMO_TITULO: 'promo_titulo',
   PROMO_MSG: 'promo_msg',
+  PROMO_LIST: 'promo_list',
 }
 
 /* ------------------------------ Settings ------------------------------ */
@@ -32,6 +33,37 @@ export async function getSetting(key: string, def = ''): Promise<string> {
 
 export async function setSetting(key: string, value: string): Promise<void> {
   await db.setting.upsert({ where: { key }, create: { key, value }, update: { value } })
+}
+
+/* ------------------------ Banner de promoção (lista) ------------------------ */
+
+export type PromoBanner = { id: string; titulo: string; msg: string; img: string; on: boolean }
+
+export async function getBanners(): Promise<PromoBanner[]> {
+  const raw = await getSetting(S.PROMO_LIST, '')
+  if (raw) {
+    try {
+      const arr = JSON.parse(raw)
+      if (Array.isArray(arr)) return arr as PromoBanner[]
+    } catch {}
+  }
+  /* migração: banner único do formato antigo vira o primeiro da lista */
+  const [on, t, m] = await Promise.all([
+    getSetting(S.PROMO_ON, '0'),
+    getSetting(S.PROMO_TITULO, ''),
+    getSetting(S.PROMO_MSG, ''),
+  ])
+  if (on === '1' && t) return [{ id: 'legacy', titulo: t, msg: m, img: '', on: true }]
+  return []
+}
+
+export async function setBanners(list: PromoBanner[]): Promise<void> {
+  await setSetting(S.PROMO_LIST, JSON.stringify(list.slice(0, 12)))
+  /* espelha no formato antigo — apps de loja ainda não atualizados continuam vendo o 1º banner ativo */
+  const first = list.find((b) => b.on && (b.titulo || b.img))
+  await setSetting(S.PROMO_ON, first ? '1' : '0')
+  await setSetting(S.PROMO_TITULO, first ? first.titulo : '')
+  await setSetting(S.PROMO_MSG, first ? first.msg : '')
 }
 
 let seedPromise: Promise<void> | null = null

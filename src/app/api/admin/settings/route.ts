@@ -7,6 +7,8 @@ import {
   encryptSecret,
   getMp,
   getCommerce,
+  getBanners,
+  setBanners,
 } from '@/lib/lic'
 import { mpTestToken } from '@/lib/mp'
 
@@ -18,14 +20,10 @@ export async function GET(req: Request) {
   if (g) return g
   await ensureSeed()
 
-  const [commerce, enc] = await Promise.all([getCommerce(), getSetting(S.MP_TOKEN)])
+  const [commerce, enc, banners] = await Promise.all([getCommerce(), getSetting(S.MP_TOKEN), getBanners()])
   const mp = await getMp()
   const origin = new URL(req.url).origin
-  const [pOn, pT, pM] = await Promise.all([
-    getSetting(S.PROMO_ON, '0'),
-    getSetting(S.PROMO_TITULO, ''),
-    getSetting(S.PROMO_MSG, ''),
-  ])
+  const first = banners.find((b) => b.on && (b.titulo || b.img))
 
   return Response.json({
     price: commerce.price,
@@ -37,7 +35,8 @@ export async function GET(req: Request) {
       ? (mp.token as string).slice(0, 7) + '••••••••' + (mp.token as string).slice(-4)
       : null,
     webhookUrl: `${origin}/api/webhooks/mercadopago`,
-    promo: { on: pOn === '1', titulo: pT, msg: pM },
+    promo: { on: !!first, titulo: first ? first.titulo : '', msg: first ? first.msg : '' },
+    banners,
   })
 }
 
@@ -56,6 +55,27 @@ export async function PATCH(req: Request) {
     promoOn?: boolean
     promoTitulo?: string
     promoMsg?: string
+    banners?: { id?: string; titulo?: string; msg?: string; img?: string; on?: boolean }[]
+  }
+
+  if (body.banners !== undefined) {
+    if (!Array.isArray(body.banners)) {
+      return Response.json({ error: 'Lista de banners inválida.' }, { status: 400 })
+    }
+    if (body.banners.length > 12) {
+      return Response.json({ error: 'Máximo de 12 banners.' }, { status: 400 })
+    }
+    const clean = body.banners.map((b, i) => ({
+      id: String(b.id || 'b' + Date.now().toString(36) + i).slice(0, 24),
+      titulo: String(b.titulo || '').trim().slice(0, 60),
+      msg: String(b.msg || '').trim().slice(0, 220),
+      img:
+        typeof b.img === 'string' && b.img.startsWith('data:image/')
+          ? b.img.slice(0, 2_600_000)
+          : '',
+      on: !!b.on,
+    }))
+    await setBanners(clean)
   }
 
   if (body.promoOn !== undefined) {

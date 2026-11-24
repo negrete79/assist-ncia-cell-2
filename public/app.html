@@ -199,6 +199,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
 .promoBanner .pbShine{position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgba(231,201,79,.18) 50%,transparent 60%);transform:translateX(-120%);animation:pbShine 2.8s infinite}
 @keyframes pbShine{0%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
 .promoBanner .pbTag{font-size:9.5px;letter-spacing:.3em;color:#b8912a;margin-bottom:4px}
+.promoBanner .pbImg{display:block;width:100%;height:auto;border-radius:10px;margin-bottom:9px;background:#0b0b0b}
 .promoBanner .pbTtl{font-family:var(--serif);font-size:19px;color:var(--gold);letter-spacing:.06em;line-height:1.15}
 .promoBanner .pbMsg{font-size:12.5px;color:#d9d4c5;margin-top:5px;line-height:1.45}
 /* busca de peças na OS — sugestões com foto do produto */
@@ -3803,13 +3804,23 @@ function licPrecoTxt(){
   const s=p.toFixed(2).replace('.',',');
   return s.endsWith(',00')?s.slice(0,-3):s;
 }
-/* banner de promoção vindo do painel da licenciadora — visível pro cliente no painel */
+/* banners de promoção vindos do painel da licenciadora — visíveis pro cliente no painel */
 function renderPromoBanner(){
   const w=$('pnPromo');if(!w)return;
-  const p=window.NEGRETS_PROMO;
-  if(!p||!p.on||!p.titulo){w.style.display='none';return;}
+  let list=window.NEGRETS_BANNERS;
+  if(!Array.isArray(list)||!list.length){
+    const p=window.NEGRETS_PROMO;
+    list=(p&&p.on&&(p.titulo||p.msg))?[{titulo:p.titulo,msg:p.msg,img:'',on:true}]:[];
+  }
+  const act=list.filter(b=>b&&(b.on!==false)&&(b.titulo||b.img));
+  if(!act.length){w.style.display='none';return;}
   w.style.display='block';
-  w.innerHTML='<div class="promoBanner"><div class="pbShine"></div><div class="pbTag">✦ PROMOÇÃO ✦</div><div class="pbTtl">'+esc(p.titulo)+'</div>'+(p.msg?'<div class="pbMsg">'+esc(p.msg)+'</div>':'')+'</div>';
+  w.innerHTML=act.map(b=>
+    '<div class="promoBanner">'+(b.img?'<img class="pbImg" src="'+b.img+'" alt="Promoção">':'')+
+    '<div class="pbShine"></div><div class="pbTag">✦ PROMOÇÃO ✦</div>'+
+    (b.titulo?'<div class="pbTtl">'+esc(b.titulo)+'</div>':'')+
+    (b.msg?'<div class="pbMsg">'+esc(b.msg)+'</div>':'')+'</div>'
+  ).join('');
 }
 try{window.__negretsPromoHook=function(){try{renderPromoBanner()}catch(e){}}}catch(e){}
 function renderLicTop(){

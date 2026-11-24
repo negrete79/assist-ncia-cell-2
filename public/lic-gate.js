@@ -627,10 +627,11 @@
     window.addEventListener('load', scrubLegacySelo);
     pwaInit();
 
-    // preço da mensalidade e banner de promoção vêm do painel da licenciadora
+    // preço da mensalidade e banners de promoção vêm do painel da licenciadora
     api('/api/lic/pubinfo').then(function (j) {
       if (j && j.price > 0) commerce.price = j.price;
       window.NEGRETS_COMPRICE = commerce.price;
+      window.NEGRETS_BANNERS = (j && Array.isArray(j.banners)) ? j.banners : null;
       window.NEGRETS_PROMO = (j && j.promo) || null;
       try { if (typeof window.__negretsPromoHook === 'function') window.__negretsPromoHook(); } catch (e) {}
     }).catch(function () { /* offline: mantém os valores padrão */ });

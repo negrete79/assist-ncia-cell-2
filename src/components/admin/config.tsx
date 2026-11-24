@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -9,6 +9,8 @@ import { useToast } from '@/hooks/use-toast'
 import { api, money, SectionTitle, copyToClipboard } from './shared'
 
 /* ===================== CONFIGURAÇÕES do sistema comercial ===================== */
+
+type Banner = { id: string; titulo: string; msg: string; img: string; on: boolean }
 
 type Cfg = {
   price: number
@@ -19,6 +21,7 @@ type Cfg = {
   tokenMasked: string | null
   webhookUrl: string
   promo: { on: boolean; titulo: string; msg: string }
+  banners: Banner[]
 }
 
 const MP_MODE_BADGE: Record<string, { l: string; c: string }> = {
@@ -38,9 +41,14 @@ export default function ConfigView() {
   const [nextPass, setNextPass] = useState('')
   const [repPass, setRepPass] = useState('')
   const [busy, setBusy] = useState('')
-  const [promoOn, setPromoOn] = useState(false)
-  const [promoT, setPromoT] = useState('')
-  const [promoM, setPromoM] = useState('')
+  const [banners, setBanners] = useState<Banner[]>([])
+  const [editId, setEditId] = useState('') // '' = form fechado · 'novo' = adicionando · id = editando
+  const [fT, setFT] = useState('')
+  const [fM, setFM] = useState('')
+  const [fImg, setFImg] = useState('')
+  const [delId, setDelId] = useState('')
+  const [imgBusy, setImgBusy] = useState(false)
+  const imgInputRef = useRef<HTMLInputElement>(null)
 
   const load = useCallback(() => {
     api<Cfg>('/api/admin/settings')
@@ -49,9 +57,7 @@ export default function ConfigView() {
         setPrice(j.price.toFixed(2).replace('.', ','))
         setTrialDays(String(j.trialDays))
         setSuporteZap(j.suporteZap || '')
-        setPromoOn(!!j.promo?.on)
-        setPromoT(j.promo?.titulo || '')
-        setPromoM(j.promo?.msg || '')
+        setBanners(Array.isArray(j.banners) ? j.banners : [])
       })
       .catch((e) => toast({ title: 'Erro', description: e.message, variant: 'destructive' }))
   }, [toast])
@@ -114,27 +120,103 @@ export default function ConfigView() {
     }
   }
 
-  const savePromo = async () => {
-    if (promoOn && !promoT.trim()) {
-      toast({ title: 'Escreva o título do banner', variant: 'destructive' })
-      return
-    }
+  /* ------------------ banners de promoção: add · editar · excluir ------------------ */
+
+  const saveBanners = async (next: Banner[]) => {
     setBusy('promo')
     try {
       await api('/api/admin/settings', {
         method: 'PATCH',
-        body: JSON.stringify({ promoOn, promoTitulo: promoT, promoMsg: promoM }),
+        body: JSON.stringify({ banners: next }),
       })
+      setBanners(next)
       toast({
-        title: promoOn ? 'Banner no ar ✔' : 'Banner desligado ✔',
-        description: promoOn ? 'A promoção já aparece no painel de todas as lojas.' : 'Nenhuma loja mostra promoção agora.',
+        title: 'Banners atualizados ✔',
+        description: next.some((b) => b.on)
+          ? next.filter((b) => b.on).length + ' cartaz(es) no ar no painel das lojas.'
+          : 'Nenhum cartaz no ar agora.',
       })
-      load()
     } catch (e) {
       toast({ title: 'Erro', description: e instanceof Error ? e.message : '', variant: 'destructive' })
     } finally {
       setBusy('')
     }
+  }
+
+  const openAdd = () => {
+    setEditId('novo'); setFT(''); setFM(''); setFImg(''); setDelId('')
+  }
+
+  const openEdit = (b: Banner) => {
+    setEditId(b.id); setFT(b.titulo); setFM(b.msg); setFImg(b.img || ''); setDelId('')
+  }
+
+  const salvarBanner = async () => {
+    if (!fT.trim() && !fImg) {
+      toast({ title: 'Escreva um título ou escolha uma imagem', variant: 'destructive' })
+      return
+    }
+    const b: Banner = {
+      id: editId === 'novo' ? 'b' + Date.now().toString(36) : editId,
+      titulo: fT.trim(),
+      msg: fM.trim(),
+      img: fImg,
+      on: true,
+    }
+    const next = editId === 'novo' ? [...banners, b] : banners.map((x) => (x.id === editId ? b : x))
+    await saveBanners(next)
+    setEditId('')
+  }
+
+  const excluirBanner = async (b: Banner) => {
+    if (delId !== b.id) {
+      setDelId(b.id)
+      setTimeout(() => setDelId((cur) => (cur === b.id ? '' : cur)), 4000)
+      return
+    }
+    setDelId('')
+    await saveBanners(banners.filter((x) => x.id !== b.id))
+  }
+
+  const togBanner = async (b: Banner) => {
+    await saveBanners(banners.map((x) => (x.id === b.id ? { ...x, on: !x.on } : x)))
+  }
+
+  /* imagem PNG: redimensiona pra 800px de largura antes de salvar (carrega rápido nas lojas) */
+  const pegarImg = (file: File) => {
+    if (!/^image\/(png|jpeg)$/.test(file.type)) {
+      toast({ title: 'Use uma imagem PNG (ou JPG)', variant: 'destructive' })
+      return
+    }
+    setImgBusy(true)
+    const fr = new FileReader()
+    fr.onload = () => {
+      const img = new Image()
+      img.onload = () => {
+        const maxW = 800
+        const sc = Math.min(1, maxW / (img.width || maxW))
+        const c = document.createElement('canvas')
+        c.width = Math.max(1, Math.round((img.width || maxW) * sc))
+        c.height = Math.max(1, Math.round((img.height || 200) * sc))
+        const cx = c.getContext('2d')
+        if (cx) cx.drawImage(img, 0, 0, c.width, c.height)
+        setFImg(c.toDataURL('image/png'))
+        setImgBusy(false)
+        if (file.size > 1.2e6) {
+          toast({ title: 'Imagem otimizada ✔', description: 'Redimensionada pra 800px de largura pra carregar rápido.' })
+        }
+      }
+      img.onerror = () => {
+        setImgBusy(false)
+        toast({ title: 'Não consegui ler a imagem', variant: 'destructive' })
+      }
+      img.src = String(fr.result)
+    }
+    fr.onerror = () => {
+      setImgBusy(false)
+      toast({ title: 'Falha ao abrir o arquivo', variant: 'destructive' })
+    }
+    fr.readAsDataURL(file)
   }
 
   const changePass = async () => {
@@ -218,62 +300,179 @@ export default function ConfigView() {
       <SectionTitle>BANNER DE PROMOÇÃO — TODAS AS LOJAS</SectionTitle>
       <div className="rounded-2xl border border-[#1e1e1e] bg-[#0e0e0e] p-4 space-y-3">
         <p className="text-[11.5px] text-[#8f897a] leading-relaxed">
-          Cartaz dourado no topo do PAINEL DO DIA do app de cada loja — visível pro cliente que está no balcão.
-          Ex.: Black Friday, baixou os preços, sorteio, lançamento.
+          Cartazes no topo do PAINEL DO DIA do app de cada loja — visíveis pro cliente no balcão. Adicione quantos
+          quiser (até 12), ligue/desligue, edite ou exclua. Cada banner pode ser só texto ou com imagem PNG.
         </p>
-        <div className="flex gap-2 flex-wrap">
+
+        {banners.length === 0 && !editId && (
+          <p className="text-[12px] text-[#8f897a]">Nenhum banner ainda — toque em ADICIONAR BANNER pra criar o primeiro.</p>
+        )}
+
+        {banners.map((b) => (
+          <div key={b.id} className="rounded-xl border border-[#242218] bg-[#0b0b0b] p-3 flex gap-3 items-center">
+            {b.img ? (
+              <img src={b.img} alt="" className="w-[86px] h-[54px] object-cover rounded-lg border border-[#242218] shrink-0" />
+            ) : (
+              <div className="w-[86px] h-[54px] rounded-lg border border-[#242218] bg-[#101010] flex items-center justify-center text-[9px] tracking-[.14em] text-[#b8912a] shrink-0">
+                TEXTO
+              </div>
+            )}
+            <div className="flex-1 min-w-0">
+              <div className="text-[13px] text-[#ece7dc] font-semibold truncate">{b.titulo || '(sem título)'}</div>
+              {b.msg && <div className="text-[11px] text-[#8f897a] truncate">{b.msg}</div>}
+              <span
+                className={
+                  'inline-block mt-1 text-[9px] tracking-[.14em] px-2 py-0.5 rounded-full border ' +
+                  (b.on
+                    ? 'text-[#8fd48f] border-[rgba(143,212,143,.5)] bg-[rgba(143,212,143,.08)]'
+                    : 'text-[#8f897a] border-[#2e2a1f]')
+                }
+              >
+                {b.on ? 'NO AR' : 'DESLIGADO'}
+              </span>
+            </div>
+            <div className="flex flex-col gap-1.5 shrink-0">
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => togBanner(b)}
+                disabled={busy === 'promo'}
+                className="h-7 rounded-lg border border-[#26241d] text-[#8fd48f] text-[10px] px-2"
+              >
+                {b.on ? 'DESLIGAR' : 'LIGAR'}
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => openEdit(b)}
+                disabled={busy === 'promo'}
+                className="h-7 rounded-lg border border-[#26241d] text-[#d4af37] text-[10px] px-2"
+              >
+                EDITAR
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => excluirBanner(b)}
+                disabled={busy === 'promo'}
+                className={
+                  'h-7 rounded-lg border text-[10px] px-2 ' +
+                  (delId === b.id
+                    ? 'border-[rgba(224,112,112,.7)] bg-[rgba(224,112,112,.12)] text-[#e07070] font-bold'
+                    : 'border-[#26241d] text-[#e07070]/80')
+                }
+              >
+                {delId === b.id ? 'CONFIRMAR?' : 'EXCLUIR'}
+              </Button>
+            </div>
+          </div>
+        ))}
+
+        {editId === '' && (
           <Button
-            onClick={() => setPromoOn(!promoOn)}
-            className={
-              promoOn
-                ? 'h-9 rounded-xl bg-gradient-to-b from-[#8fd48f] to-[#4f9d55] text-[#08130a] font-bold text-[11px]'
-                : 'h-9 rounded-xl border border-[#2e2a1f] text-[#8f897a] text-[11px]'
-            }
+            onClick={openAdd}
+            className="h-10 rounded-xl bg-gradient-to-b from-[#e7c94f] to-[#b8912a] text-[#080808] font-bold text-[12px]"
           >
-            {promoOn ? '✔ LIGADO — TOQUE PRA DESLIGAR' : 'DESLIGADO — TOQUE PRA LIGAR'}
+            + ADICIONAR BANNER
           </Button>
-        </div>
-        <div className="flex gap-2 flex-wrap">
-          {[
-            { l: 'BLACK FRIDAY', t: 'BLACK FRIDAY ✦ SÓ HOJE', m: 'Baixou os preços! Descontos em toda a loja — corre que é por tempo limitado.' },
-            { l: 'BAIXOU OS PREÇOS', t: 'BAIXOU OS PREÇOS!', m: 'Preços novos na manutenção e nos acessórios — venha conferir!' },
-            { l: 'SORTEIO', t: 'SORTEIO ESPECIAL ✦', m: 'Toda compra deste mês concorre a um brinde exclusivo. Pergunte como participar!' },
-          ].map((p) => (
-            <Button
-              key={p.l}
-              onClick={() => { setPromoT(p.t); setPromoM(p.m) }}
-              variant="ghost"
-              className="h-8 rounded-lg border border-[#26241d] text-[#d4af37] text-[10.5px]"
-            >
-              {p.l}
-            </Button>
-          ))}
-        </div>
-        <div className="space-y-1.5">
-          <Label className="text-[10px] tracking-[.18em] text-[#8f897a]">TÍTULO DO BANNER (DESTAQUE)</Label>
-          <Input
-            value={promoT}
-            onChange={(e) => setPromoT(e.target.value.slice(0, 60))}
-            placeholder="BLACK FRIDAY ✦ SÓ HOJE"
-            className="bg-[#0d0d0d] border-[#242218] rounded-xl h-10"
-          />
-        </div>
-        <div className="space-y-1.5">
-          <Label className="text-[10px] tracking-[.18em] text-[#8f897a]">MENSAGEM (OPCIONAL)</Label>
-          <Textarea
-            value={promoM}
-            onChange={(e) => setPromoM(e.target.value.slice(0, 220))}
-            placeholder="Baixou os preços! Descontos em toda a loja…"
-            className="bg-[#0d0d0d] border-[#242218] rounded-xl min-h-[70px] text-[13px]"
-          />
-        </div>
-        <Button
-          onClick={savePromo}
-          disabled={busy === 'promo'}
-          className="h-10 rounded-xl bg-gradient-to-b from-[#e7c94f] to-[#b8912a] text-[#080808] font-bold text-[12px]"
-        >
-          {busy === 'promo' ? 'SALVANDO…' : 'SALVAR BANNER'}
-        </Button>
+        )}
+
+        {editId !== '' && (
+          <div className="rounded-xl border border-[rgba(212,175,55,.4)] bg-[#0b0b0b] p-3 space-y-3">
+            <div className="text-[10px] tracking-[.18em] text-[#d4af37]">
+              {editId === 'novo' ? '✦ NOVO BANNER' : '✦ EDITANDO BANNER'}
+            </div>
+            <div className="flex gap-2 flex-wrap">
+              {[
+                { l: 'BLACK FRIDAY', t: 'BLACK FRIDAY ✦ SÓ HOJE', m: 'Baixou os preços! Descontos em toda a loja — corre que é por tempo limitado.' },
+                { l: 'BAIXOU OS PREÇOS', t: 'BAIXOU OS PREÇOS!', m: 'Preços novos na manutenção e nos acessórios — venha conferir!' },
+                { l: 'SORTEIO', t: 'SORTEIO ESPECIAL ✦', m: 'Toda compra deste mês concorre a um brinde exclusivo. Pergunte como participar!' },
+              ].map((p) => (
+                <Button
+                  key={p.l}
+                  onClick={() => { setFT(p.t); setFM(p.m) }}
+                  variant="ghost"
+                  className="h-8 rounded-lg border border-[#26241d] text-[#d4af37] text-[10.5px]"
+                >
+                  {p.l}
+                </Button>
+              ))}
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-[10px] tracking-[.18em] text-[#8f897a]">TÍTULO DO BANNER (DESTAQUE)</Label>
+              <Input
+                value={fT}
+                onChange={(e) => setFT(e.target.value.slice(0, 60))}
+                placeholder="BLACK FRIDAY ✦ SÓ HOJE"
+                className="bg-[#0d0d0d] border-[#242218] rounded-xl h-10"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-[10px] tracking-[.18em] text-[#8f897a]">MENSAGEM (OPCIONAL)</Label>
+              <Textarea
+                value={fM}
+                onChange={(e) => setFM(e.target.value.slice(0, 220))}
+                placeholder="Baixou os preços! Descontos em toda a loja…"
+                className="bg-[#0d0d0d] border-[#242218] rounded-xl min-h-[70px] text-[13px]"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-[10px] tracking-[.18em] text-[#8f897a]">IMAGEM DO BANNER (PNG — OPCIONAL)</Label>
+              {fImg && (
+                <img src={fImg} alt="Prévia do banner" className="w-full rounded-lg border border-[#242218]" />
+              )}
+              <div className="flex gap-2 flex-wrap items-center">
+                <input
+                  ref={imgInputRef}
+                  type="file"
+                  accept="image/png,image/jpeg"
+                  className="hidden"
+                  onChange={(e) => {
+                    const f = e.target.files && e.target.files[0]
+                    if (f) pegarImg(f)
+                    e.currentTarget.value = ''
+                  }}
+                />
+                <Button
+                  onClick={() => imgInputRef.current?.click()}
+                  disabled={imgBusy}
+                  variant="ghost"
+                  className="h-9 rounded-xl border border-[#26241d] text-[#d4af37] text-[11px]"
+                >
+                  {imgBusy ? 'PROCESSANDO…' : fImg ? 'TROCAR IMAGEM' : 'ESCOLHER IMAGEM PNG'}
+                </Button>
+                {fImg && (
+                  <Button
+                    onClick={() => setFImg('')}
+                    variant="ghost"
+                    className="h-9 rounded-xl border border-[rgba(224,112,112,.4)] text-[#e07070] text-[11px]"
+                  >
+                    REMOVER IMAGEM
+                  </Button>
+                )}
+              </div>
+              <p className="text-[11px] text-[#8f897a]">
+                A imagem é redimensionada pra 800px de largura automaticamente. Sem imagem, o cartaz fica no estilo dourado com o texto.
+              </p>
+            </div>
+            <div className="flex gap-2 flex-wrap">
+              <Button
+                onClick={salvarBanner}
+                disabled={busy === 'promo'}
+                className="h-10 rounded-xl bg-gradient-to-b from-[#e7c94f] to-[#b8912a] text-[#080808] font-bold text-[12px]"
+              >
+                {busy === 'promo' ? 'SALVANDO…' : 'SALVAR BANNER'}
+              </Button>
+              <Button
+                onClick={() => setEditId('')}
+                variant="ghost"
+                className="h-10 rounded-xl border border-[#2e2a1f] text-[#8f897a] text-[12px]"
+              >
+                CANCELAR
+              </Button>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* MERCADO PAGO */}

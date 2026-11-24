@@ -457,6 +457,15 @@ sem avisar.
   banner, o cartaz dourado animado aparece no topo do PAINEL DO DIA de
   todas as lojas — visível pro cliente no balcão. Desligou, some em
   todo lugar.
+- **Gerenciador de banners com imagem (v1.9.8.8)**: a seção virou uma
+  LISTA — ADICIONAR BANNER, EDITAR, EXCLUIR (confirma em 2 toques) e
+  LIGAR/DESLIGAR por banner, até 12 cartazes no ar ao mesmo tempo
+  (aparecem empilhados no painel das lojas). Cada banner aceita
+  IMAGEM PNG (ou JPG): escolhe o arquivo, o sistema redimensiona pra
+  800px de largura, mostra a prévia e o cartaz entra com a imagem +
+  título/mensagem por cima. Sem imagem, continua o cartaz dourado de
+  texto. Banners antigos de lojas sem atualização continuam vendo o
+  1º banner ativo (compatibilidade automática).
 - **PDF do financeiro (v1.9.8.7)**: o FINANCEIRO DO MÊS ganhou o botão
   de baixar (seta ⬇ ao lado do título). Gera o relatório A4 com a
   moldura dourada: cartões de entradas/saídas/saldo/lucro, recebido por
