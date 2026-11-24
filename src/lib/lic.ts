@@ -13,10 +13,14 @@ export const S = {
   SEEDED: 'seeded',
   PRICE_MONTH: 'price_month',
   TRIAL_DAYS: 'trial_days',
+  SUPPORT_ZAP: 'support_zap',
   MP_TOKEN: 'mp_token_enc',
   ENC_KEY: 'enc_key',
   ADMIN_SECRET: 'admin_secret',
   ADMIN_HASH: 'admin_pass_hash',
+  PROMO_ON: 'promo_on',
+  PROMO_TITULO: 'promo_titulo',
+  PROMO_MSG: 'promo_msg',
 }
 
 /* ------------------------------ Settings ------------------------------ */
@@ -41,7 +45,11 @@ export async function ensureSeed(): Promise<void> {
         await setSetting(S.ADMIN_HASH, bcrypt.hashSync(DEFAULT_ADMIN_PASS, 10))
         await setSetting(S.PRICE_MONTH, '147.00')
         await setSetting(S.TRIAL_DAYS, '30')
+        await setSetting(S.SUPPORT_ZAP, '5531982517147')
         await setSetting(S.MP_TOKEN, '')
+        await setSetting(S.PROMO_ON, '0')
+        await setSetting(S.PROMO_TITULO, '')
+        await setSetting(S.PROMO_MSG, '')
         await setSetting(S.SEEDED, '1')
       }
     })()
@@ -86,18 +94,29 @@ export async function getMp(): Promise<MpInfo> {
   return { token, mode: token.startsWith('TEST-') ? 'test' : 'prod' }
 }
 
-export type Commerce = { price: number; trialDays: number; mpMode: 'demo' | 'test' | 'prod' }
+/** WhatsApp de suporte padrão (reativação) — editável no painel. */
+export const DEFAULT_SUPPORT_ZAP = '5531982517147'
+
+export type Commerce = {
+  price: number
+  trialDays: number
+  mpMode: 'demo' | 'test' | 'prod'
+  suporteZap: string
+}
 
 export async function getCommerce(): Promise<Commerce> {
-  const [priceRaw, trialRaw, mp] = await Promise.all([
+  const [priceRaw, trialRaw, zapRaw, mp] = await Promise.all([
     getSetting(S.PRICE_MONTH, '147.00'),
     getSetting(S.TRIAL_DAYS, '30'),
+    getSetting(S.SUPPORT_ZAP, DEFAULT_SUPPORT_ZAP),
     getMp(),
   ])
+  const zap = (zapRaw || '').replace(/\D/g, '')
   return {
     price: Math.round((parseFloat(priceRaw) || 0) * 100) / 100,
     trialDays: Math.max(1, parseInt(trialRaw, 10) || 30),
     mpMode: mp.mode,
+    suporteZap: zap || DEFAULT_SUPPORT_ZAP,
   }
 }
 
@@ -159,6 +178,10 @@ export function storeState(store: StoreRow) {
         : eff.mode === 'trial'
           ? eff.daysLeft
           : undefined,
+    planNote: store.planNote ?? null,
+    /* dados para o suporte de reativação (tela de bloqueio do app) */
+    name: store.name ?? null,
+    licenseKey: store.licenseKey ?? null,
   }
 }
 
