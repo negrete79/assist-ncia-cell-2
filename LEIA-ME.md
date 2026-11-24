@@ -23,7 +23,9 @@ adicionada por fora, sem alterar nenhuma função existente.
 | `src/` | Código Next.js: portal, painel admin e APIs de licença |
 | `prisma/schema.prisma` | Banco de dados (SQLite): lojas, pagamentos, chaves, configurações, eventos |
 | `db/custom.db` | Banco já criado e vazio (só com as configurações iniciais) |
-| `scripts/inject-gate.mjs` | Regenera `public/app.html` a partir de `app-original.html` |
+| `scripts/` | Ferramentas do projeto: `vercel-build.sh` (build da Vercel), `inject-gate.mjs` (regenera `public/app.html`), `sync-from-app.mjs` (sincroniza a fonte oficial com o app atual), utilitários e testes |
+| `app-source/app-original.html` | Fonte oficial do app da loja, SEM a linha do gate — o `public/app.html` é gerado dela + 1 linha. Mantenha sempre sincronizada (`node scripts/sync-from-app.mjs`) |
+| `vercel.json` | Aponta o build da Vercel para `scripts/vercel-build.sh` |
 | `.env` | Configuração do caminho do banco de dados |
 
 ## 2. Requisitos
@@ -446,6 +448,62 @@ sem avisar.
   câmera/Google Lens com botão ABRIR (QR de texto puro era o motivo de
   "não mostrar nada"). Sem zap cadastrado, cai para o texto simples.
   Decodificado e conferido no teste.
+- **Preço da mensalidade chega no app (v1.9.8.6)**: o valor editado no
+  painel admin (CONFIGURAÇÕES → Mensalidade) agora aparece de verdade
+  no app da loja — o botão "ATIVAR AGORA" e a tela de bloqueio mostram
+  o preço do servidor. Antes o painel salvava, mas o app continuava
+  mostrando R$ 147 fixo (o lic-gate nunca lia o valor do painel).
+- **Banner de promoção — todas as lojas (v1.9.8.6)**: no painel admin,
+  CONFIGURAÇÕES → BANNER DE PROMOÇÃO: liga/desliga, título, mensagem e
+  atalhos prontos (BLACK FRIDAY, BAIXOU OS PREÇOS, SORTEIO). Salvo o
+  banner, o cartaz dourado animado aparece no topo do PAINEL DO DIA de
+  todas as lojas — visível pro cliente no balcão. Desligou, some em
+  todo lugar.
+- **Gerenciador de banners com imagem (v1.9.8.8)**: a seção virou uma
+  LISTA — ADICIONAR BANNER, EDITAR, EXCLUIR (confirma em 2 toques) e
+  LIGAR/DESLIGAR por banner, até 12 cartazes no ar ao mesmo tempo
+  (aparecem empilhados no painel das lojas). Cada banner aceita
+  IMAGEM PNG (ou JPG): escolhe o arquivo, o sistema redimensiona pra
+  800px de largura, mostra a prévia e o cartaz entra com a imagem +
+  título/mensagem por cima. Sem imagem, continua o cartaz dourado de
+  texto. Banners antigos de lojas sem atualização continuam vendo o
+  1º banner ativo (compatibilidade automática).
+- **Pasta scripts atualizada p/ deploy (v1.9.8.9)**: o ZIP agora traz a
+  `scripts/` completa — o Vercel executa `scripts/vercel-build.sh`
+  (vercel.json) e sem ela o build quebra. E o risco silencioso foi
+  resolvido: a fonte oficial `app-source/app-original.html` estava na
+  versão antiga; se alguém rodasse `inject-gate.mjs`, o app publicado
+  PERDERIA tudo que veio depois (banner, PDFs, selo, contratos…). Agora
+  a fonte está sincronizada byte a byte com o app atual e entrou no
+  ZIP, junto com um utilitário novo: depois de editar o
+  `public/app.html` direto, rode `node scripts/sync-from-app.mjs` e
+  depois `node scripts/inject-gate.mjs` — o regenerado sai idêntico.
+  Também entraram no ZIP `prisma/schema.prisma`,
+  `prisma/schema.postgres.prisma`, `vercel.json` e `package.json` pra o
+  build do Vercel ser autossuficiente.
+- **Link ao clicar + notificação no celular (v1.9.8.10)**: cada banner
+  ganhou o campo LINK AO CLICAR (opcional) — o cartaz fica clicável no
+  app da loja e abre o link (WhatsApp, Instagram, catálogo…). E o botão
+  ✓ ENVIAR COMO NOTIFICAÇÃO TAMBÉM no formulário: ao salvar marcado, o
+  aviso chega como notificação de verdade no celular das lojas (com o
+  app fechado, ícone NEGRET'S), não só dentro do Painel do Dia. Na
+  lista, o botão 🔔 NOTIFICAR reenvia qualquer banner quando quiser.
+  Nas lojas, aparece o chip 🔔 RECEBER AVISOS DE PROMOÇÃO no painel —
+  o dono da loja toca, permite e os avisos começam a chegar. Regra do
+  iOS: iPhone só recebe com o app instalado na tela de início (limite
+  do próprio iOS); Android recebe de boa. A infra é Web Push oficial
+  (chaves VAPID geradas e guardadas no banco, tabela PushSub, rotas
+  /api/lic/push/subscribe e /api/admin/push-broadcast, biblioteca
+  web-push). O remetente foi verificado criptograficamente: a mesma
+  chave pública que o navegador usa pra se inscrever assina o JWT — o
+  Google aceita. Novo no ZIP: `public/sw.js` (recebe o push),
+  package-lock.json e as duas rotas novas.
+- **PDF do financeiro (v1.9.8.7)**: o FINANCEIRO DO MÊS ganhou o botão
+  de baixar (seta ⬇ ao lado do título). Gera o relatório A4 com a
+  moldura dourada: cartões de entradas/saídas/saldo/lucro, recebido por
+  forma (Pix, dinheiro, crédito, débito, outras), comissões estimadas
+  da equipe e a lista de saídas do mês com datas. Arquivo
+  "financeiro-MMAAAA.pdf". Sem internet, cai para a impressão simples.
 - **Financeiro por forma de pagamento (v1.9.8.5)**: o FINANCEIRO DO MÊS
   ganhou o card "RECEBIDO POR FORMA DE PAGAMENTO — MÊS" com PIX,
   DINHEIRO, CARTÃO DE CRÉDITO e CARTÃO DE DÉBITO (e "outras / a
