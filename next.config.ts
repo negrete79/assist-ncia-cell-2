@@ -2,7 +2,9 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   output: "standalone",
-  /* config options here */
+  /* web-push fora do bundle: carregado nativamente em runtime (evita
+     quebra de interop CJS no ambiente da Vercel) */
+  serverExternalPackages: ["web-push"],
   typescript: {
     ignoreBuildErrors: true,
   },
