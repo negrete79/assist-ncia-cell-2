@@ -3060,6 +3060,23 @@ function signOk(){
 }
 
 /* ---------- FINANCEIRO ---------- */
+/* forma de pagamento normalizada — Pix, Dinheiro, Crédito, Débito, outras */
+function formaPgKey(f){
+  const n=norm(f||'');
+  if(n==='pix')return 'pix';
+  if(n==='dinheiro')return 'din';
+  if(n==='credito'||n==='cartao credito'||n==='cartao de credito')return 'cred';
+  if(n==='debito'||n==='cartao debito'||n==='cartao de debito')return 'deb';
+  return 'out';
+}
+function pagsPorForma(vendas){
+  const ff={pix:0,din:0,cred:0,deb:0,out:0};
+  vendas.forEach(v=>{
+    let ps=0;(v.pags||[]).forEach(p=>{ff[formaPgKey(p.f)]+=(+p.v||0);ps+=(+p.v||0);});
+    const df=(+v.total||0)-ps;if(df>0.005)ff.out+=df;
+  });
+  return ff;
+}
 function renderFin(){
   const now=new Date(),Y=now.getFullYear(),M=now.getMonth();
   let ent=0,custo=0;
@@ -3069,11 +3086,15 @@ function renderFin(){
   });
   const sai=DB.despesas.filter(d=>sameMonth(d.ts,Y,M)).reduce((a,d)=>a+d.v,0);
   const saldo=ent-sai,lucro=ent-custo-sai;
+  const ff=pagsPorForma(DB.vendas.filter(v=>sameMonth(v.data,Y,M)));
+  const ffRows=[['PIX',ff.pix],['DINHEIRO',ff.din],['CARTÃO DE CRÉDITO',ff.cred],['CARTÃO DE DÉBITO',ff.deb]];
+  if(ff.out>0.005)ffRows.push(['OUTRAS / A COMBINAR',ff.out]);
   $('finCards').innerHTML=`
     <div class="stat"><div class="lb">ENTRADAS DO MÊS</div><div class="vl">${money(ent)}</div><div class="sm">caixa + OS recebidas</div></div>
     <div class="stat"><div class="lb">SAÍDAS DO MÊS</div><div class="vl">${money(sai)}</div><div class="sm">${DB.despesas.filter(d=>sameMonth(d.ts,Y,M)).length} lançamento(s)</div></div>
     <div class="stat"><div class="lb">SALDO DO MÊS</div><div class="vl">${money(saldo)}</div><div class="sm">entradas − saídas</div></div>
-    <div class="stat"><div class="lb">LUCRO ESTIMADO</div><div class="vl">${money(lucro)}</div><div class="sm">descontando custos</div></div>`;
+    <div class="stat"><div class="lb">LUCRO ESTIMADO</div><div class="vl">${money(lucro)}</div><div class="sm">descontando custos</div></div>
+    <div class="stat" style="grid-column:1/-1"><div class="lb">RECEBIDO POR FORMA DE PAGAMENTO — MÊS</div>${ffRows.map(r=>'<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 2px;border-bottom:1px solid #1f1d16"><span style="font-size:12.5px;color:var(--mut);letter-spacing:.06em">'+r[0]+'</span><span style="color:var(--gold);font-family:var(--serif);font-size:15.5px">'+money(r[1])+'</span></div>').join('')}</div>`;
   renderCaixa();renderContas();
   const coms=DB.config.equipe.filter(e=>(+e.com||0)>0);
   $('finCom').innerHTML=coms.length?coms.map(e=>{
@@ -3097,12 +3118,15 @@ const sameDay=(ts,d)=>new Date(ts).toDateString()===new Date(d).toDateString();
 function renderCaixa(){
   const el=$('cxStats');if(!el)return;
   const hoje=new Date().toDateString();
-  const ven=DB.vendas.filter(v=>sameDay(v.data,hoje)).reduce((a,v)=>a+(+v.total||0),0);
+  const vt=DB.vendas.filter(v=>sameDay(v.data,hoje));
+  const ven=vt.reduce((a,v)=>a+(+v.total||0),0);
+  const fh=pagsPorForma(vt);
+  const fhSm=ven>0.005?('Pix '+money(fh.pix)+' · Dinheiro '+money(fh.din)+' · Créd. '+money(fh.cred)+' · Déb. '+money(fh.deb)+(fh.out>0.005?' · Outros '+money(fh.out):'')):'todas as formas';
   const sang=DB.caixa.filter(c=>c.tipo==='sangria'&&sameDay(c.ts,hoje));
   const ref=DB.caixa.filter(c=>c.tipo==='reforco'&&sameDay(c.ts,hoje));
   const emCaixa=ven-sang.reduce((a,c)=>a+c.v,0)+ref.reduce((a,c)=>a+c.v,0);
   el.innerHTML=`
-    <div class="stat"><div class="lb">VENDAS HOJE</div><div class="vl">${money(ven)}</div><div class="sm">todas as formas</div></div>
+    <div class="stat"><div class="lb">VENDAS HOJE</div><div class="vl">${money(ven)}</div><div class="sm">${fhSm}</div></div>
     <div class="stat"><div class="lb">SANGRIAS</div><div class="vl" style="color:#e07070">-${money(sang.reduce((a,c)=>a+c.v,0))}</div><div class="sm">${sang.length} retirada(s)</div></div>
     <div class="stat"><div class="lb">REFORÇOS</div><div class="vl" style="color:#8fd48f">+${money(ref.reduce((a,c)=>a+c.v,0))}</div><div class="sm">${ref.length} entrada(s)</div></div>
     <div class="stat"><div class="lb">EM CAIXA (ESTIMADO)</div><div class="vl">${money(Math.max(0,emCaixa))}</div><div class="sm">gaveta no fim do dia</div></div>`;
@@ -3832,12 +3856,19 @@ function garMontar(){
     desc='<div><b>Nº DA VENDA</b>'+esc(d.os)+'</div><div><b>CLIENTE</b>'+esc(d.cliente)+'</div><div><b>PRODUTO</b>'+esc(d.produto||'—')+'</div><div><b>MARCA / MODELO</b>'+esc(d.marca||'—')+'</div><div><b>QUANTIDADE</b>'+esc(d.qtd)+'</div><div><b>CÓDIGO / SÉRIE</b>'+esc(d.serie)+'</div>';
   }
   const dataBr=d.data?new Date(d.data+'T12:00:00').toLocaleDateString('pt-BR'):'—';
-  const textoQR='NEGRETS GARANTIA '+(d.tipo==='servico'?'SERVICO OS ':'PRODUTO VENDA ')+d.os+' Cliente '+d.cliente+' Valida '+d.validade;
-  const urlQR='https://api.qrserver.com/v1/create-qr-code/?size=200x200&margin=5&data='+encodeURIComponent(textoQR);
+  /* QR agora abre o WhatsApp da loja com a verificação pronta — links aparecem
+     de cara no Google Lens/câmera; sem zap cadastrado, cai para o texto simples */
+  const zapLoja=limpaTel((DB.config.loja&&DB.config.loja.zap)||'');
+  const msgQR='Validação de garantia — NEGRET'+String.fromCharCode(39)+'S ASSISTÊNCIA CELL'+(d.tipo==='servico'?' — OS ':' — Venda ')+d.os+' | Cliente: '+d.cliente+' | Válida até: '+d.validade;
+  /* conteúdo do QR: link do WhatsApp da loja (abre na câmera/Lens) ou texto simples */
+  const conteudoQR=zapLoja
+    ?'https://wa.me/55'+zapLoja+'?text='+encodeURIComponent(msgQR)
+    :'NEGRETS GARANTIA '+(d.tipo==='servico'?'SERVICO OS ':'PRODUTO VENDA ')+d.os+' Cliente '+d.cliente+' Valida '+d.validade;
+  const urlQR='https://api.qrserver.com/v1/create-qr-code/?size=200x200&margin=5&data='+encodeURIComponent(conteudoQR);
   const termos=d.tipo==='servico'
     ?'1. Não cobre quebra, trinca, queda, pressão, líquido ou oxidação.<br>2. Não cobre se o lacre for rompido ou aparelho aberto por terceiros.<br>3. Desoxidação / aparelho molhado NÃO tem garantia.<br>4. Válida apenas para o serviço descrito nesta garantia.'
     :'1. Não cobre mau uso, queda, quebra, líquido ou violação do produto.<br>2. Produto deve ser apresentado com este certificado e nota/cupom.<br>3. Acessórios como capinha e película não têm garantia contra desgaste natural.<br>4. Válida apenas para o produto descrito acima.';
-  return '<div class="gA4">'+head+'<div class="gA4title"><h3>'+titulo+'</h3><span>Documento válido mediante apresentação</span></div><div class="gA4grid">'+desc+'<div><b>VALOR</b>R$ '+esc(d.valor)+'</div><div><b>DATA</b>'+dataBr+'</div></div><div class="gA4box"><h4>GARANTIA</h4><p>Válida por <b>'+esc(d.dias)+'</b> dias, até <b>'+esc(d.validade)+'</b>, cobrindo apenas defeito de fabricação.</p></div><div class="gA4box"><h4>TERMOS DE GARANTIA</h4><p>'+termos+'</p></div><div class="gA4flex"><div><b>Validação:</b><br>Nº '+esc(d.os)+' • Válida até '+esc(d.validade)+'<br><small>Escaneie o QR Code para validar</small></div><div class="gA4qr"><img src="'+urlQR+'" alt="QR"><small>QR CODE — Nº '+esc(d.os)+'</small></div></div><div class="gA4sign"><div>Assinatura do Cliente</div><div>'+esc(c.nome)+'</div></div><div class="gA4foot">'+esc(c.nome)+' • '+esc(c.rodape)+'</div></div>';
+  return '<div class="gA4">'+head+'<div class="gA4title"><h3>'+titulo+'</h3><span>Documento válido mediante apresentação</span></div><div class="gA4grid">'+desc+'<div><b>VALOR</b>R$ '+esc(d.valor)+'</div><div><b>DATA</b>'+dataBr+'</div></div><div class="gA4box"><h4>GARANTIA</h4><p>Válida por <b>'+esc(d.dias)+'</b> dias, até <b>'+esc(d.validade)+'</b>, cobrindo apenas defeito de fabricação.</p></div><div class="gA4box"><h4>TERMOS DE GARANTIA</h4><p>'+termos+'</p></div><div class="gA4flex"><div><b>Validação:</b><br>Nº '+esc(d.os)+' • Válida até '+esc(d.validade)+'<br><small>Escaneie o QR para validar no WhatsApp da loja</small></div><div class="gA4qr"><img src="'+urlQR+'" alt="QR"><small>QR CODE — Nº '+esc(d.os)+'</small></div></div><div class="gA4sign"><div>Assinatura do Cliente</div><div>'+esc(c.nome)+'</div></div><div class="gA4foot">'+esc(c.nome)+' • '+esc(c.rodape)+'</div></div>';
 }
 function garVisualizar(){$('gPrevWrap').innerHTML=garMontar();mopen('mGarPrev');}
 function garImprimir(){$('garPrint').innerHTML=garMontar();mclose('mGarPrev');setTimeout(()=>window.print(),300);}

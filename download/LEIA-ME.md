@@ -439,6 +439,19 @@ sem avisar.
   cliente, WhatsApp, aparelho, IMEI, serviços, peças, valor, data e
   garantia sozinho, com o aviso "OS … carregada ✓". Se o número não
   existe, mantém o que já estava digitado.
+- **QR que abre o WhatsApp da loja (v1.9.8.5)**: o QR do certificado
+  agora guarda um LINK do WhatsApp da loja (o zap cadastrado nas
+  Configurações) com a verificação pronta: "Validação de garantia —
+  OS … | Cliente … | Válida até …". QR de link aparece de cara na
+  câmera/Google Lens com botão ABRIR (QR de texto puro era o motivo de
+  "não mostrar nada"). Sem zap cadastrado, cai para o texto simples.
+  Decodificado e conferido no teste.
+- **Financeiro por forma de pagamento (v1.9.8.5)**: o FINANCEIRO DO MÊS
+  ganhou o card "RECEBIDO POR FORMA DE PAGAMENTO — MÊS" com PIX,
+  DINHEIRO, CARTÃO DE CRÉDITO e CARTÃO DE DÉBITO (e "outras / a
+  combinar" quando houver) — a soma bate com as entradas do mês. No
+  CAIXA FÍSICO, as VENDAS HOJE também mostram a quebra por forma em
+  vez do genérico "todas as formas".
 - **Busca de peças na OS, com foto (v1.9.8.3)**: o select antigo das
   PEÇAS USADAS virou campo de pesquisa — digita nome ou código, aparece
   a lista com FOTO, estoque e preço, e tocar na sugestão lança a peça e
