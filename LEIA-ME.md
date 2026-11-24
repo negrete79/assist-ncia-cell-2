@@ -270,14 +270,14 @@ Para testar antes, use um token `TEST-` (sandbox).
 
 ## 9. Atualização na Vercel — selo nas Configurações e painel no celular
 
-**Selo estilo PoolApp (v1.9.7)**: no topo do PAINEL ficou o banner de
+**Selo NEGRET'S no painel (v1.9.7)**: no topo do PAINEL ficou o banner de
 licença — **"✔ Licença ativa — X dias restantes até DD/MM" + botão
 GERENCIAR** (verde; no trial fica âmbar "💎 Teste gratuito", e vermelho
 quando faltam 5 dias ou menos). O GERENCIAR abre o modal **"Licença do
 NEGRET'S"**: caixa de status, selão verde **"✔ ATIVO ATÉ 16/12"** com o
 nome da loja embaixo, botão **VERIFICAR AGORA** (sync manual com a
 licenciadora — `window.NEGRETS_SYNC()`), **ATIVAR AGORA — R$ 147** no
-trial e o link **PAGUEI E NÃO ATIVOU? AJUDA** com o passo a passo. O
+trial e o botão **PAGUEI E NÃO ATIVOU? AJUDA** com o passo a passo. O
 lic-gate passa a expor `window.NEGRETS_SYNC` e `window.NEGRETS_ATIVAR`;
 o julgamento continua 100% no painel. O selo dourado nas Configurações
 continua como estava. Subir `public/app.html` + `public/lic-gate.js`
@@ -411,7 +411,44 @@ sem avisar.
   mensagem pronta — a biblioteca precisa de internet; offline, use
   IMPRIMIR).
 - Subir esta parte: **só `public/app.html`** (sem build, sem servidor).
+- **Puxa o cadastro completo do cliente (v1.9.8.1)**: na OS, se o cliente
+  estiver no cadastro, o certificado usa o nome e o telefone ATUALIZADOS
+  do cadastro (fallback: dados digitados na OS); na venda, o WhatsApp é
+  encontrado pelo nome do cliente no cadastro — campo preenchido
+  automaticamente mesmo quando a venda só guardou o nome.
+- **Olho dos campos de senha reposicionado (v1.9.8.1)**: sumiu a caixa
+  que ficava torta na borda do input (ACESSO RESTRITO, nova senha nas
+  Configurações) — agora é o ícone puro, centrado no campo, cor
+  discreta.
+- **PDF de 1 página só (v1.9.8.2)**: o PDF saía com páginas em branco
+  (e no celular, só o cabeçalho renderizado). Três correções: o
+  html2pdf agora captura o **próprio A4** (não o embrulho div), o
+  `min-height:297mm` vira `auto` na hora de gerar (era ele que
+  transbordava 1 pixel e criava a página em branco) e o `scrollY:0`
+  corrige o celular (sem isso o html2canvas deixava em branco tudo
+  abaixo da dobra da tela). Compressão ligada: PDF ~300KB, leve pro
+  WhatsApp. IMPRIMIR também sem página em branco.
+- **Garantia da OS puxa tudo (v1.9.8.3)**: o prefill aceita os dois
+  formatos de serviço e peça (texto antigo e objeto novo), junta VÁRIOS
+  serviços na ordem marcada, mostra quantidades nas peças ("2x Tela
+  Original") e continua priorizando o cadastro do cliente para nome e
+  WhatsApp.
+- **Digitar o nº da OS no modal puxa a OS (v1.9.8.4)**: no campo Nº DA
+  OS da garantia, ao digitar o número (inteiro, colado, ou só o final —
+  "002" — com ou sem pontuação), o app encontra a ordem e preenche
+  cliente, WhatsApp, aparelho, IMEI, serviços, peças, valor, data e
+  garantia sozinho, com o aviso "OS … carregada ✓". Se o número não
+  existe, mantém o que já estava digitado.
+- **Busca de peças na OS, com foto (v1.9.8.3)**: o select antigo das
+  PEÇAS USADAS virou campo de pesquisa — digita nome ou código, aparece
+  a lista com FOTO, estoque e preço, e tocar na sugestão lança a peça e
+  dá baixa no estoque. O CATÁLOGO continua lá para escolher vendo fotos.
+- **Foto do produto na lupa do PDV (v1.9.8.3)**: os cards da pesquisa do
+  CAIXA agora mostram a foto do produto (quando cadastrada), igual ao
+  Estoque.
 - Testado: OS real → prefill completo (NEG-2026-001, Apple iPhone 11,
   IMEI, 350,00, 90 dias → 21/02/2027); venda real → prefill (VD-…,
-  produto, 45,00 → 22/02/2027); QR carregando; selo, backup e PDV
-  intactos.
+  produto, 45,00 → 22/02/2027); WhatsApp puxado do cadastro (cliente
+  "Delio": venda sem telefone → campo preenchido com o tel do cadastro;
+  OS com telefone antigo → cadastro atualizado vence); olho centrado a
+  0px; QR carregando; selo, backup e PDV intactos.
