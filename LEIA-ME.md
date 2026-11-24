@@ -387,3 +387,31 @@ sem avisar.
   servidor) e `npx prisma db push` no banco (aditivo, não apaga nada).
 - Testado de ponta a ponta: salvar → bagunçar os dados locais →
   restaurar → recarregar → tudo idêntico ao momento do backup.
+
+## 12. GERADOR DE GARANTIA (v1.9.8) — certificado A4 puxando a OS/venda
+
+- **Dois pontos de entrada** (nada nas Configurações mudou):
+  - Lista de OS → botão **🏆 GARANTIA** em cada ordem;
+  - Comprovante da venda → botão **🏆 GERAR GARANTIA DO PRODUTO**.
+- O modal **"Garantia — Certificado"** abre **já preenchido com os dados
+  reais**: OS → nº, cliente, WhatsApp, aparelho (marca+modelo), IMEI,
+  serviço, peça, valor, data e os dias de garantia do campo da própria
+  OS; venda → nº (VD-xxxx ou nº da OS de origem), cliente, produto(s),
+  quantidade e total. Tudo segue editável antes de gerar. O tipo
+  SERVIÇO/OS ↔ VENDA/PRODUTO alterna os campos.
+- Certificado A4 com cabeçalho da loja (usa nome, WhatsApp, endereço e
+  CNPJ **das Configurações existentes**), termos próprios por tipo,
+  QR Code de validação (api.qrserver.com), assinatura do cliente e
+  rodapé. Pré-visualização com scroll horizontal no celular e escala
+  reduzida.
+- **Visualizar** (modal de preview) → **IMPRIMIR / SALVAR PDF**
+  (window.print, só o certificado na folha) e **BAIXAR PDF + ENVIAR NO
+  WHATSAPP** (html2pdf do CDN: compartilha o PDF direto no celular se
+  o navegador permitir; senão baixa o arquivo e abre o WhatsApp com a
+  mensagem pronta — a biblioteca precisa de internet; offline, use
+  IMPRIMIR).
+- Subir esta parte: **só `public/app.html`** (sem build, sem servidor).
+- Testado: OS real → prefill completo (NEG-2026-001, Apple iPhone 11,
+  IMEI, 350,00, 90 dias → 21/02/2027); venda real → prefill (VD-…,
+  produto, 45,00 → 22/02/2027); QR carregando; selo, backup e PDV
+  intactos.

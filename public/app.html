@@ -364,8 +364,34 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
 .licBig{border:1px solid rgba(110,200,130,.55);border-radius:14px;padding:18px 12px;text-align:center;margin-top:10px}
 .licBig b{font-size:clamp(20px,5.5vw,26px);color:#8fd48f;letter-spacing:.02em;display:block}
 .licBig small{display:block;margin-top:5px;color:#9aa89a;font-size:12px}
+/* ---------- GARANTIA — CERTIFICADO A4 (v1.9.8) ---------- */
+.gA4{width:210mm;min-height:297mm;padding:16mm 15mm;background:#fff;color:#000;margin:0 auto;flex-shrink:0;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+.gA4head{background:#111!important;color:#fff;padding:16px;text-align:center;border-bottom:4px solid #c9a227;display:flex;flex-direction:column;align-items:center;gap:3px}
+.gA4logo{width:52px;height:52px;border:2.5px solid #c9a227;transform:rotate(45deg);display:flex;align-items:center;justify-content:center;background:#111;margin-bottom:6px}
+.gA4logo span{transform:rotate(-45deg);font-size:28px;font-weight:900;color:#c9a227}
+.gA4head h2{color:#c9a227!important;letter-spacing:4px;font-size:21px;white-space:nowrap}
+.gA4head p{font-size:11px;color:#ccc;word-break:break-word}
+.gA4title{text-align:center;margin:14px 0}
+.gA4title h3{font-size:18px;letter-spacing:1px}
+.gA4title span{font-size:12px;color:#666}
+.gA4grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;font-size:13px}
+.gA4grid div{border:1px solid #ddd;padding:9px;border-radius:8px;overflow-wrap:break-word}
+.gA4grid b{color:#8a6d00;font-size:11px;display:block}
+.gA4box{border:1px solid #ddd;border-radius:8px;padding:11px;margin-top:11px;font-size:13px;line-height:1.6}
+.gA4box h4{color:#c9a227;font-size:12px;margin-bottom:5px}
+.gA4flex{display:flex;justify-content:space-between;align-items:center;margin-top:14px;gap:10px}
+.gA4qr{text-align:center;flex-shrink:0}
+.gA4qr img{width:105px;height:105px;border:1px solid #000;padding:3px;background:#fff}
+.gA4qr small{font-size:10px;display:block;margin-top:3px}
+.gA4sign{margin-top:38px;display:flex;justify-content:space-between;text-align:center;font-size:12px}
+.gA4sign div{width:45%;border-top:1px solid #000;padding-top:6px}
+.gA4foot{text-align:center;font-size:11px;color:#666;margin-top:18px;border-top:1px solid #ddd;padding-top:9px}
+#gPrevWrap{background:#2a2a2a;border-radius:12px;padding:10px;overflow-x:auto}
+@media(max-width:640px){#gPrevWrap .gA4{transform:scale(.5);transform-origin:top left;margin-bottom:-48%}}
+@media print{body{background:#fff!important}body *{visibility:hidden!important}#garPrint{display:block!important;position:absolute;left:0;top:0;width:100%}#garPrint *{visibility:visible!important}}
 </style>
 </head>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
 <body>
 <header class="top"><div class="wrap">
   <div class="brand">
@@ -717,6 +743,62 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
   <p class="m-note" style="text-align:center;margin-top:8px;margin-bottom:0"><button class="btn ghost sm" data-act="licAjuda" type="button" style="color:#8fd48f;font-weight:700;border-style:dashed">PAGUEI E NÃO ATIVOU? AJUDA</button></p>
 </div></div>
 
+<div class="mask" id="mGar"><div class="sheet" style="max-width:560px">
+  <div class="m-head"><h3>Garantia — Certificado</h3><button class="m-x" data-act="mclose">×</button></div>
+  <div class="f2">
+    <button class="btn blk" data-act="gTipoS" id="gBtnS" type="button">SERVIÇO / OS</button>
+    <button class="btn ghost blk" data-act="gTipoV" id="gBtnV" type="button">VENDA / PRODUTO</button>
+  </div>
+  <div id="gCamposS">
+    <label class="fld"><span>Nº DA OS</span><input id="gOs"></label>
+    <div class="f2">
+      <label class="fld"><span>APARELHO</span><input id="gAparelho" placeholder="Ex: iPhone 11"></label>
+      <label class="fld"><span>IMEI</span><input id="gImei" inputmode="numeric" maxlength="15"></label>
+    </div>
+    <label class="fld"><span>SERVIÇO EXECUTADO</span><input id="gServico"></label>
+    <label class="fld"><span>PEÇA UTILIZADA (OPCIONAL)</span><input id="gPeca"></label>
+  </div>
+  <div id="gCamposV" style="display:none">
+    <label class="fld"><span>Nº DA VENDA</span><input id="gOsV"></label>
+    <label class="fld"><span>PRODUTO VENDIDO</span><input id="gProduto"></label>
+    <div class="f2">
+      <label class="fld"><span>QUANTIDADE</span><input id="gQtd" inputmode="numeric" value="1"></label>
+      <label class="fld"><span>MARCA / MODELO (OPCIONAL)</span><input id="gMarca"></label>
+    </div>
+    <label class="fld"><span>CÓDIGO / Nº DE SÉRIE (OPCIONAL)</span><input id="gSerie"></label>
+  </div>
+  <div class="f2">
+    <label class="fld"><span>CLIENTE</span><input id="gCli" placeholder="Nome do cliente"></label>
+    <label class="fld"><span>WHATSAPP (SÓ NÚMERO)</span><input id="gFone" inputmode="numeric" placeholder="31999999999"></label>
+  </div>
+  <div class="f2">
+    <label class="fld"><span>VALOR R$</span><input id="gValor" inputmode="decimal"></label>
+    <label class="fld"><span>DATA DA VENDA / ENTREGA</span><input id="gData" type="date" onchange="garCalc()"></label>
+  </div>
+  <div class="f2">
+    <label class="fld"><span>GARANTIA</span><select id="gGar" onchange="garCalc()">
+      <option value="90">90 dias — Peça / Produto / Serviço</option>
+      <option value="30">30 dias — Placa / Microsolda</option>
+      <option value="7">7 dias — Software / Acessório</option>
+      <option value="0">Sem garantia — Desoxidação / Molhado</option>
+    </select></label>
+    <label class="fld"><span>VÁLIDA ATÉ</span><input id="gValidade" readonly></label>
+  </div>
+  <button class="btn blk" data-act="gVis" type="button">👁 VISUALIZAR GARANTIA (A4)</button>
+  <p class="m-note" style="margin-bottom:0">Dados puxados da OS/venda — ajuste o que quiser antes de gerar. Usa nome, WhatsApp, endereço e CNPJ já configurados da loja.</p>
+</div></div>
+
+<div class="mask" id="mGarPrev"><div class="sheet" style="max-width:620px">
+  <div class="m-head"><h3>Pré-visualização da Garantia</h3><button class="m-x" data-act="mclose">×</button></div>
+  <p class="m-note">Formato A4 — imprime exatamente como mostrado. Arraste para o lado para ver tudo.</p>
+  <div id="gPrevWrap"></div>
+  <button class="btn blk wide-mt" data-act="gPrint">🖨 IMPRIMIR / SALVAR PDF</button>
+  <button class="btn ghost blk wide-mt" data-act="gPdf">📄 BAIXAR PDF + ENVIAR NO WHATSAPP</button>
+  <button class="btn ghost blk wide-mt" data-act="mclose">VOLTAR E CORRIGIR</button>
+</div></div>
+
+<div id="garPrint" style="display:none"></div>
+
 <div class="mask" id="mEntrada"><div class="sheet">
   <div class="m-head"><h3>Entrada de Estoque</h3><button class="m-x" data-act="mclose">×</button></div>
   <p class="m-note" id="entInfo"></p>
@@ -923,6 +1005,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
   <button class="btn blk" data-act="cp58">🖨 IMPRIMIR CUPOM 58mm</button>
   <button class="btn ghost blk wide-mt" data-act="cpPdf">📄 BAIXAR PDF DO CUPOM</button>
   <button class="btn ghost blk wide-mt" data-act="cpWa">💬 ENVIAR POR WHATSAPP</button>
+  <button class="btn ghost blk wide-mt" data-act="cpGar" title="Certificado de garantia do produto">🏆 GERAR GARANTIA DO PRODUTO</button>
   <button class="btn gold-o blk wide-mt" data-act="cpPix">MOSTRAR QR PIX DA VENDA</button>
 </div></div>
 
@@ -1540,6 +1623,7 @@ function osCard(o){
       <button class="btn ghost sm" data-act="osEdit" data-id="${o.id}">EDITAR</button>
       <button class="btn ghost sm" data-act="osSign" data-id="${o.id}" title="Assinatura">✍</button>
       <button class="btn ghost sm" data-act="osPdf" data-id="${o.id}">PDF</button>
+      <button class="btn ghost sm" data-act="osGar" data-id="${o.id}" title="Certificado de garantia">🏆 GARANTIA</button>
       <button class="btn ghost sm" data-act="osWa" data-id="${o.id}">WHATSAPP</button>
       <button class="btn ghost sm" data-act="osLink" data-id="${o.id}">LINK</button>
       <button class="btn danger sm" data-act="osDel" data-id="${o.id}">EXCLUIR</button>
@@ -3329,6 +3413,13 @@ document.addEventListener('click',e=>{
     case 'licVerificar':licVerificar();break;
     case 'licAtivar':licAtivar();break;
     case 'licAjuda':licAjuda();break;
+    case 'osGar':garAbrirOs(b.dataset.id);break;
+    case 'cpGar':garAbrirVenda();break;
+    case 'gTipoS':garSetTipo('servico');break;
+    case 'gTipoV':garSetTipo('venda');break;
+    case 'gVis':garVisualizar();break;
+    case 'gPrint':garImprimir();break;
+    case 'gPdf':garPDF();break;
     case 'chkTgl':{const k=tempCheck.indexOf(s);if(k>=0)tempCheck.splice(k,1);else tempCheck.push(s);renderCheckChips();break;}
     case 'echkTgl':{const k=tempCheck.indexOf(s);if(k>=0)tempCheck.splice(k,1);else tempCheck.push(s);renderECheck();break;}
     case 'svcAddOs':{const val=$('svcManual').value.trim();if(val){if(!tempSvcs.includes(val))tempSvcs.push(val);$('svcManual').value='';renderSvcChips();}break;}
@@ -3589,6 +3680,102 @@ function licAjuda(){
   const h=$('licHelp');
   h.innerHTML='<b>Pagou e continua travado?</b><br>1. O Pix costuma cair em segundos — espere cerca de 1 minuto;<br>2. Toque em VERIFICAR AGORA aqui no modal;<br>3. Ainda nada? Chame o suporte que te vendeu o sistema pelo WhatsApp — a ativação cai direto do painel deles.';
   h.style.display='block';
+}
+
+/* ---------- GERADOR DE GARANTIA (v1.9.8): certificado A4 puxando OS/venda ----------
+   Entra por: lista de OS (🏆 GARANTIA) e Comprovante da venda (🏆 GERAR GARANTIA).
+   Reaproveita a config da loja (nome/whats/endereço/CNPJ/rodapé) — sem config nova. */
+let garT={tipo:'servico'};
+function garTipoUI(){
+  const sv=garT.tipo==='servico';
+  $('gBtnS').className=sv?'btn blk':'btn ghost blk';$('gBtnV').className=sv?'btn ghost blk':'btn blk';
+  $('gCamposS').style.display=sv?'block':'none';$('gCamposV').style.display=sv?'none':'block';
+}
+function garSetTipo(t){garT.tipo=t;garTipoUI();}
+function garNum(v){return String((+v||0).toFixed(2)).replace('.',',');}
+function garIsoDate(ts){try{return new Date(ts).toISOString().split('T')[0];}catch(e){return new Date().toISOString().split('T')[0];}}
+function garSel(dias){const g=$('gGar');g.value=['90','30','7','0'].indexOf(String(dias))>=0?String(dias):'90';garCalc();}
+function garAbrirOs(id){
+  const o=DB.ordens.find(x=>x.id===id);if(!o)return;
+  garT={tipo:'servico',osId:o.id};
+  $('gOs').value=o.num||'';$('gCli').value=o.cliente||'';$('gFone').value=limpaTel(o.whats||'');
+  $('gAparelho').value=((o.marca||'')+' '+(o.modelo||'')).trim();
+  $('gImei').value=o.imei||'';
+  $('gServico').value=(o.servicos||[]).map(s=>(s&&(s.n||s.nome))||s).filter(Boolean).join(', ')||o.defeito||'';
+  $('gPeca').value=(o.pecas||[]).map(p=>(p&&(p.n||p.nome))||p).filter(Boolean).join(', ');
+  $('gValor').value=garNum(o.valor);$('gData').value=garIsoDate(o.data);garSel(o.gar);
+  garSetTipo('servico');mopen('mGar');
+}
+function garAbrirVenda(){
+  const v=cupomTarget;if(!v)return;
+  garT={tipo:'venda',vendaId:v.id};
+  $('gOsV').value=v.origemOS||('VD-'+String(v.id).slice(-6).toUpperCase());
+  $('gCli').value=v.cliente||'';$('gFone').value='';
+  $('gProduto').value=(v.itens||[]).map(i=>i.nome+(i.qtd>1?' ×'+i.qtd:'')).filter(Boolean).join(' + ');
+  $('gQtd').value=(v.itens||[]).reduce((a,i)=>a+(+i.qtd||1),0)||1;
+  $('gMarca').value='';$('gSerie').value='';
+  $('gValor').value=garNum(v.total);$('gData').value=garIsoDate(v.data);garSel(90);
+  garSetTipo('venda');mopen('mGar');
+}
+function garCalc(){
+  const d=$('gData').value;if(!d){$('gValidade').value='';return;}
+  const dt=new Date(d+'T12:00:00');dt.setDate(dt.getDate()+parseInt($('gGar').value||'0',10));
+  $('gValidade').value=dt.toLocaleDateString('pt-BR');
+}
+function garDados(){
+  const sv=garT.tipo==='servico';
+  return{tipo:garT.tipo,
+    os:((sv?$('gOs').value:$('gOsV').value)||'—'),
+    cliente:(($('gCli').value||'—'))+'',
+    fone:limpaTel($('gFone').value),
+    valor:$('gValor').value||'0,00',data:$('gData').value,
+    dias:$('gGar').value,validade:$('gValidade').value,
+    aparelho:$('gAparelho').value,imei:$('gImei').value,servico:$('gServico').value,peca:$('gPeca').value,
+    produto:$('gProduto').value,qtd:$('gQtd').value||'1',marca:$('gMarca').value,serie:$('gSerie').value||'-'
+  };
+}
+function garMontar(){
+  const d=garDados(),L=DB.config.loja||{};
+  const c={nome:L.nome||"NEGRET'S",whats:L.zap||'',end:L.endereco||'',cnpj:L.cnpj||'',rodape:L.rodape||'Obrigado pela preferência!'};
+  const head='<div class="gA4head"><div class="gA4logo"><span>N</span></div><h2>'+esc(c.nome)+'</h2><p>ASSISTÊNCIA TÉCNICA &amp; VENDAS</p><p>WhatsApp: '+esc(c.whats||'(31) 99999-9999')+' • '+esc(c.end||'—')+(c.cnpj?' • CNPJ: '+esc(c.cnpj):'')+'</p></div>';
+  const titulo=d.tipo==='servico'?'CERTIFICADO DE GARANTIA — SERVIÇO':'CERTIFICADO DE GARANTIA — PRODUTO';
+  let desc='';
+  if(d.tipo==='servico'){
+    desc='<div><b>Nº DA OS</b>'+esc(d.os)+'</div><div><b>CLIENTE</b>'+esc(d.cliente)+'</div><div><b>APARELHO</b>'+esc(d.aparelho||'—')+'</div><div><b>IMEI</b>'+esc(d.imei||'—')+'</div><div><b>SERVIÇO</b>'+esc(d.servico||'—')+'</div><div><b>PEÇA</b>'+esc(d.peca||'—')+'</div>';
+  }else{
+    desc='<div><b>Nº DA VENDA</b>'+esc(d.os)+'</div><div><b>CLIENTE</b>'+esc(d.cliente)+'</div><div><b>PRODUTO</b>'+esc(d.produto||'—')+'</div><div><b>MARCA / MODELO</b>'+esc(d.marca||'—')+'</div><div><b>QUANTIDADE</b>'+esc(d.qtd)+'</div><div><b>CÓDIGO / SÉRIE</b>'+esc(d.serie)+'</div>';
+  }
+  const dataBr=d.data?new Date(d.data+'T12:00:00').toLocaleDateString('pt-BR'):'—';
+  const textoQR='NEGRETS GARANTIA '+(d.tipo==='servico'?'SERVICO OS ':'PRODUTO VENDA ')+d.os+' Cliente '+d.cliente+' Valida '+d.validade;
+  const urlQR='https://api.qrserver.com/v1/create-qr-code/?size=200x200&margin=5&data='+encodeURIComponent(textoQR);
+  const termos=d.tipo==='servico'
+    ?'1. Não cobre quebra, trinca, queda, pressão, líquido ou oxidação.<br>2. Não cobre se o lacre for rompido ou aparelho aberto por terceiros.<br>3. Desoxidação / aparelho molhado NÃO tem garantia.<br>4. Válida apenas para o serviço descrito nesta garantia.'
+    :'1. Não cobre mau uso, queda, quebra, líquido ou violação do produto.<br>2. Produto deve ser apresentado com este certificado e nota/cupom.<br>3. Acessórios como capinha e película não têm garantia contra desgaste natural.<br>4. Válida apenas para o produto descrito acima.';
+  return '<div class="gA4">'+head+'<div class="gA4title"><h3>'+titulo+'</h3><span>Documento válido mediante apresentação</span></div><div class="gA4grid">'+desc+'<div><b>VALOR</b>R$ '+esc(d.valor)+'</div><div><b>DATA</b>'+dataBr+'</div></div><div class="gA4box"><h4>GARANTIA</h4><p>Válida por <b>'+esc(d.dias)+'</b> dias, até <b>'+esc(d.validade)+'</b>, cobrindo apenas defeito de fabricação.</p></div><div class="gA4box"><h4>TERMOS DE GARANTIA</h4><p>'+termos+'</p></div><div class="gA4flex"><div><b>Validação:</b><br>Nº '+esc(d.os)+' • Válida até '+esc(d.validade)+'<br><small>Escaneie o QR Code para validar</small></div><div class="gA4qr"><img src="'+urlQR+'" alt="QR"><small>QR CODE — Nº '+esc(d.os)+'</small></div></div><div class="gA4sign"><div>Assinatura do Cliente</div><div>'+esc(c.nome)+'</div></div><div class="gA4foot">'+esc(c.nome)+' • '+esc(c.rodape)+'</div></div>';
+}
+function garVisualizar(){$('gPrevWrap').innerHTML=garMontar();mopen('mGarPrev');}
+function garImprimir(){$('garPrint').innerHTML=garMontar();mclose('mGarPrev');setTimeout(()=>window.print(),300);}
+async function garPDF(){
+  const d=garDados(),L=DB.config.loja||{};
+  const nomeLoja=(L.nome||'NEGRETS').replace(/\s+/g,'');
+  const el=document.createElement('div');el.innerHTML=garMontar();document.body.appendChild(el);
+  const nome='Garantia-'+nomeLoja+'-'+String(d.os).replace(/[^\w-]/g,'')+'.pdf';
+  const texto='Olá '+(d.cliente||'')+'! Aqui é da '+(L.nome||"NEGRET'S")+'. Sua garantia Nº '+d.os+' está pronta! Válida até '+d.validade+'.';
+  try{
+    if(typeof html2pdf==='undefined')throw new Error('sem-cdn');
+    const blob=await html2pdf().from(el).set({margin:0,filename:nome,image:{type:'jpeg',quality:.98},html2canvas:{scale:2,useCORS:true},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}}).outputPdf('blob');
+    el.remove();
+    const file=new File([blob],nome,{type:'application/pdf'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Garantia',text:texto});return;}
+    throw new Error('sem-share');
+  }catch(e){
+    let avisou=false;
+    if(typeof html2pdf!=='undefined'){try{await html2pdf().from(el).set({margin:0,filename:nome,html2canvas:{scale:2,useCORS:true},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}}).save();avisou=true;}catch(e2){}}
+    el.remove();
+    const url='https://wa.me/'+(d.fone?'55'+d.fone:'')+'?text='+encodeURIComponent(texto+(avisou?' Envio o PDF em seguida — é só tocar no clipe.':''));
+    window.open(url,'_blank');
+    toast(typeof html2pdf==='undefined'?'PDF precisa de internet (biblioteca online) — use IMPRIMIR offline.':'PDF baixado! Anexe no WhatsApp pelo clipe.');
+  }
 }
 document.querySelectorAll('.seloLic').forEach(el=>{el.style.display='none';});
 renderSeloLic();renderLicTop();
