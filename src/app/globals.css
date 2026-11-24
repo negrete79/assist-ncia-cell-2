@@ -120,3 +120,22 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* selo dourado da licença (painel da Licenciadora — mesmo visual do app e do rastreio) */
+.seloLic {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border: 1px solid rgba(212, 175, 55, 0.5);
+  background: rgba(212, 175, 55, 0.12);
+  color: #d4af37;
+  border-radius: 99px;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  font-weight: 600;
+  white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
