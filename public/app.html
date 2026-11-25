@@ -2861,6 +2861,7 @@ async function pdfJs(o){
     doc.text(String(val==null||val===''?'—':val).substring(0,36),xx,yy+5.2);
   };
   campo('CLIENTE',o.cliente,y,26);campo('WHATSAPP',limpaTel(o.whats),y,118);y+=rowH;
+  campo('CPF',o.cpf||'-',y,26);campo('COR',o.cor||'-',y,118);y+=rowH;
   campo('APARELHO',o.marca+' '+o.modelo,y,26);campo('IMEI',(o.imei||'—')+((o.imeiSit&&o.imeiSit!=='nao-verificado')?' · '+SIT_LB[o.imeiSit]:''),y,118);y+=rowH;
   campo('DEFEITO RELATADO',o.defeito,y,26);y+=rowH;
   campo('ESTADO NA ENTRADA',(o.check&&o.check.length)?o.check.join(' · '):'—',y,26);y+=rowH;
