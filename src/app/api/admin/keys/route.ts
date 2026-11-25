@@ -1,6 +1,6 @@
 import { db } from '@/lib/db'
 import { guard } from '@/lib/admin-auth'
-import { genLicenseKey, planLabelFor } from '@/lib/lic'
+import { genLicenseKey, planLabelFor, logEvent } from '@/lib/lic'
 
 export const dynamic = 'force-dynamic'
 
@@ -65,5 +65,25 @@ export async function POST(req: Request) {
       }
     }
   }
+  return Response.json(await listKeys())
+}
+
+/** Excluir chave NÃO usada (v1.9.8.12d). Usadas ficam como histórico. */
+export async function DELETE(req: Request) {
+  const g = await guard()
+  if (g) return g
+  const body = (await req.json().catch(() => ({}))) as { id?: string }
+  const id = (body.id || '').trim()
+  if (!id) return Response.json({ error: 'id obrigatório' }, { status: 400 })
+  const key = await db.licenseKey.findUnique({ where: { id } })
+  if (!key) return Response.json({ error: 'Chave não encontrada' }, { status: 404 })
+  if (key.usedByStoreId) {
+    return Response.json(
+      { error: 'Esta chave já foi usada — ela vira histórico e não pode ser excluída.' },
+      { status: 400 },
+    )
+  }
+  await db.licenseKey.delete({ where: { id } })
+  await logEvent(null, 'chave', `Chave ${key.key} excluída no painel (não usada)`)
   return Response.json(await listKeys())
 }
