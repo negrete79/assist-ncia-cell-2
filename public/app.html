@@ -1065,6 +1065,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
   <div class="m-head"><h3 id="mCliT">Novo Cliente</h3><button class="m-x" data-act="mclose">×</button></div>
   <label class="fld req"><span>NOME</span><input id="cClNome" placeholder="Nome completo"></label>
   <label class="fld req"><span>WHATSAPP</span><input id="cClTel" inputmode="tel" placeholder="31 9…"></label>
+  <label class="fld"><span>CPF</span><input id="cClCpf" inputmode="numeric" placeholder="000.000.000-00"></label>
   <label class="fld"><span>NOTAS</span><textarea id="cClNotas" placeholder="Cliente antigo, indicado por…"></textarea></label>
   <button class="btn blk" data-act="cliSave">SALVAR CLIENTE</button>
 </div></div>
@@ -1282,14 +1283,24 @@ function renderClientes(){
         <button class="btn danger sm" data-act="cliDel" data-id="${c.id}">EXCLUIR</button>
       </div></div>`;}).join(''):'<div class="empty">'+(q?'Nenhum cliente encontrado na lupa.':'Nenhum cliente cadastrado — eles entram aqui automaticamente quando você cria uma OS.')+'</div>';
 }
-function cliNew(){editingCli=null;$('mCliT').textContent='Novo Cliente';$('cClNome').value='';$('cClTel').value='';$('cClNotas').value='';mopen('mCli');setTimeout(()=>$('cClNome').focus(),80);}
-function cliEdit(id){const c=DB.clientes.find(x=>x.id===id);if(!c)return;editingCli=c;$('mCliT').textContent='Editar Cliente';$('cClNome').value=c.nome;$('cClTel').value=c.tel||'';$('cClNotas').value=c.notas||'';mopen('mCli');}
+function cliNew(){editingCli=null;$('mCliT').textContent='Novo Cliente';$('cClNome').value='';$('cClTel').value='';$('cClCpf').value='';$('cClNotas').value='';mopen('mCli');setTimeout(()=>$('cClNome').focus(),80);}
+function cliEdit(id){const c=DB.clientes.find(x=>x.id===id);if(!c)return;editingCli=c;$('mCliT').textContent='Editar Cliente';$('cClNome').value=c.nome;$('cClTel').value=c.tel||'';$('cClCpf').value=c.cpf||'';$('cClNotas').value=c.notas||'';mopen('mCli');}
+function cpfValido(c){
+c=c.replace(/\D/g,'');
+if(c.length!==11)return false;
+if(/^(\d)\1{10}$/.test(c))return false;
+let s=0;for(let i=0;i<9;i++)s+=+c[i]*(10-i);
+let d1=(s*10)%11;if(d1===10)d1=0;if(d1!==+c[9])return false;
+s=0;for(let i=0;i<10;i++)s+=+c[i]*(11-i);
+let d2=(s*10)%11;if(d2===10)d2=0;
+return d2===+c[10];}
 function cliSave(){
-  const nome=$('cClNome').value.trim(),tel=$('cClTel').value.trim();
-  if(!nome||!tel){toast('Informe nome e WhatsApp.');return;}
-  if(editingCli){editingCli.nome=nome;editingCli.tel=tel;editingCli.notas=$('cClNotas').value.trim();}
-  else{if(DB.clientes.some(x=>norm(x.nome)===norm(nome))){toast('Já existe cliente com esse nome.');return;}DB.clientes.unshift({id:uid(),nome,tel,notas:$('cClNotas').value.trim(),criado:Date.now()});}
-  save();mclose('mCli');renderClientes();renderCliDl();toast('Cliente salvo.');
+const nome=$('cClNome').value.trim(),tel=$('cClTel').value.trim(),cpf=$('cClCpf').value.trim();
+if(!nome||!tel){toast('Informe nome e WhatsApp.');return;}
+if(cpf&&!cpfValido(cpf)){toast('CPF inválido. Confira os números.');return;}
+if(editingCli){editingCli.nome=nome;editingCli.tel=tel;editingCli.cpf=cpf;editingCli.notas=$('cClNotas').value.trim();}
+else{if(DB.clientes.some(x=>norm(x.nome)===norm(nome))){toast('Já existe cliente com esse nome.');return;}DB.clientes.unshift({id:uid(),nome,tel,cpf,notas:$('cClNotas').value.trim(),criado:Date.now()});}
+save();mclose('mCli');renderClientes();renderCliDl();toast('Cliente salvo.');
 }
 function cliDel(id){
   admCtx={purpose:'delCli',id};$('admNote').textContent='Digite a senha de administrador para EXCLUIR este cliente (o histórico de OS e vendas permanece).';mopen('mSenha');setTimeout(()=>$('admPass').focus(),80);
