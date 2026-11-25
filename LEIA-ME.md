@@ -538,6 +538,18 @@ sem avisar.
   importam entre si, e um arquivo velho ao lado de um novo quebra o
   build. O build de produção foi revalidado (compila e a ativação por
   chave funciona) antes de enviar.
+- **Rótulo "✦ PROMOÇÃO ✦" removido dos banners (v1.9.8.12c)**: cada
+  slide do carrossel desenhava esse rótulo dourado por cima da imagem —
+  como o banner já tem a arte própria, o rótulo foi removido (a anima-
+  ção de brilho e o link do banner continuam). Se um banner tiver
+  título/mensagem preenchidos no painel, eles continuam aparecendo.
+- **Data de vencimento do trial se autorregenera (v1.9.8.12c)**: o
+  servidor SEMPRE manda a data ("restam 30 dias até 25/12") — aparelhos
+  que mostravam "TESTE ATÉ" sem data estavam com estado de cache antigo
+  no localStorage. O gate agora descarta cache de trial sem data e nunca
+  grava um estado desses: no primeiro sync (na abertura ou em até 5
+  min) a data volta sozinha, sem reinstalar nada. E nenhum texto de
+  licença mais desenha "até" pendurado sem data. Gate em `v=15`.
 - **PDF do financeiro (v1.9.8.7)**: o FINANCEIRO DO MÊS ganhou o botão
   de baixar (seta ⬇ ao lado do título). Gera o relatório A4 com a
   moldura dourada: cartões de entradas/saídas/saldo/lucro, recebido por
