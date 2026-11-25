@@ -903,13 +903,13 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
   <label class="fld"><span>PEÇAS USADAS — DÁ BAIXA NO ESTOQUE</span>
     <div id="ePecas"></div>
     <div class="chip-add">
-      <span style="position:relative;flex:1;display:block">
+<span style="position:relative;flex:1 1 0;display:block;min-width:0">
         <input id="ePecaBusca" type="text" placeholder="Buscar produto por nome ou código…" autocomplete="off" style="width:100%;background:#0d0d0d;border:1px solid #242218;border-radius:10px;padding:9px 12px;color:var(--ink);outline:none">
         <div id="ePecaSug"></div>
       </span>
       <input id="ePecaQtd" type="number" min="1" value="1" inputmode="numeric" style="width:64px;background:#0d0d0d;border:1px solid #242218;border-radius:10px;padding:9px 10px;color:var(--ink)">
       <button class="btn ghost sm" data-act="pecaAddOs" type="button">+ ADD</button>
-      <button class="btn ghost sm" data-act="catAbrirOs" type="button" title="Catálogo com fotos — toque pra lançar na OS">CATÁLOGO</button>
+      <button class="btn ghost sm" style="flex:0 0 auto;white-space:nowrap;"">CATÁLOGO</button>
     </div>
   </label>
   <label class="fld"><span>RESPONSÁVEL TÉCNICO</span><select id="eResp"></select></label>
@@ -1730,7 +1730,7 @@ function osCard(o){
       <button class="btn ghost sm" data-act="osEdit" data-id="${o.id}">EDITAR</button>
       <button class="btn ghost sm" data-act="osSign" data-id="${o.id}" title="Assinatura">✍</button>
       <button class="btn ghost sm" data-act="osPdf" data-id="${o.id}">PDF</button>
-      <button class="btn ghost sm" data-act="osGar" data-id="${o.id}" title="Certificado de garantia">🏆 GARANTIA</button>
+<button class="btn ghost sm" data-act="osGar" data-id="${o.id}" onclick="event.stopPropagation(); garAbrirOs('${o.id}')" title="Certificado de garantia">🏆 GARANTIA</button>
       <button class="btn ghost sm" data-act="osWa" data-id="${o.id}">WHATSAPP</button>
       <button class="btn ghost sm" data-act="osLink" data-id="${o.id}">LINK</button>
       <button class="btn danger sm" data-act="osDel" data-id="${o.id}">EXCLUIR</button>
@@ -3649,7 +3649,7 @@ document.addEventListener('click',e=>{
     case 'licAjuda':licAjuda();break;
     case 'licSuporte':licSuporte();break;
     case 'licChave':licChave();break;
-    case 'osGar':garAbrirOs(b.dataset.id);break;
+case 'osGar': alert('achou o case osGar id='+b.dataset.id); garAbrirOs(b.dataset.id); break;
     case 'cpGar':garAbrirVenda();break;
     case 'gTipoS':garSetTipo('servico');break;
     case 'gTipoV':garSetTipo('venda');break;
@@ -4036,22 +4036,27 @@ function garNum(v){return String((+v||0).toFixed(2)).replace('.',',');}
 function garIsoDate(ts){try{return new Date(ts).toISOString().split('T')[0];}catch(e){return new Date().toISOString().split('T')[0];}}
 function garSel(dias){const g=$('gGar');g.value=['90','30','7','0'].indexOf(String(dias))>=0?String(dias):'90';garCalc();}
 function garAbrirOs(id){
-  const o=DB.ordens.find(x=>x.id===id);if(!o)return;
-  garT={tipo:'servico',osId:o.id};garLastPull=o.id;
-  /* dados completos do cliente: prioriza o cadastro (nome + telefone atualizados), cai para os dados da OS */
-  const c=(o.cliId&&DB.clientes.find(x=>x.id===o.cliId))||null;
-  /* serviços e peças: aceita os dois formatos (texto antigo e objeto novo) */
-  const svs=(o.servicos||[]).map(s=>typeof s==='string'?s:((s&&(s.n||s.nome||s.descricao))||'')).filter(Boolean).join(', ');
-  const pcs=(o.pecas||[]).map(p=>((+p.qtd>1?(+p.qtd)+'x ':'')+((p&&(p.n||p.nome))||''))).filter(Boolean).join(', ');
-  $('gOs').value=o.num||'';
-  $('gCli').value=(c&&c.nome)||o.cliente||'';
-  $('gFone').value=limpaTel((c&&(c.tel||c.whats))||o.whats||'');
-  $('gAparelho').value=((o.marca||'')+' '+(o.modelo||'')).trim();
-  $('gImei').value=o.imei||'';
-  $('gServico').value=svs||o.defeito||'';
-  $('gPeca').value=pcs;
-  $('gValor').value=garNum(o.valor);$('gData').value=garIsoDate(o.data);garSel(o.gar);
-  garSetTipo('servico');mopen('mGar');
+  try{
+    const o = DB.ordens.find(x=>x.id===id); if(!o) return;
+    garT = {tipo:'servico', osId:o.id};
+    garLastPull = o.id;
+    const c = (o.cliId && DB.clientes.find(x=>x.id===o.cliId)) || null;
+    const svs = (o.servicos||[]).map(s=> (typeof s==='string'? s : (s.nome||s.desc||''))).filter(Boolean).join(', ');
+    const pcs = (o.pecas||[]).map(p=> (typeof p==='string'? p : (p.nome||p.desc||''))).filter(Boolean).join(', ');
+    const set = (id2,val)=>{ const el=$(id2); if(el) el.value = val||''; };
+    set('gOs', o.num);
+    set('gCli', (c&&c.nome)||o.cliente);
+    set('gFone', (c&&(c.tel||c.whats))||o.whats);
+    set('gAparelho', ((o.marca||'')+' '+(o.modelo||'')).trim());
+    set('gImei', o.imei);
+    set('gServico', svs||o.defeito);
+    set('gPeca', pcs);
+    set('gValor', garNum(o.valor));
+    set('gData', garIsoDate(o.data));
+    if(typeof garSel==='function') garSel(o.gar||90);
+    if(typeof garSetTipo==='function') garSetTipo('servico');
+    mopen('mGar');
+  }catch(e){ alert('Erro garantia OS: '+e.message); console.error(e); }
 }
 function garAbrirVenda(){
   const v=cupomTarget;if(!v)return;
