@@ -78,12 +78,9 @@ export type KeyApi = {
   createdAt: string
 }
 
-/** Situação efetiva (calculada no servidor). - 1 SELO */
+/** Situação efetiva (calculada no servidor). */
 export function statusInfo(s: { mode: string; reason?: string | null; daysLeft?: number | null }) {
-  if (s.mode === 'licensed') {
-    if (s.daysLeft == null) return { label: 'ATIVADA • VITALÍCIA', cls: 'text-[#8fd48f] border-[rgba(143,212,143,.5)] bg-[rgba(143,212,143,.08)]' }
-    return { label: `ATIVADA • ${s.daysLeft} DIAS`, cls: 'text-[#8fd48f] border-[rgba(143,212,143,.5)] bg-[rgba(143,212,143,.08)]' }
-  }
+  if (s.mode === 'licensed') return { label: 'ATIVA', cls: 'text-[#8fd48f] border-[rgba(143,212,143,.5)] bg-[rgba(143,212,143,.08)]' }
   if (s.mode === 'trial') return { label: 'TRIAL', cls: 'text-[#d9c26a] border-[rgba(217,194,106,.45)] bg-[rgba(217,194,106,.08)]' }
   if (s.reason === 'blocked') return { label: 'BLOQUEADA', cls: 'text-[#9b9b9b] border-[#333] bg-[rgba(255,255,255,.04)]' }
   return { label: 'VENCIDA', cls: 'text-[#e07070] border-[rgba(224,112,112,.55)] bg-[rgba(224,112,112,.1)]' }
@@ -161,6 +158,16 @@ export function daysLeftLabel(s: { mode: string; daysLeft?: number | null; until
   }
   if (s.reason === 'blocked') return '—'
   return 'Venceu' + (s.untilIso ? ` em ${fmtD(s.untilIso)}` : '')
+}
+
+/* Selo dourado da licença — mesmo visual do app e do rastreio do cliente */
+export function SeloLic({ s }: { s: { mode: string; daysLeft?: number | null; untilIso?: string | null; reason?: string | null; planNote?: string | null } }) {
+  const txt = s.mode === 'licensed'
+    ? '💎 ' + (s.planNote ? `SISTEMA ATIVO · ${s.planNote}` : 'SISTEMA ATIVO · ' + daysLeftLabel(s))
+    : s.mode === 'trial'
+      ? '💎 TRIAL · ' + daysLeftLabel(s)
+      : '🚫 ' + daysLeftLabel(s).toUpperCase()
+  return <span className="seloLic">{txt}</span>
 }
 
 export const DIAMOND_SM = (
