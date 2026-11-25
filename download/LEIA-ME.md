@@ -508,6 +508,14 @@ sem avisar.
   mensagem manda fazer um novo deploy pro build criar a tabela. Se
   mesmo assim aparecer erro, mande o print do aviso vermelho: agora ele
   diz o motivo exato.
+- **WhatsApp do suporte na ajuda da licença (v1.9.8.11)**: o modal
+  "LICENÇA DO NEGRET'S" → PAGUEI E NÃO ATIVOU? AJUDA agora traz o botão
+  💬 CHAMAR O SUPORTE NO WHATSAPP — abre a conversa com a mensagem já
+  pronta ("Paguei a licença e continua travado" + nome da loja do
+  lojista). O número é o que você põe no painel em CONFIGURAÇÕES →
+  WHATSAPP DE SUPORTE (padrão 5531982517147); o mesmo número já era
+  usado no botão de reativação do bloqueio. Gate atualizado para
+  `lic-gate.js?v=13` (cache dos aparelhos se renova sozinho).
 - **PDF do financeiro (v1.9.8.7)**: o FINANCEIRO DO MÊS ganhou o botão
   de baixar (seta ⬇ ao lado do título). Gera o relatório A4 com a
   moldura dourada: cartões de entradas/saídas/saldo/lucro, recebido por

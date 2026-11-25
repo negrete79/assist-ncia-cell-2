@@ -634,6 +634,7 @@
       window.NEGRETS_BANNERS = (j && Array.isArray(j.banners)) ? j.banners : null;
       window.NEGRETS_PROMO = (j && j.promo) || null;
       window.NEGRETS_VAPID = (j && j.vapidPub) || null;
+      window.NEGRETS_SUPORTE = (j && j.suporteZap) || commerce.suporteZap;
       try { if (typeof window.__negretsPromoHook === 'function') window.__negretsPromoHook(); } catch (e) {}
       try { pushAuto(); } catch (e) {}
     }).catch(function () { /* offline: mantém os valores padrão */ });
