@@ -108,7 +108,12 @@
     try { return JSON.parse(localStorage.getItem(LS_LIC) || 'null'); } catch (e) { return null; }
   }
   function cacheWrite(st) {
-    try { localStorage.setItem(LS_LIC, JSON.stringify({ state: st, at: Date.now() })); } catch (e) {}
+    try {
+      /* v1.9.8.12b: não grava trial sem untilIso (formato antigo, faz
+         sumir a data de vencimento na tela) */
+      if (st && st.mode === 'trial' && !st.untilIso) return;
+      localStorage.setItem(LS_LIC, JSON.stringify({ state: st, at: Date.now() }));
+    } catch (e) {}
   }
 
   /* ---------------- API ---------------- */
@@ -682,6 +687,10 @@
 
     // 1) começa pelo cache (permite julgar offline rápido)
     var cached = cacheRead();
+    /* v1.9.8.12b: cache de trial SEM untilIso é formato antigo — descarta
+       pra não mostrar "TESTE ATÉ" sem data; o sync de boot traz o estado
+       novo completo em segundos. */
+    if (cached && cached.state && cached.state.mode === 'trial' && !cached.state.untilIso) cached = null;
     var cacheFresh = cached && (Date.now() - cached.at) < GRACE_MS;
 
     sync().then(function () {
