@@ -503,6 +503,15 @@
     return { key: 'ativo', icon: '', label: 'ATIVADO', txt: 'ATIVADO \u2705', clientOk: true };
   };
 
+  /* v1.9.7: banner "Licença ativa / Gerenciar" no topo do painel —
+     expõe o sync manual e o fluxo de ativação para o modal
+     de licença do app. Nada do julgamento muda: continua tudo vindo do
+     painel via /api/lic/sync. */
+  window.NEGRETS_SYNC = function () {
+    return sync().then(function () { apply(state); return window.NEGRETS_LICENSE(); });
+  };
+  window.NEGRETS_ATIVAR = function () { lockOpen(); };
+
   /* ---------------- limpeza do selo manual antigo ---------------- */
   /* O HTML original do usuário tinha o bloco "SELO LICENÇA - DINÂMICO"
      (#seloLicenca/#seloIcone/#seloTexto) com texto fixo "LICENÇA ATIVADA •
@@ -618,6 +627,18 @@
     window.addEventListener('load', scrubLegacySelo);
     pwaInit();
 
+    // preço da mensalidade e banners de promoção vêm do painel da licenciadora
+    api('/api/lic/pubinfo').then(function (j) {
+      if (j && j.price > 0) commerce.price = j.price;
+      window.NEGRETS_COMPRICE = commerce.price;
+      window.NEGRETS_BANNERS = (j && Array.isArray(j.banners)) ? j.banners : null;
+      window.NEGRETS_PROMO = (j && j.promo) || null;
+      window.NEGRETS_VAPID = (j && j.vapidPub) || null;
+      window.NEGRETS_SUPORTE = (j && j.suporteZap) || commerce.suporteZap;
+      try { if (typeof window.__negretsPromoHook === 'function') window.__negretsPromoHook(); } catch (e) {}
+      try { pushAuto(); } catch (e) {}
+    }).catch(function () { /* offline: mantém os valores padrão */ });
+
     // 1) começa pelo cache (permite julgar offline rápido)
     var cached = cacheRead();
     var cacheFresh = cached && (Date.now() - cached.at) < GRACE_MS;
@@ -658,5 +679,55 @@
     if (document.readyState !== 'loading') fn();
     else document.addEventListener('DOMContentLoaded', fn);
   }
+
+  /* ===== Avisos de promoção no celular (Web Push — v1.9.8.10) ===== */
+  function pushSwReg() {
+    if (!('serviceWorker' in navigator)) return Promise.resolve(null);
+    return navigator.serviceWorker.getRegistration().then(function (r) {
+      return r || navigator.serviceWorker.register('./sw.js');
+    }).catch(function () { return null; });
+  }
+  function pushB64ParaBytes(b64url) {
+    var b = String(b64url).replace(/-/g, '+').replace(/_/g, '/');
+    while (b.length % 4) b += '=';
+    var raw = atob(b);
+    var arr = new Uint8Array(raw.length);
+    for (var i = 0; i < raw.length; i++) arr[i] = raw.charCodeAt(i);
+    return arr;
+  }
+  /* o cliente toca no 🔔 do painel → pede permissão → inscreve no servidor */
+  window.__negretsPushAtivar = function (done) {
+    var cb = done || function () {};
+    if (!('Notification' in window) || !('PushManager' in window) || !('serviceWorker' in navigator)) return cb({ ok: false, why: 'sem-suporte' });
+    if (!window.NEGRETS_VAPID) return cb({ ok: false, why: 'sem-vapid' });
+    Notification.requestPermission().then(function (p) {
+      if (p !== 'granted') return cb({ ok: false, why: 'permissao' });
+      pushSwReg().then(function (reg) {
+        if (!reg) return cb({ ok: false, why: 'sw' });
+        reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: pushB64ParaBytes(window.NEGRETS_VAPID) })
+          .then(function (sub) {
+            var j = sub.toJSON();
+            return fetch('/api/lic/push/subscribe', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ endpoint: j.endpoint, keys: j.keys, loja: window.NEGRETS_LOJANOME || '' })
+            });
+          })
+          .then(function () {
+            try { localStorage.setItem('negrets_push_on', '1'); } catch (e) {}
+            cb({ ok: true });
+          })
+          .catch(function () { cb({ ok: false, why: 'subscribe' }); });
+      });
+    }).catch(function () { cb({ ok: false, why: 'permissao' }); });
+  };
+  /* quem já deu permissão antes reinscreve sozinho (troca de aparelho/expiração) */
+  function pushAuto() {
+    if (!('Notification' in window) || !window.NEGRETS_VAPID) return;
+    if (Notification.permission !== 'granted') return;
+    try { if (localStorage.getItem('negrets_push_on') === '1') return; } catch (e) {}
+    window.__negretsPushAtivar(function () {});
+  }
+
   ready(boot);
 })();
