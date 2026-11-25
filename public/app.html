@@ -376,12 +376,12 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
 .cat-rod span{color:#8fd48f;font-size:10.5px;letter-spacing:.05em}
 .cat-out{opacity:.55}
 /* ---------- SELO DA LICENÇA NO PAINEL (v1.9.7): banner no topo + modal Gerenciar ---------- */
-.licTopBox{display:flex;align-items:center;gap:10px;justify-content:space-between;border:1px solid rgba(110,200,130,.55);background:rgba(16,40,24,.5);border-radius:14px;padding:12px 14px;margin-bottom:14px}
-.licTopBox.lic-tr{border-color:rgba(212,175,55,.55);background:rgba(40,30,0,.5)}
-.licTopBox.lic-urg{border-color:rgba(224,112,112,.7);background:rgba(50,12,12,.5)}
-.licTopTxt{font-size:12.5px;color:#dfe7df;line-height:1.35;text-align:left}
-.licTopTxt b{display:block;color:#8fd48f;font-size:14.5px;margin-top:2px}
-.lic-tr .licTopTxt b{color:#ffd97a}
+.licTopBox{display:flex;align-items:center;gap:10px;justify-content:space-between;border:1.5px solid rgba(212,175,55,.5);background:rgba(212,175,55,.1);border-radius:99px;padding:10px 15px;margin-bottom:14px}
+.licTopBox.lic-tr{border-color:rgba(212,175,55,.5);background:rgba(212,175,55,.1)}
+.licTopBox.lic-urg{border-color:rgba(224,112,112,.7);background:rgba(224,112,112,.08)}
+.licTopTxt{font-size:11px;color:#d4af37;letter-spacing:.14em;font-weight:600;line-height:1.45;text-align:left}
+.licTopTxt b{display:inline;color:#e8c96a;font-weight:700}
+.lic-tr .licTopTxt b{color:#e8c96a}
 .lic-urg .licTopTxt b{color:#ff9c9c}
 .licBox{border:1px solid rgba(110,200,130,.55);background:rgba(16,40,24,.45);border-radius:14px;padding:12px 14px;font-size:13px;color:#dfe7df;line-height:1.45}
 .licBox.lic-tr{border-color:rgba(212,175,55,.55);background:rgba(40,30,0,.45)}
@@ -3810,7 +3810,7 @@ function renderSeloLic(){
 }
 /* ---------- SELO DA LICENÇA (v1.9.7): banner no topo do painel +
    modal "Gerenciar" com o selão verde ATIVO ATÉ + verificação manual ---------- */
-function fmtLicDate(iso){try{return new Date(iso).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});}catch(e){return '';}}
+function fmtLicDate(iso){try{return new Date(iso).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric'});}catch(e){return '';}}
 /* preço da mensalidade vindo do painel da licenciadora (pubinfo) */
 function licPrecoTxt(){
   const p=+(window.NEGRETS_COMPRICE||147);
@@ -3876,12 +3876,12 @@ function renderLicTop(){
   if(!L||(L.mode!=='licensed'&&L.mode!=='trial')){box.style.display='none';return;}
   const ate=L.untilIso?fmtLicDate(L.untilIso):'';
   if(L.mode==='licensed'){
-    const dias=(typeof L.daysLeft==='number'&&L.daysLeft>=0)?(' — '+L.daysLeft+(L.daysLeft===1?' dia':' dias')+' restantes'):'';
-    box.innerHTML='<div class="licTopBox"><div class="licTopTxt">✔ Licença ativa<b>'+dias+(ate?' até '+ate:'')+'</b></div><button class="btn sm" data-act="licAbrir" type="button">GERENCIAR</button></div>';
+    const dias=(typeof L.daysLeft==='number'&&L.daysLeft>=0)?(' · '+L.daysLeft+(L.daysLeft===1?' dia':' dias')+' restantes'):'';
+    box.innerHTML='<div class="licTopBox"><div class="licTopTxt">✔ ATIVO'+dias+(ate?' · até '+ate:'')+'</div><button class="btn sm" data-act="licAbrir" type="button">GERENCIAR</button></div>';
   }else{
     const dias=(typeof L.daysLeft==='number')?L.daysLeft:0;
     const urg=dias<=5?' lic-urg':'';
-    box.innerHTML='<div class="licTopBox lic-tr'+urg+'"><div class="licTopTxt">💎 Teste gratuito<b>'+(ate?(' — restam '+dias+' dias até '+ate):(' — restam '+dias+(dias===1?' dia':' dias')))+'</b></div><button class="btn sm" data-act="licAbrir" type="button">GERENCIAR</button></div>';
+    box.innerHTML='<div class="licTopBox lic-tr'+urg+'"><div class="licTopTxt">💎 TRIAL'+(dias===1?' · 1 dia':' · '+dias+' dias')+(ate?' · até '+ate:'')+'</div><button class="btn sm" data-act="licAbrir" type="button">GERENCIAR</button></div>';
   }
   box.style.display='block';
 }

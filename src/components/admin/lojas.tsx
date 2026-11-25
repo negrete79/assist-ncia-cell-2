@@ -22,6 +22,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 import { useToast } from '@/hooks/use-toast'
+import { Eye, EyeOff } from 'lucide-react'
 import {
   api,
   money,
@@ -62,6 +63,7 @@ function ChavesCard() {
   const [qty, setQty] = useState('1')
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
+  const [delKey, setDelKey] = useState<KeyApi | null>(null)
 
   const load = useCallback(() => {
     api<{ keys: KeyApi[] }>('/api/admin/keys')
@@ -98,6 +100,21 @@ function ChavesCard() {
   }
 
   const usadas = list.filter((k) => k.usedByStoreId).length
+
+  const delRun = async () => {
+    if (!delKey) return
+    setBusy(true)
+    try {
+      await api('/api/admin/keys', { method: 'DELETE', body: JSON.stringify({ id: delKey.id }) })
+      toast({ title: 'Chave excluída', description: `${delKey.key} foi apagada e ninguém pode mais usá-la.` })
+      setDelKey(null)
+      load()
+    } catch (e) {
+      toast({ title: 'Não excluiu', description: e instanceof Error ? e.message : '', variant: 'destructive' })
+    } finally {
+      setBusy(false)
+    }
+  }
 
   return (
     <div className="rounded-2xl border border-[#2e2a1f] bg-gradient-to-br from-[#111] to-[#0c0c0c] p-4 mb-4">
@@ -177,20 +194,61 @@ function ChavesCard() {
                     <span className="text-[10px] text-[#8fd48f]">· livre</span>
                   )}
                   {k.note && <span className="text-[10px] text-[#8f897a] w-full">📝 {k.note}</span>}
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    onClick={() => copyToClipboard(k.key)}
-                    className="ml-auto h-7 rounded-lg border border-[#26241d] text-[#d4af37] text-[10px] hover:bg-[rgba(212,175,55,.08)]"
-                    title="Copiar chave"
-                  >
-                    ⧉ COPIAR
-                  </Button>
+                  <div className="ml-auto flex gap-1.5">
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => copyToClipboard(k.key)}
+                      className="h-7 rounded-lg border border-[#26241d] text-[#d4af37] text-[10px] hover:bg-[rgba(212,175,55,.08)]"
+                      title="Copiar chave"
+                    >
+                      ⧉ COPIAR
+                    </Button>
+                    {!k.usedByStoreId && (
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => setDelKey(k)}
+                        className="h-7 rounded-lg border border-[rgba(224,112,112,.4)] text-[#e07070] text-[10px] hover:bg-[rgba(224,112,112,.08)]"
+                        title="Excluir chave não usada"
+                      >
+                        EXCLUIR
+                      </Button>
+                    )}
+                  </div>
                 </div>
               ))}
             </div>
           )}
         </div>
+      )}
+      {delKey && (
+        <AlertDialog open onOpenChange={(o) => !o && setDelKey(null)}>
+          <AlertDialogContent className="bg-[#101010] border-[rgba(224,112,112,.45)] text-[#ece7dc] max-w-[420px] rounded-2xl">
+            <AlertDialogHeader>
+              <AlertDialogTitle className="text-[#e07070] tracking-[.06em]">EXCLUIR CHAVE GERADA?</AlertDialogTitle>
+              <AlertDialogDescription className="text-[#b6b0a0]">
+                A chave <b className="font-mono text-[#ece7dc]">{delKey.key}</b> ({delKey.label}) será apagada e{' '}
+                <b className="text-[#e07070]">ninguém poderá mais usá-la</b>. Chaves já usadas ficam de fora — viram histórico.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel className="rounded-xl border-[#242218] bg-transparent text-[#8f897a] hover:bg-[#161616] hover:text-[#ece7dc]">
+                CANCELAR
+              </AlertDialogCancel>
+              <AlertDialogAction
+                onClick={(e) => {
+                  e.preventDefault()
+                  delRun()
+                }}
+                disabled={busy}
+                className="rounded-xl bg-[#e07070] text-[#141414] font-bold hover:bg-[#c95c5c]"
+              >
+                {busy ? 'EXCLUINDO…' : 'EXCLUIR CHAVE'}
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       )}
     </div>
   )
@@ -330,16 +388,16 @@ function DeleteDialog({ store, onClose, onDone }: { store: StoreApi; onClose: ()
             value={pass}
             onChange={(e) => setPass(e.target.value)}
             placeholder="Senha do admin"
-            className="bg-[#0d0d0d] border-[#242218] rounded-xl h-10 pr-24 text-[16px]"
+            className="bg-[#0d0d0d] border-[#242218] rounded-xl h-10 pr-10 text-[16px]"
             autoComplete="current-password"
           />
           <button
             type="button"
             onClick={() => setShow(!show)}
             aria-label={show ? 'Ocultar senha' : 'Mostrar senha'}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-[#d4af37] text-[12px] tracking-wide"
+            className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 text-[#8f897a] hover:text-[#d4af37] transition-colors"
           >
-            👁 {show ? 'OCULTAR' : 'MOSTRAR'}
+            {show ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
           </button>
         </div>
         <AlertDialogFooter>
@@ -362,6 +420,127 @@ function DeleteDialog({ store, onClose, onDone }: { store: StoreApi; onClose: ()
   )
 }
 
+/* ATIVAÇÃO POR LOJA (v1.9.8.12d): abre no botão 🔑 ATIVAR da própria loja —
+   gera a chave com a nota pré-preenchida, copia ou manda direto no WhatsApp
+   do cliente com a mensagem pronta. */
+function AtivarDialog({ store, onClose, onDone }: { store: StoreApi; onClose: () => void; onDone: () => void }) {
+  const { toast } = useToast()
+  const [days, setDays] = useState('30')
+  const [busy, setBusy] = useState(false)
+  const [made, setMade] = useState<KeyApi | null>(null)
+
+  const gerar = async () => {
+    setBusy(true)
+    try {
+      const j = await api<{ keys: KeyApi[] }>('/api/admin/keys', {
+        method: 'POST',
+        body: JSON.stringify({
+          days: days === 'vitalicia' ? null : parseInt(days, 10),
+          note: store.name || store.deviceId,
+          qty: 1,
+        }),
+      })
+      setMade(j.keys[0])
+      onDone()
+      toast({ title: 'Chave gerada ✔', description: 'Mande pelo WhatsApp — o cliente digita no app e ativa na hora.' })
+    } catch (e) {
+      toast({ title: 'Erro ao gerar chave', description: e instanceof Error ? e.message : '', variant: 'destructive' })
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const zapDigits = (store.whatsapp || '').replace(/\D/g, '')
+  const zap = zapDigits ? (zapDigits.startsWith('55') ? zapDigits : '55' + zapDigits) : ''
+  const waMsg = made
+    ? "Olá! Aqui está a sua chave de ativação do NEGRET'S:\n\n" +
+      made.key +
+      '\n\nPra ativar agora: abra o sistema, toque em LICENÇA → TEM UMA CHAVE DE ATIVAÇÃO?, digite a chave e pronto — ativa na hora.'
+    : ''
+
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="bg-[#101010] border-[#242218] text-[#ece7dc] max-w-[440px] rounded-2xl">
+        <DialogHeader>
+          <DialogTitle className="text-[#d4af37] tracking-[.08em]" style={{ fontFamily: 'var(--font-cinzel), Georgia, serif' }}>
+            ATIVAR LOJA
+          </DialogTitle>
+          <DialogDescription className="text-[#8f897a]">
+            Gera uma chave de ativação manual para <b className="text-[#ece7dc]">{store.name || store.deviceId}</b> e manda pro
+            WhatsApp — o cliente digita no app, sem Pix.
+          </DialogDescription>
+        </DialogHeader>
+        {!made ? (
+          <div className="space-y-3 mt-1">
+            <div className="space-y-1.5">
+              <Label className="text-[10px] tracking-[.18em] text-[#8f897a]">DURAÇÃO DA CHAVE</Label>
+              <select
+                value={days}
+                onChange={(e) => setDays(e.target.value)}
+                className="w-full h-10 rounded-xl bg-[#0d0d0d] border border-[#242218] text-[#ece7dc] text-[12px] px-2"
+              >
+                <option value="30">30 dias</option>
+                <option value="90">90 dias</option>
+                <option value="180">180 dias</option>
+                <option value="365">1 ano</option>
+                <option value="vitalicia">Vitalício</option>
+              </select>
+            </div>
+            <Button
+              onClick={gerar}
+              disabled={busy}
+              className="w-full h-11 rounded-xl bg-gradient-to-b from-[#e7c94f] to-[#b8912a] text-[#080808] font-bold tracking-[.08em] hover:brightness-110"
+            >
+              {busy ? 'GERANDO…' : '🔑 GERAR CHAVE'}
+            </Button>
+          </div>
+        ) : (
+          <div className="space-y-3 mt-1">
+            <div className="rounded-xl border border-[#d4af37] bg-[rgba(212,175,55,.08)] px-4 py-3 text-center">
+              <div className="text-[9px] tracking-[.18em] text-[#8f897a]">CHAVE GERADA · {made.label.toUpperCase()}</div>
+              <div className="font-mono text-[17px] text-[#d4af37] font-bold tracking-wider mt-1 break-all">{made.key}</div>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <Button
+                variant="ghost"
+                onClick={() => copyToClipboard(made.key)}
+                className="h-11 rounded-xl border border-[#26241d] text-[#d4af37] text-[11px] hover:bg-[rgba(212,175,55,.08)]"
+              >
+                ⧉ COPIAR
+              </Button>
+              {zap ? (
+                <a
+                  href={'https://wa.me/' + zap + '?text=' + encodeURIComponent(waMsg)}
+                  target="_blank"
+                  rel="noopener"
+                  className="h-11 rounded-xl border border-[rgba(13,148,136,.7)] bg-[rgba(4,47,46,.6)] text-[#ccfbf1] text-[11px] font-bold tracking-wide flex items-center justify-center gap-1.5 hover:bg-[rgba(4,47,46,.9)]"
+                >
+                  📱 MANDAR NO WHATSAPP
+                </a>
+              ) : (
+                <Button
+                  variant="ghost"
+                  disabled
+                  className="h-11 rounded-xl border border-[#242218] text-[#5d594e] text-[10px]"
+                >
+                  SEM WHATSAPP CADASTRADO
+                </Button>
+              )}
+            </div>
+            <button
+              type="button"
+              onClick={() => setMade(null)}
+              className="w-full text-[11px] tracking-[.1em] text-[#8f897a] hover:text-[#d4af37]"
+            >
+              GERAR OUTRA CHAVE
+            </button>
+          </div>
+        )}
+      </DialogContent>
+    </Dialog>
+  )
+}
+
 export default function LojasView({ refreshKey }: { refreshKey: number }) {
   const { toast } = useToast()
   const [list, setList] = useState<StoreApi[]>([])
@@ -369,6 +548,7 @@ export default function LojasView({ refreshKey }: { refreshKey: number }) {
   const [loading, setLoading] = useState(true)
   const [edit, setEdit] = useState<StoreApi | null>(null)
   const [del, setDel] = useState<StoreApi | null>(null)
+  const [ativar, setAtivar] = useState<StoreApi | null>(null)
 
   const load = useCallback(() => {
     setLoading(true)
@@ -468,6 +648,14 @@ export default function LojasView({ refreshKey }: { refreshKey: number }) {
                   <Button
                     size="sm"
                     variant="ghost"
+                    onClick={() => setAtivar(s)}
+                    className="h-9 rounded-lg border border-[#d4af37] bg-[rgba(212,175,55,.12)] text-[#d4af37] text-[11px] font-bold hover:bg-[rgba(212,175,55,.22)]"
+                  >
+                    🔑 ATIVAR
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="ghost"
                     onClick={() => toggleBlock(s)}
                     className="h-9 rounded-lg border border-[#26241d] text-[#b6b0a0] text-[11px] hover:bg-[rgba(255,255,255,.05)]"
                   >
@@ -499,6 +687,7 @@ export default function LojasView({ refreshKey }: { refreshKey: number }) {
 
       {edit && <EditDialog store={edit} onClose={() => setEdit(null)} onDone={load} />}
       {del && <DeleteDialog store={del} onClose={() => setDel(null)} onDone={load} />}
+      {ativar && <AtivarDialog store={ativar} onClose={() => setAtivar(null)} onDone={load} />}
     </div>
   )
 }

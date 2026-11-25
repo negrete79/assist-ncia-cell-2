@@ -550,6 +550,23 @@ sem avisar.
   grava um estado desses: no primeiro sync (na abertura ou em até 5
   min) a data volta sozinha, sem reinstalar nada. E nenhum texto de
   licença mais desenha "até" pendurado sem data. Gate em `v=15`.
+- **Selo dourado de vencimento no APP do cliente (v1.9.8.12d)**: a caixa
+  de licença do topo agora é um selo dourado igual ao do painel, com a
+  data completa — "💎 TRIAL · 7 dias · até 01/12/2026" (e "✔ ATIVO ·
+  até …" quando licenciado). Fica vermelho quando faltam 5 dias ou
+  menos.
+- **Botão 🔑 ATIVAR por loja (v1.9.8.12d)**: em LOJAS, o botão ATIVAR
+  fica entre EDITAR e BLOQUEAR. Ele abre o gerador de chave pra aquela
+  loja (nota já preenchida com o nome), mostra a chave em destaque e tem
+  "⧉ COPIAR" e "📱 MANDAR NO WHATSAPP" — a mensagem já sai pronta com a
+  chave e o passo a passo do cliente (usa o WhatsApp cadastrado na loja).
+- **Excluir chave gerada (v1.9.8.12d)**: cada chave LIVRE da lista tem
+  botão EXCLUIR com confirmação — apaga a chave e ninguém pode mais
+  usá-la. Chaves JÁ USADAS não excluem (ficam como histórico de
+  auditoria). Nova rota no ZIP: nada muda de lista, é a mesma
+  `src/app/api/admin/keys/route.ts` com DELETE.
+- **Ícone de senha profissional (v1.9.8.12d)**: o "👁 MOSTRAR" com emoji
+  virou um ícone de olho (lucide-react) discreto, alinhado ao layout.
 - **PDF do financeiro (v1.9.8.7)**: o FINANCEIRO DO MÊS ganhou o botão
   de baixar (seta ⬇ ao lado do título). Gera o relatório A4 com a
   moldura dourada: cartões de entradas/saídas/saldo/lucro, recebido por
