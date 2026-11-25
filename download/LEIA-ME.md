@@ -567,6 +567,36 @@ sem avisar.
   `src/app/api/admin/keys/route.ts` com DELETE.
 - **Ícone de senha profissional (v1.9.8.12d)**: o "👁 MOSTRAR" com emoji
   virou um ícone de olho (lucide-react) discreto, alinhado ao layout.
+- **LAYOUT NOVO — SÓ NAVEGAÇÃO, NADA DE LÓGICA (v1.9.9)**: mudança
+  VISUAL em `public/app.html`, nenhuma função, cálculo, fluxo ou dado
+  foi alterado:
+  1. BARRA INFERIOR REMOVIDA (PAINEL/ORDENS/CAIXA/ESTOQUE/MAIS) — a
+     tela expande, sem espaço vazio. A troca de tela continua sendo a
+     mesma função `goTab()` de sempre;
+  2. NAVEGAÇÃO = MENU LATERAL pelo ☰ no topo: Início, OS, Vendas · PDV,
+     Financeiro, Clientes, Estoque, Relatórios, Cadastros,
+     Configurações. Cada item só CHAMA a tela que já existia. Relatórios
+     abre o Financeiro (onde vivem os gráficos e o PDF do mês); o item
+     Cadastros ficou pra NÃO perder o acesso a equipe/fornecedores/
+     serviços;
+  3. BOTÃO ＋ FLUTUANTE (canto inferior direito) abre um menu rápido
+     pequeno — "AÇÕES RÁPIDAS" — com SÓ duas ações: Nova OS e PDV ·
+     Nova Venda. Tocar fora fecha. Não abre mais tela cheia;
+  4. CARD DO PLANO discreto (topo da tela e dentro do menu): selo
+     "✓ ATIVO · Plano ativo" (ou ◆ TRIAL · N dias), "Vencimento: 25 Dez
+     2026" com a data real do servidor, e o link Gerenciar só sublinhado.
+     O modal GERENCIAR PLANO mostra as linhas Plano atual, Vencimento,
+     Dias restantes e Renovação automática (Não — manual), além de
+     manter VERIFICAR AGORA, AJUDA e o campo de chave (funções intactas).
+     Renovar agora = ATIVAR AGORA/RENOVAR AGORA (mesmo fluxo Pix de
+     sempre);
+  5. OS fica no menu lateral e abre a tela de Ordens com os MESMOS
+     campos de sempre.
+  NOTAS: "Cancelar plano" e "Data de ativação" NÃO entraram — não
+  existe função de cancelamento no servidor nem data de ativação no
+  estado da licença; exibir botão sem função seria quebrar a confiança.
+  "Sair" também não existe (o app não tem logout). Testado em navegador
+  real: todas as navegações e o fechar tocando-fora funcionam.
 - **PDF do financeiro (v1.9.8.7)**: o FINANCEIRO DO MÊS ganhou o botão
   de baixar (seta ⬇ ao lado do título). Gera o relatório A4 com a
   moldura dourada: cartões de entradas/saídas/saldo/lucro, recebido por
