@@ -43,6 +43,13 @@
 
   var LS_DID = 'negrets_did';
   var LS_LIC = 'negrets_lic_v1';
+  /* v1.9.9.1: persistência do plano no aparelho. A chave de ativação salva
+     o vencimento aqui e ele NUNCA mais se perde no F5 / VERIFICAR AGORA —
+     o servidor às vezes responde "licensed" sem untilIso; nesse caso
+     mantemos a última data salva (nunca virar vitalício por acidente). */
+  var LS_PLANO = 'negrets_plano';
+  var LS_VENC = 'negrets_vencimento';
+  var LS_TIPO = 'negrets_tipo';
   var GRACE_MS = 72 * 3600 * 1000; // tolerância offline
   var DID = null;
 
@@ -116,6 +123,73 @@
     } catch (e) {}
   }
 
+  /* ---------------- plano salvo no aparelho (v1.9.9.1) ---------------- */
+  function savedRead() {
+    try {
+      var p = localStorage.getItem(LS_PLANO) || '';
+      var v = localStorage.getItem(LS_VENC) || '';
+      var t = localStorage.getItem(LS_TIPO) || '';
+      if (!p && !v && !t) return null;
+      return { plano: p, vencimento: v, tipo: t };
+    } catch (e) { return null; }
+  }
+  function savedWrite(plano, venc, tipo) {
+    try {
+      if (plano) localStorage.setItem(LS_PLANO, String(plano)); else localStorage.removeItem(LS_PLANO);
+      if (venc) localStorage.setItem(LS_VENC, String(venc)); else localStorage.removeItem(LS_VENC);
+      if (tipo) localStorage.setItem(LS_TIPO, String(tipo)); else localStorage.removeItem(LS_TIPO);
+    } catch (e) {}
+  }
+  function diasRestantesDe(iso) {
+    try {
+      var d = new Date(iso);
+      if (isNaN(d)) return null;
+      return Math.max(0, Math.ceil((d.getTime() - Date.now()) / 86400000));
+    } catch (e) { return null; }
+  }
+  function tipoFromDias(d) {
+    if (d === 30) return 'chave_30_dias';
+    if (d === 60) return 'chave_60_dias';
+    if (d === 90) return 'chave_90_dias';
+    if (d === 365) return 'chave_1_ano';
+    return 'chave';
+  }
+  /* Regra de ouro do plano (v1.9.9.1):
+     - vitalício SÓ com tipo='vitalicio' explícito (salvo ou no texto do
+       plano vindo do servidor) — nunca por ausência de data;
+     - sem data na resposta? mantém a última data salva (não zera);
+     - dias restantes são sempre calculados por vencimento - hoje;
+     - sync/load só LÊEM — apagam nada do que está salvo. */
+  function normalizeState(st) {
+    if (!st || st.mode !== 'licensed') return st;
+    var saved = savedRead() || {};
+    var note = String(st.planNote || '');
+    var low = note.toLowerCase();
+    if (saved.tipo === 'vitalicio' || low.indexOf('vital') >= 0) {
+      st.planNote = note || saved.plano || 'Plano vitalício';
+      st.untilIso = null;
+      st.daysLeft = null;
+      st.tipo = 'vitalicio';
+      savedWrite(st.planNote, '', 'vitalicio');
+      return st;
+    }
+    if (!st.untilIso && saved.vencimento) {
+      st.untilIso = saved.vencimento;
+      if (!st.planNote) st.planNote = saved.plano || 'Plano ativo';
+    }
+    if (st.untilIso) {
+      var dias = diasRestantesDe(st.untilIso);
+      var tipo = saved.tipo || tipoFromDias(dias);
+      var plano = st.planNote || saved.plano || 'Plano ativo';
+      st.tipo = tipo;
+      savedWrite(plano, st.untilIso, tipo);
+      if (typeof st.daysLeft !== 'number' && dias != null) st.daysLeft = dias;
+    } else if (!st.planNote) {
+      st.planNote = 'Plano ativo';
+    }
+    return st;
+  }
+
   /* ---------------- API ---------------- */
   function api(path, opts) {
     opts = opts || {};
@@ -138,7 +212,7 @@
     return api('/api/lic/sync', {
       body: JSON.stringify(Object.assign({ did: DID }, appCfg()))
     }).then(function (j) {
-      state = j.state;
+      state = normalizeState(j.state);
       syncedOnce = true;
       if (j.commerce) commerce = j.commerce;
       cacheWrite(state);
@@ -431,7 +505,7 @@
 
   function success(st) {
     stopPoll();
-    state = st || { mode: 'licensed' };
+    state = normalizeState(st || { mode: 'licensed' });
     cacheWrite(state);
     var inner = document.querySelector('#licOverlay .lic-in');
     if (inner) {
@@ -493,7 +567,7 @@
   function planStyleFor(s) {
     var note = String((s && s.planNote) || '').toLowerCase();
     if (note.indexOf('vital') >= 0) return PLAN_STYLES.vital;
-    if (!s || !s.untilIso) return syncedOnce ? PLAN_STYLES.vital : PLAN_STYLES.generic;
+    if (!s || !s.untilIso) return PLAN_STYLES.generic;
     if (note.indexOf('ano') >= 0 || note.indexOf('365') >= 0) return PLAN_STYLES.ano;
     if (note.indexOf('90') >= 0) return PLAN_STYLES.d90;
     if (note.indexOf('60') >= 0) return PLAN_STYLES.d60;
@@ -550,7 +624,7 @@
     return api('/api/lic/ativar-chave', {
       body: JSON.stringify(Object.assign({ did: DID, chave: String(chave || '') }, appCfg()))
     }).then(function (j) {
-      state = j.state;
+      state = normalizeState(j.state);
       syncedOnce = true;
       cacheWrite(state);
       apply(state);
@@ -692,6 +766,10 @@
        novo completo em segundos. */
     if (cached && cached.state && cached.state.mode === 'trial' && !cached.state.untilIso) cached = null;
     var cacheFresh = cached && (Date.now() - cached.at) < GRACE_MS;
+    /* v1.9.9.1: começa a sessão com o estado salvo (que já contém a data
+       do plano) — o F5 nunca mostra vitalício/sem data enquanto o sync
+       não responde; o sync de boot só confirma/renova o que veio. */
+    if (cached && cached.state) state = normalizeState(cached.state);
 
     sync().then(function () {
       apply(state);
@@ -700,7 +778,7 @@
       if (cached && cached.state) {
         if (cached.state.mode === 'locked' || !cacheFresh) {
           // estava bloqueado, ou cache velho demais → bloqueia offline
-          state = cached.state;
+          state = normalizeState(cached.state);
           lockOpen({ offline: true });
         }
         // cache fresco de licença/trial válido → deixa rodar silenciosamente

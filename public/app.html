@@ -3867,7 +3867,7 @@ function renderSeloLic(){
 function fmtLicDate(iso){try{return new Date(iso).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric'});}catch(e){return '';}}
 /* v1.9.9: data no formato do selo — "25 Dez 2026" */
 function fmtLicBR(iso){try{const d=new Date(iso);if(isNaN(d))return '';return d.getDate()+' '+['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'][d.getMonth()]+' '+d.getFullYear();}catch(e){return '';}}
-function planoAtualTxt(L){if(L.mode==='trial')return 'Teste gratuito';const n=String(L.planNote||'').trim();if(n)return n;return L.untilIso?'Plano pago':'Plano vitalício';}
+function planoAtualTxt(L){if(L.mode==='trial')return 'Teste gratuito';const n=String(L.planNote||'').trim();if(n)return n;if(String(L.tipo||'')==='vitalicio')return 'Plano vitalício';return 'Plano ativo';}
 /* preenche o cartão do plano dentro do menu lateral (mesma fonte do selo do topo) */
 function menuFill(){
   const loja=(DB.config&&DB.config.loja&&DB.config.loja.nome)?DB.config.loja.nome:'NEGRET\'S';
