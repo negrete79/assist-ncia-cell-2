@@ -500,11 +500,13 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
     <label class="fld req"><span>CLIENTE</span><input id="fCli" list="dlCli" placeholder="Nome do cliente" autocomplete="off"></label>
     <label class="fld req"><span>WHATSAPP</span><input id="fZap" inputmode="tel" placeholder="31 9…"></label>
   </div>
+  <label class="fld req"><span>CPF DO CLIENTE *</span><input id="fCpf" inputmode="numeric" maxlength="14" placeholder="000.000.000-00"></label>
   <datalist id="dlCli"></datalist>
   <div class="f2">
     <label class="fld req"><span>MARCA</span><select id="fMarca"><option>Motorola</option><option>Samsung</option><option>Xiaomi</option><option>Apple</option><option>LG</option><option>Asus</option><option>Nokia</option><option>Realme</option><option>Infinix</option><option>Outro</option></select></label>
     <label class="fld req"><span>MODELO</span><input id="fModelo" placeholder="Ex.: Moto G15"></label>
   </div>
+  <div class="f2"><label class="fld req"><span>COR DO APARELHO *</span><select id="fCor"><option value="">Selecione a cor…</option><option>Preto</option><option>Branco</option><option>Azul</option><option>Vermelho</option><option>Rosa</option><option>Roxo</option><option>Verde</option><option>Cinza</option><option>Prata</option><option>Dourado</option><option>Amarelo</option><option>Laranja</option><option>Marrom</option><option>Outro</option></select></label><label class="fld" id="fCorOutroWrap" style="display:none"><span>QUAL COR? (OUTRO)</span><input id="fCorOutro" placeholder="Ex.: Azul-marinho"></label></div>
   <label class="fld"><span>IMEI (OPCIONAL — VALIDA E CONSULTA ONLINE)</span><input id="fImei" inputmode="numeric" maxlength="15" placeholder="15 dígitos — cole ou digite" autocomplete="off"></label>
   <div id="imeiBox" style="display:none">
     <div id="imeiValid" style="font-size:12.5px;margin:-4px 0 10px"></div>
@@ -1340,12 +1342,18 @@ function renderESvcChips(){
 <script>
 /* ---------- OS: salvar ---------- */
 function osSave(){
+function soDig(s){return (s||'').replace(/\D/g,'');}
+function cpfValido(cpf){cpf=soDig(cpf);if(cpf.length!==11||/^(\d)\1{10}$/.test(cpf))return false;let s=0;for(let i=0;i<9;i++)s+=+cpf[i]*(10-i);let d1=(s*10)%11;if(d1===10)d1=0;if(d1!==+cpf[9])return false;s=0;for(let i=0;i<10;i++)s+=+cpf[i]*(11-i);let d2=(s*10)%11;if(d2===10)d2=0;return d2===+cpf[10];}
+function cpfMask(v){v=soDig(v).slice(0,11);if(v.length>9)return v.replace(/(\d{3})(\d{3})(\d{3})(\d{0,2})/,'$1.$2.$3-$4');if(v.length>6)return v.replace(/(\d{3})(\d{3})(\d{0,3})/,'$1.$2.$3');if(v.length>3)return v.replace(/(\d{3})(\d{0,3})/,'$1.$2');return v;}
   const cli=$('fCli').value.trim(),zap=$('fZap').value.trim(),marca=$('fMarca').value,modelo=$('fModelo').value.trim(),def=$('fDefeito').value.trim();
   if(!cli||!zap||!marca||!modelo||!def){toast('Preencha cliente, WhatsApp, marca, modelo e defeito.');return;}
+  const cpfRaw=$('fCpf').value.trim();const corSel=$('fCor').value;const cor=corSel==='Outro'?$('fCorOutro').value.trim():corSel;if(!cpfValido(cpfRaw)){toast('CPF inválido — confira os números.');return;}if(!cor){toast('Selecione a cor do aparelho.');return;}
   const c=upsertCliente(cli,zap);
   const o={
     id:uid(),num:numOS(),data:Date.now(),atualizado:Date.now(),status:'analise',
-    cliId:c?c.id:'',cliente:cli,whats:zap,marca,modelo,imei:$('fImei').value.trim(),imeiSit:tempSit,imeiSitT:tempSit!=='nao-verificado'?Date.now():0,
+    cliId:c?c.id:'',cliente:cli
+,cpf:cpfMask(cpfRaw),cor
+    ,whats:zap,marca,modelo,imei:$('fImei').value.trim(),imeiSit:tempSit,imeiSitT:tempSit!=='nao-verificado'?Date.now():0,
     defeito:def,cond:$('fCond').value.trim(),acess:$('fAcess').value.trim(),
     check:tempCheck.slice(),gar:90,
     servicos:tempSvcs.slice(),resp:$('fResp').value,
