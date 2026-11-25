@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -28,152 +28,171 @@ import {
   fmtD,
   fmtDT,
   StatusBadge,
+  SeloLic,
   SectionTitle,
   copyToClipboard,
   daysLeftLabel,
   type StoreApi,
 } from './shared'
 
-/* ===================== LOJAS — lista e ações ===================== */
+/* ===================== LOJAS — lista e ações =====================
+   ATIVAÇÃO MANUAL REMOVIDA: a licença agora vem EXCLUSIVAMENTE do
+   Pix dinâmico (Mercado Pago) aprovado pelo webhook. O painel mantém
+   apenas gerência: editar, bloquear/desbloquear e excluir.
+   v1.9.8.12: a ativação MANUAL voltou por CHAVE — você gera aqui,
+   manda pelo WhatsApp e o lojista digita no app (ativa na hora). */
 
-const PLANS: Array<{ days: number | null; title: string; sub: string }> = [
-  { days: 30, title: '30 DIAS', sub: '1 mês de licença' },
-  { days: 60, title: '60 DIAS', sub: '2 meses de licença' },
-  { days: 90, title: '90 DIAS', sub: '3 meses de licença' },
-  { days: 365, title: '1 ANO', sub: '12 meses de licença' },
-  { days: null, title: 'VITALÍCIO', sub: 'nunca mais vence' },
-]
-
-// ===== 2 - BOTÃO SEGURAR PARA EXCLUIR =====
-function BotaoExcluirSegurar({ onSegurou }: { onSegurou: () => void }) {
-  const [progresso, setProgresso] = useState(0)
-  const timer = useRef<ReturnType<typeof setInterval> | null>(null)
-  const jaDisparou = useRef(false)
-
-  const comecar = () => {
-    jaDisparou.current = false
-    setProgresso(0)
-    if (timer.current) clearInterval(timer.current)
-    timer.current = setInterval(() => {
-      setProgresso((v) => {
-        const novo = v + 6
-        if (novo >= 100) {
-          if (timer.current) clearInterval(timer.current)
-          if (!jaDisparou.current) {
-            jaDisparou.current = true
-            setTimeout(() => onSegurou(), 50)
-          }
-          return 100
-        }
-        return novo
-      })
-    }, 90)
-  }
-
-  const soltar = () => {
-    if (timer.current) clearInterval(timer.current)
-    if (!jaDisparou.current) setProgresso(0)
-    setTimeout(() => setProgresso(0), 400)
-  }
-
-  useEffect(() => () => { if (timer.current) clearInterval(timer.current) }, [])
-
-  return (
-    <button
-      onMouseDown={comecar}
-      onMouseUp={soltar}
-      onMouseLeave={soltar}
-      onTouchStart={comecar}
-      onTouchEnd={soltar}
-      className="relative overflow-hidden h-9 px-3 rounded-lg border border-[rgba(224,112,112,.4)] text-[#e07070] text-[11px] font-bold hover:bg-[rgba(224,112,112,.08)] select-none touch-none shrink-0"
-    >
-      <span className="absolute left-0 top-0 bottom-0 bg-[rgba(224,112,112,.35)] transition-none" style={{ width: `${progresso}%` }} />
-      <span className="relative">{progresso > 0 && progresso < 100 ? 'SEGURE...' : 'EXCLUIR'}</span>
-    </button>
-  )
+type KeyApi = {
+  id: string
+  key: string
+  days: number | null
+  note: string | null
+  usedByStoreId: string | null
+  usedAt: string | null
+  usedByName: string | null
+  label: string
+  createdAt: string
 }
 
-function ActivateDialog({
-  store,
-  onClose,
-  onDone,
-}: {
-  store: StoreApi
-  onClose: () => void
-  onDone: () => void
-}) {
+function ChavesCard() {
   const { toast } = useToast()
-  const [sel, setSel] = useState<number | null>(30)
+  const [open, setOpen] = useState(false)
+  const [list, setList] = useState<KeyApi[]>([])
+  const [days, setDays] = useState('30')
+  const [qty, setQty] = useState('1')
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
 
-  const run = async () => {
+  const load = useCallback(() => {
+    api<{ keys: KeyApi[] }>('/api/admin/keys')
+      .then((j) => setList(j.keys))
+      .catch(() => {})
+  }, [])
+
+  useEffect(() => {
+    if (open) load()
+  }, [open, load])
+
+  const gerar = async () => {
     setBusy(true)
     try {
-      await api(`/api/admin/stores/${store.id}`, {
-        method: 'PATCH',
-        body: JSON.stringify({ action: 'activate', days: sel, note }),
+      const j = await api<{ keys: KeyApi[] }>('/api/admin/keys', {
+        method: 'POST',
+        body: JSON.stringify({
+          days: days === 'vitalicia' ? null : parseInt(days, 10),
+          note,
+          qty: parseInt(qty, 10) || 1,
+        }),
       })
+      setList(j.keys)
+      setNote('')
       toast({
-        title: 'Licença ativada ✔',
-        description: `${store.name || 'Loja'} — ${sel == null ? 'vitalícia' : sel + ' dias'}.`,
+        title: 'Chave(s) gerada(s) ✔',
+        description: 'Copie e mande pelo WhatsApp — o cliente digita no app e ativa na hora.',
       })
-      onDone()
-      onClose()
     } catch (e) {
-      toast({ title: 'Erro ao ativar', description: e instanceof Error ? e.message : '', variant: 'destructive' })
+      toast({ title: 'Erro ao gerar chave', description: e instanceof Error ? e.message : '', variant: 'destructive' })
     } finally {
       setBusy(false)
     }
   }
 
+  const usadas = list.filter((k) => k.usedByStoreId).length
+
   return (
-    <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="bg-[#101010] border-[#242218] text-[#ece7dc] max-w-[440px] rounded-2xl">
-        <DialogHeader>
-          <DialogTitle className="text-[#d4af37] tracking-[.08em]" style={{ fontFamily: 'var(--font-cinzel), Georgia, serif' }}>
-            ATIVAR LICENÇA
-          </DialogTitle>
-          <DialogDescription className="text-[#8f897a]">
-            {store.name || 'Loja sem nome'} {store.whatsapp ? `· ${store.whatsapp}` : ''} — escolha o período concedido manualmente.
-          </DialogDescription>
-        </DialogHeader>
-        <div className="grid grid-cols-2 gap-2 mt-1">
-          {PLANS.map((p) => (
-            <button
-              key={p.title}
-              onClick={() => setSel(p.days)}
-              className={`rounded-xl border px-3 py-3 text-left transition-colors ${
-                sel === p.days
-                  ? 'border-[#d4af37] bg-[rgba(212,175,55,.14)]'
-                  : 'border-[#242218] bg-[#0d0d0d] hover:border-[#3a352a]'
-              } ${p.days == null ? 'col-span-2' : ''}`}
-            >
-              <div className={`text-[13px] font-bold tracking-[.1em] ${sel === p.days ? 'text-[#d4af37]' : 'text-[#ece7dc]'}`}>
-                {p.title}
-              </div>
-              <div className="text-[10.5px] text-[#8f897a] mt-0.5">{p.sub}</div>
-            </button>
-          ))}
+    <div className="rounded-2xl border border-[#2e2a1f] bg-gradient-to-br from-[#111] to-[#0c0c0c] p-4 mb-4">
+      <button
+        type="button"
+        onClick={() => setOpen(!open)}
+        className="w-full flex items-center justify-between gap-2 text-left"
+      >
+        <span className="text-[13px] tracking-[.14em] text-[#d4af37] font-bold">
+          🔑 CHAVES DE ATIVAÇÃO MANUAL
+        </span>
+        <span className="text-[11px] text-[#8f897a]">
+          {list.length ? `${list.length} chave(s) · ${usadas} usada(s)` : 'ativar sem Pix'} {open ? '▲' : '▼'}
+        </span>
+      </button>
+      {open && (
+        <div className="mt-3">
+          <p className="text-[12px] text-[#8f897a] leading-relaxed mb-3">
+            Gere a chave, mande pelo WhatsApp e peça pro cliente tocar em <b className="text-[#ece7dc]">LICENÇA → PAGUEI E NÃO ATIVOU? AJUDA</b> — lá
+            tem o campo <b className="text-[#ece7dc]">TEM UMA CHAVE DE ATIVAÇÃO?</b> pra digitar e liberar na hora.
+          </p>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-2">
+            <div className="space-y-1">
+              <Label className="text-[9px] tracking-[.14em] text-[#8f897a]">DURAÇÃO</Label>
+              <select
+                value={days}
+                onChange={(e) => setDays(e.target.value)}
+                className="w-full h-10 rounded-xl bg-[#0d0d0d] border border-[#242218] text-[#ece7dc] text-[12px] px-2"
+              >
+                <option value="30">30 dias</option>
+                <option value="90">90 dias</option>
+                <option value="180">180 dias</option>
+                <option value="365">1 ano</option>
+                <option value="vitalicia">Vitalício</option>
+              </select>
+            </div>
+            <div className="space-y-1">
+              <Label className="text-[9px] tracking-[.14em] text-[#8f897a]">QUANTAS</Label>
+              <Input
+                value={qty}
+                onChange={(e) => setQty(e.target.value.replace(/\D/g, '').slice(0, 2))}
+                inputMode="numeric"
+                className="bg-[#0d0d0d] border-[#242218] rounded-xl h-10"
+              />
+            </div>
+            <div className="space-y-1 col-span-2">
+              <Label className="text-[9px] tracking-[.14em] text-[#8f897a]">ANOTAÇÃO (OPCIONAL)</Label>
+              <Input
+                value={note}
+                onChange={(e) => setNote(e.target.value.slice(0, 120))}
+                placeholder="Ex: Maria — Cell Vetor Sul"
+                className="bg-[#0d0d0d] border-[#242218] rounded-xl h-10"
+              />
+            </div>
+          </div>
+          <Button
+            onClick={gerar}
+            disabled={busy}
+            className="w-full h-10 rounded-xl bg-gradient-to-b from-[#e7c94f] to-[#b8912a] text-[#080808] font-bold tracking-[.08em] hover:brightness-110"
+          >
+            {busy ? 'GERANDO…' : '🔑 GERAR CHAVE(S)'}
+          </Button>
+          {list.length > 0 && (
+            <div className="mt-3 space-y-1.5 max-h-[240px] overflow-y-auto">
+              {list.map((k) => (
+                <div
+                  key={k.id}
+                  className="flex items-center gap-2 flex-wrap rounded-xl border border-[#1e1e1e] bg-[#0d0d0d] px-3 py-2"
+                >
+                  <b className="font-mono text-[12.5px] text-[#ece7dc] tracking-wide">{k.key}</b>
+                  <span className="text-[10px] text-[#5d594e]">{k.label}</span>
+                  {k.usedByName ? (
+                    <span className="text-[10px] text-[#e07070]">
+                      · usada por {k.usedByName} {k.usedAt ? `em ${fmtDT(k.usedAt)}` : ''}
+                    </span>
+                  ) : (
+                    <span className="text-[10px] text-[#8fd48f]">· livre</span>
+                  )}
+                  {k.note && <span className="text-[10px] text-[#8f897a] w-full">📝 {k.note}</span>}
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => copyToClipboard(k.key)}
+                    className="ml-auto h-7 rounded-lg border border-[#26241d] text-[#d4af37] text-[10px] hover:bg-[rgba(212,175,55,.08)]"
+                    title="Copiar chave"
+                  >
+                    ⧉ COPIAR
+                  </Button>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
-        <div className="space-y-1.5 mt-2">
-          <Label className="text-[10px] tracking-[.18em] text-[#8f897a]">OBSERVAÇÃO (OPCIONAL)</Label>
-          <Input
-            value={note}
-            onChange={(e) => setNote(e.target.value)}
-            placeholder="Ex.: pagamento no balcão, cortesia…"
-            className="bg-[#0d0d0d] border-[#242218] rounded-xl h-10"
-          />
-        </div>
-        <Button
-          onClick={run}
-          disabled={busy}
-          className="w-full mt-2 h-11 rounded-xl bg-gradient-to-b from-[#e7c94f] to-[#b8912a] text-[#080808] font-bold tracking-[.08em] hover:brightness-110"
-        >
-          {busy ? 'ATIVANDO…' : 'CONFIRMAR ATIVAÇÃO'}
-        </Button>
-      </DialogContent>
-    </Dialog>
+      )}
+    </div>
   )
 }
 
@@ -269,6 +288,7 @@ function EditDialog({ store, onClose, onDone }: { store: StoreApi; onClose: () =
 function DeleteDialog({ store, onClose, onDone }: { store: StoreApi; onClose: () => void; onDone: () => void }) {
   const { toast } = useToast()
   const [pass, setPass] = useState('')
+  const [show, setShow] = useState(false)
   const [busy, setBusy] = useState(false)
 
   const run = async () => {
@@ -290,7 +310,10 @@ function DeleteDialog({ store, onClose, onDone }: { store: StoreApi; onClose: ()
 
   return (
     <AlertDialog open onOpenChange={(o) => !o && onClose()}>
-      <AlertDialogContent className="bg-[#101010] border-[rgba(224,112,112,.45)] text-[#ece7dc] max-w-[420px] rounded-2xl">
+      <AlertDialogContent
+        className="bg-[#101010] border-[rgba(224,112,112,.45)] text-[#ece7dc] max-w-[420px] rounded-2xl max-h-[90vh] overflow-y-auto"
+        style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 20px)' }}
+      >
         <AlertDialogHeader>
           <AlertDialogTitle className="text-[#e07070] tracking-[.06em]">EXCLUIR LOJA COM SEGURANÇA</AlertDialogTitle>
           <AlertDialogDescription className="text-[#b6b0a0]">
@@ -301,14 +324,24 @@ function DeleteDialog({ store, onClose, onDone }: { store: StoreApi; onClose: ()
             Digite sua senha de administrador para confirmar.
           </AlertDialogDescription>
         </AlertDialogHeader>
-        <Input
-          type="password"
-          value={pass}
-          onChange={(e) => setPass(e.target.value)}
-          placeholder="Senha do admin"
-          className="bg-[#0d0d0d] border-[#242218] rounded-xl h-10"
-          autoComplete="current-password"
-        />
+        <div className="relative">
+          <Input
+            type={show ? 'text' : 'password'}
+            value={pass}
+            onChange={(e) => setPass(e.target.value)}
+            placeholder="Senha do admin"
+            className="bg-[#0d0d0d] border-[#242218] rounded-xl h-10 pr-24 text-[16px]"
+            autoComplete="current-password"
+          />
+          <button
+            type="button"
+            onClick={() => setShow(!show)}
+            aria-label={show ? 'Ocultar senha' : 'Mostrar senha'}
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-[#d4af37] text-[12px] tracking-wide"
+          >
+            👁 {show ? 'OCULTAR' : 'MOSTRAR'}
+          </button>
+        </div>
         <AlertDialogFooter>
           <AlertDialogCancel className="rounded-xl border-[#242218] bg-transparent text-[#8f897a] hover:bg-[#161616] hover:text-[#ece7dc]">
             CANCELAR
@@ -334,7 +367,6 @@ export default function LojasView({ refreshKey }: { refreshKey: number }) {
   const [list, setList] = useState<StoreApi[]>([])
   const [q, setQ] = useState('')
   const [loading, setLoading] = useState(true)
-  const [act, setAct] = useState<StoreApi | null>(null)
   const [edit, setEdit] = useState<StoreApi | null>(null)
   const [del, setDel] = useState<StoreApi | null>(null)
 
@@ -381,6 +413,8 @@ export default function LojasView({ refreshKey }: { refreshKey: number }) {
         LOJAS INSTALADAS {total ? `(${total})` : ''}
       </SectionTitle>
 
+      <ChavesCard />
+
       <Input
         value={q}
         onChange={(e) => setQ(e.target.value)}
@@ -399,12 +433,13 @@ export default function LojasView({ refreshKey }: { refreshKey: number }) {
       ) : (
         <div className="space-y-2.5">
           {list.map((s) => (
-            <div key={s.id} className="rounded-2xl border border-[#1e1e1e] bg-gradient-to-br from-[#111] to-[#0c0c0c] p-4">
+            <div key={s.id} className="rounded-2xl border border-[#1e1e1e] bg-gradient-to-br from-[#111] to-[#0c0c0c] p-4 overflow-hidden">
               <div className="flex items-start gap-3 flex-wrap">
                 <div className="flex-1 min-w-[200px]">
                   <div className="flex items-center gap-2.5 flex-wrap">
                     <span className="text-[15px] text-[#ece7dc] font-medium">{s.name || 'Loja sem nome'}</span>
                     <StatusBadge s={s} />
+                    <SeloLic s={s} />
                   </div>
                   <div className="text-[12px] text-[#8f897a] mt-1">
                     {s.whatsapp ? `📱 ${s.whatsapp}` : '📱 —'} {s.cnpj ? `· 🧾 ${s.cnpj}` : ''} · visto em {fmtDT(s.lastSeen)}
@@ -421,14 +456,7 @@ export default function LojasView({ refreshKey }: { refreshKey: number }) {
                     {s.licenseKey ? ` · ${s.licenseKey}` : ''} · {s.paymentsCount} pagamento(s)
                   </div>
                 </div>
-                <div className="flex gap-1.5 flex-wrap shrink-0">
-                  <Button
-                    size="sm"
-                    onClick={() => setAct(s)}
-                    className="h-9 rounded-lg bg-gradient-to-b from-[#e7c94f] to-[#b8912a] text-[#080808] text-[11px] font-bold hover:brightness-110"
-                  >
-                    ATIVAR
-                  </Button>
+                <div className="flex gap-2 flex-wrap">
                   <Button
                     size="sm"
                     variant="ghost"
@@ -454,7 +482,14 @@ export default function LojasView({ refreshKey }: { refreshKey: number }) {
                   >
                     ⧉
                   </Button>
-                  <BotaoExcluirSegurar onSegurou={() => setDel(s)} />
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => setDel(s)}
+                    className="h-9 rounded-lg border border-[rgba(224,112,112,.4)] text-[#e07070] text-[11px] hover:bg-[rgba(224,112,112,.08)]"
+                  >
+                    EXCLUIR
+                  </Button>
                 </div>
               </div>
             </div>
@@ -462,7 +497,6 @@ export default function LojasView({ refreshKey }: { refreshKey: number }) {
         </div>
       )}
 
-      {act && <ActivateDialog store={act} onClose={() => setAct(null)} onDone={load} />}
       {edit && <EditDialog store={edit} onClose={() => setEdit(null)} onDone={load} />}
       {del && <DeleteDialog store={del} onClose={() => setDel(null)} onDone={load} />}
     </div>
