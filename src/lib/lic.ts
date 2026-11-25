@@ -63,7 +63,7 @@ export async function getBanners(): Promise<PromoBanner[]> {
     getSetting(S.PROMO_TITULO, ''),
     getSetting(S.PROMO_MSG, ''),
   ])
-  if (on === '1' && t) return [{ id: 'legacy', titulo: t, msg: m, img: '', on: true }]
+  if (on === '1' && t) return [{ id: 'legacy', titulo: t, msg: m, img: '', on: true, link: '' }]
   return []
 }
 
@@ -394,7 +394,7 @@ export async function grantActivation(
 export async function redeemActivationKey(
   did: string,
   chaveRaw: string,
-  meta: SyncInput = {},
+  meta: Omit<SyncInput, 'did'> = {},
 ): Promise<StoreRow> {
   await ensureSeed()
   const chave = chaveRaw.trim().toUpperCase().replace(/\s+/g, '')

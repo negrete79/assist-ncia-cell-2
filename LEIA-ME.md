@@ -528,6 +528,16 @@ sem avisar.
   bloqueado, e a lista mostra quais já foram usadas e por qual loja.
   Arquivos novos: `src/app/api/lic/ativar-chave/route.ts` e
   `src/app/api/admin/keys/route.ts` (ambos no ZIP).
+- **Correção do build quebrou na Vercel (v1.9.8.12b)**: o erro
+  "Export SeloLic doesn't exist" aconteceu porque o ZIP anterior só
+  levava o lojas.tsx, e o shared.tsx antigo do repositório não tinha
+  esse componente. Agora o ZIP leva o painel admin INTEIRO e
+  consistente: `shared.tsx`, `admin-app.tsx`, `pagamentos.tsx` (além de
+  lojas.tsx e config.tsx que já iam). Regra daqui pra frente: **suba
+  sempre o ZIP inteiro**, não arquivos soltos — os componentes admin se
+  importam entre si, e um arquivo velho ao lado de um novo quebra o
+  build. O build de produção foi revalidado (compila e a ativação por
+  chave funciona) antes de enviar.
 - **PDF do financeiro (v1.9.8.7)**: o FINANCEIRO DO MÊS ganhou o botão
   de baixar (seta ⬇ ao lado do título). Gera o relatório A4 com a
   moldura dourada: cartões de entradas/saídas/saldo/lucro, recebido por
