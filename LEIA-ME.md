@@ -515,7 +515,19 @@ sem avisar.
   lojista). O número é o que você põe no painel em CONFIGURAÇÕES →
   WHATSAPP DE SUPORTE (padrão 5531982517147); o mesmo número já era
   usado no botão de reativação do bloqueio. Gate atualizado para
-  `lic-gate.js?v=13` (cache dos aparelhos se renova sozinho).
+  `lic-gate.js?v=14` (cache dos aparelhos se renova sozinho).
+- **Ativação manual por CHAVE (v1.9.8.12)**: a licença volta a ter
+  ativação manual — agora por chave, sem depender de Pix nem de
+  verificação remota. No painel: LICENCIADORA → LOJAS → 🔑 CHAVES DE
+  ATIVAÇÃO MANUAL — escolhe a duração (30/90/180 dias, 1 ano ou
+  vitalício), quantas chaves quer e uma anotação (ex: nome do cliente);
+  copia a chave e manda pelo WhatsApp. No app: o lojista abre o modal
+  de licença e digita em "TEM UMA CHAVE DE ATIVAÇÃO?" → 🔑 ATIVAR COM A
+  CHAVE (o campo também aparece na tela de bloqueio, logo acima do
+  Pix). Cada chave vale UM aparelho — reuso em outro aparelho é
+  bloqueado, e a lista mostra quais já foram usadas e por qual loja.
+  Arquivos novos: `src/app/api/lic/ativar-chave/route.ts` e
+  `src/app/api/admin/keys/route.ts` (ambos no ZIP).
 - **PDF do financeiro (v1.9.8.7)**: o FINANCEIRO DO MÊS ganhou o botão
   de baixar (seta ⬇ ao lado do título). Gera o relatório A4 com a
   moldura dourada: cartões de entradas/saídas/saldo/lucro, recebido por

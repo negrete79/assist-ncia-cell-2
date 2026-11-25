@@ -38,7 +38,163 @@ import {
 /* ===================== LOJAS — lista e ações =====================
    ATIVAÇÃO MANUAL REMOVIDA: a licença agora vem EXCLUSIVAMENTE do
    Pix dinâmico (Mercado Pago) aprovado pelo webhook. O painel mantém
-   apenas gerência: editar, bloquear/desbloquear e excluir. */
+   apenas gerência: editar, bloquear/desbloquear e excluir.
+   v1.9.8.12: a ativação MANUAL voltou por CHAVE — você gera aqui,
+   manda pelo WhatsApp e o lojista digita no app (ativa na hora). */
+
+type KeyApi = {
+  id: string
+  key: string
+  days: number | null
+  note: string | null
+  usedByStoreId: string | null
+  usedAt: string | null
+  usedByName: string | null
+  label: string
+  createdAt: string
+}
+
+function ChavesCard() {
+  const { toast } = useToast()
+  const [open, setOpen] = useState(false)
+  const [list, setList] = useState<KeyApi[]>([])
+  const [days, setDays] = useState('30')
+  const [qty, setQty] = useState('1')
+  const [note, setNote] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  const load = useCallback(() => {
+    api<{ keys: KeyApi[] }>('/api/admin/keys')
+      .then((j) => setList(j.keys))
+      .catch(() => {})
+  }, [])
+
+  useEffect(() => {
+    if (open) load()
+  }, [open, load])
+
+  const gerar = async () => {
+    setBusy(true)
+    try {
+      const j = await api<{ keys: KeyApi[] }>('/api/admin/keys', {
+        method: 'POST',
+        body: JSON.stringify({
+          days: days === 'vitalicia' ? null : parseInt(days, 10),
+          note,
+          qty: parseInt(qty, 10) || 1,
+        }),
+      })
+      setList(j.keys)
+      setNote('')
+      toast({
+        title: 'Chave(s) gerada(s) ✔',
+        description: 'Copie e mande pelo WhatsApp — o cliente digita no app e ativa na hora.',
+      })
+    } catch (e) {
+      toast({ title: 'Erro ao gerar chave', description: e instanceof Error ? e.message : '', variant: 'destructive' })
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const usadas = list.filter((k) => k.usedByStoreId).length
+
+  return (
+    <div className="rounded-2xl border border-[#2e2a1f] bg-gradient-to-br from-[#111] to-[#0c0c0c] p-4 mb-4">
+      <button
+        type="button"
+        onClick={() => setOpen(!open)}
+        className="w-full flex items-center justify-between gap-2 text-left"
+      >
+        <span className="text-[13px] tracking-[.14em] text-[#d4af37] font-bold">
+          🔑 CHAVES DE ATIVAÇÃO MANUAL
+        </span>
+        <span className="text-[11px] text-[#8f897a]">
+          {list.length ? `${list.length} chave(s) · ${usadas} usada(s)` : 'ativar sem Pix'} {open ? '▲' : '▼'}
+        </span>
+      </button>
+      {open && (
+        <div className="mt-3">
+          <p className="text-[12px] text-[#8f897a] leading-relaxed mb-3">
+            Gere a chave, mande pelo WhatsApp e peça pro cliente tocar em <b className="text-[#ece7dc]">LICENÇA → PAGUEI E NÃO ATIVOU? AJUDA</b> — lá
+            tem o campo <b className="text-[#ece7dc]">TEM UMA CHAVE DE ATIVAÇÃO?</b> pra digitar e liberar na hora.
+          </p>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-2">
+            <div className="space-y-1">
+              <Label className="text-[9px] tracking-[.14em] text-[#8f897a]">DURAÇÃO</Label>
+              <select
+                value={days}
+                onChange={(e) => setDays(e.target.value)}
+                className="w-full h-10 rounded-xl bg-[#0d0d0d] border border-[#242218] text-[#ece7dc] text-[12px] px-2"
+              >
+                <option value="30">30 dias</option>
+                <option value="90">90 dias</option>
+                <option value="180">180 dias</option>
+                <option value="365">1 ano</option>
+                <option value="vitalicia">Vitalício</option>
+              </select>
+            </div>
+            <div className="space-y-1">
+              <Label className="text-[9px] tracking-[.14em] text-[#8f897a]">QUANTAS</Label>
+              <Input
+                value={qty}
+                onChange={(e) => setQty(e.target.value.replace(/\D/g, '').slice(0, 2))}
+                inputMode="numeric"
+                className="bg-[#0d0d0d] border-[#242218] rounded-xl h-10"
+              />
+            </div>
+            <div className="space-y-1 col-span-2">
+              <Label className="text-[9px] tracking-[.14em] text-[#8f897a]">ANOTAÇÃO (OPCIONAL)</Label>
+              <Input
+                value={note}
+                onChange={(e) => setNote(e.target.value.slice(0, 120))}
+                placeholder="Ex: Maria — Cell Vetor Sul"
+                className="bg-[#0d0d0d] border-[#242218] rounded-xl h-10"
+              />
+            </div>
+          </div>
+          <Button
+            onClick={gerar}
+            disabled={busy}
+            className="w-full h-10 rounded-xl bg-gradient-to-b from-[#e7c94f] to-[#b8912a] text-[#080808] font-bold tracking-[.08em] hover:brightness-110"
+          >
+            {busy ? 'GERANDO…' : '🔑 GERAR CHAVE(S)'}
+          </Button>
+          {list.length > 0 && (
+            <div className="mt-3 space-y-1.5 max-h-[240px] overflow-y-auto">
+              {list.map((k) => (
+                <div
+                  key={k.id}
+                  className="flex items-center gap-2 flex-wrap rounded-xl border border-[#1e1e1e] bg-[#0d0d0d] px-3 py-2"
+                >
+                  <b className="font-mono text-[12.5px] text-[#ece7dc] tracking-wide">{k.key}</b>
+                  <span className="text-[10px] text-[#5d594e]">{k.label}</span>
+                  {k.usedByName ? (
+                    <span className="text-[10px] text-[#e07070]">
+                      · usada por {k.usedByName} {k.usedAt ? `em ${fmtDT(k.usedAt)}` : ''}
+                    </span>
+                  ) : (
+                    <span className="text-[10px] text-[#8fd48f]">· livre</span>
+                  )}
+                  {k.note && <span className="text-[10px] text-[#8f897a] w-full">📝 {k.note}</span>}
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => copyToClipboard(k.key)}
+                    className="ml-auto h-7 rounded-lg border border-[#26241d] text-[#d4af37] text-[10px] hover:bg-[rgba(212,175,55,.08)]"
+                    title="Copiar chave"
+                  >
+                    ⧉ COPIAR
+                  </Button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}
 
 function EditDialog({ store, onClose, onDone }: { store: StoreApi; onClose: () => void; onDone: () => void }) {
   const { toast } = useToast()
@@ -256,6 +412,8 @@ export default function LojasView({ refreshKey }: { refreshKey: number }) {
       >
         LOJAS INSTALADAS {total ? `(${total})` : ''}
       </SectionTitle>
+
+      <ChavesCard />
 
       <Input
         value={q}

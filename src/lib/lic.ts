@@ -385,6 +385,38 @@ export async function grantActivation(
   return updated
 }
 
+/* ---------------------- Ativação manual por chave (v1.9.8.12) ----------------------
+   O painel da licenciadora gera a chave (LICENCIADORA → LOJAS → CHAVES DE
+   ATIVAÇÃO), manda pelo WhatsApp e o lojista digita no app — ativa na hora,
+   sem depender de Pix ou de verificação remota. Idempotente na mesma loja. */
+
+/** Valida e aplica uma chave de ativação manual no aparelho (did). */
+export async function redeemActivationKey(
+  did: string,
+  chaveRaw: string,
+  meta: SyncInput = {},
+): Promise<StoreRow> {
+  await ensureSeed()
+  const chave = chaveRaw.trim().toUpperCase().replace(/\s+/g, '')
+  if (!chave) throw new Error('Digite a chave de ativação que o suporte te passou.')
+  const key = await db.licenseKey.findUnique({ where: { key: chave } })
+  if (!key) throw new Error('Chave não encontrada — confira com o suporte.')
+  const store = await resolveStore({ did, ...meta })
+  if (key.usedByStoreId && key.usedByStoreId !== store.id) {
+    throw new Error('Esta chave já foi usada em outro aparelho — chame o suporte.')
+  }
+  if (!key.usedByStoreId) {
+    await db.licenseKey.update({
+      where: { id: key.id },
+      data: { usedByStoreId: store.id, usedAt: new Date() },
+    })
+  }
+  const label = planLabelFor(key.days ?? null, 'key')
+  const updated = await grantActivation(store.id, key.days ?? null, 'key', label)
+  await logEvent(store.id, 'ativacao', `Chave manual ${key.key} aplicada (${label})`)
+  return updated
+}
+
 /* ------------------------------ Pagamentos Pix ------------------------------ */
 
 export async function createPixForStore(store: StoreRow) {
