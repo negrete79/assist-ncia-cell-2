@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<script src="/lic-gate.js?v=12"></script>
+<script src="/lic-gate.js?v=14"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#080808">
 <link rel="manifest" href="manifest.json">
@@ -769,6 +769,10 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
   <button class="btn ghost blk" data-act="licVerificar" type="button" style="margin-top:8px">VERIFICAR AGORA</button>
   <p class="m-note" id="licHelp" style="text-align:left;margin-top:10px;margin-bottom:0;display:none"></p>
   <p class="m-note" style="text-align:center;margin-top:8px;margin-bottom:0"><button class="btn ghost sm" data-act="licAjuda" type="button" style="color:#8fd48f;font-weight:700;border-style:dashed">PAGUEI E NÃO ATIVOU? AJUDA</button></p>
+  <div id="licKeyBox" style="margin-top:12px;display:none">
+    <label class="fld"><span>TEM UMA CHAVE DE ATIVAÇÃO?</span><input id="licKeyInp" placeholder="NEG-XXXX-XXXX-XXXX" autocapitalize="characters" autocomplete="off" style="text-transform:uppercase"></label>
+    <button class="btn blk" data-act="licChave" type="button">🔑 ATIVAR COM A CHAVE</button>
+  </div>
 </div></div>
 
 <div class="mask" id="mGar"><div class="sheet" style="max-width:560px">
@@ -3590,6 +3594,8 @@ document.addEventListener('click',e=>{
     case 'licVerificar':licVerificar();break;
     case 'licAtivar':licAtivar();break;
     case 'licAjuda':licAjuda();break;
+    case 'licSuporte':licSuporte();break;
+    case 'licChave':licChave();break;
     case 'osGar':garAbrirOs(b.dataset.id);break;
     case 'cpGar':garAbrirVenda();break;
     case 'gTipoS':garSetTipo('servico');break;
@@ -3884,6 +3890,7 @@ function licAbrir(){licFill();mopen('mLic');}
 function licFill(){
   const L=window.NEGRETS_LICENSE&&window.NEGRETS_LICENSE();
   const st=$('licSt'),big=$('licBig'),act=$('licAtivarBtn');
+  const kb=$('licKeyBox');if(kb)kb.style.display='block';
   if(!L||(L.mode!=='licensed'&&L.mode!=='trial')){
     st.className='licBox lic-urg';st.innerHTML='⚠ Sem confirmação da licenciadora agora. Toque em VERIFICAR AGORA (precisa de internet).';
     big.innerHTML='—';act.style.display='none';return;
@@ -3891,6 +3898,7 @@ function licFill(){
   const ate=L.untilIso?fmtLicDate(L.untilIso):'';
   const loja=(DB.config&&DB.config.loja&&DB.config.loja.nome)||'';
   if(L.mode==='licensed'){
+    if(kb)kb.style.display='none';
     const dias=(typeof L.daysLeft==='number'&&L.daysLeft>=0)?(' — '+L.daysLeft+(L.daysLeft===1?' dia':' dias')+' restantes'):'';
     st.className='licBox';st.innerHTML='✔ <b>Licença ativa</b>'+dias+(ate?', até '+ate:'')+'. Tudo liberado neste aparelho.';
     big.innerHTML='<b>✔ ATIVO'+(ate?' ATÉ '+ate:'')+'</b><small>'+esc(loja)+'</small>';
@@ -3917,8 +3925,25 @@ function licAtivar(){
 }
 function licAjuda(){
   const h=$('licHelp');
-  h.innerHTML='<b>Pagou e continua travado?</b><br>1. O Pix costuma cair em segundos — espere cerca de 1 minuto;<br>2. Toque em VERIFICAR AGORA aqui no modal;<br>3. Ainda nada? Chame o suporte que te vendeu o sistema pelo WhatsApp — a ativação cai direto do painel deles.';
+  h.innerHTML='<b>Pagou e continua travado?</b><br>1. O Pix costuma cair em segundos — espere cerca de 1 minuto;<br>2. Toque em VERIFICAR AGORA aqui no modal;<br>3. Ainda nada? Chama o suporte no WhatsApp — a mensagem já sai pronta com o nome da sua loja:<br><button class="btn blk" data-act="licSuporte" type="button" style="margin-top:8px">💬 CHAMAR O SUPORTE NO WHATSAPP</button>';
   h.style.display='block';
+}
+function licSuporte(){
+  const zap=String(window.NEGRETS_SUPORTE||'5531982517147').replace(/\D/g,'')||'5531982517147';
+  const loja=(DB&&DB.config&&DB.config.loja&&DB.config.loja.nome)?DB.config.loja.nome:'';
+  const msg='Olá! Paguei a licença do meu NEGRET’S e continua travado — pode ativar pra mim?'+(loja?'\nMinha loja: '+loja:'');
+  window.open('https://wa.me/'+zap+'?text='+encodeURIComponent(msg),'_blank');
+}
+function licChave(){
+  const v=($('licKeyInp').value||'').trim();
+  if(!v){toast('Digite a chave que o suporte te passou.');return;}
+  if(!(window.NEGRETS_REDEEM)){toast('Camada de licença indisponível.');return;}
+  toast('Ativando com a chave…');
+  window.NEGRETS_REDEEM(v).then(function(L){
+    $('licKeyInp').value='';
+    renderLicTop();licFill();
+    toast(L&&L.mode!=='locked'?'✔ Chave aplicada — licença ativa!':'⚠ Ainda sem licença — chame o suporte.');
+  }).catch(function(e){toast('⚠ '+((e&&e.message)||'Chave inválida.'));});
 }
 
 /* ---------- GERADOR DE GARANTIA (v1.9.8): certificado A4 puxando OS/venda ----------

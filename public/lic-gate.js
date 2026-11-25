@@ -242,6 +242,34 @@
     overlayEl.innerHTML = '';
     overlayEl.appendChild(inner);
 
+    /* v1.9.8.12: ativação por chave — aparece em todos os bloqueios
+       (trial acabou, mensalidade pendente, suspenso). */
+    var keyBox = h('div', { style: 'margin-top:16px;text-align:left;background:rgba(212,175,55,.04);border:1px solid #2e2a1f;border-radius:12px;padding:12px' });
+    keyBox.appendChild(h('div', { class: 'lic-s', style: 'margin:0 0 8px;font-size:12px;color:#d4af37;letter-spacing:.08em' }, '🔑 TEM UMA CHAVE DE ATIVAÇÃO?'));
+    var keyIn = h('input', {
+      type: 'text', placeholder: 'NEG-XXXX-XXXX-XXXX', autocapitalize: 'characters', autocomplete: 'off',
+      style: 'width:100%;box-sizing:border-box;background:#111;border:1px solid #2e2a1f;border-radius:10px;color:#ece7dc;padding:11px 12px;font-size:14px;letter-spacing:.06em;text-transform:uppercase;outline:none'
+    });
+    keyBox.appendChild(keyIn);
+    var keyErr = h('div', { style: 'display:none;color:#e07070;font-size:12px;margin-top:7px;line-height:1.5' });
+    var keyBtn = h('button', { class: 'lic-btn ghost sm', type: 'button', style: 'margin-top:9px' }, 'ATIVAR COM A CHAVE');
+    keyBtn.onclick = function () {
+      var v = String(keyIn.value || '').trim();
+      if (!v) { keyErr.textContent = 'Digite a chave que o suporte te passou.'; keyErr.style.display = 'block'; return; }
+      keyBtn.disabled = true; keyBtn.textContent = 'ATIVANDO…'; keyErr.style.display = 'none';
+      window.NEGRETS_REDEEM(v).then(function () {
+        /* apply() rodou: com licença ativa o overlay sai sozinho */
+        keyIn.value = '';
+      }).catch(function (e) {
+        keyErr.textContent = (e && e.message) || 'Chave inválida.';
+        keyErr.style.display = 'block';
+        keyBtn.disabled = false; keyBtn.textContent = 'ATIVAR COM A CHAVE';
+      });
+    };
+    keyBox.appendChild(keyBtn);
+    keyBox.appendChild(keyErr);
+    inner.appendChild(keyBox);
+
     if (state && state.reason === 'blocked') {
       /* v1.9: reativação pelo WhatsApp do suporte — mensagem preenchida
          com nome da loja + código de licença + DID (número editável no
@@ -511,6 +539,19 @@
     return sync().then(function () { apply(state); return window.NEGRETS_LICENSE(); });
   };
   window.NEGRETS_ATIVAR = function () { lockOpen(); };
+  /* v1.9.8.12: ativação manual por chave — o suporte gera no painel e manda
+     pelo WhatsApp; o lojista digita e libera na hora (sem Pix). */
+  window.NEGRETS_REDEEM = function (chave) {
+    return api('/api/lic/ativar-chave', {
+      body: JSON.stringify(Object.assign({ did: DID, chave: String(chave || '') }, appCfg()))
+    }).then(function (j) {
+      state = j.state;
+      syncedOnce = true;
+      cacheWrite(state);
+      apply(state);
+      return window.NEGRETS_LICENSE();
+    });
+  };
 
   /* ---------------- limpeza do selo manual antigo ---------------- */
   /* O HTML original do usuário tinha o bloco "SELO LICENÇA - DINÂMICO"
@@ -634,6 +675,7 @@
       window.NEGRETS_BANNERS = (j && Array.isArray(j.banners)) ? j.banners : null;
       window.NEGRETS_PROMO = (j && j.promo) || null;
       window.NEGRETS_VAPID = (j && j.vapidPub) || null;
+      window.NEGRETS_SUPORTE = (j && j.suporteZap) || commerce.suporteZap;
       try { if (typeof window.__negretsPromoHook === 'function') window.__negretsPromoHook(); } catch (e) {}
       try { pushAuto(); } catch (e) {}
     }).catch(function () { /* offline: mantém os valores padrão */ });
