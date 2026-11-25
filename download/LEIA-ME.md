@@ -567,6 +567,26 @@ sem avisar.
   `src/app/api/admin/keys/route.ts` com DELETE.
 - **Ícone de senha profissional (v1.9.8.12d)**: o "👁 MOSTRAR" com emoji
   virou um ícone de olho (lucide-react) discreto, alinhado ao layout.
+- **BUG DO PLANO CORRIGIDO — vencimento não se perde mais (v1.9.9.1)**:
+  ao recarregar (F5) ou tocar VERIFICAR AGORA, o plano ativo por chave
+  virava "Plano vitalício" com vencimento e dias em branco. Causa: o
+  servidor às vezes responde "licensed" SEM a data, o app substituía o
+  estado inteiro e o fallback antigo tratava "licenciado sem data" como
+  vitalício. Correção (só persistência, nada de layout/fluxo):
+  1. A chave de ativação salva no aparelho: `negrets_plano` (ex.:
+     "Chave — 30 dias"), `negrets_vencimento` (ISO, ex.: 2026-12-25) e
+     `negrets_tipo` (ex.: chave_30_dias);
+  2. Vitalício SÓ com tipo="vitalicio" explícito — nunca por ausência
+     de data; sem data na resposta, o app MANTÉM a última data salva;
+  3. Load da página, VERIFICAR AGORA e sync dos 5 min só LÊEM o que
+     está salvo — nada sobrescreve/apaga o vencimento (dias restantes
+     sempre recalculados por vencimento − hoje);
+  4. Painel e Gerenciar Plano mostram sempre o mesmo valor.
+  Testado de ponta a ponta com chave real de 30 dias: ativar → F5 ×3 →
+  fechar e reabrir o app → VERIFICAR AGORA = "Chave — 30 dias /
+  Vencimento: 25 Dez 2026 / 30 dias restantes" em todas as vezes.
+  Arquivos: `public/lic-gate.js` (persistência + normalizeState) e
+  `public/app.html` (fallback do Plano Atual).
 - **LAYOUT NOVO — SÓ NAVEGAÇÃO, NADA DE LÓGICA (v1.9.9)**: mudança
   VISUAL em `public/app.html`, nenhuma função, cálculo, fluxo ou dado
   foi alterado:
