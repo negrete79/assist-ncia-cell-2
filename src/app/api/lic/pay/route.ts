@@ -1,41 +1,70 @@
-import { resolveStore, storeStateHealed, getCommerce, logEvent } from '@/lib/lic'
+import { db } from '@/lib/db'
+import {
+  resolveStore,
+  computeState,
+  createPixForStore,
+  refreshPayment,
+  storeStateHealed,
+  logEvent,
+  type StorePayment,
+} from '@/lib/lic'
 
 export const dynamic = 'force-dynamic'
 
-/** Sincronização do aparelho com a licenciadora (chamada pelo lic-gate.js). */
+/** Gera o Pix (QR + copia e cola) para ativar/renovar a licença do aparelho. */
 export async function POST(req: Request) {
   try {
-    const body = (await req.json().catch(() => ({}))) as {
-      did?: string
-      name?: string
-      zap?: string
-      cnpj?: string
-    }
+    const body = (await req.json().catch(() => ({}))) as { did?: string }
     const did = (body.did || '').trim()
     if (!/^[A-Za-z0-9_-]{8,64}$/.test(did)) {
       return Response.json({ error: 'did inválido' }, { status: 400 })
     }
-    const store = await resolveStore({
-      did,
-      name: body.name,
-      whatsapp: body.zap,
-      cnpj: body.cnpj,
-    })
-    const state = await storeStateHealed(store)
-    const commerce = await getCommerce()
+    const store = await resolveStore({ did })
+    const state = computeState(store)
+    if (state.mode === 'licensed') {
+      return Response.json({ error: 'Licença já ativa.' }, { status: 409 })
+    }
+    if (state.reason === 'blocked') {
+      return Response.json({ error: 'Acesso suspenso — fale com o suporte.' }, { status: 403 })
+    }
+    const pay = await createPixForStore(store)
+    if (!pay) return Response.json({ error: 'Falha ao criar cobrança' }, { status: 500 })
     return Response.json({
-      state,
-      store: {
-        name: store.name,
-        status: store.status,
-        trialEnd: store.trialEnd.toISOString(),
-        licensedUntil: store.licensedUntil ? store.licensedUntil.toISOString() : null,
-        planNote: store.planNote,
-      },
-      commerce,
+      payId: pay.id,
+      amount: pay.amount,
+      qrBase64: pay.qrBase64,
+      copiaCola: pay.copiaCola,
+      demo: pay.origin === 'demo',
     })
   } catch (e) {
-    await logEvent(null, 'erro', `sync: ${e instanceof Error ? e.message : 'falha'}`)
-    return Response.json({ error: 'Falha interna' }, { status: 500 })
+    const msg = e instanceof Error ? e.message : 'Falha ao gerar Pix'
+    await logEvent(null, 'erro', `pay create: ${msg}`)
+    return Response.json({ error: `Não foi possível gerar o Pix agora (${msg}).` }, { status: 502 })
+  }
+}
+
+/** Consulta o status de um pagamento — com reconsulta ao MP como reforço do webhook. */
+export async function GET(req: Request) {
+  try {
+    const url = new URL(req.url)
+    const id = url.searchParams.get('id') || ''
+    const did = (url.searchParams.get('did') || '').trim()
+    if (!id) return Response.json({ error: 'id obrigatório' }, { status: 400 })
+    const pay = (await db.payment.findUnique({ where: { id }, include: { store: true } })) as
+      | (StorePayment & { store: { deviceId: string } })
+      | null
+    if (!pay || (did && pay.store.deviceId !== did)) {
+      return Response.json({ error: 'Cobrança não encontrada' }, { status: 404 })
+    }
+    const current = await refreshPayment(pay)
+    const store = await db.store.findUnique({ where: { id: pay.storeId } })
+    const state = store ? await storeStateHealed(store) : null
+    return Response.json({
+      status: current.status,
+      demo: current.origin === 'demo',
+      state,
+    })
+  } catch {
+    return Response.json({ error: 'Falha ao consultar' }, { status: 500 })
   }
 }
