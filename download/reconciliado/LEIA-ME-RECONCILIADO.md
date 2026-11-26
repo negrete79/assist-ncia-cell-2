@@ -27,6 +27,28 @@ novo sozinhos, mesmo com cache)
 
 ## O QUE FOI CRIADO / CORRIGIDO NESTA VERSÃO
 
+0000. **ATUALIZAÇÃO v1.9.9.6 — cupom e resumo completos (igual ao WhatsApp):**
+    - **Cupom PDF**: agora tem a DATA/HORA da venda no cabeçalho (como no
+      comprovante do WhatsApp, ex.: "26/11, 14:49"); o nome do item não
+      corta mais no meio ("Troca de Tel…" → quebra em 2 linhas e mostra
+      tudo); os pagamentos saem como "Pagamento Pix: …" / "Pagamento
+      Dinheiro: …"; e a ALTURA DA PÁGINA passou a ser calculada pelo
+      conteúdo real — antes a fórmula subestimava ~20mm e o FIM DO CUPOM
+      (Pagamento Dinheiro, agradecimento e rodapé) ficava FORA da página,
+      invisível no PDF. Tudo agora cabe, testado com Pix 150 + Dinheiro
+      100 e item de 31 caracteres.
+    - **Resumo completo**: a seção "1. CLIENTE E APARELHO" ganhou o CPF
+      do cliente (do cadastro vinculado, como na OS) e a COR do aparelho.
+      Em "PAGAMENTOS RECEBIDOS" voltou a sair a FORMA de cada pagamento
+      (Pix/Dinheiro — antes aparecia "• — — R$ …" porque o resumo lia o
+      campo errado) com a data de cada um.
+    - **Nomes dos arquivos desembaralhados**: a OS de 1 página baixava
+      como "NEG-2026-001.pdf" e o resumo completo baixava como
+      "OS-NEG-2026-001-CLIENTE.pdf" (cruzados). Agora: OS →
+      "OS-NEG-2026-001-Nome-Cliente.pdf" e resumo →
+      "NEG-2026-001-RESUMO.pdf".
+    - **OS de 1 página: NADA mudou no conteúdo** (só o nome do arquivo).
+      Exemplos reais gerados no teste estão em download/pdf-corrigidos-exemplo/.
 000. **ATUALIZAÇÃO v1.9.9.5 — o selo do vencimento voltou:**
     o cartão do painel mostrava "✓ ATIVO · Chave — 30 dias" com
     "Vencimento: —". Causa real: a loja estava gravada no servidor como
