@@ -71,7 +71,7 @@ export async function GET(req: Request) {
         dtBR(s.createdAt),
         s.deviceId,
       ]
-    })),
+    }))),
   ]
   return new Response(csv(rows), {
     headers: {
