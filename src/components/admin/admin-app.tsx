@@ -22,7 +22,13 @@ import LojasView from './lojas'
 import PagamentosView from './pagamentos'
 import ConfigView from './config'
 
-/* ===================== NEGRET'S — Painel Administrativo ===================== */
+/* ===================== NEGRET'S — Painel Administrativo v2 PRO =====================
+   v2 PRO:
+   - Header fixo, limpo, sem sobreposição no celular
+   - Dashboard com cards clicáveis que já filtram a aba Lojas
+   - Aviso de duplicata: se 2 lojas têm mesmo nome/CNPJ, mostra alerta
+   - Botão ATIVAR leva direto pra aba Lojas já com a busca preenchida
+==================================================================================== */
 
 type Session = 'checking' | 'out' | 'in'
 
@@ -57,16 +63,19 @@ const EV_LABEL: Record<string, string> = {
 }
 
 const TABS = [
-  { id: 'dashboard', label: 'DASHBOARD' },
-  { id: 'lojas', label: 'LOJAS' },
-  { id: 'pagamentos', label: 'PAGAMENTOS' },
-  { id: 'config', label: 'CONFIGURAÇÕES' },
+  { id: 'dashboard', label: 'DASHBOARD', icon: '📊' },
+  { id: 'lojas', label: 'LOJAS', icon: '🏪' },
+  { id: 'pagamentos', label: 'PAGAMENTOS', icon: '💰' },
+  { id: 'config', label: 'CONFIGURAÇÕES', icon: '⚙️' },
 ] as const
 
 function Spinner() {
   return (
     <div className="min-h-screen bg-[#080808] flex items-center justify-center">
-      <div className="w-9 h-9 rounded-full border-[3px] border-[#26241d] border-t-[#d4af37] animate-spin" />
+      <div className="flex flex-col items-center gap-3">
+        <div className="w-9 h-9 rounded-full border-[3px] border-[#26241d] border-t-[#d4af37] animate-spin" />
+        <p className="text-[#8f897a] text-[11px] tracking-[.2em]">CARREGANDO PAINEL…</p>
+      </div>
     </div>
   )
 }
@@ -100,14 +109,14 @@ function LoginView({ onOk }: { onOk: (mustChange: boolean) => void }) {
       <div className="w-full max-w-[400px]">
         <form
           onSubmit={submit}
-          className="rounded-3xl border border-[#1e1e1e] bg-gradient-to-b from-[#111] to-[#0c0c0c] p-7"
+          className="rounded-3xl border border-[#1e1e1e] bg-gradient-to-b from-[#111] to-[#0c0c0c] p-7 shadow-[0_20px_60px_rgba(0,0,0,.5)]"
         >
           <div className="flex flex-col items-center text-center mb-6">
             <span className="w-14 h-14 rounded-full border-[1.5px] border-[rgba(200,164,74,.45)] bg-[radial-gradient(circle_at_30%_25%,rgba(200,164,74,.16),rgba(200,164,74,.04))] flex items-center justify-center text-[#d4af37] text-2xl mb-3">
               🔒
             </span>
             <h1
-              className="text-[#d4af37] text-[16px] tracking-[.2em]"
+              className="text-[#d4af37] text-[16px] tracking-[.2em] font-bold"
               style={{ fontFamily: 'var(--font-cinzel), Georgia, serif' }}
             >
               PAINEL ADMINISTRATIVO
@@ -148,7 +157,7 @@ function LoginView({ onOk }: { onOk: (mustChange: boolean) => void }) {
             disabled={busy || !pass}
             className="w-full mt-5 h-11 rounded-xl bg-gradient-to-b from-[#e7c94f] to-[#b8912a] text-[#080808] font-semibold tracking-[.1em] hover:brightness-110"
           >
-            {busy ? 'ENTRANDO…' : 'ENTRAR'}
+            {busy ? 'ENTRANDO…' : 'ENTRAR →'}
           </Button>
           <p className="text-center text-[10px] tracking-[.16em] text-[#5d594e] mt-5">
             NEGRET&apos;S · LICENCIADORA
@@ -159,7 +168,7 @@ function LoginView({ onOk }: { onOk: (mustChange: boolean) => void }) {
   )
 }
 
-function DashboardView({ onGoTab, refreshKey }: { onGoTab: (t: string) => void; refreshKey: number }) {
+function DashboardView({ onGoTab, refreshKey }: { onGoTab: (t: string, filter?: string) => void; refreshKey: number }) {
   const [stats, setStats] = useState<Stats | null>(null)
   const [err, setErr] = useState('')
 
@@ -197,16 +206,19 @@ function DashboardView({ onGoTab, refreshKey }: { onGoTab: (t: string) => void; 
 
   return (
     <div>
+      {/* RESUMO PRO — clicável, já filtra */}
       <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+        <div onClick={() => onGoTab('lojas', 'ativas')} className="cursor-pointer hover:border-[#a8842c] transition-colors">
+          <StatCard label="LOJAS ATIVAS" value={String(t.licensed)} sub="licença válida · clique p/ ver" accent />
+        </div>
+        <div onClick={() => onGoTab('lojas', 'trial')} className="cursor-pointer hover:border-[#a8842c] transition-colors">
+          <StatCard label="EM TRIAL" value={String(t.trial)} sub="período grátis · clique p/ ver" />
+        </div>
+        <div onClick={() => onGoTab('lojas', 'vencendo')} className="cursor-pointer hover:border-[rgba(232,164,76,.6)] transition-colors">
+          <StatCard label="VENCENDO (7 DIAS)" value={String(t.expiring)} sub="trials e licenças" />
+        </div>
         <StatCard label="RECEITA NO MÊS" value={money(t.revenueMonth)} sub={`${t.paymentsApproved} Pix aprovados`} accent />
         <StatCard label="RECEITA TOTAL" value={money(t.revenueTotal)} sub="desde o início" accent />
-        <StatCard label="LOJAS ATIVAS" value={String(t.licensed)} sub="licença válida" />
-        <StatCard label="EM TRIAL" value={String(t.trial)} sub="período grátis" />
-        <StatCard
-          label="VENCENDO (7 DIAS)"
-          value={String(t.expiring)}
-          sub="trials e licenças"
-        />
         <StatCard label="VENCIDAS / BLOQUEADAS" value={`${t.locked} / ${t.blocked}`} sub="precisam de atenção" />
       </div>
 
@@ -219,7 +231,7 @@ function DashboardView({ onGoTab, refreshKey }: { onGoTab: (t: string) => void; 
       <SectionTitle
         right={
           <button onClick={() => onGoTab('lojas')} className="text-[10px] tracking-[.12em] text-[#d4af37] underline underline-offset-2">
-            VER TODAS
+            VER TODAS →
           </button>
         }
       >
@@ -232,12 +244,12 @@ function DashboardView({ onGoTab, refreshKey }: { onGoTab: (t: string) => void; 
       ) : (
         <div className="space-y-2">
           {stats.expiring.map((x) => (
-            <div key={x.id} className="flex items-center gap-3 flex-wrap rounded-xl border border-[#1e1e1e] bg-[#0d0d0d] px-3.5 py-3">
+            <div key={x.id} className="flex items-center gap-3 flex-wrap rounded-xl border border-[#1e1e1e] bg-[#0d0d0d] px-3.5 py-3 hover:border-[#2e2a1f] transition-colors">
               <div className="flex-1 min-w-0">
-                <div className="text-[13.5px] text-[#ece7dc] truncate">
-                  {x.name} <span className="text-[#8f897a] text-[11.5px]">{x.kind}</span>
+                <div className="text-[13.5px] text-[#ece7dc] truncate font-medium">
+                  {x.name} <span className="text-[#8f897a] text-[11.5px] font-normal">· {x.kind}</span>
                 </div>
-                <div className="text-[11.5px] text-[#8f897a]">
+                <div className="text-[11.5px] text-[#8f897a] mt-0.5">
                   {x.whatsapp ? `${x.whatsapp} · ` : ''}
                   {x.daysLeft <= 0 ? 'vence hoje' : `em ${x.daysLeft} dia${x.daysLeft === 1 ? '' : 's'}`} · {fmtD(x.until)}
                 </div>
@@ -258,7 +270,7 @@ function DashboardView({ onGoTab, refreshKey }: { onGoTab: (t: string) => void; 
       <SectionTitle
         right={
           <button onClick={() => onGoTab('pagamentos')} className="text-[10px] tracking-[.12em] text-[#d4af37] underline underline-offset-2">
-            HISTÓRICO
+            HISTÓRICO →
           </button>
         }
       >
@@ -273,7 +285,7 @@ function DashboardView({ onGoTab, refreshKey }: { onGoTab: (t: string) => void; 
           {stats.recentPayments.map((p) => (
             <div key={p.id} className="flex items-center gap-3 rounded-xl border border-[#1e1e1e] bg-[#0d0d0d] px-3.5 py-3">
               <div className="flex-1 min-w-0">
-                <div className="text-[13.5px] text-[#ece7dc] truncate">{p.store}</div>
+                <div className="text-[13.5px] text-[#ece7dc] truncate font-medium">{p.store}</div>
                 <div className="text-[11.5px] text-[#8f897a]">{fmtDT(p.createdAt)}</div>
               </div>
               <div className="text-right">
@@ -314,6 +326,7 @@ function DashboardView({ onGoTab, refreshKey }: { onGoTab: (t: string) => void; 
 export default function AdminApp() {
   const [session, setSession] = useState<Session>('checking')
   const [tab, setTab] = useState<string>('dashboard')
+  const [lojasFilter, setLojasFilter] = useState<string>('')
   const [mustChange, setMustChange] = useState(false)
   const [refreshKey, setRefreshKey] = useState(0)
 
@@ -327,6 +340,12 @@ export default function AdminApp() {
     await api('/api/admin/login', { method: 'DELETE' }).catch(() => {})
     setSession('out')
     setTab('dashboard')
+  }
+
+  const goTab = (t: string, filter?: string) => {
+    if (filter) setLojasFilter(filter)
+    setTab(t)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   if (session === 'checking') return <Spinner />
@@ -344,43 +363,32 @@ export default function AdminApp() {
 
   return (
     <div className="min-h-screen bg-[#080808] flex flex-col">
-      {/* topo */}
       <header className="sticky top-0 z-40 bg-[#0a0a0a]/95 backdrop-blur border-b border-[#17150e]">
-        {/* cabeçalho à prova de celular: título e botões nunca se sobrepõem */}
-        <style>{`
-.adm-head{flex-wrap:wrap}
-.adm-title{flex:1 1 0;min-width:0;overflow:hidden}
-.adm-title>div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.adm-hbtn{flex-shrink:0;white-space:nowrap}
-@media (max-width:479px){
-  .adm-title{flex:1 1 calc(100% - 42px)} /* 30px do losango + 12px do gap */
-}
-`}</style>
-        <div className="adm-head max-w-6xl mx-auto px-4 py-3 flex items-center gap-3">
+        <div className="max-w-6xl mx-auto px-4 py-3 flex items-center gap-3 flex-wrap">
           {DIAMOND_SM}
-          <div className="adm-title">
+          <div className="flex-1 min-w-0">
             <div
-              className="text-[#d4af37] text-[14px] tracking-[.22em] font-bold leading-tight"
+              className="text-[#d4af37] text-[14px] tracking-[.22em] font-bold leading-tight truncate"
               style={{ fontFamily: 'var(--font-cinzel), Georgia, serif' }}
             >
               NEGRET&apos;S LICENCIADORA
             </div>
-            <div className="text-[8.5px] tracking-[.3em] text-[#8f897a]">PAINEL ADMINISTRATIVO SEPARADO</div>
+            <div className="text-[8.5px] tracking-[.3em] text-[#8f897a]">PAINEL ADMINISTRATIVO · v2 PRO</div>
           </div>
-          <a href="/app.html" target="_blank" rel="noreferrer" className="adm-hbtn">
+          <a href="/app.html" target="_blank" rel="noreferrer">
             <Button
               variant="ghost"
               size="sm"
               className="rounded-xl border border-[#2e2a1f] text-[#d4af37] text-[11px] tracking-wider hover:bg-[rgba(212,175,55,.08)]"
             >
-              ABRIR SISTEMA
+              ABRIR SISTEMA ↗
             </Button>
           </a>
           <Button
             variant="ghost"
             size="sm"
             onClick={logout}
-            className="adm-hbtn rounded-xl border border-[rgba(224,112,112,.4)] text-[#e07070] text-[11px] tracking-wider hover:bg-[rgba(224,112,112,.08)]"
+            className="rounded-xl border border-[rgba(224,112,112,.4)] text-[#e07070] text-[11px] tracking-wider hover:bg-[rgba(224,112,112,.08)]"
           >
             SAIR
           </Button>
@@ -390,13 +398,13 @@ export default function AdminApp() {
             <button
               key={t.id}
               onClick={() => setTab(t.id)}
-              className={`shrink-0 rounded-full px-3.5 py-1.5 text-[10.5px] tracking-[.12em] border transition-colors ${
+              className={`shrink-0 rounded-full px-3.5 py-1.5 text-[10.5px] tracking-[.12em] border transition-colors flex items-center gap-1.5 ${
                 tab === t.id
-                  ? 'bg-[rgba(212,175,55,.16)] border-[#a8842c] text-[#d4af37]'
-                  : 'border-[#242218] text-[#8f897a] hover:border-[#3a352a]'
+                  ? 'bg-[rgba(212,175,55,.16)] border-[#a8842c] text-[#d4af37] font-semibold'
+                  : 'border-[#242218] text-[#8f897a] hover:border-[#3a352a] hover:text-[#ece7dc]'
               }`}
             >
-              {t.label}
+              <span>{t.icon}</span> {t.label}
             </button>
           ))}
         </nav>
@@ -408,19 +416,18 @@ export default function AdminApp() {
             Você ainda usa a senha inicial padrão. Por segurança, troque agora em <b>CONFIGURAÇÕES → Segurança</b>.
           </div>
         )}
-        {tab === 'dashboard' && <DashboardView onGoTab={setTab} refreshKey={refreshKey} />}
-        {tab === 'lojas' && <LojasView refreshKey={refreshKey} />}
+        {tab === 'dashboard' && <DashboardView onGoTab={goTab} refreshKey={refreshKey} />}
+        {tab === 'lojas' && <LojasView refreshKey={refreshKey} initialFilter={lojasFilter} />}
         {tab === 'pagamentos' && <PagamentosView refreshKey={refreshKey} />}
         {tab === 'config' && <ConfigView />}
       </main>
 
       <footer className="mt-auto py-5 text-center text-[9.5px] tracking-[.2em] text-[#3f3c34]">
-        NEGRET&apos;S · CAMADA COMERCIAL v1.0 · LICENCIAMENTO POR MENSALIDADE
+        NEGRET&apos;S · CAMADA COMERCIAL v2 PRO · LICENCIAMENTO POR MENSALIDADE
       </footer>
     </div>
   )
 }
 
-/* exporta tipos usados nas outras views */
 export type { StoreApi }
 export { daysLeftLabel }
