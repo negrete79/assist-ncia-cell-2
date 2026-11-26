@@ -56,7 +56,7 @@ export async function GET(req: Request) {
   })
 }
 
-/** ATIVAR / DESATIVAR direto, sem chave - como era antes */
+/** ATIVAR / DESATIVAR direto, sem chave */
 export async function POST(req: Request) {
   const g = await guard()
   if (g) return g
@@ -71,7 +71,7 @@ export async function POST(req: Request) {
   if (body.action === 'deactivate') {
     await db.store.update({
       where: { id: storeId },
-      data: { status: 'BLOCKED', licensedUntil: null } as any
+      data: { status: 'blocked', licensedUntil: null } as any
     })
     return Response.json({ ok: true })
   }
@@ -82,10 +82,11 @@ export async function POST(req: Request) {
   await db.store.update({
     where: { id: storeId },
     data: {
-      status: 'ACTIVE',
+      status: 'active',
       licensedUntil: expires,
+      trialEnd: expires,
       planNote: days == null ? 'Vitalício - ativado direto no painel' : `${days} dias - ativado direto no painel`,
     } as any
   })
-  return Response.json({ ok: true, expires })
+  return Response.json({ ok: true, expires: expires ? expires.toISOString() : null })
 }
