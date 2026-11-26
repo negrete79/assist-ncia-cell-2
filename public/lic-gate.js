@@ -607,7 +607,7 @@
     /* v1.8.1: o selo mostra SÓ "ATIVADO ✅" — sem plano nem data de
        vencimento (esse detalhe continua no painel). Igual para toda
        licença paga: Pix aprovado ou legado vitalício. */
-return { key: 'ativo', icon: '', label: 'ATIVADO', txt: 'ATIVADO \u2705' + (state.untilIso ? ' • até ' + fmtDate(state.untilIso) : ''), clientOk: true };
+    return { key: 'ativo', icon: '', label: 'ATIVADO', txt: 'ATIVADO \u2705', clientOk: true };
   };
 
   /* v1.9.7: banner "Licença ativa / Gerenciar" no topo do painel —
