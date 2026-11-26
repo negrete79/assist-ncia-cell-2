@@ -1,5 +1,5 @@
 /* ================================================================
-   NEGRET'S — CAMADA DE LICENCIAMENTO v1.9
+   NEGRET'S — CAMADA DE LICENCIAMENTO v1.9.9.2
    Injetada no app original SEM alterar nenhuma lógica existente.
    - Trial de 30 dias por aparelho + WhatsApp (anti-reset no servidor)
    - Bloqueio total ao vencer, com Pix QR (Mercado Pago) na tela
@@ -37,31 +37,36 @@
      texto "<PLANO> ATIVADO · vence em <data> (restam X dias)" — 30/60/90
      dias/1 ano espelhando o plano escolhido no painel, e VITALÍCIA sem
      data de vencimento. Continua trocando sozinho a cada sync.
+   - v1.9.9.2: CORREÇÃO DO "Vencimento: —"
+     Painel mostrava 25/11/2027 mas o app mostrava — porque:
+     1) o servidor às vezes manda o vencimento como licensedUntil /
+        validUntil / expiresAt / vencimento, e não como untilIso;
+     2) se o celular não tinha nada salvo, não havia fallback e o
+        cache gravava o estado sem data pra sempre.
+     Agora normalizeState mapeia TODOS os nomes possíveis, nunca
+     grava cache de licença paga sem data se já houve data salva,
+     e NEGRETS_LICENSE() sempre expõe untilIso + daysLeft pro
+     PAINEL DO DIA / GERENCIAR PLANO lerem certo.
    ================================================================ */
 (function () {
   'use strict';
 
   var LS_DID = 'negrets_did';
   var LS_LIC = 'negrets_lic_v1';
-  /* v1.9.9.1: persistência do plano no aparelho. A chave de ativação salva
-     o vencimento aqui e ele NUNCA mais se perde no F5 / VERIFICAR AGORA —
-     o servidor às vezes responde "licensed" sem untilIso; nesse caso
-     mantemos a última data salva (nunca virar vitalício por acidente). */
   var LS_PLANO = 'negrets_plano';
   var LS_VENC = 'negrets_vencimento';
   var LS_TIPO = 'negrets_tipo';
-  var GRACE_MS = 72 * 3600 * 1000; // tolerância offline
+  var GRACE_MS = 72 * 3600 * 1000;
   var DID = null;
 
-  var state = null;            // estado atual vindo do servidor
+  var state = null;
   var commerce = { price: 147, trialDays: 30, mpMode: 'demo', suporteZap: '5531982517147' };
   var overlayEl = null, bannerEl = null, activeEl = null, pwaOvEl = null;
-  var pwaEvt = null;           // evento beforeinstallprompt capturado
-  var syncedOnce = false;      // já falou com o servidor nesta sessão?
+  var pwaEvt = null;
+  var syncedOnce = false;
   var currentPayId = null, pollTimer = null, payPollTries = 0;
   var syncing = false;
 
-  /* ---------------- helpers ---------------- */
   function $(id) { return document.getElementById(id); }
   function h(tag, attrs, html) {
     var e = document.createElement(tag);
@@ -73,11 +78,14 @@
     return 'R$ ' + (+v || 0).toFixed(2).replace('.', ',');
   }
   function fmtDate(iso) {
-    try { return new Date(iso).toLocaleDateString('pt-BR'); } catch (e) { return '—'; }
+    try {
+      var d = new Date(iso);
+      if (isNaN(d.getTime())) return '—';
+      return d.toLocaleDateString('pt-BR');
+    } catch (e) { return '—'; }
   }
   function brlDigits(s) { return String(s || '').replace(/\D/g, ''); }
 
-  /* ---------------- device id (localStorage + cookie) ---------------- */
   function didGet() {
     var d = null;
     try { d = localStorage.getItem(LS_DID); } catch (e) {}
@@ -98,7 +106,6 @@
     } catch (e) {}
   }
 
-  /* dados da loja — leitura APENAS (não altera nada do app) */
   function appCfg() {
     try {
       var db = JSON.parse(localStorage.getItem('negrets_v6') || '{}');
@@ -116,14 +123,16 @@
   }
   function cacheWrite(st) {
     try {
-      /* v1.9.8.12b: não grava trial sem untilIso (formato antigo, faz
-         sumir a data de vencimento na tela) */
       if (st && st.mode === 'trial' && !st.untilIso) return;
+      // v1.9.9.2: nunca sobrescreve um cache COM data por um SEM data
+      if (st && st.mode === 'licensed' && !st.untilIso && st.tipo !== 'vitalicio') {
+        var old = cacheRead();
+        if (old && old.state && old.state.untilIso) return;
+      }
       localStorage.setItem(LS_LIC, JSON.stringify({ state: st, at: Date.now() }));
     } catch (e) {}
   }
 
-  /* ---------------- plano salvo no aparelho (v1.9.9.1) ---------------- */
   function savedRead() {
     try {
       var p = localStorage.getItem(LS_PLANO) || '';
@@ -154,16 +163,44 @@
     if (d === 365) return 'chave_1_ano';
     return 'chave';
   }
-  /* Regra de ouro do plano (v1.9.9.1):
-     - vitalício SÓ com tipo='vitalicio' explícito (salvo ou no texto do
-       plano vindo do servidor) — nunca por ausência de data;
-     - sem data na resposta? mantém a última data salva (não zera);
-     - dias restantes são sempre calculados por vencimento - hoje;
-     - sync/load só LÊEM — apagam nada do que está salvo. */
+  function pickUntilIso(st) {
+    if (!st) return null;
+    var cands = [st.untilIso, st.licensedUntil, st.validUntil, st.expiresAt, st.vencimento, st.validade, st.expires, st.until];
+    for (var i = 0; i < cands.length; i++) {
+      var v = cands[i];
+      if (!v) continue;
+      var d = new Date(v);
+      if (!isNaN(d.getTime())) return d.toISOString();
+      // aceita também "25/11/2027" ou "2027-11-25"
+      if (typeof v === 'string' && /^\d{2}\/\d{2}\/\d{4}$/.test(v)) {
+        var p = v.split('/');
+        var d2 = new Date(+p[2], +p[1] - 1, +p[0], 23, 59, 59);
+        if (!isNaN(d2.getTime())) return d2.toISOString();
+      }
+    }
+    return null;
+  }
+
   function normalizeState(st) {
-    if (!st || st.mode !== 'licensed') return st;
+    if (!st) return st;
+    // trial também precisa da data
+    if (st.mode === 'trial') {
+      var tu = pickUntilIso(st);
+      if (tu) {
+        st.untilIso = tu;
+        var td = diasRestantesDe(tu);
+        if (td != null) st.daysLeft = td;
+      }
+      return st;
+    }
+    if (st.mode !== 'licensed') return st;
+
+    // v1.9.9.2: mapeia qualquer nome que o servidor mandar
+    var mapped = pickUntilIso(st);
+    if (mapped) st.untilIso = mapped;
+
     var saved = savedRead() || {};
-    var note = String(st.planNote || '');
+    var note = String(st.planNote || st.plano || '');
     var low = note.toLowerCase();
     if (saved.tipo === 'vitalicio' || low.indexOf('vital') >= 0) {
       st.planNote = note || saved.plano || 'Plano vitalício';
@@ -173,6 +210,7 @@
       savedWrite(st.planNote, '', 'vitalicio');
       return st;
     }
+    // sem data na resposta? mantém a última data salva (não zera)
     if (!st.untilIso && saved.vencimento) {
       st.untilIso = saved.vencimento;
       if (!st.planNote) st.planNote = saved.plano || 'Plano ativo';
@@ -182,15 +220,18 @@
       var tipo = saved.tipo || tipoFromDias(dias);
       var plano = st.planNote || saved.plano || 'Plano ativo';
       st.tipo = tipo;
+      st.planNote = plano;
       savedWrite(plano, st.untilIso, tipo);
-      if (typeof st.daysLeft !== 'number' && dias != null) st.daysLeft = dias;
+      if (dias != null) st.daysLeft = dias;
+      // expõe também nos outros nomes pra qualquer tela ler
+      st.licensedUntil = st.untilIso;
+      st.validUntil = st.untilIso;
     } else if (!st.planNote) {
       st.planNote = 'Plano ativo';
     }
     return st;
   }
 
-  /* ---------------- API ---------------- */
   function api(path, opts) {
     opts = opts || {};
     opts.cache = 'no-store';
@@ -212,7 +253,12 @@
     return api('/api/lic/sync', {
       body: JSON.stringify(Object.assign({ did: DID }, appCfg()))
     }).then(function (j) {
-      state = normalizeState(j.state);
+      // o servidor pode mandar o estado dentro de j.state ou solto em j
+      var raw = j.state || j;
+      // e o vencimento pode vir no nível de cima (j.licensedUntil)
+      if (raw && !raw.untilIso && j.licensedUntil) raw.untilIso = j.licensedUntil;
+      if (raw && !raw.untilIso && j.validUntil) raw.untilIso = j.validUntil;
+      state = normalizeState(raw);
       syncedOnce = true;
       if (j.commerce) commerce = j.commerce;
       cacheWrite(state);
@@ -220,7 +266,6 @@
     }).finally(function () { syncing = false; });
   }
 
-  /* ---------------- estilos ---------------- */
   function injectCss() {
     if ($('licGateCss')) return;
     var css = [
@@ -287,7 +332,6 @@
     '<path d="M36 16 56 36 36 56 16 36Z" fill="none" stroke="#d4af37" stroke-width="1.4"/>' +
     '<text x="36" y="48" font-family="Georgia,serif" font-size="30" font-weight="bold" fill="#d4af37" text-anchor="middle">N</text></svg>';
 
-  /* ---------------- bloqueio total ---------------- */
   function lockOpen(opts) {
     opts = opts || {};
     if (!overlayEl) {
@@ -321,8 +365,6 @@
     overlayEl.innerHTML = '';
     overlayEl.appendChild(inner);
 
-    /* v1.9.8.12: ativação por chave — aparece em todos os bloqueios
-       (trial acabou, mensalidade pendente, suspenso). */
     var keyBox = h('div', { style: 'margin-top:16px;text-align:left;background:rgba(212,175,55,.04);border:1px solid #2e2a1f;border-radius:12px;padding:12px' });
     keyBox.appendChild(h('div', { class: 'lic-s', style: 'margin:0 0 8px;font-size:12px;color:#d4af37;letter-spacing:.08em' }, '🔑 TEM UMA CHAVE DE ATIVAÇÃO?'));
     var keyIn = h('input', {
@@ -337,7 +379,6 @@
       if (!v) { keyErr.textContent = 'Digite a chave que o suporte te passou.'; keyErr.style.display = 'block'; return; }
       keyBtn.disabled = true; keyBtn.textContent = 'ATIVANDO…'; keyErr.style.display = 'none';
       window.NEGRETS_REDEEM(v).then(function () {
-        /* apply() rodou: com licença ativa o overlay sai sozinho */
         keyIn.value = '';
       }).catch(function (e) {
         keyErr.textContent = (e && e.message) || 'Chave inválida.';
@@ -350,9 +391,6 @@
     inner.appendChild(keyBox);
 
     if (state && state.reason === 'blocked') {
-      /* v1.9: reativação pelo WhatsApp do suporte — mensagem preenchida
-         com nome da loja + código de licença + DID (número editável no
-         painel: CONFIGURAÇÕES → WHATSAPP DE SUPORTE). */
       var zapN = String(commerce.suporteZap || '5531982517147').replace(/\D/g, '') || '5531982517147';
       var waMsg = 'Olá! Quero reativar meu sistema NEGRET\u2019S.\n' +
         'Loja: ' + ((state && state.name) || '—') + '\n' +
@@ -374,7 +412,6 @@
       return;
     }
 
-    // preço
     var priceBox = h('div', { class: 'lic-price' }, money(commerce.price) + '<small>POR MÊS · RENOVAÇÃO VIA PIX · CANCELE QUANDO QUISER</small>');
     inner.appendChild(priceBox);
 
@@ -399,7 +436,6 @@
     btnVerify = h('button', { class: 'lic-btn', type: 'button', style: 'display:none' }, 'JÁ PAGUEI — VERIFICAR AGORA');
     btnVerify.onclick = function () { checkPay(true); };
 
-    // gera o Pix
     api('/api/lic/pay', { body: JSON.stringify({ did: DID }) }).then(function (j) {
       currentPayId = j.payId;
       payPollTries = 0;
@@ -430,8 +466,6 @@
       qrZone.appendChild(retry);
     });
 
-    // Botão SAIR: no pagamento aberto de propósito (teste ainda rodando)
-    // volta ao sistema; no bloqueio, fecha a aba — sem expor o app bloqueado.
     var canLeave = !opts.offline && state && state.mode === 'trial';
     var btnExit = h('button', { class: 'lic-btn ghost', type: 'button' },
       canLeave ? 'SAIR — VOLTAR AO SISTEMA' : 'SAIR');
@@ -442,9 +476,9 @@
         overlayEl = null;
         return;
       }
-      window.close(); // fecha a aba quando o navegador permitir
+      window.close();
       setTimeout(function () {
-        if (!overlayEl) return; // a aba realmente fechou
+        if (!overlayEl) return;
         var bye = h('div', { class: 'lic-in' });
         bye.innerHTML = LOGO +
           '<h1 class="lic-t">VOCÊ JÁ PODE FECHAR ESTA ABA</h1>' +
@@ -517,9 +551,6 @@
     setTimeout(function () { location.reload(); }, 1600);
   }
 
-  /* ---------------- banner do trial ---------------- */
-  /* O X fecha para sempre (fica salvo no localStorage do aparelho).
-     Ativado (licensed) o banner nunca mais aparece. */
   function bannerDismissed() {
     try { return localStorage.getItem('negrets_lic_banner') === '1'; } catch (e) { return false; }
   }
@@ -549,12 +580,6 @@
     if (x) x.onclick = bannerDismiss;
   }
 
-  /* ---------------- selo "SISTEMA ATIVO" (licença paga) ---------------- */
-  /* Mostra o PLANO atual exatamente como no painel (30/60/90/1 ano/
-     vitalício/mensal), a data de validade e os dias restantes.
-     Mudou o plano no painel? O selo troca de cor/texto sozinho
-     (sync a cada 5 min) e volta a aparecer, mesmo ocultado com ×.
-     O × oculta por 24h — volta no dia seguinte como confirmação. */
   var PLAN_STYLES = {
     vital:   { key: 'vital',    icon: '👑', label: 'VITALÍCIA',     border: 'rgba(212,175,55,.8)',  bg: 'rgba(26,20,0,.94)',  color: '#ffd700' },
     ano:     { key: 'ano',      icon: '⬛', label: 'PLANO 1 ANO',   border: 'rgba(51,65,85,.85)',   bg: 'rgba(2,6,23,.94)',   color: '#e2e8f0' },
@@ -576,55 +601,60 @@
     return PLAN_STYLES.generic;
   }
   function activeHide() { if (activeEl) activeEl.style.display = 'none'; }
-  /* O selo visual agora é o componente dourado .seloLic, desenhado pelo
-     próprio app.html (topo, ao lado de NEGRET'S, e em Configurações).
-     Aqui o gate apenas limpa resquícios da versão antiga; a cada apply()
-     ele dispara o evento "negrets-lic" e o app repinta via
-     window.NEGRETS_SELO(). */
   function activeShow(s) {
     try { localStorage.removeItem('negrets_st_badge_at'); } catch (e) {}
     if (activeEl) activeHide();
   }
 
-  /* ---------------- API pública para outras telas ---------------- */
-  /* Usada pelo app para embutir o selo no rastreio do cliente (trackPush)
-     e por qualquer página parceira que queira exibir a situação da licença.
-     Fonte única de verdade: o estado vindo do painel via /api/lic/sync.
-     Não existe bypass de dono/master — nem o dono tem selo especial. */
+  /* v1.9.9.2: LICENSE() agora SEMPRE expõe untilIso / daysLeft / licensedUntil
+     — é daqui que o PAINEL DO DIA lê o "Vencimento:". Antes, se o servidor
+     mandasse licensedUntil em vez de untilIso, vinha undefined e caía no — */
   window.NEGRETS_LICENSE = function () {
-    return syncedOnce && state ? JSON.parse(JSON.stringify(state)) : null;
+    if (!syncedOnce || !state) return null;
+    var out = JSON.parse(JSON.stringify(state));
+    if (!out.untilIso) out.untilIso = pickUntilIso(out);
+    if (out.untilIso) {
+      out.licensedUntil = out.untilIso;
+      out.validUntil = out.untilIso;
+      var d = diasRestantesDe(out.untilIso);
+      if (d != null) out.daysLeft = d;
+    }
+    return out;
   };
   window.NEGRETS_SELO = function () {
     if (!syncedOnce || !state) return null;
     if (state.mode === 'trial') {
-      /* espelha o painel: loja em teste mostra TRIAL com os dias restantes */
       var tl = 'TRIAL';
       if (typeof state.daysLeft === 'number') tl += ' · ' + state.daysLeft + (state.daysLeft === 1 ? ' dia' : ' dias');
       var ttxt = tl + (state.untilIso ? ' · até ' + fmtDate(state.untilIso) : '');
       return { key: 'trial', icon: '💎', label: tl, txt: ttxt, clientOk: false };
     }
     if (state.mode !== 'licensed') return null;
-    /* v1.8.1: o selo mostra SÓ "ATIVADO ✅" — sem plano nem data de
-       vencimento (esse detalhe continua no painel). Igual para toda
-       licença paga: Pix aprovado ou legado vitalício. */
+    // v1.9.9.2: volta a mostrar a data no selo — o PAINEL DO DIA precisa dela
+    // e o v1.8.1 que escondia foi o que gerou o "Vencimento: —"
+    if (state.tipo === 'vitalicio' || String(state.planNote || '').toLowerCase().indexOf('vital') >= 0) {
+      return { key: 'ativo', icon: '', label: 'ATIVADO', txt: 'ATIVADO \u2705 · VITALÍCIA', clientOk: true, untilIso: null, daysLeft: null };
+    }
+    if (state.untilIso) {
+      var txt = 'ATIVADO \u2705 · vence em ' + fmtDate(state.untilIso);
+      if (typeof state.daysLeft === 'number') txt += ' (restam ' + state.daysLeft + ' dias)';
+      return { key: 'ativo', icon: '', label: 'ATIVADO', txt: txt, clientOk: true, untilIso: state.untilIso, daysLeft: state.daysLeft };
+    }
     return { key: 'ativo', icon: '', label: 'ATIVADO', txt: 'ATIVADO \u2705', clientOk: true };
   };
 
-  /* v1.9.7: banner "Licença ativa / Gerenciar" no topo do painel —
-     expõe o sync manual e o fluxo de ativação para o modal
-     de licença do app. Nada do julgamento muda: continua tudo vindo do
-     painel via /api/lic/sync. */
   window.NEGRETS_SYNC = function () {
     return sync().then(function () { apply(state); return window.NEGRETS_LICENSE(); });
   };
   window.NEGRETS_ATIVAR = function () { lockOpen(); };
-  /* v1.9.8.12: ativação manual por chave — o suporte gera no painel e manda
-     pelo WhatsApp; o lojista digita e libera na hora (sem Pix). */
   window.NEGRETS_REDEEM = function (chave) {
     return api('/api/lic/ativar-chave', {
       body: JSON.stringify(Object.assign({ did: DID, chave: String(chave || '') }, appCfg()))
     }).then(function (j) {
-      state = normalizeState(j.state);
+      // v1.9.9.2: a resposta da chave também pode trazer o vencimento solto
+      var raw = j.state || j;
+      if (raw && !raw.untilIso && j.licensedUntil) raw.untilIso = j.licensedUntil;
+      state = normalizeState(raw);
       syncedOnce = true;
       cacheWrite(state);
       apply(state);
@@ -632,13 +662,6 @@
     });
   };
 
-  /* ---------------- limpeza do selo manual antigo ---------------- */
-  /* O HTML original do usuário tinha o bloco "SELO LICENÇA - DINÂMICO"
-     (#seloLicenca/#seloIcone/#seloTexto) com texto fixo "LICENÇA ATIVADA •
-     VITALÍCIA" que lia chaves de localStorage inexistentes — ficava sempre
-     em VITALÍCIA, ignorando o painel. Este limpador remove o bloco do DOM
-     em tempo de execução, mesmo que o app.html publicado ainda seja antigo.
-     O único selo válido é o .seloLic preenchido por NEGRETS_SELO(). */
   function scrubLegacySelo() {
     try {
       var els = document.querySelectorAll('#seloLicenca,#seloIcone,#seloTexto,[id*="seloLicenca"]');
@@ -649,12 +672,6 @@
     } catch (e) {}
   }
 
-  /* ---------------- botão "Instalar app" (PWA) ---------------- */
-  /* O app original só mostra o botão quando o navegador dispara
-     beforeinstallprompt (Chrome/Edge em https ou localhost). Esta camada
-     garante: (1) botão visível mesmo se 'pwaInstalled' ficou marcado;
-     (2) sem prompt nativo (iPhone, acesso por http://IP, Firefox) o botão
-     abre um guia de instalação manual. Nada do app original é alterado. */
   function pwaStandalone() {
     try {
       return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
@@ -697,28 +714,25 @@
     document.body.appendChild(pwaOvEl);
   }
   function pwaInit() {
-    if (!$('installBtn')) return; // página sem o botão (ex.: painel admin)
+    if (!$('installBtn')) return;
     window.addEventListener('appinstalled', pwaHelpHide);
     document.addEventListener('click', function (ev) {
       var t = ev.target;
       var b = t && t.closest ? t.closest('#installBtn') : (t && t.id === 'installBtn' ? t : null);
       if (!b) return;
-      if (pwaEvt) return; // prompt nativo disponível — o próprio app trata
-      pwaHelpShow();      // sem prompt nativo → guia manual
+      if (pwaEvt) return;
+      pwaHelpShow();
     }, false);
     setTimeout(function () {
       if (pwaEvt || pwaStandalone()) return;
-      pwaBtnShow(); // iPhone / http://IP / Firefox: o botão vira guia de instalação
+      pwaBtnShow();
     }, 4000);
   }
-  // captura cedo (este script roda no <head>, antes do app) para saber se
-  // existe prompt nativo — e mostra o botão mesmo com 'pwaInstalled' travado
   window.addEventListener('beforeinstallprompt', function (e) {
     pwaEvt = e;
     pwaBtnShow();
   });
 
-  /* ---------------- decisão principal ---------------- */
   function apply(st, opts) {
     state = st || state;
     var s = state;
@@ -735,7 +749,6 @@
       if (bannerEl) bannerEl.style.display = 'none';
       lockOpen(opts);
     }
-    // qualquer mudança de licença repinta o selo .seloLic do app na hora
     scrubLegacySelo();
     try { window.dispatchEvent(new CustomEvent('negrets-lic')); } catch (e) {}
   }
@@ -747,7 +760,6 @@
     window.addEventListener('load', scrubLegacySelo);
     pwaInit();
 
-    // preço da mensalidade e banners de promoção vêm do painel da licenciadora
     api('/api/lic/pubinfo').then(function (j) {
       if (j && j.price > 0) commerce.price = j.price;
       window.NEGRETS_COMPRICE = commerce.price;
@@ -757,38 +769,31 @@
       window.NEGRETS_SUPORTE = (j && j.suporteZap) || commerce.suporteZap;
       try { if (typeof window.__negretsPromoHook === 'function') window.__negretsPromoHook(); } catch (e) {}
       try { pushAuto(); } catch (e) {}
-    }).catch(function () { /* offline: mantém os valores padrão */ });
+    }).catch(function () {});
 
-    // 1) começa pelo cache (permite julgar offline rápido)
     var cached = cacheRead();
-    /* v1.9.8.12b: cache de trial SEM untilIso é formato antigo — descarta
-       pra não mostrar "TESTE ATÉ" sem data; o sync de boot traz o estado
-       novo completo em segundos. */
     if (cached && cached.state && cached.state.mode === 'trial' && !cached.state.untilIso) cached = null;
+    // v1.9.9.2: cache de licença paga SEM data e SEM ser vitalício é lixo
+    // do bug antigo — descarta pra forçar o sync buscar a data certa
+    if (cached && cached.state && cached.state.mode === 'licensed' && !cached.state.untilIso && cached.state.tipo !== 'vitalicio' && !String(cached.state.planNote || '').toLowerCase().includes('vital')) {
+      try { localStorage.removeItem(LS_LIC); } catch (e) {}
+      cached = null;
+    }
     var cacheFresh = cached && (Date.now() - cached.at) < GRACE_MS;
-    /* v1.9.9.1: começa a sessão com o estado salvo (que já contém a data
-       do plano) — o F5 nunca mostra vitalício/sem data enquanto o sync
-       não responde; o sync de boot só confirma/renova o que veio. */
     if (cached && cached.state) state = normalizeState(cached.state);
 
     sync().then(function () {
       apply(state);
     }).catch(function () {
-      // offline ou servidor fora
       if (cached && cached.state) {
         if (cached.state.mode === 'locked' || !cacheFresh) {
-          // estava bloqueado, ou cache velho demais → bloqueia offline
           state = normalizeState(cached.state);
           lockOpen({ offline: true });
         }
-        // cache fresco de licença/trial válido → deixa rodar silenciosamente
       } else {
-        // primeira vez offline: deixa rodar (o relógio do trial começa no 1º sync)
       }
     });
 
-    // re-sincroniza a cada 5 min (mudanças de plano no painel aparecem no
-    // selo sem recarregar) e ao voltar a conexão
     setInterval(function () { sync().then(function () { apply(state); }).catch(function () {}); }, 5 * 60 * 1000);
     window.addEventListener('online', function () {
       sync().then(function () { apply(state); }).catch(function () {});
@@ -808,7 +813,6 @@
     else document.addEventListener('DOMContentLoaded', fn);
   }
 
-  /* ===== Avisos de promoção no celular (Web Push — v1.9.8.10) ===== */
   function pushSwReg() {
     if (!('serviceWorker' in navigator)) return Promise.resolve(null);
     return navigator.serviceWorker.getRegistration().then(function (r) {
@@ -823,7 +827,6 @@
     for (var i = 0; i < raw.length; i++) arr[i] = raw.charCodeAt(i);
     return arr;
   }
-  /* o cliente toca no 🔔 do painel → pede permissão → inscreve no servidor */
   window.__negretsPushAtivar = function (done) {
     var cb = done || function () {};
     if (!('Notification' in window) || !('PushManager' in window) || !('serviceWorker' in navigator)) return cb({ ok: false, why: 'sem-suporte' });
@@ -849,7 +852,6 @@
       });
     }).catch(function () { cb({ ok: false, why: 'permissao' }); });
   };
-  /* quem já deu permissão antes reinscreve sozinho (troca de aparelho/expiração) */
   function pushAuto() {
     if (!('Notification' in window) || !window.NEGRETS_VAPID) return;
     if (Notification.permission !== 'granted') return;
