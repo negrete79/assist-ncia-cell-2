@@ -1,6 +1,6 @@
 // NEGRET'S lic-gate v17 - entende qualquer nome de data que o servidor mandar
 (function(){
-  var KEY = 'negrets_lic_v1';
+  var KEY = 'negrets_lic_v17';
   function pickUntil(o){
     if(!o || typeof o !== 'object') return null;
     var cands = [
