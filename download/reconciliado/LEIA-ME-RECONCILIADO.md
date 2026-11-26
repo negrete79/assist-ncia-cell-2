@@ -27,6 +27,14 @@ novo sozinhos, mesmo com cache)
 
 ## O QUE FOI CRIADO / CORRIGIDO NESTA VERSÃO
 
+00. **ATUALIZAÇÃO v1.9.9.4 — botão LIMPAR HISTÓRICO fora do Painel:**
+   o bloco "MANUTENÇÃO" (com o botão vermelho 🧹 LIMPAR HISTÓRICO DE
+   VENDAS) estava no MEIO do Painel do Dia, logo depois do gráfico — um
+   toque acidental no celular podia apagar o histórico. **Removido do
+   Painel** e realocado para o FIM das Configurações, agrupado com a
+   "ZONA DE RISCO — ZERAR SISTEMA" (e atrás da senha de administrador,
+   que as Configurações já exigem). As 2 confirmações continuam: sem
+   confirmar, nada é apagado (testado).
 0. **ATUALIZAÇÃO v1.9.9.3 — CPF/cor por lei + ativação com 2 opções:**
    - **Cadastro do cliente**: CPF agora OBRIGATÓRIO (valida dígitos,
      bloqueia CPF duplicado de outro cliente, aplica máscara
@@ -49,9 +57,11 @@ novo sozinhos, mesmo com cache)
    "Plano ativo"). Vitalício aparece sem data mesmo.
 2. **Selo**: "ATIVADO ✅ • até DD/MM/AAAA" quando tem data; vitalício
    fica sem data.
-3. **Limpeza de histórico** (Painel → MANUTENÇÃO): botão
+3. **Limpeza de histórico** (Configurações → fim da página, na área de
+   risco, atrás da senha de administrador): botão
    "🧹 LIMPAR HISTÓRICO DE VENDAS" com DUAS confirmações. Apaga só o
    histórico de vendas — não apaga OS, estoque, clientes nem caixa.
+   (v1.9.9.4: saiu do Painel do Dia para evitar toque acidental.)
 4. **Ativação na aba da loja** (Configurações → ATIVAÇÃO DO SISTEMA):
    mostra plano/vencimento salvos, com botões EDITAR ATIVAÇÃO (corrige
    plano/data salvas no aparelho) e EXCLUIR (apaga a ativação local — a
