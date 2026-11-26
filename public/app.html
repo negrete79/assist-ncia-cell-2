@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<script src="/lic-gate.js?v=15"></script>
+<script src="/lic-gate.js?v=17"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#080808">
 <link rel="manifest" href="manifest.json">
@@ -470,6 +470,9 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
   <div id="pnAlertas"></div>
   <div class="t-title">A RECEBER NAS OS</div>
   <div id="pnReceber"></div>
+  <div class="t-title" style="margin-top:20px">MANUTENÇÃO</div>
+  <p class="m-note" style="margin-top:-4px">Apaga só o HISTÓRICO DE VENDAS (aba Caixa). Não apaga OS, bancada, estoque, clientes nem caixa físico. Não dá para desfazer — exporte o backup em Configurações antes de usar.</p>
+  <button class="btn ghost blk" data-act="limparHist" type="button" style="color:#e07070;border-color:rgba(224,112,112,.35)">🧹 LIMPAR HISTÓRICO DE VENDAS</button>
 </section>
 <!-- ===== ORDENS ===== -->
 <section class="tab" id="os">
@@ -500,11 +503,13 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
     <label class="fld req"><span>CLIENTE</span><input id="fCli" list="dlCli" placeholder="Nome do cliente" autocomplete="off"></label>
     <label class="fld req"><span>WHATSAPP</span><input id="fZap" inputmode="tel" placeholder="31 9…"></label>
   </div>
+  <label class="fld req"><span>CPF DO CLIENTE *</span><input id="fCpf" inputmode="numeric" maxlength="14" placeholder="000.000.000-00"></label>
   <datalist id="dlCli"></datalist>
   <div class="f2">
     <label class="fld req"><span>MARCA</span><select id="fMarca"><option>Motorola</option><option>Samsung</option><option>Xiaomi</option><option>Apple</option><option>LG</option><option>Asus</option><option>Nokia</option><option>Realme</option><option>Infinix</option><option>Outro</option></select></label>
     <label class="fld req"><span>MODELO</span><input id="fModelo" placeholder="Ex.: Moto G15"></label>
   </div>
+  <div class="f2"><label class="fld req"><span>COR DO APARELHO *</span><select id="fCor"><option value="">Selecione a cor…</option><option>Preto</option><option>Branco</option><option>Azul</option><option>Vermelho</option><option>Rosa</option><option>Roxo</option><option>Verde</option><option>Cinza</option><option>Prata</option><option>Dourado</option><option>Amarelo</option><option>Laranja</option><option>Marrom</option><option>Outro</option></select></label><label class="fld" id="fCorOutroWrap" style="display:none"><span>QUAL COR? (OUTRO)</span><input id="fCorOutro" placeholder="Ex.: Azul-marinho"></label></div>
   <label class="fld"><span>IMEI (OPCIONAL — VALIDA E CONSULTA ONLINE)</span><input id="fImei" inputmode="numeric" maxlength="15" placeholder="15 dígitos — cole ou digite" autocomplete="off"></label>
   <div id="imeiBox" style="display:none">
     <div id="imeiValid" style="font-size:12.5px;margin:-4px 0 10px"></div>
@@ -698,6 +703,15 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
     </div>
     <label class="fld"><span>RODAPÉ DO CUPOM</span><input id="cRod" placeholder="Obrigado pela confiança!"></label>
   </div>
+  <div class="cfg-sec" style="border-color:rgba(212,175,55,.45)"><div class="cs-t">ATIVAÇÃO DO SISTEMA</div>
+    <div id="licAtivBox" class="m-note" style="text-align:left">—</div>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <button class="btn blk" data-act="licAtivEditar" type="button" style="flex:1">EDITAR ATIVAÇÃO</button>
+      <button class="btn danger" data-act="licAtivExcluir" type="button" style="flex:1">EXCLUIR</button>
+    </div>
+    <p class="m-note" style="margin-top:8px;margin-bottom:0">Editar corrige o plano/vencimento salvos neste aparelho (use se o suporte mandar). Excluir apaga a ativação salva aqui — a licença real continua no servidor e o app reconfere sozinho. Para gerenciar o plano (Pix/chave/renovar), use o botão abaixo.</p>
+    <button class="btn ghost blk" data-act="licAbrir" type="button" style="margin-top:8px">🔑 GERENCIAR PLANO / ATIVAR</button>
+  </div>
   <div class="cfg-sec"><div class="cs-t">PIX — CHAVE REAL</div>
     <p class="m-note">⚠ O dinheiro de <b>TODA venda</b> (caixa, OS e bancada) cai na conta da chave abaixo. Use a <b>sua</b> chave Pix — nunca a de outra pessoa. A cobrança mensal do app é separada e não passa por aqui.</p>
     <label class="fld req"><span>CHAVE PIX (CPF/CNPJ, celular, e-mail ou aleatória)</span><input id="cPixChave" placeholder="Ex.: 31982517147"></label>
@@ -808,7 +822,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
   <p class="m-note" id="licHelp" style="text-align:left;margin-top:10px;margin-bottom:0;display:none"></p>
   <p class="m-note" style="text-align:center;margin-top:8px;margin-bottom:0"><button class="btn ghost sm" data-act="licAjuda" type="button" style="color:#8fd48f;font-weight:700;border-style:dashed">PAGUEI E NÃO ATIVOU? AJUDA</button></p>
   <div id="licKeyBox" style="margin-top:12px;display:none">
-    <label class="fld"><span>TEM UMA CHAVE DE ATIVAÇÃO?</span><input id="licKeyInp" placeholder="NEG-XXXX-XXXX-XXXX" autocapitalize="characters" autocomplete="off" style="text-transform:uppercase"></label>
+    <label class="fld"><span>OU ATIVE COM UM CÓDIGO (CHAVE)</span><input id="licKeyInp" placeholder="NEG-XXXX-XXXX-XXXX" autocapitalize="characters" autocomplete="off" style="text-transform:uppercase"></label>
     <button class="btn blk" data-act="licChave" type="button">🔑 ATIVAR COM A CHAVE</button>
   </div>
 </div></div>
@@ -902,14 +916,14 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
   </label>
   <label class="fld"><span>PEÇAS USADAS — DÁ BAIXA NO ESTOQUE</span>
     <div id="ePecas"></div>
-    <div class="chip-add">
-      <span style="position:relative;flex:1;display:block">
+<div class="chip-add" style="flex-wrap:wrap">
+<span style="position:relative;flex:1 1 100%;display:block;min-width:0">
         <input id="ePecaBusca" type="text" placeholder="Buscar produto por nome ou código…" autocomplete="off" style="width:100%;background:#0d0d0d;border:1px solid #242218;border-radius:10px;padding:9px 12px;color:var(--ink);outline:none">
         <div id="ePecaSug"></div>
       </span>
       <input id="ePecaQtd" type="number" min="1" value="1" inputmode="numeric" style="width:64px;background:#0d0d0d;border:1px solid #242218;border-radius:10px;padding:9px 10px;color:var(--ink)">
       <button class="btn ghost sm" data-act="pecaAddOs" type="button">+ ADD</button>
-      <button class="btn ghost sm" data-act="catAbrirOs" type="button" title="Catálogo com fotos — toque pra lançar na OS">CATÁLOGO</button>
+      <button class="btn ghost sm" style="flex:0 0 auto;white-space:nowrap;" data-act="catAbrirOs" type="button" title="Catálogo com fotos — toque pra lançar na OS">CATÁLOGO</button>
     </div>
   </label>
   <label class="fld"><span>RESPONSÁVEL TÉCNICO</span><select id="eResp"></select></label>
@@ -1063,6 +1077,8 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
   <div class="m-head"><h3 id="mCliT">Novo Cliente</h3><button class="m-x" data-act="mclose">×</button></div>
   <label class="fld req"><span>NOME</span><input id="cClNome" placeholder="Nome completo"></label>
   <label class="fld req"><span>WHATSAPP</span><input id="cClTel" inputmode="tel" placeholder="31 9…"></label>
+  <label class="fld req"><span>CPF (OBRIGATÓRIO POR LEI) *</span><input id="cClCpf" inputmode="numeric" maxlength="14" placeholder="000.000.000-00" oninput="this.value=cpfMask(this.value)"></label>
+  <label class="fld"><span>ENDEREÇO (SAI NA OS EM PDF)</span><input id="cClEnd" placeholder="Rua, número, bairro — cidade"></label>
   <label class="fld"><span>NOTAS</span><textarea id="cClNotas" placeholder="Cliente antigo, indicado por…"></textarea></label>
   <button class="btn blk" data-act="cliSave">SALVAR CLIENTE</button>
 </div></div>
@@ -1237,11 +1253,11 @@ function goTab(t){
 }
 
 /* ---------- clientes ---------- */
-function upsertCliente(nome,tel){
+function upsertCliente(nome,tel,cpf){
   const k=norm(nome).trim();if(!k)return null;
   let c=DB.clientes.find(x=>norm(x.nome)===k);
-  if(c){if(tel&&!c.tel)c.tel=tel;return c;}
-  c={id:uid(),nome,tel:tel||'',notas:'',criado:Date.now()};DB.clientes.unshift(c);return c;
+  if(c){if(tel&&!c.tel)c.tel=tel;if(cpf&&!c.cpf)c.cpf=cpf;return c;}
+  c={id:uid(),nome,tel:tel||'',cpf:cpf||'',notas:'',criado:Date.now()};DB.clientes.unshift(c);return c;
 }
 function renderCliDl(){
   $('dlCli').innerHTML=DB.clientes.map(c=>`<option value="${esc(c.nome)}">`).join('');
@@ -1264,12 +1280,12 @@ function renderClientes(){
   renderCliDl();
   const q=norm($('qCli').value).trim();
   let cs=DB.clientes.slice().sort((a,b)=>String(a.nome).localeCompare(String(b.nome)));
-  if(q)cs=cs.filter(c=>norm(c.nome).includes(q)||norm(c.tel).includes(q));
+  if(q)cs=cs.filter(c=>norm(c.nome).includes(q)||norm(c.tel).includes(q)||norm(c.cpf).includes(q)||(soDig(q).length>=3&&soDig(c.cpf||'').includes(soDig(q))));
   $('cliList').innerHTML=cs.length?cs.map(c=>{
     const s=cliStats(c);
     return `<div class="os-card">
       <div class="os-top"><span class="os-cli" style="margin-top:0">${esc(c.nome)}</span><span class="os-data">desde ${fmtD(c.criado)}</span></div>
-      <div class="os-dev">${esc(c.tel||'sem telefone')}${c.notas?' — '+esc(c.notas):''}</div>
+      <div class="os-dev">${esc(c.tel||'sem telefone')}${c.cpf?' — CPF '+esc(c.cpf):' — sem CPF'}${c.notas?' — '+esc(c.notas):''}</div>
       ${s.apar.length?`<div class="os-dev" style="margin-top:3px">Aparelhos: ${esc(s.apar.slice(0,3).join(', '))}${s.apar.length>3?' +'+(s.apar.length-3):''}</div>`:''}
       <div class="os-val"><span>OS <b>${s.nOs}</b></span><span>Compras <b>${s.nV}</b></span>${s.gar?`<span>Garantias ativas <b style="color:#8fd48f">${s.gar}</b></span>`:''}<span>Total gasto <b>${money(s.gasto)}</b></span></div>
       <div class="acts">
@@ -1280,14 +1296,30 @@ function renderClientes(){
         <button class="btn danger sm" data-act="cliDel" data-id="${c.id}">EXCLUIR</button>
       </div></div>`;}).join(''):'<div class="empty">'+(q?'Nenhum cliente encontrado na lupa.':'Nenhum cliente cadastrado — eles entram aqui automaticamente quando você cria uma OS.')+'</div>';
 }
-function cliNew(){editingCli=null;$('mCliT').textContent='Novo Cliente';$('cClNome').value='';$('cClTel').value='';$('cClNotas').value='';mopen('mCli');setTimeout(()=>$('cClNome').focus(),80);}
-function cliEdit(id){const c=DB.clientes.find(x=>x.id===id);if(!c)return;editingCli=c;$('mCliT').textContent='Editar Cliente';$('cClNome').value=c.nome;$('cClTel').value=c.tel||'';$('cClNotas').value=c.notas||'';mopen('mCli');}
+/* v1.9.9.3: helpers de CPF no escopo global (cadastro do cliente + máscara no campo) */
+function soDig(s){return (s||'').replace(/\D/g,'');}
+function cpfMask(v){v=soDig(v).slice(0,11);if(v.length>9)return v.replace(/(\d{3})(\d{3})(\d{3})(\d{0,2})/,'$1.$2.$3-$4');if(v.length>6)return v.replace(/(\d{3})(\d{3})(\d{0,3})/,'$1.$2.$3');if(v.length>3)return v.replace(/(\d{3})(\d{0,3})/,'$1.$2');return v;}
+function cliNew(){editingCli=null;$('mCliT').textContent='Novo Cliente';$('cClNome').value='';$('cClTel').value='';$('cClCpf').value='';$('cClEnd').value='';$('cClNotas').value='';mopen('mCli');setTimeout(()=>$('cClNome').focus(),80);}
+function cliEdit(id){const c=DB.clientes.find(x=>x.id===id);if(!c)return;editingCli=c;$('mCliT').textContent='Editar Cliente';$('cClNome').value=c.nome;$('cClTel').value=c.tel||'';$('cClCpf').value=c.cpf||'';$('cClEnd').value=c.end||'';$('cClNotas').value=c.notas||'';mopen('mCli');}
+function cpfValido(c){
+c=c.replace(/\D/g,'');
+if(c.length!==11)return false;
+if(/^(\d)\1{10}$/.test(c))return false;
+let s=0;for(let i=0;i<9;i++)s+=+c[i]*(10-i);
+let d1=(s*10)%11;if(d1===10)d1=0;if(d1!==+c[9])return false;
+s=0;for(let i=0;i<10;i++)s+=+c[i]*(11-i);
+let d2=(s*10)%11;if(d2===10)d2=0;
+return d2===+c[10];}
 function cliSave(){
-  const nome=$('cClNome').value.trim(),tel=$('cClTel').value.trim();
-  if(!nome||!tel){toast('Informe nome e WhatsApp.');return;}
-  if(editingCli){editingCli.nome=nome;editingCli.tel=tel;editingCli.notas=$('cClNotas').value.trim();}
-  else{if(DB.clientes.some(x=>norm(x.nome)===norm(nome))){toast('Já existe cliente com esse nome.');return;}DB.clientes.unshift({id:uid(),nome,tel,notas:$('cClNotas').value.trim(),criado:Date.now()});}
-  save();mclose('mCli');renderClientes();renderCliDl();toast('Cliente salvo.');
+const nome=$('cClNome').value.trim(),tel=$('cClTel').value.trim(),cpf=$('cClCpf').value.trim(),end=$('cClEnd').value.trim();
+if(!nome||!tel){toast('Informe nome e WhatsApp.');return;}
+if(!cpf){toast('Informe o CPF do cliente — obrigatório por lei.');return;}
+if(!cpfValido(cpf)){toast('CPF inválido. Confira os números.');return;}
+const dupCli=DB.clientes.find(x=>x.cpf&&soDig(x.cpf)===soDig(cpf)&&(!editingCli||x.id!==editingCli.id));
+if(dupCli){toast('Esse CPF já está no cadastro de: '+dupCli.nome+'.');return;}
+if(editingCli){editingCli.nome=nome;editingCli.tel=tel;editingCli.cpf=cpfMask(cpf);editingCli.end=end;editingCli.notas=$('cClNotas').value.trim();}
+else{if(DB.clientes.some(x=>norm(x.nome)===norm(nome))){toast('Já existe cliente com esse nome.');return;}DB.clientes.unshift({id:uid(),nome,tel,cpf:cpfMask(cpf),end,notas:$('cClNotas').value.trim(),criado:Date.now()});}
+save();mclose('mCli');renderClientes();renderCliDl();toast('Cliente salvo.');
 }
 function cliDel(id){
   admCtx={purpose:'delCli',id};$('admNote').textContent='Digite a senha de administrador para EXCLUIR este cliente (o histórico de OS e vendas permanece).';mopen('mSenha');setTimeout(()=>$('admPass').focus(),80);
@@ -1340,12 +1372,18 @@ function renderESvcChips(){
 <script>
 /* ---------- OS: salvar ---------- */
 function osSave(){
+function soDig(s){return (s||'').replace(/\D/g,'');}
+function cpfValido(cpf){cpf=soDig(cpf);if(cpf.length!==11||/^(\d)\1{10}$/.test(cpf))return false;let s=0;for(let i=0;i<9;i++)s+=+cpf[i]*(10-i);let d1=(s*10)%11;if(d1===10)d1=0;if(d1!==+cpf[9])return false;s=0;for(let i=0;i<10;i++)s+=+cpf[i]*(11-i);let d2=(s*10)%11;if(d2===10)d2=0;return d2===+cpf[10];}
+function cpfMask(v){v=soDig(v).slice(0,11);if(v.length>9)return v.replace(/(\d{3})(\d{3})(\d{3})(\d{0,2})/,'$1.$2.$3-$4');if(v.length>6)return v.replace(/(\d{3})(\d{3})(\d{0,3})/,'$1.$2.$3');if(v.length>3)return v.replace(/(\d{3})(\d{0,3})/,'$1.$2');return v;}
   const cli=$('fCli').value.trim(),zap=$('fZap').value.trim(),marca=$('fMarca').value,modelo=$('fModelo').value.trim(),def=$('fDefeito').value.trim();
   if(!cli||!zap||!marca||!modelo||!def){toast('Preencha cliente, WhatsApp, marca, modelo e defeito.');return;}
-  const c=upsertCliente(cli,zap);
+  const cpfRaw=$('fCpf').value.trim();const corSel=$('fCor').value;const cor=corSel==='Outro'?$('fCorOutro').value.trim():corSel;if(!cpfValido(cpfRaw)){toast('CPF inválido — confira os números.');return;}if(!cor){toast('Selecione a cor do aparelho.');return;}
+  const c=upsertCliente(cli,zap,cpfMask(cpfRaw));
   const o={
     id:uid(),num:numOS(),data:Date.now(),atualizado:Date.now(),status:'analise',
-    cliId:c?c.id:'',cliente:cli,whats:zap,marca,modelo,imei:$('fImei').value.trim(),imeiSit:tempSit,imeiSitT:tempSit!=='nao-verificado'?Date.now():0,
+    cliId:c?c.id:'',cliente:cli
+,cpf:cpfMask(cpfRaw),cor
+    ,whats:zap,marca,modelo,imei:$('fImei').value.trim(),imeiSit:tempSit,imeiSitT:tempSit!=='nao-verificado'?Date.now():0,
     defeito:def,cond:$('fCond').value.trim(),acess:$('fAcess').value.trim(),
     check:tempCheck.slice(),gar:90,
     servicos:tempSvcs.slice(),resp:$('fResp').value,
@@ -2841,9 +2879,15 @@ async function pdfJs(o){
   doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(110,105,95);
   doc.text('Emitida em '+fmtDT(o.data),105,117,{align:'center'});
   let y=126;
+  /* dados completos do cliente: prioriza o cadastro vinculado (cliId) */
+  const cliReg=(o.cliId&&DB.clientes.find(x=>x.id===o.cliId))||null;
+  const cpfPdf=(cliReg&&cliReg.cpf)||o.cpf||'-';
+  const telPdf=(cliReg&&cliReg.tel)||o.whats||'';
+  const endPdf=(cliReg&&cliReg.end)||'';
   /* altura dinâmica da caixa de conteúdo para nunca sobrepor o termo */
   const nSv=Math.min(4,Math.max(1,(o.servicos&&o.servicos.length)?o.servicos.length:1));
-  const rowH=11, boxEnd=126+9+7*rowH+5.5+nSv*6+10+10+5+6;
+  const nEnd=endPdf?1:0;
+  const rowH=11, boxEnd=126+9+(7+nEnd)*rowH+5.5+nSv*6+10+10+5+6;
   doc.setFillColor(253,251,245);doc.setDrawColor(220,205,160);doc.roundedRect(20,y,170,boxEnd-126,3,3,'FD');
   y+=9;
   const campo=(lab,val,yy,xx)=>{
@@ -2852,7 +2896,9 @@ async function pdfJs(o){
     doc.setFont('helvetica','normal');doc.setFontSize(11);doc.setTextColor(35,32,25);
     doc.text(String(val==null||val===''?'—':val).substring(0,36),xx,yy+5.2);
   };
-  campo('CLIENTE',o.cliente,y,26);campo('WHATSAPP',limpaTel(o.whats),y,118);y+=rowH;
+  campo('CLIENTE',o.cliente,y,26);campo('WHATSAPP',limpaTel(telPdf),y,118);y+=rowH;
+  campo('CPF',cpfPdf,y,26);campo('COR',o.cor||'-',y,118);y+=rowH;
+  if(endPdf){campo('ENDERECO',endPdf,y,26);y+=rowH;}
   campo('APARELHO',o.marca+' '+o.modelo,y,26);campo('IMEI',(o.imei||'—')+((o.imeiSit&&o.imeiSit!=='nao-verificado')?' · '+SIT_LB[o.imeiSit]:''),y,118);y+=rowH;
   campo('DEFEITO RELATADO',o.defeito,y,26);y+=rowH;
   campo('ESTADO NA ENTRADA',(o.check&&o.check.length)?o.check.join(' · '):'—',y,26);y+=rowH;
@@ -3423,6 +3469,7 @@ function maskCnpj(el){const d=String(el.value||'').replace(/\D/g,'').slice(0,14)
   else if(d.length>2)v=d.replace(/^(\d{2})(\d{1,3}).*/,'$1.$2');
   el.value=v;}
 function cfgFill(){
+  try{licAtivFill();}catch(e){}
   const c=DB.config;
   $('cNome').value=c.loja.nome||'';$('cEnd').value=c.loja.endereco||'';$('cZap').value=c.loja.zap||'';
   $('cCnpj').value=c.loja.cnpj||'';
@@ -3649,7 +3696,11 @@ document.addEventListener('click',e=>{
     case 'licAjuda':licAjuda();break;
     case 'licSuporte':licSuporte();break;
     case 'licChave':licChave();break;
-    case 'osGar':garAbrirOs(b.dataset.id);break;
+    case 'catAbrirOs':catAbrir('os');break;
+    case 'limparHist':limparHist();break;
+    case 'licAtivEditar':licAtivEditar();break;
+    case 'licAtivExcluir':licAtivExcluir();break;
+case 'osGar':garAbrirOs(t.dataset.id);break;
     case 'cpGar':garAbrirVenda();break;
     case 'gTipoS':garSetTipo('servico');break;
     case 'gTipoV':garSetTipo('venda');break;
@@ -3939,18 +3990,79 @@ function renderAvisoPush(){
   };
 }
 try{window.__negretsPromoHook=function(){try{renderPromoBanner()}catch(e){}try{renderAvisoPush()}catch(e){}}}catch(e){}
+/* ===== v1.9.9.2 — reconciliado: limpeza de histórico + ativação na aba da loja ===== */
+function limparHist(){
+  const n=(DB.vendas||[]).length;
+  if(!n){toast('O histórico de vendas já está vazio.');return;}
+  if(!confirm('Apagar TODAS as '+n+' venda(s) do HISTÓRICO DE VENDAS?\n\nNão apaga OS, bancada, estoque, clientes nem caixa físico.\nNão dá para desfazer — exporte o backup em Configurações antes.'))return;
+  if(!confirm('Confirmar de novo: apagar o histórico de vendas agora?'))return;
+  DB.vendas=[];save();renderVendas();
+  try{if(typeof renderCaixa==='function')renderCaixa();}catch(e){}
+  try{if(typeof renderPainel==='function')renderPainel();}catch(e){}
+  toast('Histórico de vendas apagado ('+n+' registro(s)).');
+}
+function licAtivFill(){
+  const el=$('licAtivBox');if(!el)return;
+  const L=window.NEGRETS_LICENSE&&window.NEGRETS_LICENSE();
+  let pl='',ve='',ti='';
+  try{pl=localStorage.getItem('negrets_plano')||'';ve=localStorage.getItem('negrets_vencimento')||'';ti=localStorage.getItem('negrets_tipo')||'';}catch(e){}
+  const plano=(L&&(L.mode==='licensed'||L.mode==='trial'))?planoAtualTxt(L):(pl||'—');
+  const venc=(L&&L.untilIso)?fmtLicBR(L.untilIso):(ve?fmtLicBR(ve):'— (vitalício — sem data)');
+  el.innerHTML='Plano: <b>'+esc(plano)+'</b> · Vencimento: <b>'+esc(venc)+'</b>'
+    +'<br><small>Salvo no aparelho: '+(pl?esc(pl):'—')+(ve?' · até '+esc(fmtLicBR(ve)):'')+(ti?' ('+esc(ti)+')':'')+'</small>';
+}
+function licAtivSalvar(plano,venc){
+  try{
+    if(plano)localStorage.setItem('negrets_plano',plano);
+    if(venc){
+      localStorage.setItem('negrets_vencimento',venc);
+      localStorage.setItem('negrets_tipo',/vital/i.test(plano)?'vitalicio':'chave');
+    }else{
+      localStorage.removeItem('negrets_vencimento');
+      localStorage.setItem('negrets_tipo','vitalicio');
+    }
+    const c=JSON.parse(localStorage.getItem('negrets_lic_v1')||'null');
+    if(c&&c.state){
+      const s=c.state;s.planNote=plano;s.tipo=venc?'chave':'vitalicio';
+      if(venc){s.untilIso=new Date(venc+'T12:00:00').toISOString();s.daysLeft=Math.max(0,Math.ceil((new Date(s.untilIso).getTime()-Date.now())/86400000));}
+      else{s.untilIso=null;s.daysLeft=null;}
+      c.at=Date.now();localStorage.setItem('negrets_lic_v1',JSON.stringify(c));
+    }
+  }catch(e){}
+  /* recarrega pra valer na hora: o boot relê o salvo; se o servidor tiver
+     a data, ele prevalece na confirmação (fonte da verdade) */
+  toast('Ativação atualizada. Recarregando…');
+  setTimeout(function(){location.reload();},700);
+}
+function licAtivEditar(){
+  const L=window.NEGRETS_LICENSE&&window.NEGRETS_LICENSE();
+  let curVe='';try{curVe=(localStorage.getItem('negrets_vencimento')||'').slice(0,10);}catch(e){}
+  const curPl=L?planoAtualTxt(L):'';
+  const pl=prompt('Nome do plano (ex.: Chave — 30 dias / Plano vitalício):',curPl);
+  if(pl===null)return;
+  const ve=prompt('Vencimento (AAAA-MM-DD).\nDeixe VAZIO para vitalício (sem data):',curVe);
+  if(ve===null)return;
+  licAtivSalvar(pl.trim(),ve.trim());
+}
+function licAtivExcluir(){
+  if(!confirm('Apagar a ativação salva NESTE APARELHO?\n\nA licença real continua no servidor — o app volta a conferir com a licenciadora sozinho.\nUse só se o suporte pedir.'))return;
+  if(!confirm('Confirmar de novo: apagar plano, vencimento e tipo salvos neste aparelho?'))return;
+  try{localStorage.removeItem('negrets_plano');localStorage.removeItem('negrets_vencimento');localStorage.removeItem('negrets_tipo');localStorage.removeItem('negrets_lic_v1');}catch(e){}
+  toast('Ativação local apagada. Recarregando…');
+  setTimeout(function(){location.reload();},900);
+}
 function renderLicTop(){
   const box=$('licTop');if(!box)return;
   const L=window.NEGRETS_LICENSE&&window.NEGRETS_LICENSE();
   if(!L||(L.mode!=='licensed'&&L.mode!=='trial')){box.style.display='none';return;}
   const ate=L.untilIso?fmtLicBR(L.untilIso):'';
   if(L.mode==='licensed'){
-    box.innerHTML='<div class="licTopBox"><div class="licTopTxt"><span class="licSeal ok">✓ ATIVO · Plano ativo</span><small class="licVenc">Vencimento: '+(ate||'—')+'</small></div><button class="licLink" data-act="licAbrir" type="button">Gerenciar</button></div>';
+    box.innerHTML='<div class="licTopBox"><div class="licTopTxt"><span class="licSeal ok">✓ ATIVO · '+esc(planoAtualTxt(L))+'</span><small class="licVenc">Vencimento: '+(ate||'—')+'</small></div><button class="licLink" data-act="licAbrir" type="button">Ativar / Gerenciar</button></div>';
   }else{
     const dias=(typeof L.daysLeft==='number')?L.daysLeft:0;
     const urg=dias<=5?' urg':'';
     const selo=urg?'<span class="licSeal urg">◆ TRIAL · '+dias+(dias===1?' dia':' dias')+'</span>':'<span class="licSeal tr">◆ TRIAL · '+dias+(dias===1?' dia':' dias')+'</span>';
-    box.innerHTML='<div class="licTopBox'+urg+'"><div class="licTopTxt">'+selo+'<small class="licVenc">Vencimento: '+(ate||'—')+'</small></div><button class="licLink" data-act="licAbrir" type="button">Gerenciar</button></div>';
+    box.innerHTML='<div class="licTopBox'+urg+'"><div class="licTopTxt">'+selo+'<small class="licVenc">Vencimento: '+(ate||'—')+'</small></div><button class="licLink" data-act="licAbrir" type="button">Ativar / Gerenciar</button></div>';
   }
   box.style.display='block';
 }
@@ -3972,10 +4084,9 @@ function licFill(){
     +'<div class="lr"><span>DIAS RESTANTES</span><b>'+diasTxt+'</b></div>'
     +'<div class="lr"><span>RENOVAÇÃO AUTOMÁTICA</span><b>Não — renovação manual</b></div>';
   if(L.mode==='licensed'){
-    if(kb)kb.style.display='none';
-    big.innerHTML='<span class="licSeal ok big">✓ ATIVO · Plano ativo</span><small>'+esc(loja||'Licença ativa neste aparelho')+'</small>';
+    big.innerHTML='<span class="licSeal ok big">✓ ATIVO · '+esc(planoAtualTxt(L))+'</span><small>'+esc(loja||'Licença ativa neste aparelho')+'</small>';
     act.style.display='block';
-    act.textContent='RENOVAR AGORA — R$ '+licPrecoTxt();
+    act.textContent='ATIVAÇÃO DIRETA (PIX) — R$ '+licPrecoTxt();
   }else{
     const dias=(typeof L.daysLeft==='number')?L.daysLeft:0;
     st.innerHTML='<div class="lr"><span>PLANO ATUAL</span><b>Teste gratuito</b></div>'
@@ -3984,7 +4095,7 @@ function licFill(){
       +'<div class="lr"><span>RENOVAÇÃO AUTOMÁTICA</span><b>Não — renovação manual</b></div>';
     big.innerHTML='<span class="licSeal tr big">◆ TESTE GRATUITO</span><small>'+esc(loja||'Teste neste aparelho')+'</small>';
     act.style.display='block';
-    act.textContent='ATIVAR AGORA — R$ '+licPrecoTxt();
+    act.textContent='ATIVAÇÃO DIRETA (PIX) — R$ '+licPrecoTxt();
   }
   $('licHelp').style.display='none';
 }
@@ -4036,22 +4147,27 @@ function garNum(v){return String((+v||0).toFixed(2)).replace('.',',');}
 function garIsoDate(ts){try{return new Date(ts).toISOString().split('T')[0];}catch(e){return new Date().toISOString().split('T')[0];}}
 function garSel(dias){const g=$('gGar');g.value=['90','30','7','0'].indexOf(String(dias))>=0?String(dias):'90';garCalc();}
 function garAbrirOs(id){
-  const o=DB.ordens.find(x=>x.id===id);if(!o)return;
-  garT={tipo:'servico',osId:o.id};garLastPull=o.id;
-  /* dados completos do cliente: prioriza o cadastro (nome + telefone atualizados), cai para os dados da OS */
-  const c=(o.cliId&&DB.clientes.find(x=>x.id===o.cliId))||null;
-  /* serviços e peças: aceita os dois formatos (texto antigo e objeto novo) */
-  const svs=(o.servicos||[]).map(s=>typeof s==='string'?s:((s&&(s.n||s.nome||s.descricao))||'')).filter(Boolean).join(', ');
-  const pcs=(o.pecas||[]).map(p=>((+p.qtd>1?(+p.qtd)+'x ':'')+((p&&(p.n||p.nome))||''))).filter(Boolean).join(', ');
-  $('gOs').value=o.num||'';
-  $('gCli').value=(c&&c.nome)||o.cliente||'';
-  $('gFone').value=limpaTel((c&&(c.tel||c.whats))||o.whats||'');
-  $('gAparelho').value=((o.marca||'')+' '+(o.modelo||'')).trim();
-  $('gImei').value=o.imei||'';
-  $('gServico').value=svs||o.defeito||'';
-  $('gPeca').value=pcs;
-  $('gValor').value=garNum(o.valor);$('gData').value=garIsoDate(o.data);garSel(o.gar);
-  garSetTipo('servico');mopen('mGar');
+  try{
+    const o = DB.ordens.find(x=>x.id===id); if(!o) return;
+    garT = {tipo:'servico', osId:o.id};
+    garLastPull = o.id;
+    const c = (o.cliId && DB.clientes.find(x=>x.id===o.cliId)) || null;
+    const svs = (o.servicos||[]).map(s=> (typeof s==='string'? s : ((s&&(s.nome||s.n||s.desc||s.descricao))||''))).filter(Boolean).join(', ');
+    const pcs = (o.pecas||[]).map(p=> (typeof p==='string'? p : ((+p.qtd>1?(+p.qtd)+'x ':'')+((p&&(p.nome||p.n||p.desc))||'')))).filter(Boolean).join(', ');
+    const set = (id2,val)=>{ const el=$(id2); if(el) el.value = val||''; };
+    set('gOs', o.num);
+    set('gCli', (c&&c.nome)||o.cliente);
+    set('gFone', (c&&(c.tel||c.whats))||o.whats);
+    set('gAparelho', ((o.marca||'')+' '+(o.modelo||'')).trim());
+    set('gImei', o.imei);
+    set('gServico', svs||o.defeito);
+    set('gPeca', pcs);
+    set('gValor', garNum(o.valor));
+    set('gData', garIsoDate(o.data));
+    if(typeof garSel==='function') garSel(o.gar||90);
+    if(typeof garSetTipo==='function') garSetTipo('servico');
+    mopen('mGar');
+  }catch(e){ alert('Erro garantia OS: '+e.message); console.error(e); }
 }
 function garAbrirVenda(){
   const v=cupomTarget;if(!v)return;
