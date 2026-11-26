@@ -836,6 +836,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
   </div>
   <div id="gCamposS">
     <label class="fld"><span>Nº DA OS</span><input id="gOs"></label>
+    <input type="hidden" id="gCpf"><input type="hidden" id="gCor">
     <div class="f2">
       <label class="fld"><span>APARELHO</span><input id="gAparelho" placeholder="Ex: iPhone 11"></label>
       <label class="fld"><span>IMEI</span><input id="gImei" inputmode="numeric" maxlength="15"></label>
@@ -4217,6 +4218,10 @@ function garAutoPull(){
   $('gFone').value=limpaTel((c&&(c.tel||c.whats))||o.whats||'');
   $('gAparelho').value=((o.marca||'')+' '+(o.modelo||'')).trim();
   $('gImei').value=o.imei||'';
+  /* v1.9.9.7: CPF (cadastro vinculado, como na OS) e COR do aparelho vão
+     para o certificado de garantia */
+  $('gCpf').value=(c&&c.cpf)||o.cpf||'';
+  $('gCor').value=o.cor||'';
   $('gServico').value=svs||o.defeito||'';
   $('gPeca').value=pcs;
   $('gValor').value=garNum(o.valor);$('gData').value=garIsoDate(o.data);garSel(o.gar);
@@ -4242,6 +4247,7 @@ function garDados(){
     valor:$('gValor').value||'0,00',data:$('gData').value,
     dias:$('gGar').value,validade:$('gValidade').value,
     aparelho:$('gAparelho').value,imei:$('gImei').value,servico:$('gServico').value,peca:$('gPeca').value,
+    cpf:(($('gCpf')||{}).value||''),cor:(($('gCor')||{}).value||''),
     produto:$('gProduto').value,qtd:$('gQtd').value||'1',marca:$('gMarca').value,serie:$('gSerie').value||'-'
   };
 }
@@ -4252,7 +4258,7 @@ function garMontar(){
   const titulo=d.tipo==='servico'?'CERTIFICADO DE GARANTIA — SERVIÇO':'CERTIFICADO DE GARANTIA — PRODUTO';
   let desc='';
   if(d.tipo==='servico'){
-    desc='<div><b>Nº DA OS</b>'+esc(d.os)+'</div><div><b>CLIENTE</b>'+esc(d.cliente)+'</div><div><b>APARELHO</b>'+esc(d.aparelho||'—')+'</div><div><b>IMEI</b>'+esc(d.imei||'—')+'</div><div><b>SERVIÇO</b>'+esc(d.servico||'—')+'</div><div><b>PEÇA</b>'+esc(d.peca||'—')+'</div>';
+    desc='<div><b>Nº DA OS</b>'+esc(d.os)+'</div><div><b>CLIENTE</b>'+esc(d.cliente)+'</div>'+(d.cpf?'<div><b>CPF</b>'+esc(d.cpf)+'</div>':'')+(d.cor?'<div><b>COR DO APARELHO</b>'+esc(d.cor)+'</div>':'')+'<div><b>APARELHO</b>'+esc(d.aparelho||'—')+'</div><div><b>IMEI</b>'+esc(d.imei||'—')+'</div><div><b>SERVIÇO</b>'+esc(d.servico||'—')+'</div><div><b>PEÇA</b>'+esc(d.peca||'—')+'</div>';
   }else{
     desc='<div><b>Nº DA VENDA</b>'+esc(d.os)+'</div><div><b>CLIENTE</b>'+esc(d.cliente)+'</div><div><b>PRODUTO</b>'+esc(d.produto||'—')+'</div><div><b>MARCA / MODELO</b>'+esc(d.marca||'—')+'</div><div><b>QUANTIDADE</b>'+esc(d.qtd)+'</div><div><b>CÓDIGO / SÉRIE</b>'+esc(d.serie)+'</div>';
   }

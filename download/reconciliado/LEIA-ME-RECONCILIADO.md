@@ -27,6 +27,20 @@ novo sozinhos, mesmo com cache)
 
 ## O QUE FOI CRIADO / CORRIGIDO NESTA VERSÃO
 
+00000. **ATUALIZAÇÃO v1.9.9.7 — CPF e COR no CERTIFICADO DE GARANTIA:**
+    o certificado de garantia (serviço) não mostrava CPF do cliente nem
+    cor do aparelho. Agora, ao digitar o nº da OS, o certificado puxa o
+    CPF (do cadastro vinculado ou do campo da OS) e a COR e imprime as
+    duas caixas novas logo depois de CLIENTE (no PDF, na impressão e no
+    envio pelo WhatsApp). Sem OS vinculada, as caixas não aparecem.
+    IMPORTANTE — o resumo completo que você mandou foi gerado pelo app
+    ANTIGO: a prova é o nome do arquivo ("OS-NEG-2026-001-…pdf"; no app
+    novo o resumo baixa como "NEG-2026-001-RESUMO.pdf"). No app v1.9.9.6
+    o resumo JÁ traz CPF e COR — testado com OS com cadastro vinculado e
+    também sem cadastro (CPF/cor salvos na própria OS). Se ainda sair
+    sem, o app.html do site não foi atualizado: suba o arquivo novo e
+    force a atualização no celular (Ctrl+F5 no PC / limpar dados do
+    navegador ou aguardar o aviso de atualização).
 0000. **ATUALIZAÇÃO v1.9.9.6 — cupom e resumo completos (igual ao WhatsApp):**
     - **Cupom PDF**: agora tem a DATA/HORA da venda no cabeçalho (como no
       comprovante do WhatsApp, ex.: "26/11, 14:49"); o nome do item não
