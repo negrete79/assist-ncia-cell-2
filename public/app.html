@@ -500,13 +500,11 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
     <label class="fld req"><span>CLIENTE</span><input id="fCli" list="dlCli" placeholder="Nome do cliente" autocomplete="off"></label>
     <label class="fld req"><span>WHATSAPP</span><input id="fZap" inputmode="tel" placeholder="31 9…"></label>
   </div>
-  <label class="fld req"><span>CPF DO CLIENTE *</span><input id="fCpf" inputmode="numeric" maxlength="14" placeholder="000.000.000-00"></label>
   <datalist id="dlCli"></datalist>
   <div class="f2">
     <label class="fld req"><span>MARCA</span><select id="fMarca"><option>Motorola</option><option>Samsung</option><option>Xiaomi</option><option>Apple</option><option>LG</option><option>Asus</option><option>Nokia</option><option>Realme</option><option>Infinix</option><option>Outro</option></select></label>
     <label class="fld req"><span>MODELO</span><input id="fModelo" placeholder="Ex.: Moto G15"></label>
   </div>
-  <div class="f2"><label class="fld req"><span>COR DO APARELHO *</span><select id="fCor"><option value="">Selecione a cor…</option><option>Preto</option><option>Branco</option><option>Azul</option><option>Vermelho</option><option>Rosa</option><option>Roxo</option><option>Verde</option><option>Cinza</option><option>Prata</option><option>Dourado</option><option>Amarelo</option><option>Laranja</option><option>Marrom</option><option>Outro</option></select></label><label class="fld" id="fCorOutroWrap" style="display:none"><span>QUAL COR? (OUTRO)</span><input id="fCorOutro" placeholder="Ex.: Azul-marinho"></label></div>
   <label class="fld"><span>IMEI (OPCIONAL — VALIDA E CONSULTA ONLINE)</span><input id="fImei" inputmode="numeric" maxlength="15" placeholder="15 dígitos — cole ou digite" autocomplete="off"></label>
   <div id="imeiBox" style="display:none">
     <div id="imeiValid" style="font-size:12.5px;margin:-4px 0 10px"></div>
@@ -904,14 +902,14 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
   </label>
   <label class="fld"><span>PEÇAS USADAS — DÁ BAIXA NO ESTOQUE</span>
     <div id="ePecas"></div>
-<div class="chip-add" style="flex-wrap:wrap">
-<span style="position:relative;flex:1 1 100%;display:block;min-width:0">
+    <div class="chip-add">
+      <span style="position:relative;flex:1;display:block">
         <input id="ePecaBusca" type="text" placeholder="Buscar produto por nome ou código…" autocomplete="off" style="width:100%;background:#0d0d0d;border:1px solid #242218;border-radius:10px;padding:9px 12px;color:var(--ink);outline:none">
         <div id="ePecaSug"></div>
       </span>
       <input id="ePecaQtd" type="number" min="1" value="1" inputmode="numeric" style="width:64px;background:#0d0d0d;border:1px solid #242218;border-radius:10px;padding:9px 10px;color:var(--ink)">
       <button class="btn ghost sm" data-act="pecaAddOs" type="button">+ ADD</button>
-      <button class="btn ghost sm" style="flex:0 0 auto;white-space:nowrap;"">CATÁLOGO</button>
+      <button class="btn ghost sm" data-act="catAbrirOs" type="button" title="Catálogo com fotos — toque pra lançar na OS">CATÁLOGO</button>
     </div>
   </label>
   <label class="fld"><span>RESPONSÁVEL TÉCNICO</span><select id="eResp"></select></label>
@@ -1065,7 +1063,6 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
   <div class="m-head"><h3 id="mCliT">Novo Cliente</h3><button class="m-x" data-act="mclose">×</button></div>
   <label class="fld req"><span>NOME</span><input id="cClNome" placeholder="Nome completo"></label>
   <label class="fld req"><span>WHATSAPP</span><input id="cClTel" inputmode="tel" placeholder="31 9…"></label>
-  <label class="fld"><span>CPF</span><input id="cClCpf" inputmode="numeric" placeholder="000.000.000-00"></label>
   <label class="fld"><span>NOTAS</span><textarea id="cClNotas" placeholder="Cliente antigo, indicado por…"></textarea></label>
   <button class="btn blk" data-act="cliSave">SALVAR CLIENTE</button>
 </div></div>
@@ -1283,24 +1280,14 @@ function renderClientes(){
         <button class="btn danger sm" data-act="cliDel" data-id="${c.id}">EXCLUIR</button>
       </div></div>`;}).join(''):'<div class="empty">'+(q?'Nenhum cliente encontrado na lupa.':'Nenhum cliente cadastrado — eles entram aqui automaticamente quando você cria uma OS.')+'</div>';
 }
-function cliNew(){editingCli=null;$('mCliT').textContent='Novo Cliente';$('cClNome').value='';$('cClTel').value='';$('cClCpf').value='';$('cClNotas').value='';mopen('mCli');setTimeout(()=>$('cClNome').focus(),80);}
-function cliEdit(id){const c=DB.clientes.find(x=>x.id===id);if(!c)return;editingCli=c;$('mCliT').textContent='Editar Cliente';$('cClNome').value=c.nome;$('cClTel').value=c.tel||'';$('cClCpf').value=c.cpf||'';$('cClNotas').value=c.notas||'';mopen('mCli');}
-function cpfValido(c){
-c=c.replace(/\D/g,'');
-if(c.length!==11)return false;
-if(/^(\d)\1{10}$/.test(c))return false;
-let s=0;for(let i=0;i<9;i++)s+=+c[i]*(10-i);
-let d1=(s*10)%11;if(d1===10)d1=0;if(d1!==+c[9])return false;
-s=0;for(let i=0;i<10;i++)s+=+c[i]*(11-i);
-let d2=(s*10)%11;if(d2===10)d2=0;
-return d2===+c[10];}
+function cliNew(){editingCli=null;$('mCliT').textContent='Novo Cliente';$('cClNome').value='';$('cClTel').value='';$('cClNotas').value='';mopen('mCli');setTimeout(()=>$('cClNome').focus(),80);}
+function cliEdit(id){const c=DB.clientes.find(x=>x.id===id);if(!c)return;editingCli=c;$('mCliT').textContent='Editar Cliente';$('cClNome').value=c.nome;$('cClTel').value=c.tel||'';$('cClNotas').value=c.notas||'';mopen('mCli');}
 function cliSave(){
-const nome=$('cClNome').value.trim(),tel=$('cClTel').value.trim(),cpf=$('cClCpf').value.trim();
-if(!nome||!tel){toast('Informe nome e WhatsApp.');return;}
-if(cpf&&!cpfValido(cpf)){toast('CPF inválido. Confira os números.');return;}
-if(editingCli){editingCli.nome=nome;editingCli.tel=tel;editingCli.cpf=cpf;editingCli.notas=$('cClNotas').value.trim();}
-else{if(DB.clientes.some(x=>norm(x.nome)===norm(nome))){toast('Já existe cliente com esse nome.');return;}DB.clientes.unshift({id:uid(),nome,tel,cpf,notas:$('cClNotas').value.trim(),criado:Date.now()});}
-save();mclose('mCli');renderClientes();renderCliDl();toast('Cliente salvo.');
+  const nome=$('cClNome').value.trim(),tel=$('cClTel').value.trim();
+  if(!nome||!tel){toast('Informe nome e WhatsApp.');return;}
+  if(editingCli){editingCli.nome=nome;editingCli.tel=tel;editingCli.notas=$('cClNotas').value.trim();}
+  else{if(DB.clientes.some(x=>norm(x.nome)===norm(nome))){toast('Já existe cliente com esse nome.');return;}DB.clientes.unshift({id:uid(),nome,tel,notas:$('cClNotas').value.trim(),criado:Date.now()});}
+  save();mclose('mCli');renderClientes();renderCliDl();toast('Cliente salvo.');
 }
 function cliDel(id){
   admCtx={purpose:'delCli',id};$('admNote').textContent='Digite a senha de administrador para EXCLUIR este cliente (o histórico de OS e vendas permanece).';mopen('mSenha');setTimeout(()=>$('admPass').focus(),80);
@@ -1353,18 +1340,12 @@ function renderESvcChips(){
 <script>
 /* ---------- OS: salvar ---------- */
 function osSave(){
-function soDig(s){return (s||'').replace(/\D/g,'');}
-function cpfValido(cpf){cpf=soDig(cpf);if(cpf.length!==11||/^(\d)\1{10}$/.test(cpf))return false;let s=0;for(let i=0;i<9;i++)s+=+cpf[i]*(10-i);let d1=(s*10)%11;if(d1===10)d1=0;if(d1!==+cpf[9])return false;s=0;for(let i=0;i<10;i++)s+=+cpf[i]*(11-i);let d2=(s*10)%11;if(d2===10)d2=0;return d2===+cpf[10];}
-function cpfMask(v){v=soDig(v).slice(0,11);if(v.length>9)return v.replace(/(\d{3})(\d{3})(\d{3})(\d{0,2})/,'$1.$2.$3-$4');if(v.length>6)return v.replace(/(\d{3})(\d{3})(\d{0,3})/,'$1.$2.$3');if(v.length>3)return v.replace(/(\d{3})(\d{0,3})/,'$1.$2');return v;}
   const cli=$('fCli').value.trim(),zap=$('fZap').value.trim(),marca=$('fMarca').value,modelo=$('fModelo').value.trim(),def=$('fDefeito').value.trim();
   if(!cli||!zap||!marca||!modelo||!def){toast('Preencha cliente, WhatsApp, marca, modelo e defeito.');return;}
-  const cpfRaw=$('fCpf').value.trim();const corSel=$('fCor').value;const cor=corSel==='Outro'?$('fCorOutro').value.trim():corSel;if(!cpfValido(cpfRaw)){toast('CPF inválido — confira os números.');return;}if(!cor){toast('Selecione a cor do aparelho.');return;}
   const c=upsertCliente(cli,zap);
   const o={
     id:uid(),num:numOS(),data:Date.now(),atualizado:Date.now(),status:'analise',
-    cliId:c?c.id:'',cliente:cli
-,cpf:cpfMask(cpfRaw),cor
-    ,whats:zap,marca,modelo,imei:$('fImei').value.trim(),imeiSit:tempSit,imeiSitT:tempSit!=='nao-verificado'?Date.now():0,
+    cliId:c?c.id:'',cliente:cli,whats:zap,marca,modelo,imei:$('fImei').value.trim(),imeiSit:tempSit,imeiSitT:tempSit!=='nao-verificado'?Date.now():0,
     defeito:def,cond:$('fCond').value.trim(),acess:$('fAcess').value.trim(),
     check:tempCheck.slice(),gar:90,
     servicos:tempSvcs.slice(),resp:$('fResp').value,
@@ -1749,7 +1730,7 @@ function osCard(o){
       <button class="btn ghost sm" data-act="osEdit" data-id="${o.id}">EDITAR</button>
       <button class="btn ghost sm" data-act="osSign" data-id="${o.id}" title="Assinatura">✍</button>
       <button class="btn ghost sm" data-act="osPdf" data-id="${o.id}">PDF</button>
-<button class="btn ghost sm" data-act="osGar" data-id="${o.id}" onclick="event.stopPropagation(); garAbrirOs('${o.id}')" title="Certificado de garantia">🏆 GARANTIA</button>
+      <button class="btn ghost sm" data-act="osGar" data-id="${o.id}" title="Certificado de garantia">🏆 GARANTIA</button>
       <button class="btn ghost sm" data-act="osWa" data-id="${o.id}">WHATSAPP</button>
       <button class="btn ghost sm" data-act="osLink" data-id="${o.id}">LINK</button>
       <button class="btn danger sm" data-act="osDel" data-id="${o.id}">EXCLUIR</button>
@@ -2872,7 +2853,6 @@ async function pdfJs(o){
     doc.text(String(val==null||val===''?'—':val).substring(0,36),xx,yy+5.2);
   };
   campo('CLIENTE',o.cliente,y,26);campo('WHATSAPP',limpaTel(o.whats),y,118);y+=rowH;
-  campo('CPF',o.cpf||'-',y,26);campo('COR',o.cor||'-',y,118);y+=rowH;
   campo('APARELHO',o.marca+' '+o.modelo,y,26);campo('IMEI',(o.imei||'—')+((o.imeiSit&&o.imeiSit!=='nao-verificado')?' · '+SIT_LB[o.imeiSit]:''),y,118);y+=rowH;
   campo('DEFEITO RELATADO',o.defeito,y,26);y+=rowH;
   campo('ESTADO NA ENTRADA',(o.check&&o.check.length)?o.check.join(' · '):'—',y,26);y+=rowH;
@@ -3669,7 +3649,7 @@ document.addEventListener('click',e=>{
     case 'licAjuda':licAjuda();break;
     case 'licSuporte':licSuporte();break;
     case 'licChave':licChave();break;
-case 'osGar': alert('achou o case osGar id='+b.dataset.id); garAbrirOs(b.dataset.id); break;
+    case 'osGar':garAbrirOs(b.dataset.id);break;
     case 'cpGar':garAbrirVenda();break;
     case 'gTipoS':garSetTipo('servico');break;
     case 'gTipoV':garSetTipo('venda');break;
@@ -4056,27 +4036,22 @@ function garNum(v){return String((+v||0).toFixed(2)).replace('.',',');}
 function garIsoDate(ts){try{return new Date(ts).toISOString().split('T')[0];}catch(e){return new Date().toISOString().split('T')[0];}}
 function garSel(dias){const g=$('gGar');g.value=['90','30','7','0'].indexOf(String(dias))>=0?String(dias):'90';garCalc();}
 function garAbrirOs(id){
-  try{
-    const o = DB.ordens.find(x=>x.id===id); if(!o) return;
-    garT = {tipo:'servico', osId:o.id};
-    garLastPull = o.id;
-    const c = (o.cliId && DB.clientes.find(x=>x.id===o.cliId)) || null;
-    const svs = (o.servicos||[]).map(s=> (typeof s==='string'? s : (s.nome||s.desc||''))).filter(Boolean).join(', ');
-    const pcs = (o.pecas||[]).map(p=> (typeof p==='string'? p : (p.nome||p.desc||''))).filter(Boolean).join(', ');
-    const set = (id2,val)=>{ const el=$(id2); if(el) el.value = val||''; };
-    set('gOs', o.num);
-    set('gCli', (c&&c.nome)||o.cliente);
-    set('gFone', (c&&(c.tel||c.whats))||o.whats);
-    set('gAparelho', ((o.marca||'')+' '+(o.modelo||'')).trim());
-    set('gImei', o.imei);
-    set('gServico', svs||o.defeito);
-    set('gPeca', pcs);
-    set('gValor', garNum(o.valor));
-    set('gData', garIsoDate(o.data));
-    if(typeof garSel==='function') garSel(o.gar||90);
-    if(typeof garSetTipo==='function') garSetTipo('servico');
-    mopen('mGar');
-  }catch(e){ alert('Erro garantia OS: '+e.message); console.error(e); }
+  const o=DB.ordens.find(x=>x.id===id);if(!o)return;
+  garT={tipo:'servico',osId:o.id};garLastPull=o.id;
+  /* dados completos do cliente: prioriza o cadastro (nome + telefone atualizados), cai para os dados da OS */
+  const c=(o.cliId&&DB.clientes.find(x=>x.id===o.cliId))||null;
+  /* serviços e peças: aceita os dois formatos (texto antigo e objeto novo) */
+  const svs=(o.servicos||[]).map(s=>typeof s==='string'?s:((s&&(s.n||s.nome||s.descricao))||'')).filter(Boolean).join(', ');
+  const pcs=(o.pecas||[]).map(p=>((+p.qtd>1?(+p.qtd)+'x ':'')+((p&&(p.n||p.nome))||''))).filter(Boolean).join(', ');
+  $('gOs').value=o.num||'';
+  $('gCli').value=(c&&c.nome)||o.cliente||'';
+  $('gFone').value=limpaTel((c&&(c.tel||c.whats))||o.whats||'');
+  $('gAparelho').value=((o.marca||'')+' '+(o.modelo||'')).trim();
+  $('gImei').value=o.imei||'';
+  $('gServico').value=svs||o.defeito||'';
+  $('gPeca').value=pcs;
+  $('gValor').value=garNum(o.valor);$('gData').value=garIsoDate(o.data);garSel(o.gar);
+  garSetTipo('servico');mopen('mGar');
 }
 function garAbrirVenda(){
   const v=cupomTarget;if(!v)return;
