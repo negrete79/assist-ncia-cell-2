@@ -242,6 +242,10 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
 .osPecaSug .osSn small{color:var(--mut);font-size:11px}
 .pitem .pim{width:calc(100% + 24px);margin:-12px -12px 8px;height:88px;object-fit:cover;border-radius:13px 13px 0 0;display:block;border-bottom:1px solid var(--line)}
 .chip-add input{flex:1;background:#0d0d0d;border:1px solid #242218;border-radius:10px;padding:9px 12px;outline:none;color:var(--ink)}
+/* v1.9.9.8 — chip de sincronização balcão ⇄ bancada */
+.syncchip{position:fixed;top:8px;right:10px;z-index:1200;background:rgba(13,13,13,.94);border:1px solid rgba(159,191,143,.45);border-radius:20px;padding:5px 12px;font-size:10px;letter-spacing:.14em;color:#9fbf8f;font-weight:600;display:none;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+.syncchip.erro{color:#e07070;border-color:rgba(224,112,112,.5)}
+#bkQRBox canvas,#bkQRBox img{display:block;margin:0 auto}
 </style>
 <style>
 /* ===== formulários ===== */
@@ -444,6 +448,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
 </head>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
 <body>
+<div class="syncchip" id="syncChip" data-act="syncQR" role="status" aria-live="polite">● AO VIVO</div>
 <header class="top"><div class="wrap">
   <div class="brand">
     <button class="hamb" data-act="menuAbrir" type="button" aria-label="Abrir menu"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
@@ -687,6 +692,19 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
   <button class="btn blk" data-act="admOk">ENTRAR</button>
 </div></div>
 
+<div class="mask" id="mSyncQR"><div class="sheet">
+  <div class="m-head"><h3>Modo bancada — conectar aparelho</h3><button class="m-x" data-act="mclose">×</button></div>
+  <p class="m-note">Aponte a câmera do celular da bancada para o QR (como no WhatsApp Web). O app abre lá com os MESMOS dados e fica sincronizado nos dois lados: mudou de um lado, o outro vê em segundos.</p>
+  <div id="bkQRBox" style="background:#fff;padding:12px;border-radius:14px;width:260px;margin:10px auto"></div>
+  <p class="m-note" id="bkQRUrl" style="text-align:center;word-break:break-all;user-select:all;color:var(--gold);margin-bottom:4px"></p>
+  <p class="m-note" id="bkQRSt" style="text-align:center">Preparando…</p>
+  <p class="m-note" style="margin-bottom:0">⚠ O QR vale como a senha da loja — não mostre para clientes nem espalhe foto dele. Para desligar um aparelho, abra este modal nele e use “desconectar”.</p>
+  <div class="f2" style="margin-top:10px">
+    <button class="btn blk" data-act="syncAgora" type="button" style="padding:11px">SINCRONIZAR AGORA</button>
+    <button class="btn ghost blk" data-act="syncOff" type="button" style="padding:11px">DESCONECTAR ESTE APARELHO</button>
+  </div>
+</div></div>
+
 <div class="mask" id="mCfg"><div class="sheet">
   <div class="m-head"><h3>Configurações</h3><button class="m-x" data-act="mclose">×</button></div>
   <div class="seloWrap"><span class="seloLic" id="seloLicCfg" title="Licença do sistema"></span></div>
@@ -751,6 +769,11 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
       <button class="btn ghost blk" data-act="bkcRestaurar" type="button" style="padding:11px">RESTAURAR DA NUVEM</button>
     </div>
     <p class="m-note" id="bkcSt" style="margin-bottom:0">Ainda sem backup na nuvem neste aparelho.</p>
+  </div>
+  <div class="cfg-sec"><div class="cs-t">MODO BANCADA — CELULAR NA BANCADA (NOVO v1.9.9.8)</div>
+    <p class="m-note" style="margin-top:-4px">Balcão ⇄ bancada ao vivo, como WhatsApp Web: o celular da bancada escaneia o QR e passa a usar o MESMO sistema com os MESMOS dados. Muda status, laudo, serviços, peças, pagamentos e fotos lá — o balcão vê na hora (e vice-versa). A sincronização liga sozinha quando o backup na nuvem é salvo.</p>
+    <button class="btn blk" data-act="syncQR" type="button" style="padding:11px">📱 CONECTAR APARELHO — MOSTRAR QR</button>
+    <p class="m-note" id="syncCfgSt" style="margin-bottom:0">Depois de salvar o backup na nuvem, este aparelho já fica sincronizando.</p>
   </div>
   <div class="cfg-sec"><div class="cs-t">DADOS DE DEMONSTRAÇÃO</div>
     <p class="m-note" style="margin-top:-4px">Adiciona ordens, vendas e estoque de exemplo para testar o app — inclui um aparelho PRONTO há 5 dias para você ver o alerta de retirada funcionando. Não apaga seus dados atuais.</p>
@@ -1188,7 +1211,7 @@ const sameMonth=(ts,y,m)=>{const d=new Date(ts);return d.getFullYear()===y&&d.ge
 function fornNome(id){const f=DB.fornecedores.find(x=>x.id===id);return f?f.nome:'';}
 
 /* ---------- armazenamento + migração ---------- */
-function save(){try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){toast('⚠ Memória do aparelho cheia — a alteração pode não ter sido salva. Remova fotos antigas de produtos ou dados desnecessários.');}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){toast('⚠ Memória do aparelho cheia — a alteração pode não ter sido salva. Remova fotos antigas de produtos ou dados desnecessários.');return;}if(!syncAplicando)syncAgendar();}
 function load(){
   let raw=localStorage.getItem(KEY);
   if(!raw){raw=localStorage.getItem(OLD);if(raw)try{DB=JSON.parse(raw);DB.config=null;}catch(e){DB={};}}
@@ -1232,8 +1255,139 @@ function load(){
 function numOS(){const y=new Date().getFullYear();DB.seq[y]=(DB.seq[y]||0)+1;return 'NEG-'+y+'-'+String(DB.seq[y]).padStart(3,'0');}
 function proxNumTxt(){const y=new Date().getFullYear();const n=(DB.seq[y]||0)+1;$('proxNum').textContent='NEG-'+y+'-'+String(n).padStart(3,'0');}
 
+/* ---------- v1.9.9.8 — MODO BANCADA: balcão ⇄ bancada ao vivo ---------- */
+/* Usa o mesmo acesso do backup na nuvem (código + PIN). Cada alteração sobe
+   para a nuvem (com fotos) e cada aparelho conferindo a nuvem a cada 4s puxa
+   o que mudou. QR de conexão no padrão WhatsApp Web: ?b=CÓDIGO:PIN            */
+var BK_ID='negrets_bancada_id';
+var syncAplicando=false,syncPushT=null,syncLastTs=0,syncSujo=false,syncUltimo=0,syncTimer=null,tabAtivo='os';
+function syncId(){try{return JSON.parse(localStorage.getItem(BK_ID)||'null');}catch(e){return null;}}
+function syncAtivo(){return localStorage.getItem('negrets_bancada')==='1'&&!!syncId();}
+function syncChip(){
+  const el=$('syncChip');if(!el)return;
+  if(!syncAtivo()){el.style.display='none';return;}
+  const ok=Date.now()-syncUltimo<15000;
+  el.style.display='block';
+  el.textContent=ok?'● AO VIVO':'● NUVEM OFFLINE';
+  el.className='syncchip'+(ok?'':' erro');
+}
+function syncOk(bom){if(bom)syncUltimo=Date.now();syncChip();}
+async function syncPayload(){
+  const data=JSON.parse(JSON.stringify(DB));
+  let tam=0;
+  for(const o of (data.ordens||[])){
+    if(!(o.fotos&&o.fotos.length))continue;
+    const fts=await fotosCarregar(o).catch(()=>[]);
+    const com=o.fotos.map(f=>{const ft=fts.find(x=>x.id===f.id);return ft?Object.assign({},f,{d:ft.d}):f;});
+    const s=JSON.stringify(com);
+    if(tam+s.length>3.3e6)break; /* folga abaixo do limite do servidor */
+    tam+=s.length;o.fotos=com;
+  }
+  return JSON.stringify(data);
+}
+async function syncEmpurrar(){
+  const id=syncId();if(!id||!syncAtivo())return;
+  try{
+    const r=await fetch('/api/backup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({act:'save',cod:id.cod,pin:id.pin,data:await syncPayload()})});
+    const d=await r.json();
+    if(r.ok&&d.ok){
+      syncSujo=false;syncLastTs=+new Date(d.ts)||Date.now();syncOk(true);
+      if(!(DB.config&&DB.config.bkc&&DB.config.bkc.cod===id.cod)){syncAplicando=true;DB.config=DB.config||{};DB.config.bkc={cod:id.cod,ts:Date.now()};save();syncAplicando=false;}
+      if(syncSujo)syncAgendar();
+    }else syncOk(false);
+  }catch(e){syncOk(false);}
+}
+function syncAgendar(){syncSujo=true;if(syncPushT)return;syncPushT=setTimeout(async()=>{syncPushT=null;await syncEmpurrar();},1600);}
+async function syncAplicar(d){
+  let novo;try{novo=JSON.parse(d.data);}catch(e){return null;}
+  if(!novo||typeof novo!=='object'||!Array.isArray(novo.produtos)||!novo.config)return null;
+  syncLastTs=+new Date(d.ts)||Date.now();
+  const proms=[];
+  (novo.ordens||[]).forEach(o=>{
+    if(!(o.fotos&&o.fotos.length))return;
+    o.fotos.forEach(f=>{if(f.d)proms.push(idbFotoPut(f.id,f.d).catch(()=>{}));});
+    o.fotos=o.fotos.map(f=>{if(!f.d)return f;const c=Object.assign({},f);delete c.d;return c;});
+  });
+  await Promise.all(proms);
+  syncAplicando=true;DB=novo;save();syncAplicando=false;
+  syncOk(true);
+  return true;
+}
+async function syncBaixar(){
+  const id=syncId();if(!id)return null;
+  try{
+    const r=await fetch('/api/backup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({act:'load',cod:id.cod,pin:id.pin})});
+    const d=await r.json();
+    if(!r.ok||!d.ok||!d.data)return null;
+    return await syncAplicar(d);
+  }catch(e){syncOk(false);return null;}
+}
+var syncUltTam=0; /* fallback p/ servidor antigo (sem ato "check"): confere pelo tamanho */
+async function syncTick(){
+  if(!syncAtivo()||!navigator.onLine)return;
+  if(document.querySelector('.mask.on'))return; /* formulário aberto: não troca o banco embaixo */
+  try{
+    const id=syncId();
+    const r=await fetch('/api/backup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({act:'check',cod:id.cod,pin:id.pin})});
+    const d=await r.json();
+    if(r.ok&&d.ok){
+      if(syncSujo){await syncEmpurrar();return;} /* quem mexeu por último manda */
+      const ts=+new Date(d.ts)||0;
+      if(!ts||ts===syncLastTs){syncOk(true);return;}
+      if(await syncBaixar()&&tabAtivo!=='mais')goTab(tabAtivo);
+      return;
+    }
+    /* servidor antigo (sem "check"): confere pelo tamanho do backup */
+    if(d&&/Ação inválida/i.test(d.error||'')){
+      if(syncSujo){await syncEmpurrar();return;}
+      const r2=await fetch('/api/backup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({act:'load',cod:id.cod,pin:id.pin})});
+      const d2=await r2.json();
+      if(!r2.ok||!d2.ok||!d2.data){syncOk(false);return;}
+      syncOk(true);
+      if(syncUltTam&&d2.tam!==syncUltTam){if(await syncAplicar(d2)&&tabAtivo!=='mais')goTab(tabAtivo);}
+      syncUltTam=d2.tam||0;
+      return;
+    }
+    syncOk(false);
+  }catch(e){syncOk(false);}
+}
+function syncTimerLigar(){if(syncTimer)clearInterval(syncTimer);syncTimer=setInterval(syncTick,4000);}
+async function syncLigar(cod,pin,puxarPrimeiro){
+  localStorage.setItem(BK_ID,JSON.stringify({cod:(cod||'').toUpperCase(),pin:pin||''}));
+  localStorage.setItem('negrets_bancada','1');
+  syncChip();
+  if(puxarPrimeiro){const r=await syncBaixar();if(r&&tabAtivo!=='mais')goTab(tabAtivo);}
+  else await syncEmpurrar();
+  syncTimerLigar();
+}
+function syncDesligar(){
+  localStorage.setItem('negrets_bancada','0');
+  if(syncTimer)clearInterval(syncTimer);syncTimer=null;
+  syncChip();
+  toast('Sincronização desligada neste aparelho (os dados continuam aqui).');
+}
+function syncQRAbrir(){
+  let id=syncId();
+  if(!id){
+    const cod=($('bkcCod')&&$('bkcCod').value||'').trim().toUpperCase(),pin=($('bkcPin')&&$('bkcPin').value||'').trim();
+    if(/^[A-Z0-9._-]{4,24}$/.test(cod)&&/^[0-9]{4,8}$/.test(pin))id={cod:cod,pin:pin};
+    else{toast('Salve o backup na nuvem primeiro (código + PIN acima) — o QR usa o mesmo acesso.');return;}
+  }
+  syncLigar(id.cod,id.pin,false);
+  const url=location.origin+location.pathname+'?b='+encodeURIComponent(id.cod)+':'+id.pin;
+  const box=$('bkQRBox');box.innerHTML='';
+  try{new QRCode(box,{text:url,width:236,height:236,colorDark:'#0d0d0d',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});}
+  catch(e){box.innerHTML='<img alt="QR de conexão" src="https://api.qrserver.com/v1/create-qr-code/?size=236x236&margin=8&data='+encodeURIComponent(url)+'">';}
+  $('bkQRUrl').textContent=url;
+  $('bkQRSt').innerHTML='● Transmitindo a cada alteração — conecte o celular da bancada agora.';
+  mopen('mSyncQR');
+}
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&syncAtivo())syncTick();});
+window.addEventListener('online',function(){if(syncAtivo())syncTick();});
+
 /* ---------- abas ---------- */
 function goTab(t){
+  tabAtivo=t;
   if(t==='mais'){mopen('mMais');return;}
   document.querySelectorAll('.mask.on').forEach(m=>m.classList.remove('on'));
   document.querySelectorAll('.tab').forEach(s=>s.classList.remove('on'));
@@ -3643,14 +3797,29 @@ function bkcAbrirCheck(){
 }
 async function bkcSalvar(){
   const id=bkcAbrirCheck();if(!id)return;
+  /* v1.9.9.8: aparelho vazio não pode apagar a nuvem por acidente */
+  const vazio=!(DB.ordens||[]).length&&!(DB.vendas||[]).length&&!(DB.clientes||[]).length;
+  if(vazio){
+    let nuvemTemDados=false;
+    try{const c=await fetch('/api/backup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({act:'check',cod:id.cod,pin:id.pin})});const cd=await c.json();nuvemTemDados=!!(c.ok&&cd.ok&&(cd.tam||0)>2000);}catch(e){}
+    if(nuvemTemDados){
+      const ok=confirm('Este aparelho está VAZIO, mas a nuvem tem um backup grande.\n\nSalvar agora SUBSTITUIRÍA o backup da nuvem por este aparelho vazio.\n\nO certo aqui é RESTAURAR DA NUVEM (botão ao lado) para trazer os dados para este aparelho.\n\nSalvar por conta e risco mesmo assim?');
+      if(!ok)return;
+      toast('Salvando mesmo assim — cuidado: a nuvem vai ficar igual a este aparelho vazio.');
+    }
+  }
   bkcSt('Salvando na nuvem…');
   try{
     const r=await fetch('/api/backup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({act:'save',cod:id.cod,pin:id.pin,data:JSON.stringify(DB)})});
     const d=await r.json();
     if(!r.ok||!d.ok){bkcSt('<span style="color:#e07070">'+esc(d.error||'Falhou.')+'</span>');toast(d.error||'Falhou.');return;}
     DB.config.bkc={cod:id.cod,ts:Date.now()};save();
-    bkcSt('✔ Salvo na nuvem: '+new Date(d.ts).toLocaleString('pt-BR')+' ('+Math.round(d.tam/1365)+' KB) — código '+esc(id.cod)+'.');
-    toast('Backup na nuvem salvo ✔');
+    /* v1.9.9.8: salvar na nuvem liga a sincronização ao vivo neste aparelho */
+    localStorage.setItem(BK_ID,JSON.stringify({cod:id.cod,pin:id.pin}));
+    localStorage.setItem('negrets_bancada','1');
+    syncLastTs=+new Date(d.ts)||Date.now();syncUltimo=Date.now();syncTimerLigar();syncChip();
+    bkcSt('✔ Salvo na nuvem: '+new Date(d.ts).toLocaleString('pt-BR')+' ('+Math.round(d.tam/1365)+' KB) — código '+esc(id.cod)+'. Sincronização ao vivo LIGADA.');
+    toast('Backup salvo ✔ — balcão ⇄ bancada ao vivo ligado');
   }catch(e){bkcSt('<span style="color:#e07070">Servidor não respondeu — confira a internet.</span>');}
 }
 function bkcRestaurar(){
@@ -3707,6 +3876,9 @@ document.addEventListener('click',e=>{
     case 'bkImp':bkImp();break;
     case 'bkcSalvar':bkcSalvar();break;
     case 'bkcRestaurar':bkcRestaurar();break;
+    case 'syncQR':syncQRAbrir();break;
+    case 'syncAgora':(async function(){await syncEmpurrar();await syncBaixar();if(tabAtivo!=='mais')goTab(tabAtivo);toast('Sincronizado agora ✔');})();break;
+    case 'syncOff':syncDesligar();mclose('mSyncQR');break;
     case 'licAbrir':licAbrir();break;
     case 'licVerificar':licVerificar();break;
     case 'licAtivar':licAtivar();break;
@@ -4310,6 +4482,27 @@ document.querySelectorAll('.seloLic').forEach(el=>{el.style.display='none';});
 renderSeloLic();renderLicTop();
 window.addEventListener('negrets-lic',renderSeloLic);
 window.addEventListener('negrets-lic',renderLicTop);
+/* v1.9.9.8: pareamento por QR (?b=CÓDIGO:PIN) — o aparelho da bancada entra
+   com os dados da loja e fica sincronizado ao vivo */
+(function(){
+  const m=(location.search||'').match(/[?&]b=([A-Za-z0-9._-]+):(\d{4,8})(?=&|$)/);
+  if(m){
+    localStorage.setItem(BK_ID,JSON.stringify({cod:m[1].toUpperCase(),pin:m[2]}));
+    localStorage.setItem('negrets_bancada','1');
+    try{
+      const q=(location.search||'').replace(/[?&]b=[^&]+/,'').replace(/^&/,'');
+      history.replaceState(null,'',location.pathname+(q?(q.charAt(0)==='?'?q:'?'+q):'')+location.hash);
+    }catch(e){}
+  }
+  if(syncAtivo()){
+    syncChip();
+    syncBaixar().then(function(r){
+      if(r&&tabAtivo!=='mais')goTab(tabAtivo);
+      syncTimerLigar();
+      toast('📱 Modo bancada: conectado à loja — dados ao vivo');
+    }).catch(function(){syncTimerLigar();toast('Nuvem inacessível agora — usando os dados locais');});
+  }
+})();
 window.addEventListener('load',()=>{
   if('serviceWorker' in navigator){try{navigator.serviceWorker.register('./sw.js');}catch(e){}}
 });
