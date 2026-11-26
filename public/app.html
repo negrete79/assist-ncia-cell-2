@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<script src="/lic-gate.js?v=17"></script>
+<script src="/lic-gate.js?v=12"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#080808">
 <link rel="manifest" href="manifest.json">
@@ -31,7 +31,7 @@
 /* camadas: topo 40 < nav 90 < instalar 95 < modal 200 < toasts 300 */
 *{margin:0;padding:0;box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{background:var(--bg);color:var(--ink);font:400 15px/1.45 var(--sans);-webkit-font-smoothing:antialiased;min-height:100vh;padding-bottom:18px}
+body{background:var(--bg);color:var(--ink);font:400 15px/1.45 var(--sans);-webkit-font-smoothing:antialiased;min-height:100vh;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 ::selection{background:rgba(212,175,55,.35)}
 ::-webkit-scrollbar{width:7px;height:7px}
 ::-webkit-scrollbar-thumb{background:#26241d;border-radius:99px}
@@ -53,39 +53,15 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
 .gear{margin-left:auto;background:none;border:1px solid #26241d;border-radius:12px;width:42px;height:42px;color:var(--gold);display:flex;align-items:center;justify-content:center;flex:0 0 auto;transition:.2s}
 .gear:active{transform:scale(.92);background:rgba(212,175,55,.08)}
 
-/* ===== navegação — menu lateral + botão flutuante (v1.9.9) ===== */
-.hamb{background:none;border:1px solid #26241d;border-radius:12px;width:42px;height:42px;color:var(--gold);display:flex;align-items:center;justify-content:center;flex:0 0 auto;transition:.2s}
-.hamb:active{transform:scale(.92);background:rgba(212,175,55,.08)}
-.fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:88;width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--gold),#e8c95c);color:#080808;border:2px solid #0a0a0a;font-size:28px;font-weight:600;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 22px rgba(212,175,55,.35);transition:.18s;line-height:1}
-.fab:active{transform:scale(.92)}
-.mask.side{align-items:stretch;justify-content:flex-start;padding:0}
-.mask.side .sheet{height:100%;max-height:100%;width:min(84vw,330px);max-width:min(84vw,330px);border-radius:0;border:0;border-right:1px solid #1a1a1a;animation:slideL .22s;padding:14px 12px calc(14px + env(safe-area-inset-bottom,0px))}
-@keyframes slideL{from{transform:translateX(-16px);opacity:.35}to{transform:none;opacity:1}}
-.menuProf{display:flex;flex-direction:column}
-.mp-prof{display:flex;align-items:center;gap:11px;padding:4px 6px 12px}
-.mp-ava{width:44px;height:44px;border-radius:50%;border:1.6px solid rgba(212,175,55,.6);color:var(--gold);font-family:var(--serif);font-size:20px;font-weight:700;display:flex;align-items:center;justify-content:center;background:rgba(212,175,55,.08);flex:0 0 auto}
-.mp-id b{display:block;color:#ece7dc;font-size:15px;letter-spacing:.04em}
-.mp-id small{display:block;color:var(--mut);font-size:9.5px;letter-spacing:.16em;margin-top:2px}
-.mp-plano{position:relative;border:1px solid #1e1e1e;background:#0d0d0d;border-radius:14px;padding:11px 13px 28px;margin:2px 2px 4px}
-.mp-selo{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.06em}
-.mp-selo.ok{color:#8fd48f}.mp-selo.tr{color:#d9c26a}
-.mp-venc{display:block;color:var(--mut);font-size:11.5px;margin-top:4px}
-.mp-ger{position:absolute;right:13px;bottom:8px;color:#d4af37;font-size:11.5px;background:none;border:0;text-decoration:underline;text-underline-offset:3px;padding:2px 0}
-.mp-sep{height:1px;background:#191919;margin:10px 4px}
-.mp-it{display:flex;align-items:center;gap:13px;background:none;border:0;color:#cfc9bb;font-size:14.5px;padding:12px 10px;border-radius:12px;text-align:left;transition:.15s}
-.mp-it svg{width:19px;height:19px;color:#8f897a;flex:0 0 auto}
-.mp-it:active{background:rgba(212,175,55,.07);color:var(--gold)}
-.mp-it:active svg{color:var(--gold)}
-.mp-mut{color:var(--mut);font-size:11.5px}
-.mask.quick{align-items:flex-end;justify-content:flex-end;padding:0 14px calc(86px + env(safe-area-inset-bottom,0px));background:rgba(0,0,0,.5)}
-.mask.quick .sheet{width:min(78vw,272px);max-width:min(78vw,272px);border-radius:16px;border:1px solid #242218;border-bottom:1px solid #242218;animation:popQ .18s}
-@keyframes popQ{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}}
-.quick-t{font-size:9.5px;letter-spacing:.22em;color:var(--mut);text-align:center;margin:2px 0 10px}
-.q-it{display:flex;align-items:center;gap:11px;width:100%;background:none;border:1px solid #1e1e1e;border-radius:13px;padding:11px 12px;color:#ece7dc;text-align:left;transition:.15s;margin-bottom:8px}
-.q-it svg{width:18px;height:18px;color:var(--gold);flex:0 0 auto}
-.q-it b{display:block;font-size:13.5px;color:#ece7dc;font-weight:600}
-.q-it small{display:block;color:var(--mut);font-size:10.5px;margin-top:1px}
-.q-it:active{background:rgba(212,175,55,.07)}
+/* ===== navegação ===== */
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:90;display:flex;background:rgba(10,10,10,.97);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:5px 2px calc(5px + env(safe-area-inset-bottom,0px))}
+.nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;color:#6f6a5e;font-size:9.5px;letter-spacing:.03em;padding:5px 0;min-width:0;transition:.18s}
+.nav button.on{color:var(--gold)}
+.nav svg{width:21px;height:21px}
+.nav button:active{transform:scale(.94)}
+.nav .nav-new{color:#080808;margin-top:-16px}
+.nav .nav-new span{background:linear-gradient(135deg,var(--gold),#e8c95c);border-radius:50%;width:52px;height:52px;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:600;box-shadow:0 6px 18px rgba(212,175,55,.35);border:2px solid #0a0a0a}
+.nav .nav-new.on span{outline:2px solid var(--gold);outline-offset:2px}
 
 /* ===== abas ===== */
 .tab{display:none;padding-top:16px}
@@ -222,14 +198,9 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
 .promoBanner{position:relative;overflow:hidden;border:1px solid rgba(212,175,55,.55);border-radius:14px;background:linear-gradient(120deg,#171104,#0e0e0e 55%,#171104);padding:14px 16px;text-align:center}
 .promoBanner .pbShine{position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgba(231,201,79,.18) 50%,transparent 60%);transform:translateX(-120%);animation:pbShine 2.8s infinite}
 @keyframes pbShine{0%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
-.promoBanner .pbImg{display:block;width:100%;height:auto;border-radius:10px;margin-bottom:9px;background:#0b0b0b}
+.promoBanner .pbTag{font-size:9.5px;letter-spacing:.3em;color:#b8912a;margin-bottom:4px}
 .promoBanner .pbTtl{font-family:var(--serif);font-size:19px;color:var(--gold);letter-spacing:.06em;line-height:1.15}
 .promoBanner .pbMsg{font-size:12.5px;color:#d9d4c5;margin-top:5px;line-height:1.45}
-.promoBanner.linkado{cursor:pointer}
-.promoBanner .pbAbrir{margin-top:9px;font-size:9.5px;letter-spacing:.22em;color:#b8912a}
-.avisoChip{margin:-4px 0 10px;padding:11px 14px;border:1px dashed rgba(212,175,55,.5);border-radius:12px;background:rgba(212,175,55,.06);color:#d4af37;font-size:12px;font-weight:600;letter-spacing:.08em;display:flex;gap:9px;align-items:center;cursor:pointer}
-.avisoChip small{color:var(--mut);font-weight:400;font-size:10.5px;letter-spacing:0}
-.avisoChip.on{border-style:solid;background:rgba(143,212,143,.06);color:#8fd48f;cursor:default}
 /* busca de peças na OS — sugestões com foto do produto */
 #ePecaSug{position:absolute;left:0;right:0;top:100%;background:#141310;border:1px solid #2a2a1f;border-radius:12px;margin-top:4px;max-height:216px;overflow:auto;z-index:60;display:none;box-shadow:0 8px 24px rgba(0,0,0,.55)}
 #ePecaSug.on{display:block}
@@ -368,6 +339,10 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
 @media (min-width:1000px){
   body{padding-bottom:30px}
   .wrap{max-width:1180px}
+  .nav{position:static;margin:14px auto 0;max-width:1180px;background:#0c0c0c;border:1px solid var(--line);border-radius:16px;padding:6px;width:calc(100% - 44px)}
+  .nav button{font-size:11px;padding:9px 0;gap:5px;letter-spacing:.08em}
+  .nav .nav-new{margin-top:0}
+  .nav .nav-new span{width:46px;height:46px;font-size:24px}
   .top{position:static}
   .brand{justify-content:center}
   .gear{position:absolute;right:max(22px,calc((100vw - 1180px)/2));top:14px}
@@ -396,23 +371,17 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
 .cat-rod span{color:#8fd48f;font-size:10.5px;letter-spacing:.05em}
 .cat-out{opacity:.55}
 /* ---------- SELO DA LICENÇA NO PAINEL (v1.9.7): banner no topo + modal Gerenciar ---------- */
-.licTopBox{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid #1e1e1e;background:#0d0d0d;border-radius:14px;padding:10px 14px;margin-bottom:14px}
-.licTopBox.urg{border-color:rgba(224,112,112,.45)}
-.licSeal{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.05em}
-.licSeal.ok{color:#8fd48f}.licSeal.tr{color:#d9c26a}.licSeal.urg{color:#ff9c9c}
-.licSeal.big{font-size:13px;letter-spacing:.09em}
-.licVenc{display:block;color:var(--mut);font-size:11px;margin-top:3px}
-.licLink{background:none;border:0;color:#d4af37;font-size:11.5px;text-decoration:underline;text-underline-offset:3px;padding:4px 0;flex:0 0 auto}
-.licRows{border:1px solid #1e1e1e;border-radius:14px;overflow:hidden;margin-top:10px}
-.licRows .lr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 13px;border-top:1px solid #191919;font-size:12px}
-.licRows .lr:first-child{border-top:0}
-.licRows .lr span{color:var(--mut);font-size:9.5px;letter-spacing:.14em}
-.licRows .lr b{color:#ece7dc;font-size:12.5px;text-align:right}
+.licTopBox{display:flex;align-items:center;gap:10px;justify-content:space-between;border:1px solid rgba(110,200,130,.55);background:rgba(16,40,24,.5);border-radius:14px;padding:12px 14px;margin-bottom:14px}
+.licTopBox.lic-tr{border-color:rgba(212,175,55,.55);background:rgba(40,30,0,.5)}
+.licTopBox.lic-urg{border-color:rgba(224,112,112,.7);background:rgba(50,12,12,.5)}
+.licTopTxt{font-size:12.5px;color:#dfe7df;line-height:1.35;text-align:left}
+.licTopTxt b{display:block;color:#8fd48f;font-size:14.5px;margin-top:2px}
+.lic-tr .licTopTxt b{color:#ffd97a}
+.lic-urg .licTopTxt b{color:#ff9c9c}
 .licBox{border:1px solid rgba(110,200,130,.55);background:rgba(16,40,24,.45);border-radius:14px;padding:12px 14px;font-size:13px;color:#dfe7df;line-height:1.45}
 .licBox.lic-tr{border-color:rgba(212,175,55,.55);background:rgba(40,30,0,.45)}
 .licBox.lic-urg{border-color:rgba(224,112,112,.7);background:rgba(50,12,12,.45)}
-.licBig{border:1px solid #1e1e1e;background:#0d0d0d;border-radius:14px;padding:16px 12px;text-align:center;margin-top:10px;display:flex;flex-direction:column;align-items:center;gap:6px}
-.licBig small{color:var(--mut);font-size:11px;letter-spacing:.08em}
+.licBig{border:1px solid rgba(110,200,130,.55);border-radius:14px;padding:18px 12px;text-align:center;margin-top:10px}
 .licBig b{font-size:clamp(20px,5.5vw,26px);color:#8fd48f;letter-spacing:.02em;display:block}
 .licBig small{display:block;margin-top:5px;color:#9aa89a;font-size:12px}
 /* ---------- GARANTIA — CERTIFICADO A4 (v1.9.8) ---------- */
@@ -446,12 +415,20 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
 <body>
 <header class="top"><div class="wrap">
   <div class="brand">
-    <button class="hamb" data-act="menuAbrir" type="button" aria-label="Abrir menu"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <svg width="46" height="46" viewBox="0 0 72 72"><path d="M36 4 68 36 36 68 4 36Z" fill="#080808" stroke="#d4af37" stroke-width="3"/><path d="M36 16 56 36 36 56 16 36Z" fill="none" stroke="#d4af37" stroke-width="1.4"/><text x="36" y="48" font-family="Georgia,serif" font-size="30" font-weight="bold" fill="#d4af37" text-anchor="middle">N</text></svg>
     <div><span class="wm">NEGRET'S</span><small>ASSISTÊNCIA TÉCNICA &amp; VENDAS</small></div>
     <button class="bell" id="alertBell" data-act="goAlertas" title="Aparelhos prontos há 3+ dias aguardando retirada" style="display:none" aria-label="Alertas de retirada"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="bdg" id="bellN">0</span></button>
   </div>
 </div></header>
+
+<nav class="nav">
+  <button data-tab="painel" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>PAINEL</button>
+  <button data-tab="os"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg>ORDENS</button>
+  <button data-tab="nova" class="nav-new"><span>＋</span></button>
+  <button data-tab="caixa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20M6 15h4"/></svg>CAIXA</button>
+  <button data-tab="estoque"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 4.27 9 5.15M21 8v8a2 2 0 0 1-1 1.73l-7 4a2 2 0 0 1-2 0l-7-4A2 2 0 0 1 3 16V8a2 2 0 0 1 1-1.73l7-4a2 2 0 0 1 2 0l7 4A2 2 0 0 1 21 8Z"/><path d="M3.3 7 12 12l8.7-5M12 22V12"/></svg>ESTOQUE</button>
+  <button data-tab="mais"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>MAIS</button>
+</nav>
 
 <main class="wrap">
 
@@ -462,7 +439,6 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
   
 
   <div id="pnPromo" style="display:none"></div>
-  <div id="pnAviso" class="avisoChip" style="display:none"></div>
   <div id="licTop" style="display:none"></div>
   <div id="pnSmart"></div>
   <div class="stats" id="pnStats"></div>
@@ -500,13 +476,11 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
     <label class="fld req"><span>CLIENTE</span><input id="fCli" list="dlCli" placeholder="Nome do cliente" autocomplete="off"></label>
     <label class="fld req"><span>WHATSAPP</span><input id="fZap" inputmode="tel" placeholder="31 9…"></label>
   </div>
-  <label class="fld req"><span>CPF DO CLIENTE *</span><input id="fCpf" inputmode="numeric" maxlength="14" placeholder="000.000.000-00"></label>
   <datalist id="dlCli"></datalist>
   <div class="f2">
     <label class="fld req"><span>MARCA</span><select id="fMarca"><option>Motorola</option><option>Samsung</option><option>Xiaomi</option><option>Apple</option><option>LG</option><option>Asus</option><option>Nokia</option><option>Realme</option><option>Infinix</option><option>Outro</option></select></label>
     <label class="fld req"><span>MODELO</span><input id="fModelo" placeholder="Ex.: Moto G15"></label>
   </div>
-  <div class="f2"><label class="fld req"><span>COR DO APARELHO *</span><select id="fCor"><option value="">Selecione a cor…</option><option>Preto</option><option>Branco</option><option>Azul</option><option>Vermelho</option><option>Rosa</option><option>Roxo</option><option>Verde</option><option>Cinza</option><option>Prata</option><option>Dourado</option><option>Amarelo</option><option>Laranja</option><option>Marrom</option><option>Outro</option></select></label><label class="fld" id="fCorOutroWrap" style="display:none"><span>QUAL COR? (OUTRO)</span><input id="fCorOutro" placeholder="Ex.: Azul-marinho"></label></div>
   <label class="fld"><span>IMEI (OPCIONAL — VALIDA E CONSULTA ONLINE)</span><input id="fImei" inputmode="numeric" maxlength="15" placeholder="15 dígitos — cole ou digite" autocomplete="off"></label>
   <div id="imeiBox" style="display:none">
     <div id="imeiValid" style="font-size:12.5px;margin:-4px 0 10px"></div>
@@ -651,33 +625,12 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
 
 </main>
 <!-- ===== MODAIS ===== -->
-<div class="mask side" id="mMais"><div class="sheet">
-  <div class="menuProf">
-    <div class="mp-prof">
-      <span class="mp-ava">N</span>
-      <div class="mp-id"><b id="mpLoja">NEGRET'S</b><small id="mpSub">ASSISTÊNCIA TÉCNICA &amp; VENDAS</small></div>
-    </div>
-    <div class="mp-plano" id="mpPlano"><span class="mp-mut">Licença não sincronizada ainda.</span></div>
-    <div class="mp-sep"></div>
-    <button class="mp-it" data-act="goPainel" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Início</button>
-    <button class="mp-it" data-act="goOs" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg>OS</button>
-    <button class="mp-it" data-act="goCaixa" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>Vendas · PDV</button>
-    <button class="mp-it" data-act="goFin" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M4 18h16M6 18v-7M10 18v-7M14 18v-7M18 18v-7M3 11l9-7 9 7"/></svg>Financeiro</button>
-    <button class="mp-it" data-act="goClientes" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Clientes</button>
-    <button class="mp-it" data-act="goEst" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 4.27 9 5.15M21 8v8a2 2 0 0 1-1 1.73l-7 4a2 2 0 0 1-2 0l-7-4A2 2 0 0 1 3 16V8a2 2 0 0 1 1-1.73l7-4a2 2 0 0 1 2 0l7 4A2 2 0 0 1 21 8Z"/><path d="M3.3 7 12 12l8.7-5M12 22V12"/></svg>Estoque</button>
-    <button class="mp-it" data-act="goFinRel" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M7 15l4-4 3 3 5-6"/></svg>Relatórios</button>
-    <button class="mp-it" data-act="goCad" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M9 12h6M9 16h6"/></svg>Cadastros</button>
-    <div class="mp-sep"></div>
-    <button class="mp-it" data-act="cfg" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.08a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>Configurações</button>
-  </div>
-</div></div>
-
-<button class="fab" data-act="quickAbrir" type="button" aria-label="Ações rápidas">＋</button>
-
-<div class="mask quick" id="mQuick"><div class="sheet">
-  <div class="quick-t">AÇÕES RÁPIDAS</div>
-  <button class="q-it" data-act="quickOs" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg><span><b>Nova OS</b><small>Criar nova ordem de serviço</small></span></button>
-  <button class="q-it" data-act="quickPdv" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1.6"/><circle cx="18" cy="21" r="1.6"/><path d="M2.5 3h2l2.6 12.4a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 2-1.6L21.5 7H6"/></svg><span><b>PDV · Nova Venda</b><small>Registrar nova venda no PDV</small></span></button>
+<div class="mask" id="mMais"><div class="sheet">
+  <div class="m-head"><h3>MAIS</h3><button class="m-x" data-act="mclose">×</button></div>
+  <button class="btn ghost blk" data-act="goClientes" type="button">👥 CLIENTES</button>
+  <button class="btn ghost blk wide-mt" data-act="goFin" type="button">💰 FINANCEIRO</button>
+  <button class="btn ghost blk wide-mt" data-act="goCad" type="button">📋 CADASTROS (equipe, fornecedores, serviços)</button>
+  <button class="btn ghost blk wide-mt" data-act="cfg" type="button">⚙ CONFIGURAÇÕES (senha adm)</button>
 </div></div>
 
 <div class="mask" id="mSenha"><div class="sheet">
@@ -802,17 +755,13 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
 </div></div>
 
 <div class="mask" id="mLic"><div class="sheet" style="max-width:430px">
-  <div class="m-head"><h3>Gerenciar Plano</h3><button class="m-x" data-act="mclose">×</button></div>
+  <div class="m-head"><h3>Licença do NEGRET’S</h3><button class="m-x" data-act="mclose">×</button></div>
   <div class="licBox" id="licSt">—</div>
   <div class="licBig" id="licBig">—</div>
   <button class="btn blk" data-act="licAtivar" id="licAtivarBtn" type="button" style="display:none;margin-top:10px">ATIVAR AGORA — R$ 147</button>
   <button class="btn ghost blk" data-act="licVerificar" type="button" style="margin-top:8px">VERIFICAR AGORA</button>
   <p class="m-note" id="licHelp" style="text-align:left;margin-top:10px;margin-bottom:0;display:none"></p>
   <p class="m-note" style="text-align:center;margin-top:8px;margin-bottom:0"><button class="btn ghost sm" data-act="licAjuda" type="button" style="color:#8fd48f;font-weight:700;border-style:dashed">PAGUEI E NÃO ATIVOU? AJUDA</button></p>
-  <div id="licKeyBox" style="margin-top:12px;display:none">
-    <label class="fld"><span>TEM UMA CHAVE DE ATIVAÇÃO?</span><input id="licKeyInp" placeholder="NEG-XXXX-XXXX-XXXX" autocapitalize="characters" autocomplete="off" style="text-transform:uppercase"></label>
-    <button class="btn blk" data-act="licChave" type="button">🔑 ATIVAR COM A CHAVE</button>
-  </div>
 </div></div>
 
 <div class="mask" id="mGar"><div class="sheet" style="max-width:560px">
@@ -904,14 +853,14 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
   </label>
   <label class="fld"><span>PEÇAS USADAS — DÁ BAIXA NO ESTOQUE</span>
     <div id="ePecas"></div>
-<div class="chip-add" style="flex-wrap:wrap">
-<span style="position:relative;flex:1 1 100%;display:block;min-width:0">
+    <div class="chip-add">
+      <span style="position:relative;flex:1;display:block">
         <input id="ePecaBusca" type="text" placeholder="Buscar produto por nome ou código…" autocomplete="off" style="width:100%;background:#0d0d0d;border:1px solid #242218;border-radius:10px;padding:9px 12px;color:var(--ink);outline:none">
         <div id="ePecaSug"></div>
       </span>
       <input id="ePecaQtd" type="number" min="1" value="1" inputmode="numeric" style="width:64px;background:#0d0d0d;border:1px solid #242218;border-radius:10px;padding:9px 10px;color:var(--ink)">
       <button class="btn ghost sm" data-act="pecaAddOs" type="button">+ ADD</button>
-      <button class="btn ghost sm" style="flex:0 0 auto;white-space:nowrap;"">CATÁLOGO</button>
+      <button class="btn ghost sm" data-act="catAbrirOs" type="button" title="Catálogo com fotos — toque pra lançar na OS">CATÁLOGO</button>
     </div>
   </label>
   <label class="fld"><span>RESPONSÁVEL TÉCNICO</span><select id="eResp"></select></label>
@@ -1065,7 +1014,6 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
   <div class="m-head"><h3 id="mCliT">Novo Cliente</h3><button class="m-x" data-act="mclose">×</button></div>
   <label class="fld req"><span>NOME</span><input id="cClNome" placeholder="Nome completo"></label>
   <label class="fld req"><span>WHATSAPP</span><input id="cClTel" inputmode="tel" placeholder="31 9…"></label>
-  <label class="fld"><span>CPF</span><input id="cClCpf" inputmode="numeric" placeholder="000.000.000-00"></label>
   <label class="fld"><span>NOTAS</span><textarea id="cClNotas" placeholder="Cliente antigo, indicado por…"></textarea></label>
   <button class="btn blk" data-act="cliSave">SALVAR CLIENTE</button>
 </div></div>
@@ -1161,11 +1109,6 @@ function b64d(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='='
 function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=m;$('toasts').appendChild(d);setTimeout(()=>{d.style.opacity='0';d.style.transition='.4s';setTimeout(()=>d.remove(),400);},2600);}
 function mopen(id){$(id).classList.add('on');}
 function mclose(id){const m=$(id);if(m)m.classList.remove('on');}
-/* v1.9.9: tocar no escuro (fora do painel) fecha o menu lateral e as ações rápidas */
-document.addEventListener('click',function(e){
-  const t=e.target;
-  if(t&&t.classList&&t.classList.contains('mask')&&(t.id==='mMais'||t.id==='mQuick'))mclose(t.id);
-});
 function copy(t,msg){const done=()=>toast(msg||'Copiado!');if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done).catch(()=>fb());}else fb();function fb(){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done();}catch(e){}ta.remove();}}
 function pagoTotal(o){return (+o.entrada||0)+(o.pags||[]).reduce((a,p)=>a+(+p.v||0),0);}
 function faltaDe(o){return Math.max(0,Math.round(((+o.valor||0)-pagoTotal(o))*100)/100);}
@@ -1283,24 +1226,14 @@ function renderClientes(){
         <button class="btn danger sm" data-act="cliDel" data-id="${c.id}">EXCLUIR</button>
       </div></div>`;}).join(''):'<div class="empty">'+(q?'Nenhum cliente encontrado na lupa.':'Nenhum cliente cadastrado — eles entram aqui automaticamente quando você cria uma OS.')+'</div>';
 }
-function cliNew(){editingCli=null;$('mCliT').textContent='Novo Cliente';$('cClNome').value='';$('cClTel').value='';$('cClCpf').value='';$('cClNotas').value='';mopen('mCli');setTimeout(()=>$('cClNome').focus(),80);}
-function cliEdit(id){const c=DB.clientes.find(x=>x.id===id);if(!c)return;editingCli=c;$('mCliT').textContent='Editar Cliente';$('cClNome').value=c.nome;$('cClTel').value=c.tel||'';$('cClCpf').value=c.cpf||'';$('cClNotas').value=c.notas||'';mopen('mCli');}
-function cpfValido(c){
-c=c.replace(/\D/g,'');
-if(c.length!==11)return false;
-if(/^(\d)\1{10}$/.test(c))return false;
-let s=0;for(let i=0;i<9;i++)s+=+c[i]*(10-i);
-let d1=(s*10)%11;if(d1===10)d1=0;if(d1!==+c[9])return false;
-s=0;for(let i=0;i<10;i++)s+=+c[i]*(11-i);
-let d2=(s*10)%11;if(d2===10)d2=0;
-return d2===+c[10];}
+function cliNew(){editingCli=null;$('mCliT').textContent='Novo Cliente';$('cClNome').value='';$('cClTel').value='';$('cClNotas').value='';mopen('mCli');setTimeout(()=>$('cClNome').focus(),80);}
+function cliEdit(id){const c=DB.clientes.find(x=>x.id===id);if(!c)return;editingCli=c;$('mCliT').textContent='Editar Cliente';$('cClNome').value=c.nome;$('cClTel').value=c.tel||'';$('cClNotas').value=c.notas||'';mopen('mCli');}
 function cliSave(){
-const nome=$('cClNome').value.trim(),tel=$('cClTel').value.trim(),cpf=$('cClCpf').value.trim();
-if(!nome||!tel){toast('Informe nome e WhatsApp.');return;}
-if(cpf&&!cpfValido(cpf)){toast('CPF inválido. Confira os números.');return;}
-if(editingCli){editingCli.nome=nome;editingCli.tel=tel;editingCli.cpf=cpf;editingCli.notas=$('cClNotas').value.trim();}
-else{if(DB.clientes.some(x=>norm(x.nome)===norm(nome))){toast('Já existe cliente com esse nome.');return;}DB.clientes.unshift({id:uid(),nome,tel,cpf,notas:$('cClNotas').value.trim(),criado:Date.now()});}
-save();mclose('mCli');renderClientes();renderCliDl();toast('Cliente salvo.');
+  const nome=$('cClNome').value.trim(),tel=$('cClTel').value.trim();
+  if(!nome||!tel){toast('Informe nome e WhatsApp.');return;}
+  if(editingCli){editingCli.nome=nome;editingCli.tel=tel;editingCli.notas=$('cClNotas').value.trim();}
+  else{if(DB.clientes.some(x=>norm(x.nome)===norm(nome))){toast('Já existe cliente com esse nome.');return;}DB.clientes.unshift({id:uid(),nome,tel,notas:$('cClNotas').value.trim(),criado:Date.now()});}
+  save();mclose('mCli');renderClientes();renderCliDl();toast('Cliente salvo.');
 }
 function cliDel(id){
   admCtx={purpose:'delCli',id};$('admNote').textContent='Digite a senha de administrador para EXCLUIR este cliente (o histórico de OS e vendas permanece).';mopen('mSenha');setTimeout(()=>$('admPass').focus(),80);
@@ -1353,18 +1286,12 @@ function renderESvcChips(){
 <script>
 /* ---------- OS: salvar ---------- */
 function osSave(){
-function soDig(s){return (s||'').replace(/\D/g,'');}
-function cpfValido(cpf){cpf=soDig(cpf);if(cpf.length!==11||/^(\d)\1{10}$/.test(cpf))return false;let s=0;for(let i=0;i<9;i++)s+=+cpf[i]*(10-i);let d1=(s*10)%11;if(d1===10)d1=0;if(d1!==+cpf[9])return false;s=0;for(let i=0;i<10;i++)s+=+cpf[i]*(11-i);let d2=(s*10)%11;if(d2===10)d2=0;return d2===+cpf[10];}
-function cpfMask(v){v=soDig(v).slice(0,11);if(v.length>9)return v.replace(/(\d{3})(\d{3})(\d{3})(\d{0,2})/,'$1.$2.$3-$4');if(v.length>6)return v.replace(/(\d{3})(\d{3})(\d{0,3})/,'$1.$2.$3');if(v.length>3)return v.replace(/(\d{3})(\d{0,3})/,'$1.$2');return v;}
   const cli=$('fCli').value.trim(),zap=$('fZap').value.trim(),marca=$('fMarca').value,modelo=$('fModelo').value.trim(),def=$('fDefeito').value.trim();
   if(!cli||!zap||!marca||!modelo||!def){toast('Preencha cliente, WhatsApp, marca, modelo e defeito.');return;}
-  const cpfRaw=$('fCpf').value.trim();const corSel=$('fCor').value;const cor=corSel==='Outro'?$('fCorOutro').value.trim():corSel;if(!cpfValido(cpfRaw)){toast('CPF inválido — confira os números.');return;}if(!cor){toast('Selecione a cor do aparelho.');return;}
   const c=upsertCliente(cli,zap);
   const o={
     id:uid(),num:numOS(),data:Date.now(),atualizado:Date.now(),status:'analise',
-    cliId:c?c.id:'',cliente:cli
-,cpf:cpfMask(cpfRaw),cor
-    ,whats:zap,marca,modelo,imei:$('fImei').value.trim(),imeiSit:tempSit,imeiSitT:tempSit!=='nao-verificado'?Date.now():0,
+    cliId:c?c.id:'',cliente:cli,whats:zap,marca,modelo,imei:$('fImei').value.trim(),imeiSit:tempSit,imeiSitT:tempSit!=='nao-verificado'?Date.now():0,
     defeito:def,cond:$('fCond').value.trim(),acess:$('fAcess').value.trim(),
     check:tempCheck.slice(),gar:90,
     servicos:tempSvcs.slice(),resp:$('fResp').value,
@@ -1749,7 +1676,7 @@ function osCard(o){
       <button class="btn ghost sm" data-act="osEdit" data-id="${o.id}">EDITAR</button>
       <button class="btn ghost sm" data-act="osSign" data-id="${o.id}" title="Assinatura">✍</button>
       <button class="btn ghost sm" data-act="osPdf" data-id="${o.id}">PDF</button>
-<button class="btn ghost sm" data-act="osGar" data-id="${o.id}" onclick="event.stopPropagation(); garAbrirOs('${o.id}')" title="Certificado de garantia">🏆 GARANTIA</button>
+      <button class="btn ghost sm" data-act="osGar" data-id="${o.id}" title="Certificado de garantia">🏆 GARANTIA</button>
       <button class="btn ghost sm" data-act="osWa" data-id="${o.id}">WHATSAPP</button>
       <button class="btn ghost sm" data-act="osLink" data-id="${o.id}">LINK</button>
       <button class="btn danger sm" data-act="osDel" data-id="${o.id}">EXCLUIR</button>
@@ -2130,8 +2057,6 @@ const EYE_ON='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke
 const EYE_OFF='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
 function renderPainel(){
   renderPromoBanner();
-  try{window.NEGRETS_LOJANOME=(DB.config.loja&&DB.config.loja.nome)||'';}catch(e){}
-  try{renderAvisoPush();}catch(e){}
   if(DB.config.bkc&&DB.config.bkc.ts&&!window._bkcWarn&&Date.now()-DB.config.bkc.ts>7*86400000){
     window._bkcWarn=true;
     toast('⚠ Faz '+Math.floor((Date.now()-DB.config.bkc.ts)/86400000)+' dias sem backup na nuvem — salve de novo: Configurações → Backup na nuvem.');
@@ -2872,7 +2797,6 @@ async function pdfJs(o){
     doc.text(String(val==null||val===''?'—':val).substring(0,36),xx,yy+5.2);
   };
   campo('CLIENTE',o.cliente,y,26);campo('WHATSAPP',limpaTel(o.whats),y,118);y+=rowH;
-  campo('CPF',o.cpf||'-',y,26);campo('COR',o.cor||'-',y,118);y+=rowH;
   campo('APARELHO',o.marca+' '+o.modelo,y,26);campo('IMEI',(o.imei||'—')+((o.imeiSit&&o.imeiSit!=='nao-verificado')?' · '+SIT_LB[o.imeiSit]:''),y,118);y+=rowH;
   campo('DEFEITO RELATADO',o.defeito,y,26);y+=rowH;
   campo('ESTADO NA ENTRADA',(o.check&&o.check.length)?o.check.join(' · '):'—',y,26);y+=rowH;
@@ -3642,16 +3566,6 @@ document.addEventListener('click',e=>{
     case 'goClientes':mclose('mMais');goTab('clientes');break;
     case 'goFin':mclose('mMais');goTab('financeiro');break;
     case 'goCad':mclose('mMais');goTab('cadastros');break;
-    case 'goPainel':mclose('mMais');goTab('painel');break;
-    case 'goOs':mclose('mMais');goTab('os');break;
-    case 'goCaixa':mclose('mMais');goTab('caixa');break;
-    case 'goEst':mclose('mMais');goTab('estoque');break;
-    case 'goFinRel':mclose('mMais');goTab('financeiro');break;
-    case 'menuLic':mclose('mMais');licAbrir();break;
-    case 'menuAbrir':menuFill();mopen('mMais');break;
-    case 'quickAbrir':mopen('mQuick');break;
-    case 'quickOs':mclose('mQuick');goTab('nova');break;
-    case 'quickPdv':mclose('mQuick');goTab('caixa');break;
     case 'mclose':{const m=t.closest('.mask');if(m)m.classList.remove('on');break;}
     case 'admOk':admOk();break;
     case 'passEye':{const ip=$(tgt);if(ip){const show=ip.type==='password';ip.type=show?'text':'password';t.innerHTML=show?EYE_OFF:EYE_ON;t.setAttribute('aria-label',show?'Ocultar senha':'Mostrar senha');ip.focus();}break;}
@@ -3667,9 +3581,7 @@ document.addEventListener('click',e=>{
     case 'licVerificar':licVerificar();break;
     case 'licAtivar':licAtivar();break;
     case 'licAjuda':licAjuda();break;
-    case 'licSuporte':licSuporte();break;
-    case 'licChave':licChave();break;
-case 'osGar': alert('achou o case osGar id='+b.dataset.id); garAbrirOs(b.dataset.id); break;
+    case 'osGar':garAbrirOs(b.dataset.id);break;
     case 'cpGar':garAbrirVenda();break;
     case 'gTipoS':garSetTipo('servico');break;
     case 'gTipoV':garSetTipo('venda');break;
@@ -3884,93 +3796,34 @@ function renderSeloLic(){
 }
 /* ---------- SELO DA LICENÇA (v1.9.7): banner no topo do painel +
    modal "Gerenciar" com o selão verde ATIVO ATÉ + verificação manual ---------- */
-function fmtLicDate(iso){try{return new Date(iso).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric'});}catch(e){return '';}}
-/* v1.9.9: data no formato do selo — "25 Dez 2026" */
-function fmtLicBR(iso){try{const d=new Date(iso);if(isNaN(d))return '';return d.getDate()+' '+['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'][d.getMonth()]+' '+d.getFullYear();}catch(e){return '';}}
-function planoAtualTxt(L){if(L.mode==='trial')return 'Teste gratuito';const n=String(L.planNote||'').trim();if(n)return n;if(String(L.tipo||'')==='vitalicio')return 'Plano vitalício';return 'Plano ativo';}
-/* preenche o cartão do plano dentro do menu lateral (mesma fonte do selo do topo) */
-function menuFill(){
-  const loja=(DB.config&&DB.config.loja&&DB.config.loja.nome)?DB.config.loja.nome:'NEGRET\'S';
-  const el=$('mpLoja');if(el)el.textContent=loja;
-  const sub=$('mpSub');if(sub){const cnpj=(DB.config&&DB.config.loja&&DB.config.loja.cnpj)?DB.config.loja.cnpj:'';sub.textContent=cnpj||'ASSISTÊNCIA TÉCNICA & VENDAS';}
-  const box=$('mpPlano');if(!box)return;
-  const L=window.NEGRETS_LICENSE&&window.NEGRETS_LICENSE();
-  if(!L||(L.mode!=='licensed'&&L.mode!=='trial')){box.innerHTML='<span class="mp-mut">Licença não sincronizada ainda.</span>';return;}
-  const ate=L.untilIso?fmtLicBR(L.untilIso):'';
-  const selo=L.mode==='licensed'?'<span class="mp-selo ok">✓ ATIVO · Plano ativo</span>':'<span class="mp-selo tr">◆ TRIAL'+((typeof L.daysLeft==='number')?(' · '+L.daysLeft+(L.daysLeft===1?' dia':' dias')):'')+'</span>';
-  box.innerHTML=selo+'<small class="mp-venc">Vencimento: '+(ate||'—')+'</small><button class="mp-ger" data-act="menuLic" type="button">Gerenciar</button>';
-}
+function fmtLicDate(iso){try{return new Date(iso).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});}catch(e){return '';}}
 /* preço da mensalidade vindo do painel da licenciadora (pubinfo) */
 function licPrecoTxt(){
   const p=+(window.NEGRETS_COMPRICE||147);
   const s=p.toFixed(2).replace('.',',');
   return s.endsWith(',00')?s.slice(0,-3):s;
 }
-/* banners de promoção vindos do painel da licenciadora — visíveis pro cliente no painel */
+/* banner de promoção vindo do painel da licenciadora — visível pro cliente no painel */
 function renderPromoBanner(){
   const w=$('pnPromo');if(!w)return;
-  let list=window.NEGRETS_BANNERS;
-  if(!Array.isArray(list)||!list.length){
-    const p=window.NEGRETS_PROMO;
-    list=(p&&p.on&&(p.titulo||p.msg))?[{titulo:p.titulo,msg:p.msg,img:'',on:true}]:[];
-  }
-  const act=list.filter(b=>b&&(b.on!==false)&&(b.titulo||b.img));
-  if(!act.length){w.style.display='none';return;}
+  const p=window.NEGRETS_PROMO;
+  if(!p||!p.on||!p.titulo){w.style.display='none';return;}
   w.style.display='block';
-  w.innerHTML=act.map(b=>
-    '<div class="promoBanner'+(b.link?' linkado" data-link="'+esc(b.link):'')+'">'+
-    (b.img?'<img class="pbImg" src="'+b.img+'" alt="Promoção">':'')+
-    '<div class="pbShine"></div>'+
-    (b.titulo?'<div class="pbTtl">'+esc(b.titulo)+'</div>':'')+
-    (b.msg?'<div class="pbMsg">'+esc(b.msg)+'</div>':'')+
-    (b.link?'<div class="pbAbrir">TOQUE PRA ABRIR ↗</div>':'')+'</div>'
-  ).join('');
-  w.onclick=function(e){
-    const b=e.target&&e.target.closest?e.target.closest('.promoBanner'):null;
-    if(!b||!b.dataset.link)return;
-    try{window.open(b.dataset.link,'_blank','noopener');}catch(err){try{location.href=b.dataset.link;}catch(e2){}}
-  };
+  w.innerHTML='<div class="promoBanner"><div class="pbShine"></div><div class="pbTag">✦ PROMOÇÃO ✦</div><div class="pbTtl">'+esc(p.titulo)+'</div>'+(p.msg?'<div class="pbMsg">'+esc(p.msg)+'</div>':'')+'</div>';
 }
-/* chip 🔔 do painel: o cliente ativa os avisos de promoção no celular */
-function renderAvisoPush(){
-  const el=$('pnAviso');if(!el)return;
-  let ok=false;try{ok=('Notification' in window)&&('PushManager' in window)&&('serviceWorker' in navigator);}catch(e){}
-  if(!ok||!window.NEGRETS_VAPID){el.style.display='none';return;}
-  if(Notification.permission==='granted'){
-    let on=false;try{on=localStorage.getItem('negrets_push_on')==='1';}catch(e){}
-    el.style.display=on?'none':'flex';
-    el.className='avisoChip on';
-    el.innerHTML='🔔 AVISOS ATIVADOS<small>as promoções chegam como notificação neste aparelho</small>';
-    el.onclick=null;
-    return;
-  }
-  if(Notification.permission==='denied'){el.style.display='none';return;}
-  el.style.display='flex';
-  el.className='avisoChip';
-  el.innerHTML='🔔 RECEBER AVISOS DE PROMOÇÃO<small>toque e permita — chega até com o app fechado</small>';
-  el.onclick=function(){
-    if(!window.__negretsPushAtivar)return;
-    window.__negretsPushAtivar(function(r){
-      if(r.ok)toast('Pronto! Os avisos de promoção vão chegar neste aparelho ✓');
-      else if(r.why==='permissao')toast('Permissão negada — libere as notificações do site nas configurações do navegador.');
-      else toast('Não deu pra ativar agora — tenta de novo mais tarde.');
-      renderAvisoPush();
-    });
-  };
-}
-try{window.__negretsPromoHook=function(){try{renderPromoBanner()}catch(e){}try{renderAvisoPush()}catch(e){}}}catch(e){}
+try{window.__negretsPromoHook=function(){try{renderPromoBanner()}catch(e){}}}catch(e){}
 function renderLicTop(){
   const box=$('licTop');if(!box)return;
   const L=window.NEGRETS_LICENSE&&window.NEGRETS_LICENSE();
   if(!L||(L.mode!=='licensed'&&L.mode!=='trial')){box.style.display='none';return;}
-  const ate=L.untilIso?fmtLicBR(L.untilIso):'';
+  const ate=L.untilIso?fmtLicDate(L.untilIso):'';
   if(L.mode==='licensed'){
-    box.innerHTML='<div class="licTopBox"><div class="licTopTxt"><span class="licSeal ok">✓ ATIVO · Plano ativo</span><small class="licVenc">Vencimento: '+(ate||'—')+'</small></div><button class="licLink" data-act="licAbrir" type="button">Gerenciar</button></div>';
+    const dias=(typeof L.daysLeft==='number'&&L.daysLeft>=0)?(' — '+L.daysLeft+(L.daysLeft===1?' dia':' dias')+' restantes'):'';
+    box.innerHTML='<div class="licTopBox"><div class="licTopTxt">✔ Licença ativa<b>'+dias+(ate?' até '+ate:'')+'</b></div><button class="btn sm" data-act="licAbrir" type="button">GERENCIAR</button></div>';
   }else{
     const dias=(typeof L.daysLeft==='number')?L.daysLeft:0;
-    const urg=dias<=5?' urg':'';
-    const selo=urg?'<span class="licSeal urg">◆ TRIAL · '+dias+(dias===1?' dia':' dias')+'</span>':'<span class="licSeal tr">◆ TRIAL · '+dias+(dias===1?' dia':' dias')+'</span>';
-    box.innerHTML='<div class="licTopBox'+urg+'"><div class="licTopTxt">'+selo+'<small class="licVenc">Vencimento: '+(ate||'—')+'</small></div><button class="licLink" data-act="licAbrir" type="button">Gerenciar</button></div>';
+    const urg=dias<=5?' lic-urg':'';
+    box.innerHTML='<div class="licTopBox lic-tr'+urg+'"><div class="licTopTxt">💎 Teste gratuito<b> — restam '+dias+' dias até '+ate+'</b></div><button class="btn sm" data-act="licAbrir" type="button">GERENCIAR</button></div>';
   }
   box.style.display='block';
 }
@@ -3978,31 +3831,21 @@ function licAbrir(){licFill();mopen('mLic');}
 function licFill(){
   const L=window.NEGRETS_LICENSE&&window.NEGRETS_LICENSE();
   const st=$('licSt'),big=$('licBig'),act=$('licAtivarBtn');
-  const kb=$('licKeyBox');if(kb)kb.style.display='block';
   if(!L||(L.mode!=='licensed'&&L.mode!=='trial')){
     st.className='licBox lic-urg';st.innerHTML='⚠ Sem confirmação da licenciadora agora. Toque em VERIFICAR AGORA (precisa de internet).';
     big.innerHTML='—';act.style.display='none';return;
   }
-  const ate=L.untilIso?fmtLicBR(L.untilIso):'';
+  const ate=L.untilIso?fmtLicDate(L.untilIso):'';
   const loja=(DB.config&&DB.config.loja&&DB.config.loja.nome)||'';
-  const diasTxt=(typeof L.daysLeft==='number'&&L.daysLeft>=0)?(L.daysLeft+(L.daysLeft===1?' dia':' dias')+' restantes'):'—';
-  st.className='licRows';
-  st.innerHTML='<div class="lr"><span>PLANO ATUAL</span><b>'+esc(planoAtualTxt(L))+'</b></div>'
-    +'<div class="lr"><span>VENCIMENTO</span><b>'+(ate||'—')+'</b></div>'
-    +'<div class="lr"><span>DIAS RESTANTES</span><b>'+diasTxt+'</b></div>'
-    +'<div class="lr"><span>RENOVAÇÃO AUTOMÁTICA</span><b>Não — renovação manual</b></div>';
   if(L.mode==='licensed'){
-    if(kb)kb.style.display='none';
-    big.innerHTML='<span class="licSeal ok big">✓ ATIVO · Plano ativo</span><small>'+esc(loja||'Licença ativa neste aparelho')+'</small>';
-    act.style.display='block';
-    act.textContent='RENOVAR AGORA — R$ '+licPrecoTxt();
+    const dias=(typeof L.daysLeft==='number'&&L.daysLeft>=0)?(' — '+L.daysLeft+(L.daysLeft===1?' dia':' dias')+' restantes'):'';
+    st.className='licBox';st.innerHTML='✔ <b>Licença ativa</b>'+dias+(ate?', até '+ate:'')+'. Tudo liberado neste aparelho.';
+    big.innerHTML='<b>✔ ATIVO'+(ate?' ATÉ '+ate:'')+'</b><small>'+esc(loja)+'</small>';
+    act.style.display='none';
   }else{
     const dias=(typeof L.daysLeft==='number')?L.daysLeft:0;
-    st.innerHTML='<div class="lr"><span>PLANO ATUAL</span><b>Teste gratuito</b></div>'
-      +'<div class="lr"><span>VENCIMENTO</span><b>'+(ate||'—')+'</b></div>'
-      +'<div class="lr"><span>DIAS RESTANTES</span><b>'+dias+(dias===1?' dia':' dias')+'</b></div>'
-      +'<div class="lr"><span>RENOVAÇÃO AUTOMÁTICA</span><b>Não — renovação manual</b></div>';
-    big.innerHTML='<span class="licSeal tr big">◆ TESTE GRATUITO</span><small>'+esc(loja||'Teste neste aparelho')+'</small>';
+    st.className='licBox lic-tr';st.innerHTML='💎 <b>Teste gratuito</b> — restam '+dias+(dias===1?' dia':' dias')+(ate?', até '+ate:'')+'.';
+    big.innerHTML='<b>💎 TESTE ATÉ '+ate+'</b><small>'+esc(loja)+'</small>';
     act.style.display='block';
     act.textContent='ATIVAR AGORA — R$ '+licPrecoTxt();
   }
@@ -4021,25 +3864,8 @@ function licAtivar(){
 }
 function licAjuda(){
   const h=$('licHelp');
-  h.innerHTML='<b>Pagou e continua travado?</b><br>1. O Pix costuma cair em segundos — espere cerca de 1 minuto;<br>2. Toque em VERIFICAR AGORA aqui no modal;<br>3. Ainda nada? Chama o suporte no WhatsApp — a mensagem já sai pronta com o nome da sua loja:<br><button class="btn blk" data-act="licSuporte" type="button" style="margin-top:8px">💬 CHAMAR O SUPORTE NO WHATSAPP</button>';
+  h.innerHTML='<b>Pagou e continua travado?</b><br>1. O Pix costuma cair em segundos — espere cerca de 1 minuto;<br>2. Toque em VERIFICAR AGORA aqui no modal;<br>3. Ainda nada? Chame o suporte que te vendeu o sistema pelo WhatsApp — a ativação cai direto do painel deles.';
   h.style.display='block';
-}
-function licSuporte(){
-  const zap=String(window.NEGRETS_SUPORTE||'5531982517147').replace(/\D/g,'')||'5531982517147';
-  const loja=(DB&&DB.config&&DB.config.loja&&DB.config.loja.nome)?DB.config.loja.nome:'';
-  const msg='Olá! Paguei a licença do meu NEGRET’S e continua travado — pode ativar pra mim?'+(loja?'\nMinha loja: '+loja:'');
-  window.open('https://wa.me/'+zap+'?text='+encodeURIComponent(msg),'_blank');
-}
-function licChave(){
-  const v=($('licKeyInp').value||'').trim();
-  if(!v){toast('Digite a chave que o suporte te passou.');return;}
-  if(!(window.NEGRETS_REDEEM)){toast('Camada de licença indisponível.');return;}
-  toast('Ativando com a chave…');
-  window.NEGRETS_REDEEM(v).then(function(L){
-    $('licKeyInp').value='';
-    renderLicTop();licFill();
-    toast(L&&L.mode!=='locked'?'✔ Chave aplicada — licença ativa!':'⚠ Ainda sem licença — chame o suporte.');
-  }).catch(function(e){toast('⚠ '+((e&&e.message)||'Chave inválida.'));});
 }
 
 /* ---------- GERADOR DE GARANTIA (v1.9.8): certificado A4 puxando OS/venda ----------
@@ -4056,27 +3882,22 @@ function garNum(v){return String((+v||0).toFixed(2)).replace('.',',');}
 function garIsoDate(ts){try{return new Date(ts).toISOString().split('T')[0];}catch(e){return new Date().toISOString().split('T')[0];}}
 function garSel(dias){const g=$('gGar');g.value=['90','30','7','0'].indexOf(String(dias))>=0?String(dias):'90';garCalc();}
 function garAbrirOs(id){
-  try{
-    const o = DB.ordens.find(x=>x.id===id); if(!o) return;
-    garT = {tipo:'servico', osId:o.id};
-    garLastPull = o.id;
-    const c = (o.cliId && DB.clientes.find(x=>x.id===o.cliId)) || null;
-    const svs = (o.servicos||[]).map(s=> (typeof s==='string'? s : (s.nome||s.desc||''))).filter(Boolean).join(', ');
-    const pcs = (o.pecas||[]).map(p=> (typeof p==='string'? p : (p.nome||p.desc||''))).filter(Boolean).join(', ');
-    const set = (id2,val)=>{ const el=$(id2); if(el) el.value = val||''; };
-    set('gOs', o.num);
-    set('gCli', (c&&c.nome)||o.cliente);
-    set('gFone', (c&&(c.tel||c.whats))||o.whats);
-    set('gAparelho', ((o.marca||'')+' '+(o.modelo||'')).trim());
-    set('gImei', o.imei);
-    set('gServico', svs||o.defeito);
-    set('gPeca', pcs);
-    set('gValor', garNum(o.valor));
-    set('gData', garIsoDate(o.data));
-    if(typeof garSel==='function') garSel(o.gar||90);
-    if(typeof garSetTipo==='function') garSetTipo('servico');
-    mopen('mGar');
-  }catch(e){ alert('Erro garantia OS: '+e.message); console.error(e); }
+  const o=DB.ordens.find(x=>x.id===id);if(!o)return;
+  garT={tipo:'servico',osId:o.id};garLastPull=o.id;
+  /* dados completos do cliente: prioriza o cadastro (nome + telefone atualizados), cai para os dados da OS */
+  const c=(o.cliId&&DB.clientes.find(x=>x.id===o.cliId))||null;
+  /* serviços e peças: aceita os dois formatos (texto antigo e objeto novo) */
+  const svs=(o.servicos||[]).map(s=>typeof s==='string'?s:((s&&(s.n||s.nome||s.descricao))||'')).filter(Boolean).join(', ');
+  const pcs=(o.pecas||[]).map(p=>((+p.qtd>1?(+p.qtd)+'x ':'')+((p&&(p.n||p.nome))||''))).filter(Boolean).join(', ');
+  $('gOs').value=o.num||'';
+  $('gCli').value=(c&&c.nome)||o.cliente||'';
+  $('gFone').value=limpaTel((c&&(c.tel||c.whats))||o.whats||'');
+  $('gAparelho').value=((o.marca||'')+' '+(o.modelo||'')).trim();
+  $('gImei').value=o.imei||'';
+  $('gServico').value=svs||o.defeito||'';
+  $('gPeca').value=pcs;
+  $('gValor').value=garNum(o.valor);$('gData').value=garIsoDate(o.data);garSel(o.gar);
+  garSetTipo('servico');mopen('mGar');
 }
 function garAbrirVenda(){
   const v=cupomTarget;if(!v)return;
