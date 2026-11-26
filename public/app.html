@@ -3930,7 +3930,7 @@ function menuFill(){
   if(!L||(L.mode!=='licensed'&&L.mode!=='trial')){box.innerHTML='<span class="mp-mut">Licença não sincronizada ainda.</span>';return;}
   const ate=L.untilIso?fmtLicBR(L.untilIso):'';
   const selo=L.mode==='licensed'?'<span class="mp-selo ok">✓ ATIVO · Plano ativo</span>':'<span class="mp-selo tr">◆ TRIAL'+((typeof L.daysLeft==='number')?(' · '+L.daysLeft+(L.daysLeft===1?' dia':' dias')):'')+'</span>';
-  box.innerHTML=selo+'<small class="mp-venc">Vencimento: '+(ate||'—')+'</small><button class="mp-ger" data-act="menuLic" type="button">Gerenciar</button>';
+  box.innerHTML=selo+'<small class="mp-venc">Vencimento: '+(ate||(L.mode==='licensed'?'a confirmar…':'—'))+'</small><button class="mp-ger" data-act="menuLic" type="button">Gerenciar</button>';
 }
 /* preço da mensalidade vindo do painel da licenciadora (pubinfo) */
 function licPrecoTxt(){
@@ -4058,7 +4058,7 @@ function renderLicTop(){
   if(!L||(L.mode!=='licensed'&&L.mode!=='trial')){box.style.display='none';return;}
   const ate=L.untilIso?fmtLicBR(L.untilIso):'';
   if(L.mode==='licensed'){
-    box.innerHTML='<div class="licTopBox"><div class="licTopTxt"><span class="licSeal ok">✓ ATIVO · '+esc(planoAtualTxt(L))+'</span><small class="licVenc">Vencimento: '+(ate||'—')+'</small></div><button class="licLink" data-act="licAbrir" type="button">Ativar / Gerenciar</button></div>';
+    box.innerHTML='<div class="licTopBox"><div class="licTopTxt"><span class="licSeal ok">✓ ATIVO · '+esc(planoAtualTxt(L))+'</span><small class="licVenc">Vencimento: '+(ate||'a confirmar…')+'</small></div><button class="licLink" data-act="licAbrir" type="button">Ativar / Gerenciar</button></div>';
   }else{
     const dias=(typeof L.daysLeft==='number')?L.daysLeft:0;
     const urg=dias<=5?' urg':'';
