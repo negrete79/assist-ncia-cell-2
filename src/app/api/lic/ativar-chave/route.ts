@@ -1,4 +1,4 @@
-import { redeemActivationKey, storeState, logEvent } from '@/lib/lic'
+import { redeemActivationKey, storeStateHealed, logEvent } from '@/lib/lic'
 
 export const dynamic = 'force-dynamic'
 
@@ -23,7 +23,7 @@ export async function POST(req: Request) {
       whatsapp: body.zap,
       cnpj: body.cnpj,
     })
-    const state = storeState(store)
+    const state = await storeStateHealed(store)
     return Response.json({
       state,
       store: {
