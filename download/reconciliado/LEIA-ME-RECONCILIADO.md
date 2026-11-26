@@ -27,6 +27,40 @@ novo sozinhos, mesmo com cache)
 
 ## O QUE FOI CRIADO / CORRIGIDO NESTA VERSÃO
 
+000000. **ATUALIZAÇÃO v1.9.9.8 — MODO BANCADA: balcão ⇄ bancada ao vivo (como WhatsApp Web):**
+    o que faltava era usar o sistema em dois lugares ao mesmo tempo. Agora o
+    celular/tablet da BANCADA escaneia um QR mostrado no BALCÃO
+    (Configurações → MODO BANCADA → CONECTAR APARELHO — MOSTRAR QR) e passa a
+    usar o MESMO sistema com os MESMOS dados. Mudou de um lado, o outro vê em
+    segundos: status, laudo, serviços, peças, pagamentos, clientes, vendas,
+    estoque e FOTOS (fotos tiradas na bancada aparecem no balcão, e vice-versa).
+    - Como funciona: usa o MESMO acesso do backup na nuvem (código + PIN).
+      Cada alteração sobe pra nuvem sozinha (com fotos) e cada aparelho
+      confere a nuvem a cada 4 s e puxa o que mudou — chip ● AO VIVO /
+      ● NUVEM OFFLINE no canto superior direito (toque nele pra abrir o modal).
+    - Salvou o backup na nuvem uma vez? A sincronização LIGA SOZINHA nesse
+      aparelho e o QR já sai pronto.
+    - O aparelho da bancada entra pelo link do QR (?b=CÓDIGO:PIN); o código
+      some da URL depois de abrir. O QR vale como a SENHA DA LOJA — não
+      mostre para clientes nem espalhe foto dele.
+    - Proteção anti-apagão: aparelho VAZIO não salva na nuvem por cima do
+      backup real sem confirmar (evita zerar tudo por acidente). No aparelho
+      vazio o certo é RESTAURAR DA NUVEM (código + PIN) ou escanear o QR do
+      outro aparelho.
+    - "SINCRONIZAR AGORA" força envio+puxada; "DESCONECTAR ESTE APARELHO"
+      desliga a sincronização onde precisar (os dados ficam no aparelho).
+    - SERVIDOR (obrigatório pro chip de status e para o sync completo):
+      /api/backup ganhou o ato "check" (conferir se mudou, sem baixar nada).
+      Arquivo novo na pasta servidor: src/app/api/backup/route.ts —
+      substitua/adicione no projeto e REBUILD/REINICIE (mesmo processo da
+      cura v1.9.9.5). Com o servidor antigo o modo bancada AINDA funciona
+      (o app percebe e passa a conferir pelo tamanho do backup, baixando um
+      pouco mais a cada conferência) — mas atualize os dois lados junto.
+    - TESTADO de ponta a ponta (2 aparelhos simulados em origens separadas):
+      bancada adotou OS+CPF+fotos do QR; mudou status pra PRONTO e registrou
+      foto — balcão recebeu ao vivo; mudança na nuvem com o balcão ABERTO
+      foi aplicada SEM recarregar (badge ENTREGUE na tela); aparelho vazio
+      não sobrescreveu a nuvem. Provas em exemplos-pdf/bancada-*.png.
 00000. **ATUALIZAÇÃO v1.9.9.7 — CPF e COR no CERTIFICADO DE GARANTIA:**
     o certificado de garantia (serviço) não mostrava CPF do cliente nem
     cor do aparelho. Agora, ao digitar o nº da OS, o certificado puxa o

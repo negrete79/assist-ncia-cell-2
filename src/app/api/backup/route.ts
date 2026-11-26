@@ -57,6 +57,14 @@ export async function POST(req: Request) {
       return Response.json({ ok: true, ts: row.ts, tam: row.tam, data: row.data })
     }
 
+    if (body.act === 'check') {
+      const row = await db.backupLoja.findUnique({ where: { cod } })
+      if (!row || row.pinHash !== sha(pin)) {
+        return Response.json({ error: 'Código ou PIN não conferem com nenhum backup.' }, { status: 403 })
+      }
+      return Response.json({ ok: true, ts: row.ts, tam: row.tam })
+    }
+
     return Response.json({ error: 'Ação inválida.' }, { status: 400 })
   } catch {
     return Response.json(
