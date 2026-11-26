@@ -822,7 +822,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
   <p class="m-note" id="licHelp" style="text-align:left;margin-top:10px;margin-bottom:0;display:none"></p>
   <p class="m-note" style="text-align:center;margin-top:8px;margin-bottom:0"><button class="btn ghost sm" data-act="licAjuda" type="button" style="color:#8fd48f;font-weight:700;border-style:dashed">PAGUEI E NÃO ATIVOU? AJUDA</button></p>
   <div id="licKeyBox" style="margin-top:12px;display:none">
-    <label class="fld"><span>TEM UMA CHAVE DE ATIVAÇÃO?</span><input id="licKeyInp" placeholder="NEG-XXXX-XXXX-XXXX" autocapitalize="characters" autocomplete="off" style="text-transform:uppercase"></label>
+    <label class="fld"><span>OU ATIVE COM UM CÓDIGO (CHAVE)</span><input id="licKeyInp" placeholder="NEG-XXXX-XXXX-XXXX" autocapitalize="characters" autocomplete="off" style="text-transform:uppercase"></label>
     <button class="btn blk" data-act="licChave" type="button">🔑 ATIVAR COM A CHAVE</button>
   </div>
 </div></div>
@@ -1077,7 +1077,8 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
   <div class="m-head"><h3 id="mCliT">Novo Cliente</h3><button class="m-x" data-act="mclose">×</button></div>
   <label class="fld req"><span>NOME</span><input id="cClNome" placeholder="Nome completo"></label>
   <label class="fld req"><span>WHATSAPP</span><input id="cClTel" inputmode="tel" placeholder="31 9…"></label>
-  <label class="fld"><span>CPF</span><input id="cClCpf" inputmode="numeric" placeholder="000.000.000-00"></label>
+  <label class="fld req"><span>CPF (OBRIGATÓRIO POR LEI) *</span><input id="cClCpf" inputmode="numeric" maxlength="14" placeholder="000.000.000-00" oninput="this.value=cpfMask(this.value)"></label>
+  <label class="fld"><span>ENDEREÇO (SAI NA OS EM PDF)</span><input id="cClEnd" placeholder="Rua, número, bairro — cidade"></label>
   <label class="fld"><span>NOTAS</span><textarea id="cClNotas" placeholder="Cliente antigo, indicado por…"></textarea></label>
   <button class="btn blk" data-act="cliSave">SALVAR CLIENTE</button>
 </div></div>
@@ -1252,11 +1253,11 @@ function goTab(t){
 }
 
 /* ---------- clientes ---------- */
-function upsertCliente(nome,tel){
+function upsertCliente(nome,tel,cpf){
   const k=norm(nome).trim();if(!k)return null;
   let c=DB.clientes.find(x=>norm(x.nome)===k);
-  if(c){if(tel&&!c.tel)c.tel=tel;return c;}
-  c={id:uid(),nome,tel:tel||'',notas:'',criado:Date.now()};DB.clientes.unshift(c);return c;
+  if(c){if(tel&&!c.tel)c.tel=tel;if(cpf&&!c.cpf)c.cpf=cpf;return c;}
+  c={id:uid(),nome,tel:tel||'',cpf:cpf||'',notas:'',criado:Date.now()};DB.clientes.unshift(c);return c;
 }
 function renderCliDl(){
   $('dlCli').innerHTML=DB.clientes.map(c=>`<option value="${esc(c.nome)}">`).join('');
@@ -1279,12 +1280,12 @@ function renderClientes(){
   renderCliDl();
   const q=norm($('qCli').value).trim();
   let cs=DB.clientes.slice().sort((a,b)=>String(a.nome).localeCompare(String(b.nome)));
-  if(q)cs=cs.filter(c=>norm(c.nome).includes(q)||norm(c.tel).includes(q));
+  if(q)cs=cs.filter(c=>norm(c.nome).includes(q)||norm(c.tel).includes(q)||norm(c.cpf).includes(q)||(soDig(q).length>=3&&soDig(c.cpf||'').includes(soDig(q))));
   $('cliList').innerHTML=cs.length?cs.map(c=>{
     const s=cliStats(c);
     return `<div class="os-card">
       <div class="os-top"><span class="os-cli" style="margin-top:0">${esc(c.nome)}</span><span class="os-data">desde ${fmtD(c.criado)}</span></div>
-      <div class="os-dev">${esc(c.tel||'sem telefone')}${c.notas?' — '+esc(c.notas):''}</div>
+      <div class="os-dev">${esc(c.tel||'sem telefone')}${c.cpf?' — CPF '+esc(c.cpf):' — sem CPF'}${c.notas?' — '+esc(c.notas):''}</div>
       ${s.apar.length?`<div class="os-dev" style="margin-top:3px">Aparelhos: ${esc(s.apar.slice(0,3).join(', '))}${s.apar.length>3?' +'+(s.apar.length-3):''}</div>`:''}
       <div class="os-val"><span>OS <b>${s.nOs}</b></span><span>Compras <b>${s.nV}</b></span>${s.gar?`<span>Garantias ativas <b style="color:#8fd48f">${s.gar}</b></span>`:''}<span>Total gasto <b>${money(s.gasto)}</b></span></div>
       <div class="acts">
@@ -1295,8 +1296,11 @@ function renderClientes(){
         <button class="btn danger sm" data-act="cliDel" data-id="${c.id}">EXCLUIR</button>
       </div></div>`;}).join(''):'<div class="empty">'+(q?'Nenhum cliente encontrado na lupa.':'Nenhum cliente cadastrado — eles entram aqui automaticamente quando você cria uma OS.')+'</div>';
 }
-function cliNew(){editingCli=null;$('mCliT').textContent='Novo Cliente';$('cClNome').value='';$('cClTel').value='';$('cClCpf').value='';$('cClNotas').value='';mopen('mCli');setTimeout(()=>$('cClNome').focus(),80);}
-function cliEdit(id){const c=DB.clientes.find(x=>x.id===id);if(!c)return;editingCli=c;$('mCliT').textContent='Editar Cliente';$('cClNome').value=c.nome;$('cClTel').value=c.tel||'';$('cClCpf').value=c.cpf||'';$('cClNotas').value=c.notas||'';mopen('mCli');}
+/* v1.9.9.3: helpers de CPF no escopo global (cadastro do cliente + máscara no campo) */
+function soDig(s){return (s||'').replace(/\D/g,'');}
+function cpfMask(v){v=soDig(v).slice(0,11);if(v.length>9)return v.replace(/(\d{3})(\d{3})(\d{3})(\d{0,2})/,'$1.$2.$3-$4');if(v.length>6)return v.replace(/(\d{3})(\d{3})(\d{0,3})/,'$1.$2.$3');if(v.length>3)return v.replace(/(\d{3})(\d{0,3})/,'$1.$2');return v;}
+function cliNew(){editingCli=null;$('mCliT').textContent='Novo Cliente';$('cClNome').value='';$('cClTel').value='';$('cClCpf').value='';$('cClEnd').value='';$('cClNotas').value='';mopen('mCli');setTimeout(()=>$('cClNome').focus(),80);}
+function cliEdit(id){const c=DB.clientes.find(x=>x.id===id);if(!c)return;editingCli=c;$('mCliT').textContent='Editar Cliente';$('cClNome').value=c.nome;$('cClTel').value=c.tel||'';$('cClCpf').value=c.cpf||'';$('cClEnd').value=c.end||'';$('cClNotas').value=c.notas||'';mopen('mCli');}
 function cpfValido(c){
 c=c.replace(/\D/g,'');
 if(c.length!==11)return false;
@@ -1307,11 +1311,14 @@ s=0;for(let i=0;i<10;i++)s+=+c[i]*(11-i);
 let d2=(s*10)%11;if(d2===10)d2=0;
 return d2===+c[10];}
 function cliSave(){
-const nome=$('cClNome').value.trim(),tel=$('cClTel').value.trim(),cpf=$('cClCpf').value.trim();
+const nome=$('cClNome').value.trim(),tel=$('cClTel').value.trim(),cpf=$('cClCpf').value.trim(),end=$('cClEnd').value.trim();
 if(!nome||!tel){toast('Informe nome e WhatsApp.');return;}
-if(cpf&&!cpfValido(cpf)){toast('CPF inválido. Confira os números.');return;}
-if(editingCli){editingCli.nome=nome;editingCli.tel=tel;editingCli.cpf=cpf;editingCli.notas=$('cClNotas').value.trim();}
-else{if(DB.clientes.some(x=>norm(x.nome)===norm(nome))){toast('Já existe cliente com esse nome.');return;}DB.clientes.unshift({id:uid(),nome,tel,cpf,notas:$('cClNotas').value.trim(),criado:Date.now()});}
+if(!cpf){toast('Informe o CPF do cliente — obrigatório por lei.');return;}
+if(!cpfValido(cpf)){toast('CPF inválido. Confira os números.');return;}
+const dupCli=DB.clientes.find(x=>x.cpf&&soDig(x.cpf)===soDig(cpf)&&(!editingCli||x.id!==editingCli.id));
+if(dupCli){toast('Esse CPF já está no cadastro de: '+dupCli.nome+'.');return;}
+if(editingCli){editingCli.nome=nome;editingCli.tel=tel;editingCli.cpf=cpfMask(cpf);editingCli.end=end;editingCli.notas=$('cClNotas').value.trim();}
+else{if(DB.clientes.some(x=>norm(x.nome)===norm(nome))){toast('Já existe cliente com esse nome.');return;}DB.clientes.unshift({id:uid(),nome,tel,cpf:cpfMask(cpf),end,notas:$('cClNotas').value.trim(),criado:Date.now()});}
 save();mclose('mCli');renderClientes();renderCliDl();toast('Cliente salvo.');
 }
 function cliDel(id){
@@ -1371,7 +1378,7 @@ function cpfMask(v){v=soDig(v).slice(0,11);if(v.length>9)return v.replace(/(\d{3
   const cli=$('fCli').value.trim(),zap=$('fZap').value.trim(),marca=$('fMarca').value,modelo=$('fModelo').value.trim(),def=$('fDefeito').value.trim();
   if(!cli||!zap||!marca||!modelo||!def){toast('Preencha cliente, WhatsApp, marca, modelo e defeito.');return;}
   const cpfRaw=$('fCpf').value.trim();const corSel=$('fCor').value;const cor=corSel==='Outro'?$('fCorOutro').value.trim():corSel;if(!cpfValido(cpfRaw)){toast('CPF inválido — confira os números.');return;}if(!cor){toast('Selecione a cor do aparelho.');return;}
-  const c=upsertCliente(cli,zap);
+  const c=upsertCliente(cli,zap,cpfMask(cpfRaw));
   const o={
     id:uid(),num:numOS(),data:Date.now(),atualizado:Date.now(),status:'analise',
     cliId:c?c.id:'',cliente:cli
@@ -2872,9 +2879,15 @@ async function pdfJs(o){
   doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(110,105,95);
   doc.text('Emitida em '+fmtDT(o.data),105,117,{align:'center'});
   let y=126;
+  /* dados completos do cliente: prioriza o cadastro vinculado (cliId) */
+  const cliReg=(o.cliId&&DB.clientes.find(x=>x.id===o.cliId))||null;
+  const cpfPdf=(cliReg&&cliReg.cpf)||o.cpf||'-';
+  const telPdf=(cliReg&&cliReg.tel)||o.whats||'';
+  const endPdf=(cliReg&&cliReg.end)||'';
   /* altura dinâmica da caixa de conteúdo para nunca sobrepor o termo */
   const nSv=Math.min(4,Math.max(1,(o.servicos&&o.servicos.length)?o.servicos.length:1));
-  const rowH=11, boxEnd=126+9+7*rowH+5.5+nSv*6+10+10+5+6;
+  const nEnd=endPdf?1:0;
+  const rowH=11, boxEnd=126+9+(7+nEnd)*rowH+5.5+nSv*6+10+10+5+6;
   doc.setFillColor(253,251,245);doc.setDrawColor(220,205,160);doc.roundedRect(20,y,170,boxEnd-126,3,3,'FD');
   y+=9;
   const campo=(lab,val,yy,xx)=>{
@@ -2883,8 +2896,9 @@ async function pdfJs(o){
     doc.setFont('helvetica','normal');doc.setFontSize(11);doc.setTextColor(35,32,25);
     doc.text(String(val==null||val===''?'—':val).substring(0,36),xx,yy+5.2);
   };
-  campo('CLIENTE',o.cliente,y,26);campo('WHATSAPP',limpaTel(o.whats),y,118);y+=rowH;
-  campo('CPF',o.cpf||'-',y,26);campo('COR',o.cor||'-',y,118);y+=rowH;
+  campo('CLIENTE',o.cliente,y,26);campo('WHATSAPP',limpaTel(telPdf),y,118);y+=rowH;
+  campo('CPF',cpfPdf,y,26);campo('COR',o.cor||'-',y,118);y+=rowH;
+  if(endPdf){campo('ENDERECO',endPdf,y,26);y+=rowH;}
   campo('APARELHO',o.marca+' '+o.modelo,y,26);campo('IMEI',(o.imei||'—')+((o.imeiSit&&o.imeiSit!=='nao-verificado')?' · '+SIT_LB[o.imeiSit]:''),y,118);y+=rowH;
   campo('DEFEITO RELATADO',o.defeito,y,26);y+=rowH;
   campo('ESTADO NA ENTRADA',(o.check&&o.check.length)?o.check.join(' · '):'—',y,26);y+=rowH;
@@ -4043,12 +4057,12 @@ function renderLicTop(){
   if(!L||(L.mode!=='licensed'&&L.mode!=='trial')){box.style.display='none';return;}
   const ate=L.untilIso?fmtLicBR(L.untilIso):'';
   if(L.mode==='licensed'){
-    box.innerHTML='<div class="licTopBox"><div class="licTopTxt"><span class="licSeal ok">✓ ATIVO · '+esc(planoAtualTxt(L))+'</span><small class="licVenc">Vencimento: '+(ate||'—')+'</small></div><button class="licLink" data-act="licAbrir" type="button">Gerenciar</button></div>';
+    box.innerHTML='<div class="licTopBox"><div class="licTopTxt"><span class="licSeal ok">✓ ATIVO · '+esc(planoAtualTxt(L))+'</span><small class="licVenc">Vencimento: '+(ate||'—')+'</small></div><button class="licLink" data-act="licAbrir" type="button">Ativar / Gerenciar</button></div>';
   }else{
     const dias=(typeof L.daysLeft==='number')?L.daysLeft:0;
     const urg=dias<=5?' urg':'';
     const selo=urg?'<span class="licSeal urg">◆ TRIAL · '+dias+(dias===1?' dia':' dias')+'</span>':'<span class="licSeal tr">◆ TRIAL · '+dias+(dias===1?' dia':' dias')+'</span>';
-    box.innerHTML='<div class="licTopBox'+urg+'"><div class="licTopTxt">'+selo+'<small class="licVenc">Vencimento: '+(ate||'—')+'</small></div><button class="licLink" data-act="licAbrir" type="button">Gerenciar</button></div>';
+    box.innerHTML='<div class="licTopBox'+urg+'"><div class="licTopTxt">'+selo+'<small class="licVenc">Vencimento: '+(ate||'—')+'</small></div><button class="licLink" data-act="licAbrir" type="button">Ativar / Gerenciar</button></div>';
   }
   box.style.display='block';
 }
@@ -4070,10 +4084,9 @@ function licFill(){
     +'<div class="lr"><span>DIAS RESTANTES</span><b>'+diasTxt+'</b></div>'
     +'<div class="lr"><span>RENOVAÇÃO AUTOMÁTICA</span><b>Não — renovação manual</b></div>';
   if(L.mode==='licensed'){
-    if(kb)kb.style.display='none';
     big.innerHTML='<span class="licSeal ok big">✓ ATIVO · '+esc(planoAtualTxt(L))+'</span><small>'+esc(loja||'Licença ativa neste aparelho')+'</small>';
     act.style.display='block';
-    act.textContent='RENOVAR AGORA — R$ '+licPrecoTxt();
+    act.textContent='ATIVAÇÃO DIRETA (PIX) — R$ '+licPrecoTxt();
   }else{
     const dias=(typeof L.daysLeft==='number')?L.daysLeft:0;
     st.innerHTML='<div class="lr"><span>PLANO ATUAL</span><b>Teste gratuito</b></div>'
@@ -4082,7 +4095,7 @@ function licFill(){
       +'<div class="lr"><span>RENOVAÇÃO AUTOMÁTICA</span><b>Não — renovação manual</b></div>';
     big.innerHTML='<span class="licSeal tr big">◆ TESTE GRATUITO</span><small>'+esc(loja||'Teste neste aparelho')+'</small>';
     act.style.display='block';
-    act.textContent='ATIVAR AGORA — R$ '+licPrecoTxt();
+    act.textContent='ATIVAÇÃO DIRETA (PIX) — R$ '+licPrecoTxt();
   }
   $('licHelp').style.display='none';
 }

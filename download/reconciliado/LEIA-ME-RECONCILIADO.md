@@ -27,6 +27,23 @@ novo sozinhos, mesmo com cache)
 
 ## O QUE FOI CRIADO / CORRIGIDO NESTA VERSÃO
 
+0. **ATUALIZAÇÃO v1.9.9.3 — CPF/cor por lei + ativação com 2 opções:**
+   - **Cadastro do cliente**: CPF agora OBRIGATÓRIO (valida dígitos,
+     bloqueia CPF duplicado de outro cliente, aplica máscara
+     000.000.000-00 ao digitar) + campo ENDEREÇO novo;
+   - **CPF da OS vai pro cadastro**: ao salvar uma OS, o cliente é
+     criado/atualizado no cadastro COM o CPF (antes ficava só na OS);
+   - **Lista de clientes**: mostra o CPF de cada um e a lupa agora
+     encontra por CPF (com ou sem pontuação);
+   - **OS em PDF com dados completos do cliente**: nome, CPF, WhatsApp,
+     ENDEREÇO do cadastro (quando tiver), cor, aparelho, IMEI, peças com
+     quantidade e serviços — a caixa de dados cresce sozinha pra caber;
+   - **OS**: CPF válido e cor do aparelho já eram obrigatórios — seguem
+     obrigatórios (nada mudou aqui, só reforçado no cadastro);
+   - **Ativação com 2 opções** (Gerenciar Plano, no botão do painel
+     "Ativar / Gerenciar"): botão dourado **ATIVAÇÃO DIRETA (PIX)** e
+     **🔑 ATIVAR COM A CHAVE** (o campo de código agora aparece sempre,
+     inclusive com o plano já ativo, pra renovar com chave).
 1. **Painel profissional**: o cartão agora mostra o nome real do plano —
    "✓ ATIVO · Chave — 30 dias · Vencimento: 26 Dez 2026" (antes dizia só
    "Plano ativo"). Vitalício aparece sem data mesmo.
@@ -55,6 +72,12 @@ novo sozinhos, mesmo com cache)
 - F5 ×3 + VERIFICAR AGORA + fechar/abrir → vencimento sempre presente ✓
 - Painel: "✓ ATIVO · Chave — 30 dias · Vencimento: 26 Dez 2026" ✓
 - Selo: "ATIVADO ✅ • até 26/12/2026" ✓
+- v1.9.9.3: cadastro sem CPF bloqueia; CPF inválido bloqueia; CPF
+  duplicado bloqueia ("já está no cadastro de: …"); cliente criado por OS
+  ganha o CPF no cadastro; lista mostra CPF e busca por CPF ✓; PDF gerou
+  com cadastro + endereço sem erro ✓; Gerenciar mostra ATIVAÇÃO DIRETA
+  (PIX) e ATIVAR COM A CHAVE nos modos trial e ativo ✓; F5 ×2 mantém
+  "Chave — 60 dias / 25 Jan 2027" ✓
 - EDITAR ATIVAÇÃO: salva e aplica; se o servidor tiver a data, o
   servidor prevalece na confirmação (fonte da verdade) ✓
 - EXCLUIR: pede 2 confirmações, apaga o local e reconfere ✓
