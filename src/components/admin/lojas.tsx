@@ -37,21 +37,21 @@ import {
 } from './shared'
 
 /* ===================== LOJAS — lista e ações =====================
-   ATIVAÇÃO MANUAL REMOVIDA: a licença agora vem EXCLUSIVAMENTE do
-   Pix dinâmico (Mercado Pago) aprovado pelo webhook. O painel mantém
-   apenas gerência: editar, bloquear/desbloquear e excluir.
-   v1.9.8.12: a ativação MANUAL voltou por CHAVE — você gera aqui,
-   manda pelo WhatsApp e o lojista digita no app (ativa na hora). */
+   v1.9.8.13: voltou ATIVAR DIRETO no painel.
+   - GERAR CHAVE = cliente digita no app
+   - ATIVAR DIRETO = ativa na hora, sem chave
+   - DESATIVAR = bloqueia na hora */
 
 type KeyApi = {
   id: string
   key: string
   days: number | null
   note: string | null
-  usedByStoreId: string | null
+  usedByStoreId?: string | null
+  usedBy?: string | null
   usedAt: string | null
-  usedByName: string | null
-  label: string
+  usedByName?: string | null
+  label?: string
   createdAt: string
 }
 
@@ -64,10 +64,11 @@ function ChavesCard() {
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
   const [delKey, setDelKey] = useState<KeyApi | null>(null)
+  const [clearAll, setClearAll] = useState(false)
 
   const load = useCallback(() => {
     api<{ keys: KeyApi[] }>('/api/admin/keys')
-      .then((j) => setList(j.keys))
+      .then((j) => setList(j.keys || []))
       .catch(() => {})
   }, [])
 
@@ -78,7 +79,7 @@ function ChavesCard() {
   const gerar = async () => {
     setBusy(true)
     try {
-      const j = await api<{ keys: KeyApi[] }>('/api/admin/keys', {
+      const j = await api<{ keys: string[] | KeyApi[] }>('/api/admin/keys', {
         method: 'POST',
         body: JSON.stringify({
           days: days === 'vitalicia' ? null : parseInt(days, 10),
@@ -86,12 +87,12 @@ function ChavesCard() {
           qty: parseInt(qty, 10) || 1,
         }),
       })
-      setList(j.keys)
       setNote('')
       toast({
         title: 'Chave(s) gerada(s) ✔',
         description: 'Copie e mande pelo WhatsApp — o cliente digita no app e ativa na hora.',
       })
+      load()
     } catch (e) {
       toast({ title: 'Erro ao gerar chave', description: e instanceof Error ? e.message : '', variant: 'destructive' })
     } finally {
@@ -99,7 +100,7 @@ function ChavesCard() {
     }
   }
 
-  const usadas = list.filter((k) => k.usedByStoreId).length
+  const usadas = list.filter((k) => k.usedByStoreId || k.usedBy || k.usedByName).length
 
   const delRun = async () => {
     if (!delKey) return
@@ -114,6 +115,25 @@ function ChavesCard() {
     } finally {
       setBusy(false)
     }
+  }
+
+  const clearRun = async () => {
+    setBusy(true)
+    try {
+      await api('/api/admin/keys', { method: 'DELETE', body: JSON.stringify({ all: true }) })
+      toast({ title: 'Histórico limpo', description: 'Todas as chaves foram apagadas.' })
+      setClearAll(false)
+      load()
+    } catch (e) {
+      toast({ title: 'Não limpou', description: e instanceof Error ? e.message : '', variant: 'destructive' })
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const labelOf = (k: KeyApi) => {
+    if (k.label) return k.label
+    return k.days == null ? 'Vitalício' : `${k.days} dias`
   }
 
   return (
@@ -178,46 +198,55 @@ function ChavesCard() {
             {busy ? 'GERANDO…' : '🔑 GERAR CHAVE(S)'}
           </Button>
           {list.length > 0 && (
-            <div className="mt-3 space-y-1.5 max-h-[240px] overflow-y-auto">
-              {list.map((k) => (
-                <div
-                  key={k.id}
-                  className="flex items-center gap-2 flex-wrap rounded-xl border border-[#1e1e1e] bg-[#0d0d0d] px-3 py-2"
-                >
-                  <b className="font-mono text-[12.5px] text-[#ece7dc] tracking-wide">{k.key}</b>
-                  <span className="text-[10px] text-[#5d594e]">{k.label}</span>
-                  {k.usedByName ? (
-                    <span className="text-[10px] text-[#e07070]">
-                      · usada por {k.usedByName} {k.usedAt ? `em ${fmtDT(k.usedAt)}` : ''}
-                    </span>
-                  ) : (
-                    <span className="text-[10px] text-[#8fd48f]">· livre</span>
-                  )}
-                  {k.note && <span className="text-[10px] text-[#8f897a] w-full">📝 {k.note}</span>}
-                  <div className="ml-auto flex gap-1.5">
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      onClick={() => copyToClipboard(k.key)}
-                      className="h-7 rounded-lg border border-[#26241d] text-[#d4af37] text-[10px] hover:bg-[rgba(212,175,55,.08)]"
-                      title="Copiar chave"
-                    >
-                      ⧉ COPIAR
-                    </Button>
-                    {!k.usedByStoreId && (
+            <div className="mt-3 flex justify-end">
+              <button onClick={() => setClearAll(true)} className="text-[11px] text-[#e07070] underline underline-offset-2">
+                🗑️ LIMPAR TUDO
+              </button>
+            </div>
+          )}
+          {list.length > 0 && (
+            <div className="mt-2 space-y-1.5 max-h-[240px] overflow-y-auto">
+              {list.map((k) => {
+                const usedName = k.usedByName || k.usedBy || null
+                const isUsed = !!(k.usedByStoreId || k.usedBy || k.usedByName)
+                return (
+                  <div
+                    key={k.id}
+                    className="flex items-center gap-2 flex-wrap rounded-xl border border-[#1e1e1e] bg-[#0d0d0d] px-3 py-2"
+                  >
+                    <b className="font-mono text-[12.5px] text-[#ece7dc] tracking-wide">{k.key}</b>
+                    <span className="text-[10px] text-[#5d594e]">{labelOf(k)}</span>
+                    {usedName ? (
+                      <span className="text-[10px] text-[#e07070]">
+                        · usada por {usedName} {k.usedAt ? `em ${fmtDT(k.usedAt)}` : ''}
+                      </span>
+                    ) : (
+                      <span className="text-[10px] text-[#8fd48f]">· livre</span>
+                    )}
+                    {k.note && <span className="text-[10px] text-[#8f897a] w-full">📝 {k.note}</span>}
+                    <div className="ml-auto flex gap-1.5">
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => copyToClipboard(k.key)}
+                        className="h-7 rounded-lg border border-[#26241d] text-[#d4af37] text-[10px] hover:bg-[rgba(212,175,55,.08)]"
+                        title="Copiar chave"
+                      >
+                        ⧉ COPIAR
+                      </Button>
                       <Button
                         size="sm"
                         variant="ghost"
                         onClick={() => setDelKey(k)}
                         className="h-7 rounded-lg border border-[rgba(224,112,112,.4)] text-[#e07070] text-[10px] hover:bg-[rgba(224,112,112,.08)]"
-                        title="Excluir chave não usada"
+                        title="Excluir chave"
                       >
                         EXCLUIR
                       </Button>
-                    )}
+                    </div>
                   </div>
-                </div>
-              ))}
+                )
+              })}
             </div>
           )}
         </div>
@@ -228,8 +257,8 @@ function ChavesCard() {
             <AlertDialogHeader>
               <AlertDialogTitle className="text-[#e07070] tracking-[.06em]">EXCLUIR CHAVE GERADA?</AlertDialogTitle>
               <AlertDialogDescription className="text-[#b6b0a0]">
-                A chave <b className="font-mono text-[#ece7dc]">{delKey.key}</b> ({delKey.label}) será apagada e{' '}
-                <b className="text-[#e07070]">ninguém poderá mais usá-la</b>. Chaves já usadas ficam de fora — viram histórico.
+                A chave <b className="font-mono text-[#ece7dc]">{delKey.key}</b> ({labelOf(delKey)}) será apagada e{' '}
+                <b className="text-[#e07070]">ninguém poderá mais usá-la</b>.
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
@@ -245,6 +274,33 @@ function ChavesCard() {
                 className="rounded-xl bg-[#e07070] text-[#141414] font-bold hover:bg-[#c95c5c]"
               >
                 {busy ? 'EXCLUINDO…' : 'EXCLUIR CHAVE'}
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      )}
+      {clearAll && (
+        <AlertDialog open onOpenChange={(o) => !o && setClearAll(false)}>
+          <AlertDialogContent className="bg-[#101010] border-[rgba(224,112,112,.45)] text-[#ece7dc] max-w-[420px] rounded-2xl">
+            <AlertDialogHeader>
+              <AlertDialogTitle className="text-[#e07070] tracking-[.06em]">LIMPAR TODO O HISTÓRICO?</AlertDialogTitle>
+              <AlertDialogDescription className="text-[#b6b0a0]">
+                Todas as {list.length} chave(s) serão apagadas, inclusive as já usadas. Não dá para desfazer.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel className="rounded-xl border-[#242218] bg-transparent text-[#8f897a] hover:bg-[#161616] hover:text-[#ece7dc]">
+                CANCELAR
+              </AlertDialogCancel>
+              <AlertDialogAction
+                onClick={(e) => {
+                  e.preventDefault()
+                  clearRun()
+                }}
+                disabled={busy}
+                className="rounded-xl bg-[#e07070] text-[#141414] font-bold hover:bg-[#c95c5c]"
+              >
+                {busy ? 'LIMPANDO…' : 'LIMPAR TUDO'}
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>
@@ -420,9 +476,10 @@ function DeleteDialog({ store, onClose, onDone }: { store: StoreApi; onClose: ()
   )
 }
 
-/* ATIVAÇÃO POR LOJA (v1.9.8.12d): abre no botão 🔑 ATIVAR da própria loja —
-   gera a chave com a nota pré-preenchida, copia ou manda direto no WhatsApp
-   do cliente com a mensagem pronta. */
+/* ATIVAÇÃO POR LOJA (v1.9.8.13): agora com 3 opções
+   - GERAR CHAVE = manda pro cliente digitar
+   - ATIVAR DIRETO = ativa na hora, sem chave
+   - DESATIVAR = bloqueia na hora */
 function AtivarDialog({ store, onClose, onDone }: { store: StoreApi; onClose: () => void; onDone: () => void }) {
   const { toast } = useToast()
   const [days, setDays] = useState('30')
@@ -440,11 +497,55 @@ function AtivarDialog({ store, onClose, onDone }: { store: StoreApi; onClose: ()
           qty: 1,
         }),
       })
-      setMade(j.keys[0])
+      const first: any = Array.isArray(j.keys) ? j.keys[0] : null
+      if (typeof first === 'string') {
+        setMade({ id: 'tmp', key: first, days: days === 'vitalicia' ? null : parseInt(days, 10), note: null, usedAt: null, createdAt: '' })
+      } else if (first) {
+        setMade(first)
+      }
       onDone()
       toast({ title: 'Chave gerada ✔', description: 'Mande pelo WhatsApp — o cliente digita no app e ativa na hora.' })
     } catch (e) {
       toast({ title: 'Erro ao gerar chave', description: e instanceof Error ? e.message : '', variant: 'destructive' })
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const ativarDireto = async () => {
+    setBusy(true)
+    try {
+      await api('/api/admin/stores', {
+        method: 'POST',
+        body: JSON.stringify({
+          storeId: store.id,
+          days: days === 'vitalicia' ? null : parseInt(days, 10),
+          action: 'activate',
+        }),
+      })
+      toast({ title: 'Loja ativada direto ✔', description: `${store.name || 'Loja'} já está ativa, sem precisar de chave.` })
+      onDone()
+      onClose()
+    } catch (e) {
+      toast({ title: 'Erro ao ativar direto', description: e instanceof Error ? e.message : '', variant: 'destructive' })
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const desativar = async () => {
+    if (!confirm(`Desativar ${store.name || 'esta loja'} agora?`)) return
+    setBusy(true)
+    try {
+      await api('/api/admin/stores', {
+        method: 'POST',
+        body: JSON.stringify({ storeId: store.id, action: 'deactivate' }),
+      })
+      toast({ title: 'Loja desativada ⛔', description: `${store.name || 'Loja'} foi bloqueada.` })
+      onDone()
+      onClose()
+    } catch (e) {
+      toast({ title: 'Erro ao desativar', description: e instanceof Error ? e.message : '', variant: 'destructive' })
     } finally {
       setBusy(false)
     }
@@ -466,14 +567,14 @@ function AtivarDialog({ store, onClose, onDone }: { store: StoreApi; onClose: ()
             ATIVAR LOJA
           </DialogTitle>
           <DialogDescription className="text-[#8f897a]">
-            Gera uma chave de ativação manual para <b className="text-[#ece7dc]">{store.name || store.deviceId}</b> e manda pro
-            WhatsApp — o cliente digita no app, sem Pix.
+            Ative <b className="text-[#ece7dc]">{store.name || store.deviceId}</b> do jeito que preferir: gera chave pra mandar
+            no WhatsApp, ou ativa direto aqui sem chave.
           </DialogDescription>
         </DialogHeader>
         {!made ? (
           <div className="space-y-3 mt-1">
             <div className="space-y-1.5">
-              <Label className="text-[10px] tracking-[.18em] text-[#8f897a]">DURAÇÃO DA CHAVE</Label>
+              <Label className="text-[10px] tracking-[.18em] text-[#8f897a]">DURAÇÃO</Label>
               <select
                 value={days}
                 onChange={(e) => setDays(e.target.value)}
@@ -493,11 +594,30 @@ function AtivarDialog({ store, onClose, onDone }: { store: StoreApi; onClose: ()
             >
               {busy ? 'GERANDO…' : '🔑 GERAR CHAVE'}
             </Button>
+            <div className="grid grid-cols-2 gap-2">
+              <Button
+                onClick={ativarDireto}
+                disabled={busy}
+                className="h-11 rounded-xl bg-[#22c55e] text-white font-bold tracking-[.06em] hover:bg-[#16a34a]"
+              >
+                {busy ? 'ATIVANDO…' : '✅ ATIVAR DIRETO'}
+              </Button>
+              <Button
+                onClick={desativar}
+                disabled={busy}
+                className="h-11 rounded-xl bg-[#ef4444] text-white font-bold tracking-[.06em] hover:bg-[#dc2626]"
+              >
+                ⛔ DESATIVAR
+              </Button>
+            </div>
+            <p className="text-[11px] text-[#8f897a] text-center leading-relaxed">
+              Ativar direto já libera a loja na hora, sem o cliente precisar digitar nada.
+            </p>
           </div>
         ) : (
           <div className="space-y-3 mt-1">
             <div className="rounded-xl border border-[#d4af37] bg-[rgba(212,175,55,.08)] px-4 py-3 text-center">
-              <div className="text-[9px] tracking-[.18em] text-[#8f897a]">CHAVE GERADA · {made.label.toUpperCase()}</div>
+              <div className="text-[9px] tracking-[.18em] text-[#8f897a]">CHAVE GERADA · {labelOf(made).toUpperCase()}</div>
               <div className="font-mono text-[17px] text-[#d4af37] font-bold tracking-wider mt-1 break-all">{made.key}</div>
             </div>
             <div className="grid grid-cols-2 gap-2">
