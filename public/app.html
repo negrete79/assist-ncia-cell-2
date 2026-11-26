@@ -836,6 +836,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
   </div>
   <div id="gCamposS">
     <label class="fld"><span>Nº DA OS</span><input id="gOs"></label>
+    <input type="hidden" id="gCpf"><input type="hidden" id="gCor">
     <div class="f2">
       <label class="fld"><span>APARELHO</span><input id="gAparelho" placeholder="Ex: iPhone 11"></label>
       <label class="fld"><span>IMEI</span><input id="gImei" inputmode="numeric" maxlength="15"></label>
@@ -2784,7 +2785,16 @@ async function cupomPdf(v){
   const L=DB.config.loja;
   const nIt=v.itens.length;
   const pags=(v.pags&&v.pags.length)?v.pags:[{f:v.forma||'—',v:v.total}];
-  const H=56+nIt*11+pags.length*4.6+((L.rodape?8:0))+((L.cnpj?4:0));
+  /* v1.9.9.6: altura da página calculada pelo conteúdo REAL (a fórmula
+     antiga subestimava ~20mm e cortava o fim do cupom — Pagamento,
+     agradecimento e rodapé ficavam fora da página, invisíveis no PDF);
+     nome do item quebra em até 2 linhas (não corta mais) e a data/hora
+     da venda entrou no cabeçalho — igual ao comprovante do WhatsApp */
+  const linhasDe=s=>Math.max(1,Math.ceil(Math.min(ascii(String(s)).length,60)/28));
+  const itemAlt=v.itens.reduce((a,i)=>a+4*linhasDe(i.nome)+5.5,0);
+  const H=Math.max(95,42+(L.cnpj?4:0)+(L.endereco?4:0)+(L.zap?4:0)
+    +4.5+9.2+(v.origemOS?4.6:0)+(v.cliente?4.6:0)
+    +itemAlt+4.6+(v.desc?4.6:0)+5.6+pags.length*4.6+6.5+9+10);
   const doc=new jsPDF({unit:'mm',format:[58,Math.max(95,H)]});
   const W=58,CX=W/2;
   /* logo: losango duplo centralizado, N dentro da margem */
@@ -2802,13 +2812,15 @@ async function cupomPdf(v){
   if(L.zap){doc.text('WhatsApp: '+limpaTel(L.zap),CX,y,{align:'center'});y+=4;}
   y+=1;doc.setLineDashPattern([.6,.6],0);doc.setLineWidth(.2);doc.line(3,y,W-3,y);y+=4.5;
   doc.setFontSize(8);doc.text('CUPOM N. '+String(v.id).slice(-8).toUpperCase(),3,y);y+=4.6;
+  doc.text(fmtDT(v.data),3,y);y+=4.6;
   if(v.origemOS){doc.text('REF. OS '+ascii(v.origemOS),3,y);y+=4.6;}
   if(v.cliente){doc.text('CLIENTE: '+ascii(v.cliente).slice(0,28),3,y);y+=4.6;}
   doc.line(3,y,W-3,y);y+=5;
   v.itens.forEach(i=>{
     doc.setFont('courier','bold');doc.setFontSize(8.5);
-    doc.text(ascii(String(i.nome)).slice(0,30),3,y);
-    y+=4;doc.setFontSize(8);
+    const nm=doc.splitTextToSize(ascii(String(i.nome)).slice(0,60),W-6);
+    nm.forEach((ln,ix)=>doc.text(ln,3,y+ix*4));
+    y+=4*nm.length;doc.setFontSize(8);
     doc.text(i.qtd+' x '+i.preco.toFixed(2),3,y);
     doc.text((i.preco*i.qtd).toFixed(2),W-3,y,{align:'right'});
     y+=5.5;
@@ -2819,7 +2831,7 @@ async function cupomPdf(v){
   doc.setFont('courier','bold');doc.setFontSize(11.5);
   doc.text('TOTAL R$',3,y);doc.text((v.total||0).toFixed(2),W-3,y,{align:'right'});y+=5.6;
   doc.setFont('courier','normal');doc.setFontSize(8);
-  pags.forEach(p=>{doc.text(ascii(p.f||'-').slice(0,18)+':',3,y);doc.text((+p.v||0).toFixed(2),W-3,y,{align:'right'});y+=4.6;});
+  pags.forEach(p=>{doc.text('Pagamento '+ascii(p.f||'-').slice(0,18)+':',3,y);doc.text((+p.v||0).toFixed(2),W-3,y,{align:'right'});y+=4.6;});
   y+=1.5;
   doc.setLineDashPattern([.6,.6],0);doc.line(3,y,W-3,y);doc.setLineDashPattern([],0);y+=5;
   doc.setFontSize(7.5);
@@ -2944,7 +2956,7 @@ async function pdfJs(o){
   doc.line(30,289,90,289);doc.line(120,289,180,289);
   doc.text('ASSINATURA DO CLIENTE',60,293,{align:'center'});
   doc.text("ASSINATURA NEGRET'S",150,293,{align:'center'});
-  doc.save(o.num+'.pdf');
+  doc.save(pdfNomeOs(o));
 }
 function fallbackPrint(o){
   $('printArea').innerHTML=`<div style="font-family:Georgia,serif;color:#000">
@@ -3116,7 +3128,11 @@ function pdfOsDoc(o,fts){
 
   /* 1 — CLIENTE E APARELHO */
   sec('1. CLIENTE E APARELHO');
+  /* v1.9.9.6: CPF (cadastro vinculado, como na OS) e COR do aparelho */
+  const cliRes=(o.cliId&&DB.clientes.find(x=>x.id===o.cliId))||null;
+  const cpfRes=(cliRes&&cliRes.cpf)||o.cpf||'';
   doc.__lx=22;lb('CLIENTE');tx(o.cliente,22);doc.__lx=108;lb('WHATSAPP');tx(limpaTel(o.whats),108);y+=11;
+  doc.__lx=22;lb('CPF');tx(cpfRes,22);doc.__lx=108;lb('COR');tx(o.cor,108);y+=11;
   doc.__lx=22;lb('APARELHO');tx(((o.marca||'')+' '+(o.modelo||'')).trim(),22);doc.__lx=108;lb('IMEI');tx((o.imei||'—')+((o.imeiSit&&o.imeiSit!=='nao-verificado')?'  ('+(SIT_LB[o.imeiSit]||'')+')':''),108,9);y+=11;
   doc.__lx=22;lb('ENTRADA NA LOJA');tx(fmtD(o.data),22);doc.__lx=108;lb('RESPONSÁVEL TÉCNICO');tx(o.resp||'—',108);y+=11;
   doc.__lx=22;lb('GARANTIA');tx((+o.gar||90)+' dias após a retirada',22);y+=10;
@@ -3191,7 +3207,7 @@ function pdfOsDoc(o,fts){
   if(o.pags&&o.pags.length){
     doc.__lx=22;lb('PAGAMENTOS RECEBIDOS');
     doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(45,42,35);
-    o.pags.forEach((p,i)=>{doc.text('• '+(p.f||'—')+' — '+fmtV(p.v)+(p.t?' · '+fmtDT(p.t):''),26,y+4+i*4.8);});
+    o.pags.forEach((p,i)=>{doc.text('• '+((p.f||p.forma)||'—')+' — '+fmtV(p.v)+((p.t||p.ts)?' · '+fmtDT(p.t||p.ts):''),26,y+4+i*4.8);});
     y+=o.pags.length*4.8+3;
   }
 
@@ -3223,7 +3239,7 @@ async function pdfOsCompleto(o){
   try{
     const fts=await fotosCarregar(o);
     if((o.fotos||[]).length&&!fts.length)toast('Algumas fotos não foram encontradas — o PDF sai sem elas.');
-    pdfOsDoc(o,fts).save(pdfNomeOs(o));
+    pdfOsDoc(o,fts).save(o.num+'-RESUMO.pdf');
     toast('PDF completo baixado ✔');
   }
   catch(e){console.error(e);toast('Não consegui gerar o PDF (foto corrompida?).');}
@@ -4202,6 +4218,10 @@ function garAutoPull(){
   $('gFone').value=limpaTel((c&&(c.tel||c.whats))||o.whats||'');
   $('gAparelho').value=((o.marca||'')+' '+(o.modelo||'')).trim();
   $('gImei').value=o.imei||'';
+  /* v1.9.9.7: CPF (cadastro vinculado, como na OS) e COR do aparelho vão
+     para o certificado de garantia */
+  $('gCpf').value=(c&&c.cpf)||o.cpf||'';
+  $('gCor').value=o.cor||'';
   $('gServico').value=svs||o.defeito||'';
   $('gPeca').value=pcs;
   $('gValor').value=garNum(o.valor);$('gData').value=garIsoDate(o.data);garSel(o.gar);
@@ -4227,6 +4247,7 @@ function garDados(){
     valor:$('gValor').value||'0,00',data:$('gData').value,
     dias:$('gGar').value,validade:$('gValidade').value,
     aparelho:$('gAparelho').value,imei:$('gImei').value,servico:$('gServico').value,peca:$('gPeca').value,
+    cpf:(($('gCpf')||{}).value||''),cor:(($('gCor')||{}).value||''),
     produto:$('gProduto').value,qtd:$('gQtd').value||'1',marca:$('gMarca').value,serie:$('gSerie').value||'-'
   };
 }
@@ -4237,7 +4258,7 @@ function garMontar(){
   const titulo=d.tipo==='servico'?'CERTIFICADO DE GARANTIA — SERVIÇO':'CERTIFICADO DE GARANTIA — PRODUTO';
   let desc='';
   if(d.tipo==='servico'){
-    desc='<div><b>Nº DA OS</b>'+esc(d.os)+'</div><div><b>CLIENTE</b>'+esc(d.cliente)+'</div><div><b>APARELHO</b>'+esc(d.aparelho||'—')+'</div><div><b>IMEI</b>'+esc(d.imei||'—')+'</div><div><b>SERVIÇO</b>'+esc(d.servico||'—')+'</div><div><b>PEÇA</b>'+esc(d.peca||'—')+'</div>';
+    desc='<div><b>Nº DA OS</b>'+esc(d.os)+'</div><div><b>CLIENTE</b>'+esc(d.cliente)+'</div>'+(d.cpf?'<div><b>CPF</b>'+esc(d.cpf)+'</div>':'')+(d.cor?'<div><b>COR DO APARELHO</b>'+esc(d.cor)+'</div>':'')+'<div><b>APARELHO</b>'+esc(d.aparelho||'—')+'</div><div><b>IMEI</b>'+esc(d.imei||'—')+'</div><div><b>SERVIÇO</b>'+esc(d.servico||'—')+'</div><div><b>PEÇA</b>'+esc(d.peca||'—')+'</div>';
   }else{
     desc='<div><b>Nº DA VENDA</b>'+esc(d.os)+'</div><div><b>CLIENTE</b>'+esc(d.cliente)+'</div><div><b>PRODUTO</b>'+esc(d.produto||'—')+'</div><div><b>MARCA / MODELO</b>'+esc(d.marca||'—')+'</div><div><b>QUANTIDADE</b>'+esc(d.qtd)+'</div><div><b>CÓDIGO / SÉRIE</b>'+esc(d.serie)+'</div>';
   }
