@@ -55,3 +55,37 @@ export async function GET(req: Request) {
     }),
   })
 }
+
+/** ATIVAR / DESATIVAR direto, sem chave - como era antes */
+export async function POST(req: Request) {
+  const g = await guard()
+  if (g) return g
+  const body = (await req.json().catch(() => ({}))) as { storeId?: string, days?: number | null, action?: 'activate' | 'deactivate' }
+
+  const storeId = (body.storeId || '').trim()
+  if (!storeId) return Response.json({ error: 'storeId obrigatório' }, { status: 400 })
+
+  const store = await db.store.findUnique({ where: { id: storeId } })
+  if (!store) return Response.json({ error: 'Loja não encontrada' }, { status: 404 })
+
+  if (body.action === 'deactivate') {
+    await db.store.update({
+      where: { id: storeId },
+      data: { status: 'BLOCKED', licensedUntil: null } as any
+    })
+    return Response.json({ ok: true })
+  }
+
+  const days = body.days == null ? null : Math.max(1, Math.min(3650, Number(body.days)))
+  const expires = days == null ? null : new Date(Date.now() + days * 24 * 60 * 60 * 1000)
+
+  await db.store.update({
+    where: { id: storeId },
+    data: {
+      status: 'ACTIVE',
+      licensedUntil: expires,
+      planNote: days == null ? 'Vitalício - ativado direto no painel' : `${days} dias - ativado direto no painel`,
+    } as any
+  })
+  return Response.json({ ok: true, expires })
+}
