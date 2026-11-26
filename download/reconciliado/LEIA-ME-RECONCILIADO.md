@@ -27,6 +27,22 @@ novo sozinhos, mesmo com cache)
 
 ## O QUE FOI CRIADO / CORRIGIDO NESTA VERSÃO
 
+000. **ATUALIZAÇÃO v1.9.9.5 — o selo do vencimento voltou:**
+    o cartão do painel mostrava "✓ ATIVO · Chave — 30 dias" com
+    "Vencimento: —". Causa real: a loja estava gravada no servidor como
+    ativa SEM data (escrita por versão antiga do servidor na ativação
+    por chave). Cura em 2 lados:
+    - **Servidor**: nova função `storeStateHealed()` — se a loja está
+      ativa sem data e não é vitalícia, recupera o vencimento verdadeiro
+      pela chave usada (usedAt + dias), grava de volta e devolve o estado
+      certo. Arquivos alterados estão em `download/server-v9995/` com o
+      LEIA-ME-DEPLOY.txt (precisa substituir + reiniciar o servidor).
+    - **App**: enquanto a data não chega, o cartão mostra
+      "Vencimento: a confirmar…" — nunca mais "—".
+    Testado: loja venenosa no dev → sync devolveu usedAt+30 dias EXATO,
+    banco curado; navegador simulando o celular → cartão
+    "Vencimento: 23 Dez 2026" e selo "ATIVADO ✅ • até 23/12/2026" na
+    primeira recarga, F5 mantém. ✅
 00. **ATUALIZAÇÃO v1.9.9.4 — botão LIMPAR HISTÓRICO fora do Painel:**
    o bloco "MANUTENÇÃO" (com o botão vermelho 🧹 LIMPAR HISTÓRICO DE
    VENDAS) estava no MEIO do Painel do Dia, logo depois do gráfico — um

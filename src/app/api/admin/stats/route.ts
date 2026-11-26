@@ -1,6 +1,6 @@
 import { db } from '@/lib/db'
 import { guard } from '@/lib/admin-auth'
-import { storeState } from '@/lib/lic'
+import { storeStateHealed } from '@/lib/lic'
 
 export const dynamic = 'force-dynamic'
 
@@ -33,7 +33,7 @@ export async function GET() {
   }> = []
 
   for (const s of stores) {
-    const st = storeState(s)
+    const st = await storeStateHealed(s)
     if (st.mode === 'licensed') {
       licensed++
       if (st.daysLeft != null && st.daysLeft <= 7) {

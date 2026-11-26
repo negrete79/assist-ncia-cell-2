@@ -287,6 +287,37 @@ export function storeState(store: StoreRow) {
   }
 }
 
+/** v1.9.9.4 — Cura de lojas antigas gravadas como ativas SEM licensedUntil
+    (escritas por versões antigas do servidor): o app do lojista mostrava
+    "Vencimento: —" no painel. Recupera a data verdadeira pela chave de
+    ativação usada (usedAt + days), grava de volta na loja e devolve o
+    estado corrigido. Vitalício real (nota com "vital") segue sem data. */
+export async function storeStateHealed(store: StoreRow) {
+  if (store.status === 'active' && !store.licensedUntil) {
+    const note = String(store.planNote || '').toLowerCase()
+    if (note.indexOf('vital') < 0) {
+      try {
+        const key = await db.licenseKey.findFirst({
+          where: { usedByStoreId: store.id, usedAt: { not: null } },
+          orderBy: { usedAt: 'desc' },
+        })
+        if (key && key.days && key.usedAt) {
+          const healed = new Date(key.usedAt.getTime() + key.days * DAY)
+          const upd = await db.store.update({
+            where: { id: store.id },
+            data: { licensedUntil: healed, planNote: planLabelFor(key.days, 'key') },
+          })
+          await logEvent(store.id, 'cura-data', `Vencimento recuperado pela chave ${key.key}: ${healed.toISOString()}`)
+          return storeState(upd)
+        }
+      } catch {
+        /* cura é melhor-esforço: se falhar, devolve o estado como está */
+      }
+    }
+  }
+  return storeState(store)
+}
+
 /* ------------------------------ Eventos ------------------------------ */
 
 export async function logEvent(storeId: string | null, type: string, detail?: string): Promise<void> {

@@ -4,7 +4,7 @@ import {
   computeState,
   createPixForStore,
   refreshPayment,
-  storeState,
+  storeStateHealed,
   logEvent,
   type StorePayment,
 } from '@/lib/lic'
@@ -58,10 +58,11 @@ export async function GET(req: Request) {
     }
     const current = await refreshPayment(pay)
     const store = await db.store.findUnique({ where: { id: pay.storeId } })
+    const state = store ? await storeStateHealed(store) : null
     return Response.json({
       status: current.status,
       demo: current.origin === 'demo',
-      state: store ? storeState(store) : null,
+      state,
     })
   } catch {
     return Response.json({ error: 'Falha ao consultar' }, { status: 500 })

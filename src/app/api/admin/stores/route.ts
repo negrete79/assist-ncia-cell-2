@@ -1,6 +1,6 @@
 import { db } from '@/lib/db'
 import { guard } from '@/lib/admin-auth'
-import { storeState } from '@/lib/lic'
+import { storeStateHealed } from '@/lib/lic'
 
 export const dynamic = 'force-dynamic'
 
@@ -30,8 +30,8 @@ export async function GET(req: Request) {
     : stores
 
   return Response.json({
-    stores: filtered.map((s) => {
-      const st = storeState(s)
+    stores: await Promise.all(filtered.map(async (s) => {
+      const st = await storeStateHealed(s)
       return {
         id: s.id,
         name: s.name,
@@ -52,6 +52,6 @@ export async function GET(req: Request) {
         createdAt: s.createdAt.toISOString(),
         paymentsCount: s._count.payments,
       }
-    }),
+    })),
   })
 }

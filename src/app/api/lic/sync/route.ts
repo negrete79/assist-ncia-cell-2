@@ -1,4 +1,4 @@
-import { resolveStore, storeState, getCommerce, logEvent } from '@/lib/lic'
+import { resolveStore, storeStateHealed, getCommerce, logEvent } from '@/lib/lic'
 
 export const dynamic = 'force-dynamic'
 
@@ -21,7 +21,7 @@ export async function POST(req: Request) {
       whatsapp: body.zap,
       cnpj: body.cnpj,
     })
-    const state = storeState(store)
+    const state = await storeStateHealed(store)
     const commerce = await getCommerce()
     return Response.json({
       state,

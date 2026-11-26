@@ -1,6 +1,6 @@
 import { db } from '@/lib/db'
 import { guard } from '@/lib/admin-auth'
-import { storeState } from '@/lib/lic'
+import { storeStateHealed } from '@/lib/lic'
 
 export const dynamic = 'force-dynamic'
 
@@ -54,8 +54,8 @@ export async function GET(req: Request) {
   const stores = await db.store.findMany({ orderBy: { createdAt: 'desc' } })
   const rows: (string | number | null)[][] = [
     ['Loja', 'WhatsApp', 'CNPJ', 'Situação', 'Dias restantes', 'Vence em', 'Chave de licença', 'Plano/obs', 'Último acesso', 'Criada em', 'Device ID'],
-    ...stores.map((s) => {
-      const st = storeState(s)
+    ...(await Promise.all(stores.map(async (s) => {
+      const st = await storeStateHealed(s)
       const situacao =
         st.mode === 'licensed' ? 'ATIVA' : st.mode === 'trial' ? 'TRIAL' : st.reason === 'blocked' ? 'BLOQUEADA' : 'VENCIDA'
       return [
@@ -71,7 +71,7 @@ export async function GET(req: Request) {
         dtBR(s.createdAt),
         s.deviceId,
       ]
-    }),
+    })),
   ]
   return new Response(csv(rows), {
     headers: {
