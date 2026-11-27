@@ -60,6 +60,7 @@
   var syncedOnce = false;      // já falou com o servidor nesta sessão?
   var currentPayId = null, pollTimer = null, payPollTries = 0;
   var syncing = false;
+  var sharedMode = false;     // v1.9.9.10: aparelho usa a licença da LOJA (modo bancada)
 
   /* ---------------- helpers ---------------- */
   function $(id) { return document.getElementById(id); }
@@ -109,6 +110,17 @@
         cnpj: brlDigits(loja.cnpj).slice(0, 14)
       };
     } catch (e) { return { name: '', zap: '', cnpj: '' }; }
+  }
+
+  /* v1.9.9.10: pareamento de backup (cod+PIN) — quando presente, o servidor
+     devolve a licença da LOJA (aparelho dono do backup): 1 ativação cobre
+     balcão + bancada + qualquer aparelho pareado, sem nova ativação. */
+  function parExtra() {
+    try {
+      var v = JSON.parse(localStorage.getItem('negrets_bancada_id') || 'null');
+      if (v && v.cod && v.pin) return { cod: String(v.cod), pin: String(v.pin) };
+    } catch (e) {}
+    return {};
   }
 
   function cacheRead() {
@@ -210,11 +222,13 @@
     if (syncing) return Promise.resolve();
     syncing = true;
     return api('/api/lic/sync', {
-      body: JSON.stringify(Object.assign({ did: DID }, appCfg()))
+      body: JSON.stringify(Object.assign({ did: DID }, appCfg(), parExtra()))
     }).then(function (j) {
       state = normalizeState(j.state);
       syncedOnce = true;
       if (j.commerce) commerce = j.commerce;
+      sharedMode = !!j.shared;
+      try { if (sharedMode) localStorage.setItem('negrets_lic_shared', '1'); else localStorage.removeItem('negrets_lic_shared'); } catch (e) {}
       cacheWrite(state);
       return j;
     }).finally(function () { syncing = false; });
@@ -315,9 +329,13 @@
       sub = 'Assine para continuar usando o sistema completo: ordens, bancada, caixa, estoque, financeiro e rastreio do cliente.' +
         '<br>Seus dados continuam salvos neste aparelho.';
     }
+    /* v1.9.9.10: aparelho pareado avisa que usa a licença da loja */
+    var notaVinc = sharedMode
+      ? '<p style="margin:14px 0 0;font-size:12.5px;line-height:1.5;color:#b9b19a;background:rgba(212,175,55,.06);border:1px solid rgba(212,175,55,.25);border-radius:10px;padding:10px 12px">📱 Aparelho vinculado à loja (modo bancada) — usa a MESMA licença do aparelho principal. Ativar ou renovar em qualquer um dos dois vale para todos.</p>'
+      : '';
     inner.innerHTML = LOGO +
       '<h1 class="lic-t">' + title + '</h1>' +
-      '<p class="lic-s">' + sub + '</p>';
+      '<p class="lic-s">' + sub + '</p>' + notaVinc;
     overlayEl.innerHTML = '';
     overlayEl.appendChild(inner);
 
@@ -400,7 +418,7 @@
     btnVerify.onclick = function () { checkPay(true); };
 
     // gera o Pix
-    api('/api/lic/pay', { body: JSON.stringify({ did: DID }) }).then(function (j) {
+    api('/api/lic/pay', { body: JSON.stringify(Object.assign({ did: DID }, parExtra())) }).then(function (j) {
       currentPayId = j.payId;
       payPollTries = 0;
       qrZone.innerHTML = '';
@@ -492,7 +510,8 @@
 
   function checkPay(manual) {
     if (!currentPayId) return;
-    api('/api/lic/pay?id=' + encodeURIComponent(currentPayId) + '&did=' + encodeURIComponent(DID))
+    var pe = parExtra();
+    api('/api/lic/pay?id=' + encodeURIComponent(currentPayId) + '&did=' + encodeURIComponent(DID) + (pe.cod ? '&cod=' + encodeURIComponent(pe.cod) + '&pin=' + encodeURIComponent(pe.pin) : ''))
       .then(function (j) {
         if (j.status === 'approved') { success(j.state); return; }
         if (manual) {
@@ -621,7 +640,7 @@
      pelo WhatsApp; o lojista digita e libera na hora (sem Pix). */
   window.NEGRETS_REDEEM = function (chave) {
     return api('/api/lic/ativar-chave', {
-      body: JSON.stringify(Object.assign({ did: DID, chave: String(chave || '') }, appCfg()))
+      body: JSON.stringify(Object.assign({ did: DID, chave: String(chave || '') }, appCfg(), parExtra()))
     }).then(function (j) {
       state = normalizeState(j.state);
       syncedOnce = true;
@@ -741,6 +760,7 @@
 
   function boot() {
     DID = didGet();
+    window.NEGRETS_DID = DID; // v1.9.9.10: o app embute o did no backup (config._licDid) — dono da licença da loja
     injectCss();
     scrubLegacySelo();
     window.addEventListener('load', scrubLegacySelo);

@@ -3825,6 +3825,9 @@ async function bkcSalvar(){
     }
   }
   bkcSt('Salvando na nuvem…');
+  /* v1.9.9.10: este aparelho é o DONO do backup (licença da loja) — o did
+     viaja dentro do backup; aparelhos pareados herdam a licença dele */
+  try{DB.config._licDid=(window.NEGRETS_DID||DB.config._licDid||'');}catch(e){}
   try{
     const r=await fetch('/api/backup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({act:'save',cod:id.cod,pin:id.pin,data:JSON.stringify(DB)})});
     const d=await r.json();
@@ -4509,6 +4512,10 @@ window.addEventListener('negrets-lic',renderLicTop);
       const q=(location.search||'').replace(/[?&]b=[^&]+/,'').replace(/^&/,'');
       history.replaceState(null,'',location.pathname+(q?(q.charAt(0)==='?'?q:'?'+q):'')+location.hash);
     }catch(e){}
+    /* v1.9.9.10: o gate sincronizou ANTES do app gravar o pareamento —
+       re-sincroniza a licença agora com cod+PIN: o aparelho herda a licença
+       da loja na primeira conexão pelo QR, sem nova ativação */
+    try{if(window.NEGRETS_SYNC)NEGRETS_SYNC().catch(function(){});}catch(e){}
   }
   if(syncAtivo()){
     syncChip();
