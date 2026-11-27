@@ -351,6 +351,9 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
 #cupom58.on{display:block;position:fixed;inset:0;background:#fff;z-index:400;overflow:auto;padding:6mm;color:#000}
 #printArea{display:none}
 #printArea.on{display:block;position:fixed;inset:0;background:#fff;z-index:400;overflow:auto;padding:14mm;color:#000}
+/* v1.9.9.12 — impressão da NOTA FISCAL: enquanto imprime, só o documento aparece na folha */
+#printArea.nfdoc{font-family:Georgia,serif}
+body.nfprint>*:not(#printArea){display:none!important}
 #installBtn{display:none;position:fixed;right:14px;bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:95;background:linear-gradient(135deg,var(--gold),#e8c95c);color:#080808;border:0;border-radius:99px;padding:11px 16px;font-weight:600;font-size:13px;box-shadow:0 8px 24px rgba(212,175,55,.4)}
 #installBtn.show{display:block}
 #toasts{position:fixed;left:0;right:0;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:300;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
@@ -1149,6 +1152,9 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
 <div class="mask" id="mNfDet"><div class="sheet">
   <div class="m-head"><h3 id="nfdT">Nota Fiscal</h3><button class="m-x" data-act="mclose">×</button></div>
   <div id="nfdBody"></div>
+  <button class="btn blk" data-act="nfPrint" type="button">🖨 IMPRIMIR NOTA</button>
+  <button class="btn ghost blk wide-mt" data-act="nfPdf" type="button">📄 BAIXAR PDF DA NOTA</button>
+  <button class="btn ghost blk wide-mt" data-act="nfWa" type="button">💬 ENVIAR POR WHATSAPP</button>
   <button class="btn ghost blk wide-mt" data-act="nfCopy" data-id="" type="button">📋 COPIAR DADOS</button>
 </div></div>
 
@@ -1952,7 +1958,7 @@ function osCard(o){
   const sitBad=o.imeiSit&&SIT_BAD.indexOf(o.imeiSit)>=0;
   const rec=falta>0?`<button class="btn sm" data-act="osReceber" data-id="${o.id}">RECEBER ${money(falta)}</button>`:'';
   const nfRec=nfByOs(o.id);
-  const btnNF=(o.status==='pronto'||o.status==='entregue')?(nfRec?`<button class="btn ghost sm" data-act="nfDet" data-id="${nfRec.id}" title="Nota fiscal manual vinculada à OS">NOTA Nº ${esc(nfRec.num)} ✓</button>`:`<button class="btn gold-o sm" data-act="nfGerar" data-id="${o.id}" title="Emissão manual — no site da prefeitura">NOTA FISCAL</button>`):'';
+const btnNF=nfRec?`<button class="btn ghost sm" data-act="nfDet" data-id="${nfRec.id}" title="Nota fiscal manual vinculada à OS">NOTA Nº ${esc(nfRec.num)} ✓</button>`:`<button class="btn gold-o sm" data-act="nfGerar" data-id="${o.id}" title="Emissão manual — no site da prefeitura">NOTA FISCAL</button>`;
   const eg=(o.hist||[]).find(h=>h.s==='entregue');
   const garAte=eg?eg.t+(+o.gar||90)*864e5:0;
   return `<div class="os-card"${(atraso||atrasada)?' style="border-color:rgba(224,112,112,.4)"':''}>
@@ -2278,14 +2284,28 @@ function nfFmtD(iso){if(!iso)return '—';const p=iso.split('-');return p.length
 let nfCtx={osId:null,manual:false};
 function nfCtxFill(osId){
   const o=DB.ordens.find(x=>x.id===osId);if(!o)return;
-  const cli=DB.clientes.find(c=>c.id===o.cliId);
+  let cli=DB.clientes.find(c=>c.id===o.cliId);
+  if(!cli) cli=DB.clientes.find(c=>norm(c.nome)===norm(o.cliente));
+  let cpfAchado=(cli&&cli.cpf)||o.cpf||'';
+  if(!cpfAchado){
+    const outra=(DB.ordens||[]).find(x=>x.id!==o.id && (norm(x.cliente)===norm(o.cliente)||(o.whats&&x.whats===o.whats))&&(x.cpf||x.doc));
+    if(outra) cpfAchado=outra.cpf||outra.doc||'';
+  }
   nfCtx={osId,manual:false};
   $('nfT').textContent='Gerar Nota Fiscal — '+o.num;
   $('nfSub').textContent='Dados preenchidos da OS '+o.num+'. Confira, emita manualmente no site da prefeitura e guarde o número aqui.';
   $('nfCli').value=o.cliente||'';
-  $('nfDoc').value=(cli&&cli.cpf)||o.cpf||'';
-  $('nfDesc').value=(o.servicos&&o.servicos.length)?o.servicos.join(', ')+' ('+o.num+')':((o.marca+' '+o.modelo+' — '+o.defeito)+' ('+o.num+')');
-  $('nfVal').value=(+o.valor>0)?o.valor.toFixed(2).replace('.',','):'';
+  $('nfDoc').value=cpfAchado||'';
+  const pecas=(o.pecas||[]).map(p=>((+p.qtd>1?(+p.qtd)+'x ':'')+(p.nome||''))).join(', ');
+  const servs=(o.servicos||[]).join(', ');
+  let desc=(o.marca+' '+o.modelo).trim();
+  if(o.defeito) desc+=' — Defeito: '+o.defeito;
+  if(servs) desc+=' — Serviços: '+servs;
+  if(pecas) desc+=' — Peças: '+pecas;
+  desc+=' ('+o.num+')';
+  $('nfDesc').value=desc;
+  const v=(+o.valor||0)>0?+o.valor:pagoTotal(o);
+  $('nfVal').value=v>0?v.toFixed(2).replace('.',','):'';
   $('nfTipo').value='servico';
   $('nfDt').value=nfToday();
   $('nfNum').value='';
@@ -4030,6 +4050,9 @@ document.addEventListener('click',e=>{
     case 'nfSave':nfSaveNow();break;
     case 'nfDet':nfDet(t.dataset.id);break;
     case 'nfCopy':nfCopy(t.dataset.id);break;
+    case 'nfPrint':nfPrint();break;
+    case 'nfPdf':nfPdf();break;
+    case 'nfWa':nfWa();break;
     case 'goFinRel':mclose('mMais');goTab('financeiro');break;
     case 'menuLic':mclose('mMais');licAbrir();break;
     case 'menuAbrir':menuFill();mopen('mMais');break;
@@ -4682,6 +4705,152 @@ window.addEventListener('negrets-lic',renderLicTop);
 window.addEventListener('load',()=>{
   if('serviceWorker' in navigator){try{navigator.serviceWorker.register('./sw.js');}catch(e){}}
 });
+</script>
+<script>
+/* ===== NOTA FISCAL — IMPRIMIR / PDF / WHATSAPP (v1.9.9.12) =====
+   Botões no modal da nota (mNfDet). A impressão usa o #printArea (A4,
+   mesmo fluxo da garantia/resguardo), o PDF usa o mesmo jsPDF do cupom
+   e o WhatsApp manda os dados completos da nota. */
+function nfCur(){
+  const b=document.querySelector('#mNfDet [data-act="nfCopy"]');
+  const id=b?b.dataset.id:'';
+  return id?(DB.notas||[]).find(x=>x.id===id):null;
+}
+function nfNotaHTML(n){
+  const L=DB.config.loja;
+  const o=n.osId?DB.ordens.find(x=>x.id===n.osId):null;
+  return '<div style="font-family:Georgia,serif;color:#000;max-width:186mm;margin:0 auto">'
+    +'<div style="display:flex;align-items:flex-start;gap:6mm;border-bottom:2.5px solid #000;padding-bottom:4mm">'
+    +'<svg width="50" height="50" viewBox="0 0 72 72" style="flex:0 0 auto"><path d="M36 4 68 36 36 68 4 36Z" fill="none" stroke="#000" stroke-width="3"/><path d="M36 15 57 36 36 57 15 36Z" fill="none" stroke="#000" stroke-width="1.3"/><text x="36" y="47" font-family="Georgia,serif" font-size="30" font-weight="bold" fill="#000" text-anchor="middle">N</text></svg>'
+    +'<div style="flex:1;min-width:0">'
+    +'<div style="font-size:19px;font-weight:700;letter-spacing:1px">'+esc((L.nome||"NEGRET'S").toUpperCase())+'</div>'
+    +(L.cnpj?'<div style="font-size:11px;margin-top:1px">CNPJ: '+esc(L.cnpj)+'</div>':'')
+    +(L.endereco?'<div style="font-size:11px">'+esc(L.endereco)+'</div>':'')
+    +(L.zap?'<div style="font-size:11px">WhatsApp: '+esc(L.zap)+'</div>':'')
+    +'</div>'
+    +'<div style="text-align:right;flex:0 0 auto">'
+    +'<div style="font-size:14.5px;font-weight:700">'+(n.tipo==='servico'?'NOTA FISCAL DE SERVIÇO':'NOTA FISCAL DE PRODUTO')+'</div>'
+    +'<div style="font-size:12px;margin-top:2px">Nº <b>'+esc(n.num)+'</b>'+(n.tipo==='servico'?' · NFS-e':' · NF-e')+'</div>'
+    +'<div style="font-size:11px">Emissão: '+nfFmtD(n.data)+'</div>'
+    +'</div>'
+    +'</div>'
+    +'<table style="width:100%;border-collapse:collapse;margin-top:6mm;font-size:12px">'
+    +'<tr>'
+    +'<td style="border:1.2px solid #000;padding:2.5mm;width:58%;vertical-align:top"><b>CLIENTE:</b> '+esc(n.cliente)+(n.cpfCnpj?'<br><span style="font-size:11px">CPF/CNPJ: '+esc(n.cpfCnpj)+'</span>':'')+'</td>'
+    +'<td style="border:1.2px solid #000;border-left:0;padding:2.5mm;vertical-align:top"><b>OS VINCULADA:</b><br>'+(n.osId?(o?esc(o.num):esc(n.osId)):'— (nota manual)')+'</td>'
+    +'</tr>'
+    +'</table>'
+    +'<div style="border:1.2px solid #000;border-top:0;padding:3mm;min-height:32mm">'
+    +'<div style="font-size:10.5px;letter-spacing:.5px;margin-bottom:2mm"><b>DESCRIÇÃO DO SERVIÇO / PRODUTO</b></div>'
+    +'<div style="font-size:12.5px;line-height:1.65;white-space:pre-wrap">'+esc(n.desc)+'</div>'
+    +'</div>'
+    +'<div style="border:1.2px solid #000;border-top:0;display:flex;justify-content:space-between;align-items:center;padding:4mm">'
+    +'<div style="font-size:12px">Tipo: <b>'+(n.tipo==='servico'?'Serviço (NFS-e)':'Produto (NF-e)')+'</b></div>'
+    +'<div style="font-size:16px">VALOR TOTAL: <b>'+money(n.valor)+'</b></div>'
+    +'</div>'
+    +'<div style="margin-top:16mm;display:flex;justify-content:space-between;gap:12mm;font-size:11px">'
+    +'<div style="flex:1;border-top:1px solid #000;padding-top:2mm;text-align:center">Assinatura do cliente</div>'
+    +'<div style="flex:1;border-top:1px solid #000;padding-top:2mm;text-align:center">'+esc(L.nome||"NEGRET'S")+'</div>'
+    +'</div>'
+    +'<div style="margin-top:10mm;text-align:center;font-size:9.5px;color:#333">Documento gerado pelo sistema NEGRET\u2019S — nota emitida manualmente no site da prefeitura · nº '+esc(n.num)+'</div>'
+    +'</div>';
+}
+function nfPrint(){
+  const n=nfCur();if(!n){toast('Abra uma nota primeiro.');return;}
+  const pa=$('printArea');
+  document.body.classList.add('nfprint');
+  pa.innerHTML=nfNotaHTML(n);
+  pa.classList.add('on','nfdoc');
+  const st=$('pstyle');st.textContent='@page{size:A4;margin:12mm}';
+  setTimeout(()=>{window.print();setTimeout(()=>{pa.classList.remove('on','nfdoc');document.body.classList.remove('nfprint');st.textContent='@page{size:A4;margin:12mm}';},400);},60);
+}
+async function nfPdf(){
+  const n=nfCur();if(!n){toast('Abra uma nota primeiro.');return;}
+  try{await ensureJsPDF();}catch(e){toast('PDF indisponível — conecte à internet uma vez para carregar o gerador.');return;}
+  const {jsPDF}=window.jspdf;
+  const L=DB.config.loja;
+  const o=n.osId?DB.ordens.find(x=>x.id===n.osId):null;
+  const doc=new jsPDF({unit:'mm',format:'a4'});
+  const W=210,M=16,CW=W-2*M,CX=W/2;
+  /* cabeçalho: losango + loja à esquerda, título da nota à direita */
+  let y=18;
+  doc.setDrawColor(0);doc.setLineWidth(.7);
+  doc.line(CX-4.5,y,CX,y+4.5);doc.line(CX,y+4.5,CX-4.5,y+9);doc.line(CX-4.5,y+9,CX-9,y+4.5);doc.line(CX-9,y+4.5,CX-4.5,y);
+  doc.setLineWidth(.28);
+  doc.line(CX-3.2,y+1.8,CX-1.4,y+3.6);doc.line(CX-1.4,y+3.6,CX-3.2,y+5.4);doc.line(CX-3.2,y+5.4,CX-5,y+3.6);doc.line(CX-5,y+3.6,CX-3.2,y+1.8);
+  doc.setFont('times','bold');doc.setFontSize(12);doc.text('N',CX-4.5,y+4.2,{align:'center'});
+  doc.setFont('times','bold');doc.setFontSize(16);
+  doc.text(ascii(L.nome||"NEGRET'S").toUpperCase().slice(0,32),M,y+7.5);
+  doc.setFont('courier','normal');doc.setFontSize(9);
+  let yl=y+13;
+  if(L.cnpj){doc.text('CNPJ: '+ascii(L.cnpj).slice(0,36),M,yl);yl+=4.6;}
+  if(L.endereco){doc.text(ascii(L.endereco).slice(0,54),M,yl);yl+=4.6;}
+  if(L.zap){doc.text('WhatsApp: '+limpaTel(L.zap),M,yl);yl+=4.6;}
+  doc.setFont('times','bold');doc.setFontSize(12.5);
+  doc.text(n.tipo==='servico'?'NOTA FISCAL DE SERVIÇO':'NOTA FISCAL DE PRODUTO',W-M,y+4,{align:'right'});
+  doc.setFont('courier','normal');doc.setFontSize(10.5);
+  doc.text('Nº '+(n.num||'')+'  '+(n.tipo==='servico'?'(NFS-e)':'(NF-e)'),W-M,y+10.5,{align:'right'});
+  doc.text('Emissão: '+nfFmtD(n.data),W-M,y+15.5,{align:'right'});
+  y=Math.max(yl,y+21)+3;
+  doc.setLineDashPattern([.8,.8],0);doc.setLineWidth(.3);doc.line(M,y,W-M,y);doc.setLineDashPattern([],0);
+  y+=5;
+  /* caixas cliente + OS */
+  const boxH=(n.cpfCnpj?14:10);
+  doc.setLineWidth(.35);doc.rect(M,y,CW,boxH);doc.line(M+CW*.58,y,M+CW*.58,y+boxH);
+  doc.setFont('courier','bold');doc.setFontSize(9.5);
+  doc.text('CLIENTE:',M+3,y+5.5);
+  doc.setFont('courier','normal');doc.setFontSize(10.5);
+  doc.text(ascii(n.cliente||'-').slice(0,40),M+3,y+10.5);
+  if(n.cpfCnpj){doc.setFontSize(9);doc.text('CPF/CNPJ: '+ascii(n.cpfCnpj).slice(0,32),M+3,y+14.6-1.2);}
+  doc.setFont('courier','bold');doc.setFontSize(9.5);
+  doc.text('OS VINCULADA:',M+CW*.58+3,y+5.5);
+  doc.setFont('courier','normal');doc.setFontSize(10.5);
+  doc.text(n.osId?ascii(o?o.num:n.osId).slice(0,24):'- (nota manual)',M+CW*.58+3,y+10.5);
+  y+=boxH;
+  /* descrição */
+  doc.setFont('courier','bold');doc.setFontSize(8.5);
+  const descLines=doc.splitTextToSize(ascii(n.desc||'-'),CW-8);
+  const descH=Math.max(22,12+descLines.length*4.8);
+  doc.rect(M,y,CW,descH);doc.line(M,y+8,M+CW,y+8);
+  doc.text('DESCRICAO DO SERVICO / PRODUTO',M+3,y+5.5);
+  doc.setFont('courier','normal');doc.setFontSize(10.5);
+  descLines.forEach((ln,ix)=>doc.text(ln,M+3,y+14+ix*4.8));
+  y+=descH;
+  /* tipo + total */
+  doc.rect(M,y,CW,13);
+  doc.setFont('courier','normal');doc.setFontSize(9.5);
+  doc.text('Tipo: '+(n.tipo==='servico'?'Servico (NFS-e)':'Produto (NF-e)'),M+3,y+8);
+  doc.setFont('courier','bold');doc.setFontSize(13);
+  doc.text('VALOR TOTAL: R$ '+(n.valor||0).toFixed(2).replace('.',','),W-M-3,y+8.8,{align:'right'});
+  y+=13;
+  /* assinaturas */
+  const sy=Math.min(y+26,272);
+  doc.setLineWidth(.3);doc.line(M+6,sy,M+CW/2-8,sy);doc.line(M+CW/2+8,sy,W-M-6,sy);
+  doc.setFont('courier','normal');doc.setFontSize(8.5);
+  doc.text('Assinatura do cliente',M+6+(CW/2-14)/2,sy+4.5,{align:'center'});
+  doc.text(ascii(L.nome||"NEGRET'S").slice(0,30),M+CW/2+8+(CW/2-14)/2,sy+4.5,{align:'center'});
+  doc.setFontSize(7.5);
+  doc.text('Documento gerado pelo sistema NEGRETS - nota emitida manualmente no site da prefeitura - no '+(n.num||''),CX,285,{align:'center'});
+  doc.save('nota-'+ascii(String(n.num||'')).replace(/[^a-z0-9]+/gi,'-')+'.pdf');
+}
+function nfWa(){
+  const n=nfCur();if(!n){toast('Abra uma nota primeiro.');return;}
+  const L=DB.config.loja;
+  const o=n.osId?DB.ordens.find(x=>x.id===n.osId):null;
+  const cli=n.cliId?DB.clientes.find(c=>c.id===n.cliId):null;
+  const zap=limpaTel((o&&o.whats)||(cli&&cli.tel)||'');
+  let msg='*'+(L.nome||"NEGRET'S")+'* — Nota Fiscal Nº '+n.num+'\n'
+    +(L.cnpj?'CNPJ: '+L.cnpj+'\n':'')
+    +'Tipo: '+(n.tipo==='servico'?'Serviço (NFS-e)':'Produto (NF-e)')+'\n'
+    +'Data de emissão: '+nfFmtD(n.data)+'\n'
+    +'Cliente: '+n.cliente+(n.cpfCnpj?' ('+n.cpfCnpj+')':'')+'\n'
+    +'Descrição: '+n.desc+'\n'
+    +(n.osId?('\nOS vinculada: '+(o?o.num:n.osId)+'\n'):'')
+    +'\n*VALOR TOTAL: '+money(n.valor)+'*\n\n'
+    +'Nota emitida no site da prefeitura — nº '+n.num+'.\n'
+    +(L.rodape||'Obrigado pela preferência!');
+  window.open('https://wa.me/'+zap+'?text='+encodeURIComponent(msg),'_blank');
+}
 </script>
 </body>
 </html>
