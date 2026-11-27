@@ -4,217 +4,267 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NEGRET'S — Sistema para Assistência Técnica & Vendas | Teste grátis 30 dias</title>
-<meta name="description" content="Ordens de serviço, bancada ao vivo, caixa, estoque, financeiro e rastreio do cliente. Teste grátis por 30 dias — R$ 147/mês, 1 ativação para todos os aparelhos da loja.">
+<meta name="description" content="Ordens de serviço, bancada ao vivo, caixa com Pix dinâmico Mercado Pago, estoque, financeiro e rastreio do cliente. Teste grátis 30 dias — a partir de R$ 26,31/mês, 1 ativação para toda a loja.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Jost:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#080808;--card:#121212;--card2:#161513;--line:#1e1e1e;--line2:#2e2a1f;
-  --gold:#d4af37;--gold-d:#a8842c;--ink:#ece7dc;--mut:#8f897a;
-  --ok:#4caf6d;--bad:#e07070;--blue:#4a9ee0;
+  --gold:#d4af37;--gold-d:#a8842c;--gold-l:#e2c14d;--ink:#ece7dc;--mut:#8f897a;
+  --ok:#4caf6d;--ok-l:#8fd48f;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
-body{background:var(--bg);color:var(--ink);font-family:Jost,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-weight:300;line-height:1.6;overflow-x:hidden}
-h1,h2,h3,.cinzel{font-family:Cinzel,Georgia,serif;letter-spacing:.06em}
-.wrap{max-width:1100px;margin:0 auto;padding:0 clamp(16px,4vw,32px)}
-section{padding:clamp(44px,7vw,84px) 0}
-/* ---------- brilho de fundo ---------- */
+body{background:var(--bg);color:var(--ink);font-family:Jost,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-weight:300;line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.cinzel{font-family:Cinzel,Georgia,serif;letter-spacing:.05em}
+.wrap{max-width:1120px;margin:0 auto;padding:0 clamp(16px,4vw,32px)}
+section{padding:clamp(52px,8vw,96px) 0}
 .glow{position:fixed;inset:0;pointer-events:none;background:
-  radial-gradient(55% 30% at 50% 0%,rgba(212,175,55,.10),transparent 70%),
-  radial-gradient(40% 25% at 85% 60%,rgba(212,175,55,.05),transparent 70%);z-index:0}
+  radial-gradient(55% 32% at 50% -2%,rgba(212,175,55,.11),transparent 70%),
+  radial-gradient(38% 26% at 88% 55%,rgba(212,175,55,.05),transparent 70%),
+  radial-gradient(30% 22% at 4% 80%,rgba(212,175,55,.04),transparent 70%);z-index:0}
 main,footer,.topbar{position:relative;z-index:1}
+/* ---------- reveal on scroll ---------- */
+.rev{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
+.rev.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.rev{opacity:1;transform:none;transition:none}}
 /* ---------- topbar ---------- */
-.topbar{position:sticky;top:0;z-index:50;background:rgba(8,8,8,.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.topbar .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:10px;padding-bottom:10px}
-.brand{display:flex;align-items:center;gap:10px;font-family:Cinzel,Georgia,serif;font-weight:700;letter-spacing:.22em;color:var(--gold);font-size:clamp(.85rem,2.2vw,1.05rem);text-decoration:none}
+.topbar{position:sticky;top:0;z-index:50;background:rgba(8,8,8,.82);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.topbar .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:11px;padding-bottom:11px}
+.brand{display:flex;align-items:center;gap:10px;font-family:Cinzel,Georgia,serif;font-weight:700;letter-spacing:.22em;color:var(--gold);font-size:clamp(.85rem,2.2vw,1.02rem);text-decoration:none;white-space:nowrap}
 .brand svg{width:30px;height:30px;flex:none}
 .topnav{display:flex;gap:clamp(10px,2vw,26px);align-items:center}
-.topnav a{color:var(--mut);text-decoration:none;font-size:.9rem;letter-spacing:.05em}
+.topnav a{color:var(--mut);text-decoration:none;font-size:.92rem;letter-spacing:.05em;transition:color .2s}
 .topnav a:hover{color:var(--gold)}
-.btn-top{border:1px solid var(--gold);color:var(--gold)!important;padding:8px 16px;border-radius:10px;font-weight:500}
+.btn-top{border:1px solid var(--gold);color:var(--gold)!important;padding:8px 18px;border-radius:11px;font-weight:600;font-size:.85rem}
+.btn-top:hover{background:rgba(212,175,55,.08)}
 @media(max-width:640px){.topnav a:not(.btn-top){display:none}}
 /* ---------- botões ---------- */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;border-radius:12px;padding:14px clamp(20px,3vw,30px);font-family:Jost;font-size:clamp(.95rem,2vw,1.05rem);font-weight:600;letter-spacing:.06em;text-decoration:none;cursor:pointer;border:1px solid transparent;transition:transform .15s,box-shadow .15s,background .15s}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;border-radius:13px;padding:15px clamp(22px,3vw,32px);font-family:Jost;font-size:clamp(.95rem,2vw,1.04rem);font-weight:600;letter-spacing:.07em;text-decoration:none;cursor:pointer;border:1px solid transparent;transition:transform .18s,box-shadow .18s,background .18s,border-color .18s}
 .btn:active{transform:scale(.98)}
-.btn-gold{background:linear-gradient(180deg,#e2c14d,#c49a2e);color:#161204;box-shadow:0 6px 24px rgba(212,175,55,.28)}
-.btn-gold:hover{box-shadow:0 8px 30px rgba(212,175,55,.45)}
-.btn-ghost{background:transparent;color:var(--gold);border-color:var(--line2)}
-.btn-ghost:hover{background:rgba(212,175,55,.06)}
+.btn-gold{background:linear-gradient(180deg,var(--gold-l),#c49a2e);color:#161204;box-shadow:0 8px 26px rgba(212,175,55,.26),inset 0 1px 0 rgba(255,255,255,.35)}
+.btn-gold:hover{transform:translateY(-2px);box-shadow:0 12px 34px rgba(212,175,55,.4)}
+.btn-ghost{background:rgba(212,175,55,.03);color:var(--gold);border-color:var(--line2)}
+.btn-ghost:hover{background:rgba(212,175,55,.08);border-color:var(--gold-d)}
+/* ---------- section head ---------- */
+.sec-head{text-align:center;max-width:740px;margin:0 auto clamp(34px,5vw,58px)}
+.kick{display:inline-flex;align-items:center;gap:12px;color:var(--gold-d);letter-spacing:.32em;font-size:.78rem;text-transform:uppercase;font-weight:500}
+.kick::before,.kick::after{content:"";width:26px;height:1px;background:linear-gradient(90deg,transparent,var(--gold-d));display:inline-block}
+.kick::after{background:linear-gradient(90deg,var(--gold-d),transparent)}
+.sec-head h2{font-size:clamp(1.55rem,4.5vw,2.4rem);color:var(--ink);margin-top:14px;line-height:1.25}
+.sec-head p{color:var(--mut);margin-top:14px;font-size:clamp(.98rem,2.2vw,1.08rem)}
 /* ---------- hero ---------- */
-.hero{text-align:center;padding-top:clamp(40px,6vw,70px)}
-.hero .logo{width:clamp(74px,12vw,104px);height:clamp(74px,12vw,104px);margin:0 auto 20px;filter:drop-shadow(0 0 24px rgba(212,175,55,.35))}
-.hero h1{font-size:clamp(1.9rem,6vw,3.4rem);color:var(--gold);line-height:1.15}
-.hero h1 small{display:block;font-size:clamp(.9rem,2.4vw,1.15rem);color:var(--ink);font-family:Jost;font-weight:300;letter-spacing:.28em;margin-top:10px;text-transform:uppercase}
-.hero p.lead{max-width:640px;margin:18px auto 0;color:var(--mut);font-size:clamp(1rem,2.4vw,1.15rem)}
-.hero .ctas{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:30px}
-.hero .micro{margin-top:14px;color:var(--mut);font-size:.85rem;letter-spacing:.04em}
+.hero{text-align:center;padding-top:clamp(44px,6vw,76px)}
+.hero .logo{width:clamp(76px,12vw,106px);height:clamp(76px,12vw,106px);margin:0 auto 22px;filter:drop-shadow(0 0 30px rgba(212,175,55,.4))}
+.hero .chip{display:inline-flex;align-items:center;gap:9px;border:1px solid var(--line2);background:rgba(212,175,55,.06);color:var(--gold);border-radius:99px;padding:6px 16px;font-size:.78rem;letter-spacing:.14em;margin-bottom:22px}
+.hero .chip i{width:7px;height:7px;border-radius:50%;background:var(--ok-l);animation:blip 1.8s infinite}
+@keyframes blip{0%,100%{opacity:1}50%{opacity:.3}}
+.hero h1{font-size:clamp(2rem,6.4vw,3.6rem);color:var(--gold);line-height:1.12;text-shadow:0 0 60px rgba(212,175,55,.25)}
+.hero h1 small{display:block;font-size:clamp(.88rem,2.4vw,1.12rem);color:var(--ink);font-family:Jost;font-weight:300;letter-spacing:.3em;margin-top:14px;text-transform:uppercase}
+.hero p.lead{max-width:660px;margin:22px auto 0;color:var(--mut);font-size:clamp(1rem,2.4vw,1.16rem)}
+.hero p.lead b{color:var(--ink);font-weight:500}
+.hero .ctas{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:32px}
+.hero .micro{margin-top:16px;color:var(--mut);font-size:.88rem;letter-spacing:.04em}
 .hero .micro b{color:var(--gold);font-weight:600}
-/* ---------- faixa de provas ---------- */
+.hero .micro .sep{margin:0 8px;color:var(--line2)}
+/* ---------- strip ---------- */
 .strip{border-block:1px solid var(--line);background:var(--card2)}
-.strip .wrap{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(14px,4vw,44px);padding-top:16px;padding-bottom:16px}
-.strip span{color:var(--mut);font-size:clamp(.8rem,2vw,.92rem);letter-spacing:.06em}
+.strip .wrap{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(12px,4vw,46px);padding-top:17px;padding-bottom:17px}
+.strip span{color:var(--mut);font-size:clamp(.8rem,2vw,.92rem);letter-spacing:.06em;white-space:nowrap}
 .strip b{color:var(--gold);font-weight:600}
+/* ---------- como funciona ---------- */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(14px,3vw,30px)}
+@media(max-width:760px){.steps{grid-template-columns:1fr}}
+.step{position:relative;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px 22px;text-align:center;transition:border-color .25s,transform .25s}
+.step:hover{border-color:var(--line2);transform:translateY(-3px)}
+.step .num{width:44px;height:44px;border-radius:50%;border:1px solid var(--gold-d);color:var(--gold);font-family:Cinzel,serif;font-size:1.1rem;display:inline-flex;align-items:center;justify-content:center;margin-bottom:14px;background:rgba(212,175,55,.06)}
+.step h3{font-family:Jost;font-weight:600;font-size:1.05rem;letter-spacing:.04em;color:var(--ink)}
+.step p{color:var(--mut);font-size:.92rem;margin-top:8px}
+.step .hl{color:var(--gold);font-weight:500}
+@media(min-width:761px){.step:not(:last-child)::after{content:"→";position:absolute;right:-23px;top:38px;color:var(--gold-d);font-size:1.2rem;z-index:2}}
 /* ---------- features ---------- */
-.sec-head{text-align:center;max-width:720px;margin:0 auto clamp(30px,5vw,54px)}
-.sec-head .kicker{color:var(--gold-d);letter-spacing:.3em;font-size:.8rem;text-transform:uppercase;font-weight:500}
-.sec-head h2{font-size:clamp(1.5rem,4.5vw,2.3rem);color:var(--ink);margin-top:10px}
-.sec-head p{color:var(--mut);margin-top:12px}
 .feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:16px}
-.fcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 20px;transition:border-color .2s,transform .2s}
-.fcard:hover{border-color:var(--line2);transform:translateY(-3px)}
-.fcard .ico{font-size:1.7rem;margin-bottom:10px}
-.fcard h3{font-family:Jost;font-weight:600;font-size:1.02rem;letter-spacing:.03em;color:var(--ink)}
-.fcard p{color:var(--mut);font-size:.92rem;margin-top:7px}
-.fcard .tag{display:inline-block;margin-top:10px;background:rgba(212,175,55,.1);border:1px solid var(--line2);color:var(--gold);border-radius:99px;padding:2px 10px;font-size:.72rem;letter-spacing:.08em}
-/* ---------- faixa demo ---------- */
+.fcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px 22px;transition:border-color .25s,transform .25s,box-shadow .25s;position:relative;overflow:hidden}
+.fcard::before{content:"";position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,rgba(212,175,55,.5),transparent);opacity:0;transition:opacity .25s}
+.fcard:hover{border-color:var(--line2);transform:translateY(-4px);box-shadow:0 14px 40px rgba(0,0,0,.35)}
+.fcard:hover::before{opacity:1}
+.fcard .ico{font-size:1.75rem;margin-bottom:12px}
+.fcard h3{font-family:Jost;font-weight:600;font-size:1.03rem;letter-spacing:.03em;color:var(--ink)}
+.fcard p{color:var(--mut);font-size:.92rem;margin-top:8px}
+.fcard .tag{display:inline-block;margin-top:12px;background:rgba(212,175,55,.1);border:1px solid var(--line2);color:var(--gold);border-radius:99px;padding:2px 11px;font-size:.72rem;letter-spacing:.08em}
+/* ---------- demo band ---------- */
 .demo-band{background:linear-gradient(180deg,var(--card2),var(--bg));border-block:1px solid var(--line);text-align:center}
-.demo-band .playbig{width:clamp(84px,14vw,116px);height:clamp(84px,14vw,116px);border-radius:50%;border:1px solid var(--gold);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;background:radial-gradient(circle,rgba(212,175,55,.16),rgba(212,175,55,.03));margin:6px auto 20px;transition:transform .2s,box-shadow .2s}
-.demo-band .playbig:hover{transform:scale(1.06);box-shadow:0 0 40px rgba(212,175,55,.35)}
+.demo-band .playbig{width:clamp(86px,14vw,118px);height:clamp(86px,14vw,118px);border-radius:50%;border:1px solid var(--gold);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;background:radial-gradient(circle,rgba(212,175,55,.18),rgba(212,175,55,.03));margin:8px auto 22px;transition:transform .25s,box-shadow .25s;animation:pulseB 3s infinite}
+@keyframes pulseB{0%,100%{box-shadow:0 0 0 0 rgba(212,175,55,.28)}55%{box-shadow:0 0 0 18px rgba(212,175,55,0)}}
+.demo-band .playbig:hover{transform:scale(1.06)}
 .demo-band .playbig svg{width:38%;height:38%;fill:var(--gold);margin-left:6%}
-.demo-band ol{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:10px 28px;margin-top:22px;color:var(--mut);font-size:.92rem}
+.demo-band ol{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:10px 30px;margin-top:24px;color:var(--mut);font-size:.92rem}
 .demo-band ol li::before{content:"— ";color:var(--gold-d)}
 /* ---------- planos ---------- */
-.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:20px;max-width:860px;margin:0 auto}
-.plan{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(24px,4vw,36px);text-align:center;position:relative}
-.plan.hot{border-color:var(--gold-d);box-shadow:0 10px 50px rgba(212,175,55,.12)}
-.plan .badge{position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:linear-gradient(180deg,#e2c14d,#c49a2e);color:#161204;border-radius:99px;padding:4px 18px;font-size:.75rem;font-weight:700;letter-spacing:.12em;white-space:nowrap}
-.plan h3{color:var(--gold);font-size:1.15rem}
-.plan .price{font-size:clamp(2.2rem,6vw,3rem);font-weight:700;font-family:Jost;color:var(--ink);margin:12px 0 2px}
-.plan .price sup{font-size:.45em;color:var(--mut);font-weight:400}
-.plan .price small{font-size:.32em;color:var(--mut);font-weight:400;letter-spacing:.05em}
-.plan .per{color:var(--mut);font-size:.88rem}
-.plan ul{list-style:none;text-align:left;margin:22px 0;display:grid;gap:10px}
-.plan li{display:flex;gap:10px;align-items:flex-start;font-size:.95rem;color:var(--ink)}
-.plan li::before{content:"✓";color:var(--ok);font-weight:700;flex:none}
-.plan li.off{color:var(--mut)}
-.plan li.off::before{content:"—";color:var(--mut)}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:20px;max-width:1020px;margin:0 auto;align-items:stretch}
+.plan{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(26px,4vw,38px) clamp(22px,3.5vw,34px);text-align:center;position:relative;display:flex;flex-direction:column;transition:transform .25s,box-shadow .25s,border-color .25s}
+.plan:hover{transform:translateY(-4px)}
+.plan.feat{border:1px solid transparent;background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(180deg,var(--gold-l),#7a5f1d) border-box;box-shadow:0 16px 60px rgba(212,175,55,.14)}
+.plan.feat:hover{box-shadow:0 20px 70px rgba(212,175,55,.22)}
+.rib{position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:linear-gradient(180deg,var(--gold-l),#c49a2e);color:#161204;border-radius:99px;padding:4px 20px;font-size:.75rem;font-weight:700;letter-spacing:.12em;white-space:nowrap;box-shadow:0 4px 14px rgba(212,175,55,.35)}
+.plan h3{color:var(--gold);font-size:1.12rem;letter-spacing:.14em}
+.plan .off{display:inline-block;margin-top:10px;color:var(--ok-l);border:1px solid rgba(143,212,143,.4);background:rgba(76,175,109,.08);border-radius:99px;padding:3px 13px;font-size:.74rem;letter-spacing:.1em;font-weight:600}
+.plan .p-big{font-size:clamp(2.1rem,6vw,3rem);font-weight:700;font-family:Jost;color:var(--ink);margin-top:14px;font-variant-numeric:tabular-nums}
+.plan .p-big sup{font-size:.42em;color:var(--mut);font-weight:400}
+.plan .p-eq{color:var(--mut);font-size:.88rem;margin-top:2px}
+.plan .p-total{color:var(--ink);font-size:.95rem;font-weight:500;margin-top:12px}
+.plan .p-total s{color:var(--mut);font-weight:300;margin-right:8px}
+.plan .p-save{color:var(--ok-l);font-size:.85rem;margin-top:4px;font-weight:500}
+.plan ul{list-style:none;text-align:left;margin:24px 0;display:grid;gap:11px;flex:1}
+.plan li{display:flex;gap:10px;align-items:flex-start;font-size:.93rem;color:var(--ink)}
+.plan li::before{content:"✓";color:var(--ok-l);font-weight:700;flex:none}
+.plan li.dim{color:var(--mut)}
+.plan li.dim::before{content:"—";color:var(--mut);font-weight:400}
 .plan .btn{width:100%}
-.plan .fine{color:var(--mut);font-size:.8rem;margin-top:12px}
+.plan .fine{color:var(--mut);font-size:.78rem;margin-top:12px}
+.plans-note{text-align:center;color:var(--mut);font-size:.85rem;margin-top:26px;letter-spacing:.03em}
+.plans-note b{color:var(--gold);font-weight:600}
 /* ---------- faq ---------- */
-.faq{max-width:760px;margin:0 auto;display:grid;gap:12px}
-.faq details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0}
-.faq summary{cursor:pointer;list-style:none;padding:16px 20px;display:flex;justify-content:space-between;gap:14px;font-weight:500;letter-spacing:.03em;color:var(--ink)}
+.faq{max-width:780px;margin:0 auto;display:grid;gap:12px}
+.faq details{background:var(--card);border:1px solid var(--line);border-radius:15px;overflow:hidden;transition:border-color .25s}
+.faq details:hover{border-color:var(--line2)}
+.faq details[open]{border-color:var(--line2)}
+.faq summary{cursor:pointer;list-style:none;padding:17px 22px;display:flex;justify-content:space-between;gap:14px;font-weight:500;letter-spacing:.03em;color:var(--ink);font-size:.98rem}
 .faq summary::-webkit-details-marker{display:none}
-.faq summary::after{content:"+";color:var(--gold);font-size:1.3rem;flex:none}
+.faq summary::after{content:"+";color:var(--gold);font-size:1.35rem;flex:none;line-height:1.2}
 .faq details[open] summary::after{content:"−"}
-.faq details p{padding:0 20px 18px;color:var(--mut);font-size:.95rem}
+.faq details p{padding:0 22px 19px;color:var(--mut);font-size:.94rem}
 .faq details p b{color:var(--ink);font-weight:600}
 /* ---------- footer ---------- */
-footer{border-top:1px solid var(--line);padding:34px 0 44px;text-align:center;color:var(--mut);font-size:.88rem}
-footer .fbrand{font-family:Cinzel,serif;color:var(--gold);letter-spacing:.2em;font-weight:700;margin-bottom:8px}
+footer{border-top:1px solid var(--line);padding:38px 0 46px;text-align:center;color:var(--mut);font-size:.88rem}
+footer .fbrand{font-family:Cinzel,serif;color:var(--gold);letter-spacing:.22em;font-weight:700;margin-bottom:10px;font-size:1.05rem}
 footer a{color:var(--gold);text-decoration:none}
+footer .frow{margin-top:6px}
 </style>
 <style>
-/* ================= MODAL DE DEMONSTRAÇÃO ================= */
-#dwrap{position:fixed;inset:0;z-index:999;display:none;align-items:center;justify-content:center;background:rgba(4,4,4,.82);backdrop-filter:blur(6px);padding:clamp(8px,2vw,24px)}
+/* ================= MODAL — RÉPLICA DO SISTEMA REAL ================= */
+#dwrap{position:fixed;inset:0;z-index:999;display:none;align-items:center;justify-content:center;background:rgba(4,4,4,.84);backdrop-filter:blur(6px);padding:clamp(8px,2vw,24px)}
 #dwrap.on{display:flex}
-.d-frame{width:100%;max-width:960px;height:min(88vh,740px);display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line2);border-radius:18px;overflow:hidden;box-shadow:0 30px 90px rgba(0,0,0,.6);animation:din .25s}
+.d-frame{width:100%;max-width:980px;height:min(88vh,760px);display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line2);border-radius:18px;overflow:hidden;box-shadow:0 30px 90px rgba(0,0,0,.65);animation:din .25s}
 @keyframes din{from{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:none}}
 @media(max-width:680px){.d-frame{height:100dvh;max-width:none;border-radius:0;border:none}}
 .d-head{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--card2);flex:none}
-.d-head .brand{font-size:.82rem}
-.d-badge{background:rgba(212,175,55,.1);border:1px solid var(--line2);color:var(--gold);border-radius:99px;padding:3px 10px;font-size:.66rem;letter-spacing:.12em;white-space:nowrap}
+.d-head .brand{font-size:.8rem}
+.d-badge{background:rgba(212,175,55,.1);border:1px solid var(--line2);color:var(--gold);border-radius:99px;padding:3px 10px;font-size:.64rem;letter-spacing:.12em;white-space:nowrap}
 .d-head .grow{flex:1}
 .d-btn{background:transparent;border:1px solid var(--line2);color:var(--ink);border-radius:9px;min-width:36px;height:36px;padding:0 10px;font-size:1rem;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
 .d-btn:hover{border-color:var(--gold-d);color:var(--gold)}
 .d-btn.primary{border-color:var(--gold);color:var(--gold)}
 .d-cap{flex:none;display:flex;align-items:baseline;gap:10px;padding:9px 16px;border-bottom:1px solid var(--line);background:rgba(212,175,55,.04)}
-.d-cap b{color:var(--gold);font-family:Cinzel,serif;font-size:.8rem;white-space:nowrap;letter-spacing:.1em}
-.d-cap span{color:var(--ink);font-size:.94rem;line-height:1.35}
+.d-cap b{color:var(--gold);font-family:Cinzel,serif;font-size:.78rem;white-space:nowrap;letter-spacing:.1em}
+.d-cap span{color:var(--ink);font-size:.93rem;line-height:1.35}
 .d-stage{flex:1;position:relative;overflow:hidden;background:#0b0b0b}
-/* ---- mini réplica do sistema ---- */
+/* ---- mini app (réplica fiel do NEGRET'S) ---- */
 .n-app{height:100%;display:flex;flex-direction:column}
 .n-top{flex:none;display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--card2)}
 .n-top .brand{font-size:.72rem}
-.n-live{display:inline-flex;align-items:center;gap:6px;background:rgba(76,175,109,.12);border:1px solid rgba(76,175,109,.4);color:#7ddc9c;border-radius:99px;padding:2px 10px;font-size:.66rem;letter-spacing:.1em;white-space:nowrap}
+.n-live{display:inline-flex;align-items:center;gap:6px;background:rgba(76,175,109,.12);border:1px solid rgba(76,175,109,.4);color:#7ddc9c;border-radius:99px;padding:2px 10px;font-size:.64rem;letter-spacing:.1em;white-space:nowrap}
 .n-live i{width:7px;height:7px;border-radius:50%;background:#4caf6d;animation:pl 1.6s infinite}
 @keyframes pl{0%,100%{opacity:1}50%{opacity:.25}}
 .n-top .grow{flex:1}
 .n-user{color:var(--mut);font-size:.72rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .n-body{flex:1;display:flex;min-height:0}
-.n-side{flex:none;width:158px;border-right:1px solid var(--line);padding:8px;display:flex;flex-direction:column;gap:4px;overflow-y:auto}
-.n-side button{display:flex;align-items:center;gap:9px;background:transparent;border:none;color:var(--mut);font-family:Jost;font-size:.88rem;letter-spacing:.04em;padding:9px 10px;border-radius:9px;cursor:default;text-align:left;white-space:nowrap}
-.n-side button .ic{width:18px;text-align:center;flex:none}
+.n-side{flex:none;width:150px;border-right:1px solid var(--line);padding:8px;display:flex;flex-direction:column;gap:3px;overflow-y:auto}
+.n-side button{display:flex;align-items:center;gap:9px;background:transparent;border:none;color:var(--mut);font-family:Jost;font-size:.86rem;letter-spacing:.04em;padding:8px 10px;border-radius:9px;cursor:default;text-align:left;white-space:nowrap}
+.n-side button .ic{width:18px;text-align:center;flex:none;font-size:.9em}
 .n-side button.on{background:rgba(212,175,55,.1);color:var(--gold);box-shadow:inset 2px 0 0 var(--gold)}
-.n-main{flex:1;min-width:0;padding:12px;overflow:auto}
+.n-main{flex:1;min-width:0;padding:12px;overflow:auto;position:relative}
 .n-pane{display:none;animation:nin .3s}
 .n-pane.on{display:block}
 @keyframes nin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-.n-h{color:var(--gold);font-family:Cinzel,serif;font-size:.82rem;letter-spacing:.16em;margin-bottom:10px}
-/* painel */
+.n-h{color:var(--gold);font-family:Cinzel,serif;font-size:.8rem;letter-spacing:.16em;margin-bottom:10px}
+/* painel — cards reais (.stat do sistema) */
 .n-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:12px}
-.n-stat{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:14px}
+.n-stat{background:linear-gradient(160deg,#111,#0c0c0c);border:1px solid var(--line);border-radius:14px;padding:14px}
 .n-stat .v{font-size:clamp(1.3rem,3.5vw,1.9rem);font-weight:700;color:var(--gold);font-variant-numeric:tabular-nums}
-.n-stat .l{color:var(--mut);font-size:.72rem;letter-spacing:.08em;margin-top:2px}
+.n-stat .l{color:var(--mut);font-size:.7rem;letter-spacing:.08em;margin-top:2px}
 .n-list{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:6px 12px}
 .n-list .row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:.85rem;color:var(--ink)}
 .n-list .row:last-child{border-bottom:none}
 .n-list .row span:last-child{color:var(--mut)}
-/* ordens */
-.n-os{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin-bottom:9px;display:flex;justify-content:space-between;gap:10px;align-items:center}
-.n-os .num{color:var(--gold);font-size:.78rem;letter-spacing:.08em}
-.n-os .cli{font-size:.92rem;color:var(--ink);font-weight:500}
-.n-os .apl{color:var(--mut);font-size:.8rem}
-.pill{border-radius:99px;padding:3px 11px;font-size:.68rem;letter-spacing:.08em;white-space:nowrap;border:1px solid}
-.pill.orc{color:#e0b64d;border-color:#e0b64d;background:rgba(224,182,77,.08)}
-.pill.rep{color:#e0904d;border-color:#e0904d;background:rgba(224,144,77,.1)}
-.pill.pron{color:#7ddc9c;border-color:#4caf6d;background:rgba(76,175,109,.1)}
-.pill.ent{color:var(--mut);border-color:var(--line2);background:rgba(143,137,122,.08)}
-@keyframes pop{0%{opacity:0;transform:scale(.92)}60%{transform:scale(1.02)}100%{opacity:1;transform:scale(1)}}
+/* badges de status — cores reais do sistema (st-*) */
+.badge{border-radius:8px;padding:2px 10px;font-size:.66rem;letter-spacing:.08em;border:1px solid;white-space:nowrap;font-weight:500}
+.st-analise{color:#d9c26a;border-color:rgba(217,194,106,.4);background:rgba(217,194,106,.07)}
+.st-orcamento{color:#7fb8e8;border-color:rgba(127,184,232,.45);background:rgba(127,184,232,.08)}
+.st-reparo{color:#e8a44c;border-color:rgba(232,164,76,.4);background:rgba(232,164,76,.07)}
+.st-pronto{color:#8fd48f;border-color:rgba(143,212,143,.4);background:rgba(143,212,143,.07)}
+.st-entregue{color:#9b9b9b;border-color:#333;background:rgba(255,255,255,.03)}
+/* card de OS — estrutura real (.os-top) */
+.n-os{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin-bottom:9px}
+.n-os .os-top{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.n-os .os-num{color:var(--gold);font-size:.76rem;letter-spacing:.08em}
+.n-os .os-data{color:var(--mut);font-size:.7rem;margin-left:auto}
+.n-os .os-cli{font-size:.92rem;color:var(--ink);font-weight:500;margin-top:6px}
+.n-os .os-apl{color:var(--mut);font-size:.8rem;margin-top:1px}
+.n-os .os-act{margin-top:10px}
+.btn-sm{background:rgba(212,175,55,.1);border:1px solid var(--gold-d);color:var(--gold);border-radius:9px;padding:6px 14px;font-family:Jost;font-size:.76rem;font-weight:600;letter-spacing:.06em;cursor:default}
+@keyframes pop{0%{opacity:0;transform:scale(.93)}60%{transform:scale(1.02)}100%{opacity:1;transform:scale(1)}}
 .pop{animation:pop .45s}
 /* nova OS (form) */
 .n-form{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:16px;max-width:460px}
-.n-form label{display:block;color:var(--mut);font-size:.74rem;letter-spacing:.1em;margin:12px 0 5px}
+.n-form label{display:block;color:var(--mut);font-size:.72rem;letter-spacing:.1em;margin:12px 0 5px}
 .n-form input,.n-form textarea{width:100%;background:#0e0e0e;border:1px solid var(--line);border-radius:9px;color:var(--ink);padding:10px 12px;font-family:Jost;font-size:.95rem;outline:none}
 .n-form input:focus,.n-form textarea:focus{border-color:var(--gold-d)}
-.n-form textarea{min-height:58px;resize:none}
+.n-form textarea{min-height:56px;resize:none}
 .n-form .btn{margin-top:16px;width:100%;padding:12px}
-.n-form input.caret{border-color:var(--gold)}
-/* bancada (kanban) */
-.n-kan{display:grid;grid-template-columns:repeat(3,minmax(110px,1fr));gap:10px}
-@media(max-width:560px){.n-kan{grid-template-columns:repeat(3,minmax(104px,1fr));overflow-x:auto}}
-.n-col{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:8px;min-height:130px}
-.n-col h4{color:var(--mut);font-size:.68rem;letter-spacing:.12em;text-align:center;padding:4px 0 8px;font-weight:500}
-.n-kcard{background:#0e0e0e;border:1px solid var(--line);border-radius:9px;padding:8px 9px;margin-bottom:8px;font-size:.8rem;transition:background .3s,border-color .3s}
-.n-kcard .t{color:var(--ink);font-weight:500}
-.n-kcard .s{color:var(--mut);font-size:.7rem;margin-top:2px}
-.n-kcard.moved{border-color:var(--gold-d);background:rgba(212,175,55,.07)}
-/* caixa */
-.n-caixa{max-width:460px;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:16px}
+.n-form input.caret,.n-form textarea.caret{border-color:var(--gold)}
+/* caixa + pix dinâmico */
+.n-caixa{max-width:470px;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:16px}
 .n-line{display:flex;justify-content:space-between;font-size:.9rem;color:var(--ink);padding:6px 0}
 .n-line span:last-child{font-variant-numeric:tabular-nums}
 .n-total{display:flex;justify-content:space-between;border-top:1px solid var(--line2);margin-top:8px;padding-top:10px;font-weight:600;font-size:1.05rem}
 .n-total span:last-child{color:var(--gold)}
 .n-pay{margin-top:14px;width:100%;padding:12px;border-radius:11px;border:none;background:linear-gradient(180deg,#e2c14d,#c49a2e);color:#161204;font-family:Jost;font-weight:700;letter-spacing:.06em;cursor:default;font-size:.95rem}
-.n-pay.ok{background:rgba(76,175,109,.14);border:1px solid #4caf6d;color:#7ddc9c;font-weight:600}
+/* qrbox — igual à tela de Pix do sistema (fundo branco) */
+.n-qrbox{display:none;background:#fff;border-radius:16px;padding:14px;margin-top:14px;animation:nin .35s}
+.n-qrbox.on{display:block}
+.n-qrhead{display:flex;align-items:center;justify-content:center;gap:8px;color:#111;font-size:.78rem;font-weight:600;letter-spacing:.06em}
+.n-qrhead .mp{color:#00aee6;font-weight:700}
+.n-qrbox canvas{display:block;margin:10px auto 6px;border:1px solid #e4e4e4;padding:6px;background:#fff}
+.n-qrcode{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.62rem;color:#555;background:#f4f4f4;border-radius:8px;padding:7px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.n-qrcopy{margin-top:9px;width:100%;padding:9px;border-radius:9px;border:1px solid #d5d5d5;background:#fff;color:#111;font-family:Jost;font-size:.74rem;font-weight:600;letter-spacing:.04em;cursor:default}
+.n-qrmeta{font-size:.72rem;color:#666;text-align:center;margin-top:9px;line-height:1.5}
+.n-qrap{display:none;margin-top:9px;border-radius:10px;padding:11px;text-align:center;background:rgba(76,175,109,.12);border:1px solid #4caf6d;color:#1f7a44;font-weight:700;letter-spacing:.06em;font-size:.92rem}
+.n-qrap.on{display:block;animation:pop .4s}
+.n-wait{display:none;text-align:center;color:#666;font-size:.8rem;margin-top:9px;letter-spacing:.04em}
+.n-wait.on{display:block}
+.n-wait i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#00aee6;margin-left:4px;animation:pl 1.2s infinite}
 /* estoque */
-.n-est{background:var(--card2);border:1px solid var(--line);border-radius:12px;max-width:460px;overflow:hidden}
+.n-est{background:var(--card2);border:1px solid var(--line);border-radius:12px;max-width:470px;overflow:hidden}
 .n-est .row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 14px;border-bottom:1px solid var(--line);font-size:.9rem}
 .n-est .row:last-child{border-bottom:none}
 .n-est .q{background:#0e0e0e;border:1px solid var(--line);border-radius:8px;padding:2px 12px;color:var(--ink);font-variant-numeric:tabular-nums}
-.n-est .q.low{color:#e0904d;border-color:#e0904d;background:rgba(224,144,77,.1)}
-.n-est .lowtag{display:none;color:#e0904d;font-size:.68rem;letter-spacing:.08em}
+.n-est .q.low{color:#e8a44c;border-color:rgba(232,164,76,.45);background:rgba(232,164,76,.08)}
+.n-est .lowtag{display:none;color:#e8a44c;font-size:.66rem;letter-spacing:.08em}
 .n-est .row.islow .lowtag{display:inline}
-/* rastreio (celular) */
-.n-phone{width:min(300px,88%);margin:4px auto;border:1px solid var(--line2);border-radius:22px;background:#0c0c0c;padding:16px 16px 20px;box-shadow:0 12px 40px rgba(0,0,0,.5)}
-.n-phone .ph-top{text-align:center;color:var(--gold);font-family:Cinzel,serif;font-size:.72rem;letter-spacing:.2em;padding-bottom:10px;border-bottom:1px solid var(--line)}
-.n-phone .ph-os{text-align:center;color:var(--mut);font-size:.72rem;margin-top:10px;letter-spacing:.08em}
-.n-st{margin:12px auto;text-align:center;font-size:1.02rem;font-weight:600;letter-spacing:.06em;border-radius:12px;padding:12px;transition:background .4s,color .4s,border-color .4s;border:1px solid}
-.n-st.s0{color:#e0b64d;border-color:#e0b64d;background:rgba(224,182,77,.08)}
-.n-st.s1{color:#e0904d;border-color:#e0904d;background:rgba(224,144,77,.1)}
+/* rastreio — painel deslizante (link do cliente) */
+.n-slide{position:absolute;top:0;right:0;bottom:0;width:min(340px,86%);background:var(--card2);border-left:1px solid var(--line2);transform:translateX(105%);transition:transform .5s cubic-bezier(.22,.8,.3,1);z-index:4;overflow:auto;padding:14px}
+.n-slide.on{transform:none}
+.n-slide .sh{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.n-slide .sh b{color:var(--gold);font-family:Cinzel,serif;font-size:.78rem;letter-spacing:.12em}
+.n-phone{width:min(290px,100%);margin:0 auto;border:1px solid var(--line2);border-radius:22px;background:#0c0c0c;padding:16px 16px 20px;box-shadow:0 12px 40px rgba(0,0,0,.5)}
+.n-phone .ph-top{text-align:center;color:var(--gold);font-family:Cinzel,serif;font-size:.7rem;letter-spacing:.2em;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.n-phone .ph-os{text-align:center;color:var(--mut);font-size:.7rem;margin-top:10px;letter-spacing:.08em}
+.n-st{margin:12px auto;text-align:center;font-size:1rem;font-weight:600;letter-spacing:.06em;border-radius:12px;padding:12px;transition:all .4s;border:1px solid}
+.n-st.s0{color:#7fb8e8;border-color:rgba(127,184,232,.45);background:rgba(127,184,232,.08)}
+.n-st.s1{color:#e8a44c;border-color:rgba(232,164,76,.4);background:rgba(232,164,76,.07)}
 .n-bar{height:7px;background:#0e0e0e;border-radius:99px;overflow:hidden;margin:6px 2px 14px}
 .n-bar i{display:block;height:100%;width:25%;background:linear-gradient(90deg,var(--gold-d),var(--gold));border-radius:99px;transition:width .8s}
 .n-tl{list-style:none;display:grid;gap:9px}
 .n-tl li{display:flex;gap:9px;font-size:.8rem;color:var(--mut);align-items:flex-start}
 .n-tl li::before{content:"●";color:var(--gold-d);font-size:.6rem;margin-top:5px;flex:none}
 .n-tl li.new{color:var(--ink);animation:pop .5s}
-.n-phone .ph-ft{text-align:center;color:var(--mut);font-size:.68rem;margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+.n-phone .ph-ft{text-align:center;color:var(--mut);font-size:.66rem;margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
 /* fim */
-#dend{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(8,8,8,.9);z-index:5;padding:20px}
+#dend{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(8,8,8,.92);z-index:5;padding:20px}
 #dend.on{display:flex}
-#dend .in{text-align:center;max-width:460px}
+#dend .in{text-align:center;max-width:480px}
 #dend h3{color:var(--gold);font-size:clamp(1.2rem,3.5vw,1.7rem)}
 #dend p{color:var(--mut);margin:12px 0 22px}
 #dend .ctas{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
@@ -222,6 +272,7 @@ footer a{color:var(--gold);text-decoration:none}
 #dtoasts{position:absolute;bottom:14px;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:8px;z-index:6;pointer-events:none}
 .n-toast{background:#101010;border:1px solid var(--line2);border-left:3px solid var(--gold);color:var(--ink);border-radius:10px;padding:9px 16px;font-size:.85rem;box-shadow:0 8px 30px rgba(0,0,0,.5);animation:tin .3s}
 .n-toast.ok{border-left-color:#4caf6d}
+.n-toast.blue{border-left-color:#7fb8e8}
 @keyframes tin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .n-toast.out{opacity:0;transition:opacity .5s}
 #dcur{position:absolute;left:0;top:0;z-index:7;pointer-events:none;transition:transform .55s cubic-bezier(.22,.8,.3,1);will-change:transform}
@@ -230,13 +281,13 @@ footer a{color:var(--gold);text-decoration:none}
 #dcur.press svg{transform:scale(.82)}
 .d-rip{position:absolute;z-index:6;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;border:2px solid var(--gold);animation:rip .5s forwards;pointer-events:none}
 @keyframes rip{from{opacity:.9;transform:scale(.4)}to{opacity:0;transform:scale(2.6)}}
-/* mobile: abas no topo */
 @media(max-width:680px){
   .n-body{flex-direction:column}
-  .n-side{width:100%;flex-direction:row;overflow-x:auto;border-right:none;border-bottom:1px solid var(--line);padding:6px}
+  .n-side{width:100%;flex-direction:row;overflow-x:auto;border-right:none;border-bottom:1px solid var(--line);padding:6px;flex:none}
   .n-side button{flex:none;padding:7px 11px;font-size:.8rem}
   .n-side button.on{box-shadow:none}
   .n-user{display:none}
+  .n-slide{width:100%;border-left:none}
 }
 @media(prefers-reduced-motion:reduce){#dcur{transition:none}.n-pane,.pop,.n-toast{animation:none}}
 </style>
@@ -245,7 +296,7 @@ footer a{color:var(--gold);text-decoration:none}
 <div class="glow"></div>
 <header class="topbar">
   <div class="wrap">
-    <a class="brand" href="#top"><svg viewBox="0 0 72 72"><circle cx="36" cy="36" r="33" fill="none" stroke="#d4af37" stroke-width="4"/><text x="36" y="49" font-family="Georgia,serif" font-size="34" font-weight="bold" fill="#d4af37" text-anchor="middle">N</text></svg>NEGRET'S</a>
+    <a class="brand" href="#top"><svg viewBox="0 0 72 72" width="30" height="30"><circle cx="36" cy="36" r="33" fill="none" stroke="#d4af37" stroke-width="4"/><text x="36" y="49" font-family="Georgia,serif" font-size="34" font-weight="bold" fill="#d4af37" text-anchor="middle">N</text></svg>NEGRET'S</a>
     <nav class="topnav">
       <a href="#recursos">Recursos</a>
       <a href="#demo">Demonstração</a>
@@ -259,116 +310,154 @@ footer a{color:var(--gold);text-decoration:none}
 <section class="hero">
   <div class="wrap">
     <svg class="logo" viewBox="0 0 72 72"><circle cx="36" cy="36" r="33" fill="none" stroke="#d4af37" stroke-width="3"/><text x="36" y="49" font-family="Georgia,serif" font-size="34" font-weight="bold" fill="#d4af37" text-anchor="middle">N</text></svg>
+    <div class="chip"><i></i>NOVIDADE — 1 ATIVAÇÃO PARA TODA A LOJA</div>
     <h1>NEGRET'S<small>Assistência Técnica & Vendas</small></h1>
-    <p class="lead">O sistema completo da sua loja em um só lugar: <b style="color:var(--ink);font-weight:500">ordens de serviço, bancada ao vivo, caixa, estoque, financeiro e rastreio do cliente</b> — no celular e no computador, sem planilha e sem caderno.</p>
+    <p class="lead">O sistema completo da sua loja em um só lugar: <b>ordens de serviço, bancada ao vivo, caixa com Pix, estoque, financeiro e rastreio do cliente</b> — no celular e no computador, sem planilha e sem caderno.</p>
     <div class="ctas">
       <button class="btn btn-gold" data-abre-demo>▶ VER DEMONSTRAÇÃO</button>
       <a class="btn btn-ghost" href="#planos">TESTAR 30 DIAS GRÁTIS</a>
     </div>
-    <p class="micro">Mensalidade <b>R$ 147/mês</b> · Teste grátis de <b>30 dias</b> · Pix com ativação na hora</p>
+    <p class="micro">A partir de <b>R$ 26,31/mês</b><span class="sep">·</span>Teste grátis de <b>30 dias</b><span class="sep">·</span>Pix Mercado Pago, ativação na hora</p>
   </div>
 </section>
 <!-- STRIP -->
 <div class="strip"><div class="wrap">
-  <span><b>30 dias grátis</b> — sem pagar nada</span>
+  <span><b>30 dias grátis</b> — sistema completo</span>
   <span><b>1 ativação</b> — todos os aparelhos da loja</span>
+  <span><b>Pix dinâmico</b> — aprovado na hora</span>
   <span><b>Backup na nuvem</b> — código + PIN</span>
-  <span><b>Suporte no WhatsApp</b></span>
+  <span><b>Suporte</b> — WhatsApp</span>
 </div></div>
+<!-- COMO FUNCIONA -->
+<section id="como">
+  <div class="wrap">
+    <div class="sec-head rev">
+      <div class="kick">Simples assim</div>
+      <h2>Comece hoje, pague só se gostar</h2>
+      <p>Do cadastro ao sistema rodando na sua loja em poucos minutos — sem instalar nada, funciona no navegador.</p>
+    </div>
+    <div class="steps">
+      <div class="step rev"><div class="num">1</div><h3>Cadastre sua loja</h3><p>Nome da loja, logo e o que você trabalha. Em <span class="hl">2 minutos</span> o sistema já está no ar, no celular e no computador.</p></div>
+      <div class="step rev"><div class="num">2</div><h3>Teste 30 dias grátis</h3><p>Use <span class="hl">tudo, sem limites</span>: OS, bancada, caixa, estoque, financeiro e rastreio. Sem cartão, sem compromisso.</p></div>
+      <div class="step rev"><div class="num">3</div><h3>Assine se gostar</h3><p>Gera o <span class="hl">Pix dentro do sistema</span>, aprova na hora e libera sozinho. 1 ativação cobre balcão, bancada e aparelhos pareados.</p></div>
+    </div>
+  </div>
+</section>
 <!-- FEATURES -->
 <section id="recursos">
   <div class="wrap">
-    <div class="sec-head">
-      <div class="kicker">Tudo que o sistema faz</div>
+    <div class="sec-head rev">
+      <div class="kick">Tudo que o sistema faz</div>
       <h2>Feito para o balcão e para a bancada</h2>
       <p>Cada recurso nasceu do dia a dia de assistência técnica: a OS que entra, a peça que falta, o cliente que liga perguntando "e aí, ficou pronto?"</p>
     </div>
     <div class="feat">
-      <div class="fcard"><div class="ico">🧾</div><h3>Ordens de serviço</h3><p>Abertura com fotos, acessórios, IMEI e checklist. Número automático, histórico completo e status do orçamento à entrega.</p></div>
-      <div class="fcard"><div class="ico">🔧</div><h3>Bancada ao vivo</h3><p>A bancada acompanha o mesmo sistema do balcão: quando o técnico muda o status, todo mundo vê na hora — nada de quadro branco.</p><span class="tag">SINCRONIZADO</span></div>
-      <div class="fcard"><div class="ico">📲</div><h3>Rastreio do cliente</h3><p>Cada OS gera um link. O cliente acompanha o reparo pelo celular, sem ligar na loja — e você ganha tempo no balcão.</p></div>
-      <div class="fcard"><div class="ico">💰</div><h3>Caixa & Pix</h3><p>Venda rápida, recebimento parcial, troco e Pix. O caixa fecha o dia sabendo exatamente o que entrou e de quem.</p></div>
-      <div class="fcard"><div class="ico">📦</div><h3>Estoque inteligente</h3><p>Peça que entra na OS baixa do estoque sozinha. Alerta de estoque baixo antes de você prometer prazo sem peça.</p></div>
-      <div class="fcard"><div class="ico">📈</div><h3>Financeiro</h3><p>Entradas, saídas e resultado por período. O lojista vê se o mês fechou azul sem depender de caderninho.</p></div>
-      <div class="fcard"><div class="ico">☁️</div><h3>Backup na nuvem</h3><p>Seus dados salvos com código + PIN da loja. Trocou de celular? Restaura tudo em segundos, com o QR do modo bancada.</p></div>
-      <div class="fcard"><div class="ico">🔑</div><h3>1 ativação, vários aparelhos</h3><p>A licença é da LOJA: balcão, bancada e qualquer aparelho pareado usam a mesma ativação — sem pagar duas vezes.</p><span class="tag">NOVIDADE v1.9.9.10</span></div>
+      <div class="fcard rev"><div class="ico">🧾</div><h3>Ordens de serviço</h3><p>Abertura com fotos, acessórios, IMEI e checklist. Número automático, histórico completo e status do orçamento à entrega.</p></div>
+      <div class="fcard rev"><div class="ico">🔧</div><h3>Bancada ao vivo</h3><p>A bancada acompanha o mesmo sistema do balcão: quando o status muda, todo mundo vê na hora — nada de quadro branco.</p><span class="tag">SINCRONIZADO</span></div>
+      <div class="fcard rev"><div class="ico">📲</div><h3>Rastreio do cliente</h3><p>Cada OS gera um link. O cliente acompanha o reparo pelo celular, sem ligar na loja — e você ganha tempo no balcão.</p></div>
+      <div class="fcard rev"><div class="ico">⚡</div><h3>Pix dinâmico Mercado Pago</h3><p>QR gerado na hora com o valor certo, status APROVADO automático quando cai e baixa no caixa sozinho. O dinheiro cai na sua conta MP.</p><span class="tag">QR DINÂMICO</span></div>
+      <div class="fcard rev"><div class="ico">📦</div><h3>Estoque inteligente</h3><p>Peça que entra na OS baixa do estoque sozinha. Alerta de estoque baixo antes de você prometer prazo sem peça.</p></div>
+      <div class="fcard rev"><div class="ico">📈</div><h3>Financeiro</h3><p>Entradas, saídas e resultado por período. O lojista vê se o mês fechou azul sem depender de caderninho.</p></div>
+      <div class="fcard rev"><div class="ico">☁️</div><h3>Backup na nuvem</h3><p>Seus dados salvos com código + PIN da loja. Trocou de celular? Restaura tudo em segundos, com o QR do modo bancada.</p></div>
+      <div class="fcard rev"><div class="ico">🔑</div><h3>1 ativação, vários aparelhos</h3><p>A licença é da LOJA: balcão, bancada e qualquer aparelho pareado usam a mesma ativação — sem pagar duas vezes.</p><span class="tag">NOVIDADE v1.9.9.10</span></div>
     </div>
   </div>
 </section>
 <!-- DEMO BAND -->
 <section id="demo" class="demo-band">
   <div class="wrap">
-    <div class="sec-head">
-      <div class="kicker">Veja antes de assinar</div>
+    <div class="sec-head rev" style="margin-bottom:0">
+      <div class="kick">Veja antes de assinar</div>
       <h2>Assista alguém usando o sistema</h2>
-      <p>Demonstração automática com os mesmos fluxos do NEGRET'S: criar OS, mudar status na bancada, o cliente acompanhando pelo rastreio e o caixa recebendo no Pix.</p>
+      <p>Demonstração automática com os fluxos reais do NEGRET'S: criar OS, aprovar o orçamento, o cliente acompanhando pelo rastreio e o Pix dinâmico do Mercado Pago aprovando na hora.</p>
     </div>
-    <div class="playbig" data-abre-demo role="button" aria-label="Abrir demonstração">
+    <div class="playbig rev" data-abre-demo role="button" aria-label="Abrir demonstração" style="margin-top:34px">
       <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
     </div>
-    <div><button class="btn btn-gold" data-abre-demo>▶ ABRIR DEMONSTRAÇÃO</button></div>
+    <div style="margin-top:6px"><button class="btn btn-gold" data-abre-demo>▶ ABRIR DEMONSTRAÇÃO</button></div>
     <ol>
       <li>Cria uma OS na hora</li>
-      <li>Muda o status na bancada</li>
+      <li>Aprova o orçamento</li>
       <li>Cliente vê pelo rastreio</li>
-      <li>Caixa recebe o Pix</li>
+      <li>Pix dinâmico aprova</li>
     </ol>
   </div>
 </section>
 <!-- PLANOS -->
 <section id="planos">
   <div class="wrap">
-    <div class="sec-head">
-      <div class="kicker">Mensalidade</div>
+    <div class="sec-head rev">
+      <div class="kick">Mensalidades</div>
       <h2>Preço simples, sem surpresa</h2>
-      <p>Comece usando hoje de graça. Só assine quando o sistema já estiver trabalhando por você.</p>
+      <p>Comece usando hoje de graça por 30 dias. Só assine quando o sistema já estiver trabalhando por você.</p>
     </div>
     <div class="plans">
-      <div class="plan">
-        <h3>TESTE GRÁTIS</h3>
-        <div class="price"><sup>R$</sup>0<small>/30 dias</small></div>
-        <div class="per">Sistema completo, sem cartão</div>
+      <div class="plan rev">
+        <h3>MENSAL</h3>
+        <div class="p-big"><sup>R$</sup> 29,90</div>
+        <div class="p-eq">por mês, cobrança mensal</div>
         <ul>
-          <li>Todos os recursos liberados</li>
-          <li>Cadastro da loja em 2 minutos</li>
-          <li>Ativa automático no primeiro acesso</li>
-          <li class="off">Sem compromisso — se não gostar, não paga</li>
+          <li>Sistema completo, sem limites</li>
+          <li>Balcão + bancada + aparelhos pareados</li>
+          <li>Pix dinâmico Mercado Pago</li>
+          <li>Suporte no WhatsApp</li>
+          <li class="dim">Sem desconto — flexibilidade total</li>
         </ul>
-        <a class="btn btn-ghost" data-assinar href="#planos">COMEÇAR O TESTE</a>
-        <div class="fine">O teste conta a partir do cadastro da loja no sistema.</div>
+        <a class="btn btn-ghost" data-assinar href="#planos">COMEÇAR PELO MENSAL</a>
+        <div class="fine">Cobre quando quiser sem multa.</div>
       </div>
-      <div class="plan hot">
-        <div class="badge">MAIS ESCOLHIDO</div>
-        <h3>MENSAL NEGRET'S</h3>
-        <div class="price"><sup>R$</sup>147<small>/mês</small></div>
-        <div class="per">Por loja — todos os aparelhos pareados incluídos</div>
+      <div class="plan rev">
+        <div class="rib">12% OFF</div>
+        <h3>SEMESTRAL</h3>
+        <div class="p-big"><sup>R$</sup> 26,31</div>
+        <div class="p-eq">por mês no plano de 6 meses</div>
+        <div class="p-total"><s>R$ 179,40</s>R$ 157,87 a cada 6 meses</div>
+        <div class="p-save">Você economiza R$ 21,53</div>
         <ul>
-          <li>Ordens, bancada, caixa, estoque, financeiro e rastreio</li>
-          <li>Balcão + bancada + aparelhos pareados: 1 ativação só</li>
-          <li>Pix aprovado na hora, liberação automática</li>
-          <li>Backup na nuvem com código + PIN</li>
-          <li>Chave de ativação alternativa pelo suporte</li>
+          <li>Tudo do plano mensal</li>
+          <li>Sistema completo por 6 meses</li>
+          <li>1 ativação para toda a loja</li>
+          <li>Backup na nuvem incluído</li>
         </ul>
-        <a class="btn btn-gold" data-assinar href="#planos">ASSINAR AGORA</a>
-        <div class="fine">Pagamento via Pix (Mercado Pago) dentro do próprio sistema.</div>
+        <a class="btn btn-ghost" data-assinar href="#planos">ASSINAR SEMESTRAL</a>
+        <div class="fine">Pix de R$ 157,87 — liberação automática.</div>
+      </div>
+      <div class="plan feat rev">
+        <div class="rib">MAIS ESCOLHIDO · 12% OFF</div>
+        <h3>ANUAL</h3>
+        <div class="p-big"><sup>R$</sup> 26,31</div>
+        <div class="p-eq">por mês no plano de 1 ano</div>
+        <div class="p-total"><s>R$ 358,80</s>R$ 315,74 a cada 12 meses</div>
+        <div class="p-save">Você economiza R$ 43,06</div>
+        <ul>
+          <li>Tudo do plano mensal por 12 meses</li>
+          <li>1 ativação para toda a loja</li>
+          <li>Pix dinâmico + cupom 58mm</li>
+          <li>Backup na nuvem + chave de ativação alternativa</li>
+          <li>Prioridade no suporte WhatsApp</li>
+        </ul>
+        <a class="btn btn-gold" data-assinar href="#planos">ASSINAR ANUAL</a>
+        <div class="fine">Pix de R$ 315,74 — liberação automática.</div>
       </div>
     </div>
+    <p class="plans-note">Preço <b>por loja</b> — todos os aparelhos pareados incluídos · Teste grátis de 30 dias em qualquer plano · Pagamento via Pix (Mercado Pago), dentro do próprio sistema.</p>
   </div>
 </section>
 <!-- FAQ -->
 <section id="faq">
   <div class="wrap">
-    <div class="sec-head">
-      <div class="kicker">Dúvidas</div>
+    <div class="sec-head rev">
+      <div class="kick">Dúvidas</div>
       <h2>Perguntas que o lojista sempre faz</h2>
     </div>
     <div class="faq">
-      <details><summary>O teste de 30 dias cobra alguma coisa?</summary><p><b>Não.</b> O teste é gratuito e o sistema completo. Ele começa quando a loja é cadastrada no primeiro acesso. Se você não assinar, o sistema pausa quando o teste termina — e <b>seus dados continuam salvos</b> no aparelho e no backup da nuvem.</p></details>
-      <details><summary>Como eu pago a mensalidade?</summary><p>Quando o teste termina (ou quando você quiser ativar), o próprio sistema gera o <b>Pix com QR Code</b> (Mercado Pago). Depois que o pagamento cai, a licença libera <b>automaticamente</b> — em segundos, sem esperar ninguém. Também existe ativação por chave que o suporte manda no WhatsApp.</p></details>
-      <details><summary>Preciso ativar o sistema em cada celular da loja?</summary><p><b>Não.</b> A licença é da loja, não do aparelho. O balcão ativa uma vez e qualquer aparelho <b>pareado pelo QR</b> (código + PIN do backup) usa a mesma licença — bancada, segundo celular, o que for. Uma mensalidade cobre a loja inteira.</p></details>
-      <details><summary>Se eu trocar de celular ou o computador quebrar, perco os dados?</summary><p><b>Não.</b> Além dos dados ficarem salvos no aparelho, a loja tem <b>backup na nuvem</b> com código + PIN. Restaurar é colar o código, digitar o PIN e baixar — em segundos, com tudo de volta.</p></details>
-      <details><summary>O cliente vê meu sistema?</summary><p>O cliente só acessa o <b>link de rastreio da OS dele</b>: status, histórico e previsão. Ele não entra no sistema da loja nem vê nada dos outros clientes.</p></details>
-      <details><summary>Preciso de internet o tempo todo?</summary><p>O sistema funciona no navegador do celular e do computador, com <b>tolerância offline</b>: sem conexão, os dados continuam salvos no aparelho e a licença ainda vale por um período de tolerância. Com internet de volta, tudo re-sincroniza.</p></details>
+      <details class="rev"><summary>O teste de 30 dias cobra alguma coisa?</summary><p><b>Não.</b> O teste é gratuito e o sistema completo. Ele começa quando a loja é cadastrada no primeiro acesso. Se você não assinar, o sistema pausa quando o teste termina — e <b>seus dados continuam salvos</b> no aparelho e no backup da nuvem.</p></details>
+      <details class="rev"><summary>Quanto custa e quais planos existem?</summary><p>A mensalidade é <b>R$ 29,90/mês</b>. Nos planos de <b>6 meses</b> e <b>1 ano</b> você ganha <b>12% de desconto</b>: R$ 157,87 a cada 6 meses ou R$ 315,74 ao ano — nos dois, equivale a <b>R$ 26,31/mês</b>. O preço é por loja e já inclui todos os aparelhos pareados.</p></details>
+      <details class="rev"><summary>Como eu pago a mensalidade?</summary><p>O próprio sistema gera o <b>Pix com QR dinâmico (Mercado Pago)</b>, com o valor exato do seu plano. Quando o pagamento cai, aparece <b>APROVADO</b> na tela e a licença libera <b>automaticamente</b> — em segundos, sem esperar ninguém. Também existe ativação por chave que o suporte manda no WhatsApp.</p></details>
+      <details class="rev"><summary>Preciso ativar o sistema em cada celular da loja?</summary><p><b>Não.</b> A licença é da loja, não do aparelho. O balcão ativa uma vez e qualquer aparelho <b>pareado pelo QR</b> (código + PIN do backup) usa a mesma licença — bancada, segundo celular, o que for. Uma mensalidade cobre a loja inteira.</p></details>
+      <details class="rev"><summary>Se eu trocar de celular ou o computador quebrar, perco os dados?</summary><p><b>Não.</b> Além dos dados ficarem salvos no aparelho, a loja tem <b>backup na nuvem</b> com código + PIN. Restaurar é colar o código, digitar o PIN e baixar — em segundos, com tudo de volta.</p></details>
+      <details class="rev"><summary>O cliente vê meu sistema?</summary><p>O cliente só acessa o <b>link de rastreio da OS dele</b>: status, histórico e previsão. Ele não entra no sistema da loja nem vê nada dos outros clientes.</p></details>
+      <details class="rev"><summary>Preciso de internet o tempo todo?</summary><p>O sistema funciona no navegador do celular e do computador, com <b>tolerância offline</b>: sem conexão, os dados continuam salvos no aparelho e a licença ainda vale por um período de tolerância. Com internet de volta, tudo re-sincroniza.</p></details>
     </div>
   </div>
 </section>
@@ -376,8 +465,8 @@ footer a{color:var(--gold);text-decoration:none}
 <footer>
   <div class="wrap">
     <div class="fbrand">NEGRET'S</div>
-    <p>Sistema para assistência técnica & vendas · mensalidade R$ 147/mês · teste grátis 30 dias</p>
-    <p>Suporte no WhatsApp: <a href="https://wa.me/5531982517147" target="_blank" rel="noopener">(31) 98251-7147</a></p>
+    <p class="frow">Sistema para assistência técnica & vendas · a partir de R$ 26,31/mês · teste grátis 30 dias</p>
+    <p class="frow">Suporte no WhatsApp: <a href="https://wa.me/5531982517147" target="_blank" rel="noopener">(31) 98251-7147</a></p>
   </div>
 </footer>
 <div id="dwrap" role="dialog" aria-modal="true" aria-label="Demonstração do sistema NEGRET'S">
@@ -391,7 +480,7 @@ footer a{color:var(--gold);text-decoration:none}
       <button class="d-btn" id="dnext" title="Próxima etapa" aria-label="Próxima etapa">⏭</button>
       <button class="d-btn" id="dclose" title="Fechar" aria-label="Fechar demonstração">✕</button>
     </div>
-    <div class="d-cap"><b id="dnum">1/8</b><span id="dcap">Carregando demonstração…</span></div>
+    <div class="d-cap"><b id="dnum">1/7</b><span id="dcap">Carregando demonstração…</span></div>
     <div class="d-stage" id="dstage">
       <div class="n-app">
         <div class="n-top">
@@ -403,12 +492,13 @@ footer a{color:var(--gold);text-decoration:none}
         <div class="n-body">
           <nav class="n-side">
             <button data-p="painel" class="on"><span class="ic">🏠</span>Painel</button>
-            <button data-p="os"><span class="ic">🧾</span>Ordens</button>
-            <button data-p="nova"><span class="ic">➕</span>Nova OS</button>
-            <button data-p="bancada"><span class="ic">🔧</span>Bancada</button>
+            <button data-p="os"><span class="ic">🧾</span>OS</button>
+            <button data-p="nova"><span class="ic">➕</span>Nova</button>
             <button data-p="caixa"><span class="ic">💰</span>Caixa</button>
             <button data-p="estoque"><span class="ic">📦</span>Estoque</button>
-            <button data-p="rastreio"><span class="ic">📲</span>Rastreio</button>
+            <button data-p="dummy"><span class="ic">👥</span>Clientes</button>
+            <button data-p="dummy"><span class="ic">📈</span>Financeiro</button>
+            <button data-p="dummy"><span class="ic">⚙️</span>Cadastros</button>
           </nav>
           <div class="n-main">
             <!-- PAINEL -->
@@ -420,20 +510,29 @@ footer a{color:var(--gold);text-decoration:none}
                 <div class="n-stat"><div class="v" id="s-est">0</div><div class="l">PEÇAS EM FALTA</div></div>
               </div>
               <div class="n-list">
-                <div class="row"><span>NEG-2026-011 · Bateria trocada — <b style="color:#7ddc9c">PRONTO</b></span><span>aguardando retirada</span></div>
-                <div class="row"><span>NEG-2026-012 · Carregador vendido</span><span>caixa: Pix R$ 89,90</span></div>
-                <div class="row"><span>NEG-2026-013 · Verificação de placa</span><span>na bancada</span></div>
+                <div class="row"><span>NEG-2026-011 · bateria trocada — <span class="badge st-pronto">PRONTO</span></span><span>aguardando retirada</span></div>
+                <div class="row"><span>NEG-2026-012 · carregador vendido</span><span>caixa: Pix R$ 89,90</span></div>
+                <div class="row"><span>NEG-2026-013 · verificação de placa — <span class="badge st-reparo">EM REPARO</span></span><span>na bancada</span></div>
               </div>
             </div>
-            <!-- ORDENS -->
+            <!-- OS -->
             <div class="n-pane" id="dp-os">
               <div class="n-h">ORDENS DE SERVIÇO</div>
-              <div class="n-os"><div><div class="num">NEG-2026-013</div><div class="cli">Dona Cida</div><div class="apl">Notebook Dell i3 · placa não dá vídeo</div></div><span class="pill rep">EM REPARO</span></div>
-              <div class="n-os"><div><div class="num">NEG-2026-012</div><div class="cli">João Pedro</div><div class="apl">Venda — carregador turbo 30W</div></div><span class="pill ent">ENTREGUE</span></div>
-              <div class="n-os"><div><div class="num">NEG-2026-011</div><div class="cli">Rosângela M.</div><div class="apl">J7 Prime · bateria viciada</div></div><span class="pill pron">PRONTO</span></div>
-              <div class="n-os" id="doscard" style="display:none"><div><div class="num">NEG-2026-014</div><div class="cli">Marcos Almeida</div><div class="apl">Samsung Galaxy A15 · não liga</div></div><span class="pill orc">ORÇAMENTO</span></div>
+              <div class="n-os">
+                <div class="os-top"><span class="os-num">NEG-2026-013</span><span class="badge st-reparo">EM REPARO</span><span class="os-data">26/11/2026</span></div>
+                <div class="os-cli">Dona Cida</div><div class="os-apl">Notebook Dell i3 · placa não dá vídeo</div>
+              </div>
+              <div class="n-os">
+                <div class="os-top"><span class="os-num">NEG-2026-012</span><span class="badge st-entregue">ENTREGUE</span><span class="os-data">25/11/2026</span></div>
+                <div class="os-cli">João Pedro</div><div class="os-apl">Venda — carregador turbo 30W</div>
+              </div>
+              <div class="n-os" id="doscard" style="display:none">
+                <div class="os-top"><span class="os-num">NEG-2026-014</span><span class="badge st-orcamento" id="dosbadge">ORÇAMENTO</span><span class="os-data">27/11/2026</span></div>
+                <div class="os-cli">Marcos Almeida</div><div class="os-apl">Samsung Galaxy A15 · não liga — caiu na água</div>
+                <div class="os-act" id="dosact"><button class="btn-sm" id="dosbtn">ORÇAMENTO APROVADO ✓</button></div>
+              </div>
             </div>
-            <!-- NOVA OS -->
+            <!-- NOVA -->
             <div class="n-pane" id="dp-nova">
               <div class="n-h">NOVA ORDEM DE SERVIÇO</div>
               <div class="n-form">
@@ -443,16 +542,7 @@ footer a{color:var(--gold);text-decoration:none}
                 <button class="btn btn-gold" id="nbtn">CRIAR ORDEM DE SERVIÇO</button>
               </div>
             </div>
-            <!-- BANCADA -->
-            <div class="n-pane" id="dp-bancada">
-              <div class="n-h">BANCADA — STATUS DOS REPAROS</div>
-              <div class="n-kan">
-                <div class="n-col"><h4>ORÇAMENTO</h4><div id="kc1"><div class="n-kcard" id="dcard"><div class="t">A15 · Marcos A.</div><div class="s">NEG-2026-014 · entrou hoje</div></div></div></div>
-                <div class="n-col"><h4>EM REPARO</h4><div id="kc2"><div class="n-kcard"><div class="t">Dell i3 · Cida</div><div class="s">NEG-2026-013 · solda</div></div></div></div>
-                <div class="n-col"><h4>PRONTO</h4><div id="kc3"><div class="n-kcard"><div class="t">J7 Prime · Rosângela</div><div class="s">NEG-2026-011 · bateria</div></div></div></div>
-              </div>
-            </div>
-            <!-- CAIXA -->
+            <!-- CAIXA + PIX DINÂMICO -->
             <div class="n-pane" id="dp-caixa">
               <div class="n-h">CAIXA — ENTREGA NEG-2026-014</div>
               <div class="n-caixa">
@@ -460,6 +550,15 @@ footer a{color:var(--gold);text-decoration:none}
                 <div class="n-line"><span>Película + capa (venda)</span><span>R$ 30,00</span></div>
                 <div class="n-total"><span>TOTAL</span><span>R$ 180,00</span></div>
                 <button class="n-pay" id="nbtnpay">RECEBER VIA PIX</button>
+              </div>
+              <div class="n-qrbox" id="nqr">
+                <div class="n-qrhead"><span>Pix dinâmico</span><span class="mp">Mercado Pago</span></div>
+                <canvas id="nqrc" width="180" height="180"></canvas>
+                <div class="n-qrcode">0002012658002BR.GOV.BCB.PIX•TecnoCel Assistência•R$ 180,00•52040000…</div>
+                <button class="n-qrcopy" id="nqrcopy">COPIAR CÓDIGO PIX (COPIA E COLA)</button>
+                <div class="n-wait on" id="nqwait">Aguardando pagamento<i></i></div>
+                <div class="n-qrap" id="nqap">✓ APROVADO — R$ 180,00</div>
+                <div class="n-qrmeta">QR gerado com o valor exato · cai direto na conta Mercado Pago da loja · baixa automática no caixa</div>
               </div>
             </div>
             <!-- ESTOQUE -->
@@ -472,27 +571,28 @@ footer a{color:var(--gold);text-decoration:none}
                 <div class="row"><span>Conector de carga padrão</span><span class="q">9 un</span></div>
               </div>
             </div>
-            <!-- RASTREIO -->
-            <div class="n-pane" id="dp-rastreio">
-              <div class="n-h">O QUE O CLIENTE VÊ NO LINK DA OS</div>
-              <div class="n-phone">
-                <div class="ph-top">NEGRET'S · RASTREIO</div>
-                <div class="ph-os">OS NEG-2026-014 · TecnoCel Assistência</div>
-                <div class="n-st s0" id="nst">ORÇAMENTO</div>
-                <div class="n-bar"><i id="nbar"></i></div>
-                <ul class="n-tl" id="ntl">
-                  <li>OS aberta — aparelho recebido hoje</li>
-                  <li>Aguardando aprovação do orçamento</li>
-                </ul>
-                <div class="ph-ft">Link enviado por WhatsApp · só o cliente desta OS vê</div>
-              </div>
-            </div>
+            <div class="n-pane" id="dp-dummy"></div>
           </div>
+        </div>
+      </div>
+      <!-- RASTREIO — painel deslizante -->
+      <div class="n-slide" id="nslide">
+        <div class="sh"><span>🔗</span><b>LINK DO CLIENTE — RASTREIO</b></div>
+        <div class="n-phone">
+          <div class="ph-top">NEGRET'S · RASTREIO</div>
+          <div class="ph-os">OS NEG-2026-014 · TecnoCel Assistência</div>
+          <div class="n-st s0" id="nst">ORÇAMENTO</div>
+          <div class="n-bar"><i id="nbar"></i></div>
+          <ul class="n-tl" id="ntl">
+            <li>OS aberta — aparelho recebido hoje</li>
+            <li>Aguardando aprovação do orçamento</li>
+          </ul>
+          <div class="ph-ft">Link enviado por WhatsApp · só o cliente desta OS vê</div>
         </div>
       </div>
       <div id="dend"><div class="in">
         <h3>É assim que o NEGRET'S trabalha por você</h3>
-        <p>OS criada em segundos, bancada sincronizada, cliente acompanhando pelo link e Pix aprovado na hora. Teste o sistema completo por <b style="color:var(--gold)">30 dias grátis</b> — 1 ativação cobre todos os aparelhos da loja.</p>
+        <p>OS criada em segundos, bancada sincronizada, cliente acompanhando pelo link e Pix dinâmico do Mercado Pago aprovando na hora. Teste o sistema completo por <b style="color:var(--gold)">30 dias grátis</b> — 1 ativação cobre todos os aparelhos da loja.</p>
         <div class="ctas">
           <a class="btn btn-gold" data-assinar href="#planos">COMEÇAR TESTE GRÁTIS</a>
           <button class="btn btn-ghost" id="dreplay">▶ REVER</button>
@@ -534,8 +634,8 @@ function pane(id){
   document.querySelectorAll('.n-side button').forEach(function(b){b.classList.toggle('on',b.dataset.p===id)});
 }
 function setCap(i){num.textContent=(i+1)+'/'+steps.length;cap.textContent=steps[i].cap}
-function toast(msg,ok){
-  var t=document.createElement('div');t.className='n-toast'+(ok?' ok':'');t.textContent=msg;
+function toast(msg,cls){
+  var t=document.createElement('div');t.className='n-toast'+(cls?' '+cls:'');t.textContent=msg;
   $('#dtoasts').appendChild(t);
   setTimeout(function(){t.classList.add('out')},2400);
   setTimeout(function(){t.remove()},3000);
@@ -578,12 +678,35 @@ function countTo(tk,el,to,fmt){return new Promise(function(res,rej){
 })}
 function fmtMoney(v){return 'R$ '+v.toLocaleString('pt-BR')}
 
+/* QR visual (padrão determinístico — é uma demonstração, não pagável) */
+function drawQR(){
+  var c=$('#nqrc');if(!c)return;
+  var x=c.getContext('2d'),N=25,m=c.width/N,s=7;
+  x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+  function rnd(){s=(s*16807)%2147483647;return s/2147483647}
+  function fin(px,py){
+    x.fillStyle='#111';x.fillRect(px*m,py*m,7*m,7*m);
+    x.fillStyle='#fff';x.fillRect((px+1)*m,(py+1)*m,5*m,5*m);
+    x.fillStyle='#111';x.fillRect((px+2)*m,(py+2)*m,3*m,3*m);
+  }
+  x.fillStyle='#111';
+  for(var i=0;i<N;i++)for(var j=0;j<N;j++){
+    var inF=(i<8&&j<8)||(i>=N-8&&j<8)||(i<8&&j>=N-8);
+    if(!inF&&rnd()<.46)x.fillRect(i*m,j*m,m,m);
+  }
+  fin(0,0);fin(N-7,0);fin(0,N-7);
+}
+
 /* ---- volta o mini-sistema ao estado inicial ---- */
 function resetDemo(){
   $('#ncli').value='';$('#napl').value='';$('#ndef').value='';
-  var b=$('#nbtnpay');b.classList.remove('ok');b.textContent='RECEBER VIA PIX';
-  var card=$('#doscard');card.style.display='none';card.classList.remove('pop');
-  var dc=$('#dcard');dc.classList.remove('moved');$('#kc1').appendChild(dc);
+  var b=$('#dosbadge');b.className='badge st-orcamento';b.textContent='ORÇAMENTO';
+  $('#dosact').style.display='';$('#doscard').style.display='none';$('#doscard').classList.remove('pop');
+  $('#nslide').classList.remove('on');
+  $('#nqr').classList.remove('on');
+  var ap=$('#nqap');ap.classList.remove('on');
+  var w=$('#nqwait');w.classList.add('on');
+  var pb=$('#nbtnpay');pb.textContent='RECEBER VIA PIX';
   var st=$('#nst');st.className='n-st s0';st.textContent='ORÇAMENTO';
   $('#nbar').style.width='25%';
   $('#ntl').innerHTML='<li>OS aberta — aparelho recebido hoje</li><li>Aguardando aprovação do orçamento</li>';
@@ -593,9 +716,10 @@ function resetDemo(){
   dend.classList.remove('on');
   $('#dtoasts').innerHTML='';
   cur.style.transform='translate('+(stage.clientWidth/2-11)+'px,'+(stage.clientHeight*0.78)+'px)';
+  drawQR();
 }
 
-/* ---- roteiro da demonstração ---- */
+/* ---- roteiro (fluxos reais do sistema) ---- */
 var steps=[
  {id:'painel',cap:'Painel da loja — ordens do dia, caixa e estoque em um só lugar.',
   run:async function(tk){
@@ -616,44 +740,51 @@ var steps=[
     await cclick(tk,$('#nbtn'));
     await wait(tk,350);
   }},
- {id:'os',cap:'OS criada! Número NEG-2026-014 — fotos, acessórios e checklist ficam na ficha.',
+ {id:'os',cap:'Orçamento aprovado: um clique e a OS vai para EM REPARO — balcão e bancada sincronizados.',
   run:async function(tk){
     pane('os');await gate(tk);await wait(tk,300);
-    var card=$('#doscard');card.style.display='flex';card.classList.add('pop');
-    await cmove(tk,card,550);
-    toast('OS NEG-2026-014 criada ✓',true);
-    await wait(tk,1700);
-  }},
- {id:'bancada',cap:'Bancada ao vivo: o técnico move para EM REPARO — a loja inteira vê na hora.',
-  run:async function(tk){
-    pane('bancada');await gate(tk);await wait(tk,450);
-    await cclick(tk,$('#dcard'));
+    var card=$('#doscard');card.style.display='block';card.classList.add('pop');
+    await wait(tk,500);
+    await cmove(tk,card,520);
+    toast('OS NEG-2026-014 criada ✓','ok');
+    await wait(tk,1400);
+    await cclick(tk,$('#dosbtn'));
     await wait(tk,150);
-    $('#kc2').appendChild($('#dcard'));
-    $('#dcard').classList.add('moved');
-    toast('Status → EM REPARO 🔧',true);
+    $('#dosbadge').className='badge st-reparo';$('#dosbadge').textContent='EM REPARO';
+    $('#dosact').style.display='none';
+    toast('Sincronizado com a bancada ●','blue');
     await wait(tk,1700);
   }},
  {id:'rastreio',cap:'O cliente acompanha pelo link: EM REPARO em tempo real, sem ligar na loja.',
   run:async function(tk){
-    pane('rastreio');await gate(tk);await wait(tk,550);
+    pane('os');await gate(tk);await wait(tk,350);
+    $('#nslide').classList.add('on');
+    await wait(tk,700);
     var st=$('#nst');st.className='n-st s1';st.textContent='EM REPARO 🔧';
     $('#nbar').style.width='55%';
     var li=document.createElement('li');li.className='new';
-    li.textContent='Reparo iniciado — aparelho na bancada';
+    li.textContent='Orçamento aprovado — reparo iniciado';
     $('#ntl').appendChild(li);
-    await wait(tk,1700);
+    await wait(tk,1900);
+    $('#nslide').classList.remove('on');
+    await wait(tk,400);
   }},
- {id:'caixa',cap:'Entrega e recebimento: caixa aprova o Pix na hora — sem maquininha lenta.',
+ {id:'caixa',cap:'Entrega no caixa: QR dinâmico do Mercado Pago gerado com o valor exato — e APROVADO na hora.',
   run:async function(tk){
     pane('caixa');await gate(tk);await wait(tk,450);
-    var b=$('#nbtnpay');
-    await cclick(tk,b);
-    b.textContent='PROCESSANDO PIX…';
-    await wait(tk,1500);
-    b.classList.add('ok');b.textContent='✓ PIX APROVADO — R$ 180,00';
-    toast('Pix R$ 180,00 recebido ✓',true);
-    await wait(tk,1600);
+    var pb=$('#nbtnpay');
+    await cclick(tk,pb);
+    $('#nqr').classList.add('on');
+    drawQR();
+    await wait(tk,900);
+    await cclick(tk,$('#nqrcopy'));
+    toast('Código Pix copiado ✓','blue');
+    await wait(tk,2100);
+    $('#nqwait').classList.remove('on');
+    $('#nqap').classList.add('on');
+    pb.textContent='✓ RECEBIDO — R$ 180,00';
+    toast('Pix aprovado — baixa automática no caixa ✓','ok');
+    await wait(tk,2000);
   }},
  {id:'estoque',cap:'Estoque baixa sozinho com a venda — e avisa quando a peça fica baixa.',
   run:async function(tk){
@@ -724,7 +855,7 @@ wrap.addEventListener('click',function(e){if(e.target===wrap)fechar()});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&open)fechar()});
 window.addEventListener('resize',function(){
   if(!open)return;
-  var b=document.querySelector('.n-side button.on')||$('#dp-'+steps[idx].id);
+  var b=document.querySelector('.n-side button.on');
   if(b)cmove(token||{ab:false},b,300).catch(function(){});
 });
 document.querySelectorAll('[data-abre-demo]').forEach(function(b){b.addEventListener('click',abrir)});
@@ -734,6 +865,15 @@ document.querySelectorAll('[data-assinar]').forEach(function(a){
     /* sem APP_URL configurado: o link segue para #planos */
   });
 });
+/* reveal on scroll */
+if('IntersectionObserver' in window){
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}});
+  },{threshold:.12});
+  document.querySelectorAll('.rev').forEach(function(el){io.observe(el)});
+}else{
+  document.querySelectorAll('.rev').forEach(function(el){el.classList.add('in')});
+}
 })();
 </script>
 </body>
