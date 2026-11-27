@@ -4,7 +4,36 @@ import { settlePayment, logEvent } from '@/lib/lic'
 
 export const dynamic = 'force-dynamic'
 
-/** Ações sobre um pagamento: simular aprovação (somente MODO DEMO) ou buscar QR. */
+/** Exclui um pagamento com segurança: só PENDING / REJECTED. Aprovado nunca exclui. */
+async function deletePayment(id: string) {
+  const pay = await db.payment.findUnique({ where: { id } })
+  if (!pay) return Response.json({ error: 'Pagamento não encontrado.' }, { status: 404 })
+
+  if (pay.status === 'approved') {
+    return Response.json(
+      { error: 'Pagamento aprovado não pode ser excluído.' },
+      { status: 409 }
+    )
+  }
+
+  if (pay.status !== 'pending' && pay.status !== 'rejected') {
+    return Response.json(
+      { error: 'Este pagamento não pode ser excluído.' },
+      { status: 409 }
+    )
+  }
+
+  await db.payment.delete({ where: { id } })
+  await logEvent(
+    pay.storeId,
+    'exclusao',
+    `Pagamento excluído pelo admin — R$ ${Number(pay.amount).toFixed(2)} (${pay.status})`
+  )
+
+  return Response.json({ ok: true, deletedId: id })
+}
+
+/** Ações sobre um pagamento: simular aprovação (somente MODO DEMO), buscar QR ou excluir. */
 export async function POST(req: Request, ctx: { params: Promise<{ id: string }> }) {
   const g = await guard()
   if (g) return g
@@ -30,5 +59,16 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
     return Response.json({ ok: true, qrBase64: pay.qrBase64, copiaCola: pay.copiaCola })
   }
 
+  if (body.action === 'delete') {
+    return deletePayment(id)
+  }
+
   return Response.json({ error: 'Ação desconhecida.' }, { status: 400 })
+}/** DELETE /api/admin/payments/[id] — usado pelo botão 🗑️ EXCLUIR do painel */
+export async function DELETE(req: Request, ctx: { params: Promise<{ id: string }> }) {
+  const g = await guard()
+  if (g) return g
+
+  const { id } = await ctx.params
+  return deletePayment(id)
 }
