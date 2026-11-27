@@ -125,6 +125,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
 .badge{font-size:9.5px;letter-spacing:.14em;padding:4px 9px;border-radius:99px;border:1px solid;font-weight:500}
 .st-analise{color:#d9c26a;border-color:rgba(217,194,106,.4);background:rgba(217,194,106,.07)}
 .st-orcamento{color:#7fb8e8;border-color:rgba(127,184,232,.45);background:rgba(127,184,232,.08)}
+.st-produto{color:var(--gold);border-color:rgba(212,175,55,.45);background:rgba(212,175,55,.07)}
 .st-reparo{color:#e8a44c;border-color:rgba(232,164,76,.4);background:rgba(232,164,76,.07)}
 .st-pronto{color:#8fd48f;border-color:rgba(143,212,143,.4);background:rgba(143,212,143,.07)}
 .st-entregue{color:#9b9b9b;border-color:#333;background:rgba(255,255,255,.03)}
@@ -634,6 +635,18 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
   <div id="finSaidas"></div>
 </section>
 
+<!-- ===== NOTAS FISCAIS (emissão manual — v1.9.9.11) ===== -->
+<section class="tab" id="notas">
+  <div class="t-title">NOTAS FISCAIS<button class="ibtn" data-act="nfNew" type="button" title="Nova nota manual" aria-label="Nova nota manual" style="margin-left:auto">＋</button></div>
+  <p class="m-note">Emissão <b style="color:var(--gold)">100% manual</b>: a nota é emitida por você no site da prefeitura. O sistema só organiza os dados e guarda o número, vinculado à OS e ao cliente — sem API e sem certificado digital.</p>
+  <div class="f2" style="margin-top:10px">
+    <label class="fld" style="margin-top:0"><span>BUSCAR (CLIENTE OU Nº DA NOTA)</span><input id="nfQ" placeholder="Cliente ou nº da nota" oninput="nfRender()" autocomplete="off"></label>
+    <label class="fld" style="margin-top:0"><span>FILTRAR POR DATA</span><input id="nfData" type="date" onchange="nfRender()"></label>
+  </div>
+  <div id="nfCount" class="m-note" style="margin-top:8px"></div>
+  <div id="nfList" style="margin-top:6px"></div>
+</section>
+
 <!-- ===== CADASTROS ===== -->
 <section class="tab" id="cadastros">
   <div class="t-title">CADASTROS</div>
@@ -668,6 +681,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
     <button class="mp-it" data-act="goOs" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg>OS</button>
     <button class="mp-it" data-act="goCaixa" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>Vendas · PDV</button>
     <button class="mp-it" data-act="goFin" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M4 18h16M6 18v-7M10 18v-7M14 18v-7M18 18v-7M3 11l9-7 9 7"/></svg>Financeiro</button>
+    <button class="mp-it" data-act="goNotas" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M9 13h6M9 17h4"/></svg>Notas Fiscais</button>
     <button class="mp-it" data-act="goClientes" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Clientes</button>
     <button class="mp-it" data-act="goEst" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 4.27 9 5.15M21 8v8a2 2 0 0 1-1 1.73l-7 4a2 2 0 0 1-2 0l-7-4A2 2 0 0 1 3 16V8a2 2 0 0 1 1-1.73l7-4a2 2 0 0 1 2 0l7 4A2 2 0 0 1 21 8Z"/><path d="M3.3 7 12 12l8.7-5M12 22V12"/></svg>Estoque</button>
     <button class="mp-it" data-act="goFinRel" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M7 15l4-4 3 3 5-6"/></svg>Relatórios</button>
@@ -1113,6 +1127,31 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
   <div id="chBody"></div>
 </div></div>
 
+<!-- ===== NOTAS FISCAIS — emissão manual (v1.9.9.11) ===== -->
+<div class="mask" id="mNf"><div class="sheet">
+  <div class="m-head"><h3 id="nfT">Gerar Nota Fiscal</h3><button class="m-x" data-act="mclose">×</button></div>
+  <p class="m-note" id="nfSub"></p>
+  <label class="fld req"><span>CLIENTE</span><input id="nfCli" placeholder="Nome do cliente" autocomplete="off"></label>
+  <label class="fld"><span>CPF / CNPJ DO CLIENTE (OPCIONAL)</span><input id="nfDoc" inputmode="numeric" placeholder="Pode ficar vazio" autocomplete="off"></label>
+  <label class="fld req"><span>DESCRIÇÃO DO SERVIÇO</span><textarea id="nfDesc" placeholder="O que vai na nota"></textarea></label>
+  <label class="fld req"><span>VALOR TOTAL (R$)</span><input id="nfVal" inputmode="decimal" placeholder="0,00" autocomplete="off"></label>
+  <label class="fld req"><span>TIPO</span><select id="nfTipo"><option value="servico">Serviço (NFS-e)</option><option value="produto">Produto (NF-e)</option></select></label>
+  <label class="fld req"><span>DATA DA EMISSÃO</span><input id="nfDt" type="date"></label>
+  <div class="cfg-sec" style="margin-top:12px">
+    <div class="cs-t">EMISSÃO MANUAL — COMO FUNCIONA</div>
+    <p class="m-note">1. Copie os dados acima. 2. Emita a nota no site da sua prefeitura. 3. Volte aqui e digite o número da nota abaixo.</p>
+    <button class="btn ghost blk wide-mt" data-act="nfCopy" data-id="" type="button">📋 COPIAR DADOS PARA A PREFEITURA</button>
+  </div>
+  <label class="fld req" style="margin-top:6px"><span>NÚMERO DA NOTA FISCAL</span><input id="nfNum" inputmode="numeric" placeholder="Número que a prefeitura gerou" autocomplete="off"></label>
+  <button class="btn blk" data-act="nfSave" type="button">SALVAR NOTA</button>
+</div></div>
+
+<div class="mask" id="mNfDet"><div class="sheet">
+  <div class="m-head"><h3 id="nfdT">Nota Fiscal</h3><button class="m-x" data-act="mclose">×</button></div>
+  <div id="nfdBody"></div>
+  <button class="btn ghost blk wide-mt" data-act="nfCopy" data-id="" type="button">📋 COPIAR DADOS</button>
+</div></div>
+
 <div class="mask" id="mCupom"><div class="sheet">
   <div class="m-head"><h3>Comprovante da Venda</h3><button class="m-x" data-act="mclose">×</button></div>
   <p class="m-note" id="cpInfo"></p>
@@ -1179,7 +1218,7 @@ const FOTOS_TAGS=['entrada','reparo','saida'];
 const FOTOS_LB={entrada:'ENTRADA',reparo:'REPARO',saida:'SAÍDA'};
 const CHECKLIST=['Liga','Não liga','Tela íntegra','Tela trincada','Câmera OK','Botões OK','Carga OK','Molhado'];
 const PAYS=['Dinheiro','Pix','Cartão Crédito','Cartão Débito'];
-let DB={ordens:[],vendas:[],produtos:[],clientes:[],fornecedores:[],despesas:[],caixa:[],contas:[],seq:{},config:null};
+let DB={ordens:[],vendas:[],produtos:[],clientes:[],fornecedores:[],despesas:[],caixa:[],contas:[],notas:[],seq:{},config:null};
 let CART=[],SPLITS={pdv:[{f:'Dinheiro',v:''}],rec:[{f:'Pix',v:''}]},tempSvcs=[],tempCheck=[],tempAss=null,tempFotos=[],editingProd=null,editingCli=null,editingEq=null,editingForn=null,editingSvc=null,admCtx=null,curVenda=null,pendingPix=null,avOs=null,curLink='',recOs=null,signOsId=null,osFlt='todas',osViewM='lista',entProd=null,editTarget=null,prodTarget=null,cupomTarget=null,fotoOsId=null,fotoTag='entrada',cxTipo='sangria',tempSit='nao-verificado',eSit='nao-verificado',stOs=null,stSel='';
 
 /* ---------- utils ---------- */
@@ -1216,7 +1255,7 @@ function load(){
   let raw=localStorage.getItem(KEY);
   if(!raw){raw=localStorage.getItem(OLD);if(raw)try{DB=JSON.parse(raw);DB.config=null;}catch(e){DB={};}}
   else try{DB=JSON.parse(raw);}catch(e){DB={};}
-  DB.ordens=DB.ordens||[];DB.vendas=DB.vendas||[];DB.produtos=DB.produtos||[];DB.clientes=DB.clientes||[];DB.fornecedores=DB.fornecedores||[];DB.despesas=DB.despesas||[];DB.caixa=DB.caixa||[];DB.contas=DB.contas||[];DB.seq=DB.seq||{};
+  DB.ordens=DB.ordens||[];DB.vendas=DB.vendas||[];DB.produtos=DB.produtos||[];DB.clientes=DB.clientes||[];DB.fornecedores=DB.fornecedores||[];DB.despesas=DB.despesas||[];DB.caixa=DB.caixa||[];DB.contas=DB.contas||[];DB.notas=DB.notas||[];DB.seq=DB.seq||{};
   const c=DB.config||{};
   c.loja=c.loja||{nome:"NEGRET'S ASSISTÊNCIA",cnpj:'',endereco:'',zap:'',cidade:'',rodape:'Obrigado pela confiança!'};
   c.pix=c.pix||{chave:'',recebedor:''};
@@ -1405,7 +1444,7 @@ function goTab(t){
   document.querySelectorAll('.mask.on').forEach(m=>m.classList.remove('on'));
   document.querySelectorAll('.tab').forEach(s=>s.classList.remove('on'));
   const el=$(t);if(el)el.classList.add('on');
-  const navMap={clientes:'mais',financeiro:'mais',cadastros:'mais'};
+  const navMap={clientes:'mais',financeiro:'mais',cadastros:'mais',notas:'mais'};
   document.querySelectorAll('.nav button[data-tab]').forEach(b=>{
     const bt=b.dataset.tab;
     b.classList.toggle('on',bt===t||!!(navMap[t]&&bt===navMap[t]));
@@ -1418,6 +1457,7 @@ function goTab(t){
   if(t==='clientes')renderClientes();
   if(t==='financeiro')renderFin();
   if(t==='cadastros')renderCad();
+  if(t==='notas')nfRender();
   window.scrollTo({top:0});
 }
 
@@ -1911,6 +1951,8 @@ function osCard(o){
   const btnEnt=o.status==='pronto'?`<button class="btn ghost sm" data-act="osEntregar" data-id="${o.id}" title="Cliente levou o aparelho — fecha a OS">ENTREGAR ✔</button>`:'';
   const sitBad=o.imeiSit&&SIT_BAD.indexOf(o.imeiSit)>=0;
   const rec=falta>0?`<button class="btn sm" data-act="osReceber" data-id="${o.id}">RECEBER ${money(falta)}</button>`:'';
+  const nfRec=nfByOs(o.id);
+  const btnNF=(o.status==='pronto'||o.status==='entregue')?(nfRec?`<button class="btn ghost sm" data-act="nfDet" data-id="${nfRec.id}" title="Nota fiscal manual vinculada à OS">NOTA Nº ${esc(nfRec.num)} ✓</button>`:`<button class="btn gold-o sm" data-act="nfGerar" data-id="${o.id}" title="Emissão manual — no site da prefeitura">NOTA FISCAL</button>`):'';
   const eg=(o.hist||[]).find(h=>h.s==='entregue');
   const garAte=eg?eg.t+(+o.gar||90)*864e5:0;
   return `<div class="os-card"${(atraso||atrasada)?' style="border-color:rgba(224,112,112,.4)"':''}>
@@ -1931,7 +1973,7 @@ function osCard(o){
       ${o.status==='entregue'&&garAte?`<span class="resp-tag">garantia até ${fmtD(garAte)}</span>`:''}
     </div>
     <div class="acts">
-      ${btns}${rec}${btnEnt}
+      ${btns}${rec}${btnEnt}${btnNF}
       <button class="btn ghost sm" data-act="osStatus" data-id="${o.id}" title="Mudar status — avançar ou voltar">⇄ STATUS</button>
       <button class="btn ghost sm" data-act="osFotos" data-id="${o.id}">📷 FOTOS</button>
       <button class="btn ghost sm" data-act="osEdit" data-id="${o.id}">EDITAR</button>
@@ -2224,6 +2266,110 @@ function linkWa(){
 function linkCopy(){
   if(!curLink)return;
   copy(curLink,'Link copiado! Cole no WhatsApp do cliente.');
+}
+/* ---------- NOTA FISCAL MANUAL (v1.9.9.11) ----------
+   Emissão 100% manual: o usuário emite a nota no site da prefeitura.
+   O sistema só organiza os dados e guarda o número (DB.notas).
+   Sem API, sem SEFAZ, sem certificado digital. */
+function nfByOs(osId){return (DB.notas||[]).find(n=>n.osId===osId)||null;}
+function nfToday(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function nfValParse(s){const v=parseFloat(String(s||'').trim().replace(/\./g,'').replace(',','.'));return isNaN(v)?0:v;}
+function nfFmtD(iso){if(!iso)return '—';const p=iso.split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:iso;}
+let nfCtx={osId:null,manual:false};
+function nfCtxFill(osId){
+  const o=DB.ordens.find(x=>x.id===osId);if(!o)return;
+  const cli=DB.clientes.find(c=>c.id===o.cliId);
+  nfCtx={osId,manual:false};
+  $('nfT').textContent='Gerar Nota Fiscal — '+o.num;
+  $('nfSub').textContent='Dados preenchidos da OS '+o.num+'. Confira, emita manualmente no site da prefeitura e guarde o número aqui.';
+  $('nfCli').value=o.cliente||'';
+  $('nfDoc').value=(cli&&cli.cpf)||o.cpf||'';
+  $('nfDesc').value=(o.servicos&&o.servicos.length)?o.servicos.join(', ')+' ('+o.num+')':((o.marca+' '+o.modelo+' — '+o.defeito)+' ('+o.num+')');
+  $('nfVal').value=(+o.valor>0)?o.valor.toFixed(2).replace('.',','):'';
+  $('nfTipo').value='servico';
+  $('nfDt').value=nfToday();
+  $('nfNum').value='';
+  document.querySelector('#mNf [data-act="nfCopy"]').dataset.id='';
+  mopen('mNf');
+}
+function nfGerar(osId){nfCtxFill(osId);}
+function nfNew(){
+  nfCtx={osId:null,manual:true};
+  $('nfT').textContent='Nova Nota Manual';
+  $('nfSub').textContent='Nota sem OS vinculada — preencha os dados, emita no site da prefeitura e salve o número.';
+  ['nfCli','nfDoc','nfDesc','nfVal','nfNum'].forEach(k=>{$(k).value='';});
+  $('nfTipo').value='servico';
+  $('nfDt').value=nfToday();
+  document.querySelector('#mNf [data-act="nfCopy"]').dataset.id='';
+  mopen('mNf');
+}
+function nfSaveNow(){
+  const cliente=$('nfCli').value.trim(),numv=$('nfNum').value.trim();
+  const desc=$('nfDesc').value.trim(),valor=nfValParse($('nfVal').value);
+  if(!cliente){toast('Digite o nome do cliente.');return;}
+  if(!desc){toast('Digite a descrição que vai na nota.');return;}
+  if(!(valor>0)){toast('Digite o valor total da nota.');return;}
+  if(!numv){toast('Digite o número da nota que a prefeitura gerou.');return;}
+  const osId=nfCtx.osId||null;
+  let cliId='',oCpf='';
+  if(osId){const o=DB.ordens.find(x=>x.id===osId);if(o){cliId=o.cliId||'';oCpf=o.cpf||'';}}
+  const cli=cliId?DB.clientes.find(c=>c.id===cliId):null;
+  const rec={id:uid(),osId,cliId,cliente,cpfCnpj:$('nfDoc').value.trim()||(cli&&cli.cpf)||oCpf,
+    num:numv,tipo:$('nfTipo').value,desc,valor,
+    data:$('nfDt').value||nfToday(),criado:Date.now()};
+  DB.notas=DB.notas||[];
+  const i=DB.notas.findIndex(n=>n.num===rec.num&&(n.osId||null)===(osId||null));
+  if(i>=0){rec.id=DB.notas[i].id;DB.notas[i]=rec;}else DB.notas.unshift(rec);
+  save();mclose('mNf');nfRender();
+  if(tabAtivo==='os')renderOs();
+  toast(osId?('Nota '+numv+' salva e vinculada à OS ✓'):('Nota manual '+numv+' salva ✓'));
+}
+function nfDet(id){
+  const n=(DB.notas||[]).find(x=>x.id===id);if(!n)return;
+  $('nfdT').textContent='Nota Nº '+n.num;
+  const o=n.osId?DB.ordens.find(x=>x.id===n.osId):null;
+  $('nfdBody').innerHTML=
+    '<div class="os-card" style="cursor:default">'+
+    '<div class="os-top"><span class="os-num">'+esc(n.num)+'</span><span class="badge '+(n.tipo==='servico'?'st-orcamento':'st-produto')+'">'+(n.tipo==='servico'?'SERVIÇO (NFS-e)':'PRODUTO (NF-e)')+'</span><span class="os-data">'+nfFmtD(n.data)+'</span></div>'+
+    '<div class="os-cli">'+esc(n.cliente)+(n.cpfCnpj?' · '+esc(n.cpfCnpj):'')+'</div>'+
+    '<div style="color:var(--mut);font-size:12.5px;margin-top:6px;line-height:1.5">'+esc(n.desc)+'</div>'+
+    '<div class="os-val" style="margin-top:10px"><span>Total <b>'+money(n.valor)+'</b></span></div>'+
+    '<div style="color:var(--mut);font-size:12px;margin-top:8px">OS vinculada: '+(n.osId?(o?esc(o.num):esc(n.osId)):'— (nota manual)')+'</div>'+
+    '</div>';
+  document.querySelector('#mNfDet [data-act="nfCopy"]').dataset.id=n.id;
+  mopen('mNfDet');
+}
+function nfCopy(id){
+  let n=id?(DB.notas||[]).find(x=>x.id===id):null;
+  if(!n){n={cliente:$('nfCli').value.trim(),cpfCnpj:$('nfDoc').value.trim(),desc:$('nfDesc').value.trim(),valor:nfValParse($('nfVal').value),tipo:$('nfTipo').value,data:$('nfDt').value,osId:nfCtx.osId};}
+  if(!n.cliente&&!n.desc){toast('Preencha os dados antes de copiar.');return;}
+  const o=n.osId?DB.ordens.find(x=>x.id===n.osId):null;
+  const txt='DADOS PARA A NOTA FISCAL — emissão manual\n'+
+    'Cliente: '+n.cliente+'\n'+
+    'CPF/CNPJ: '+(n.cpfCnpj||'—')+'\n'+
+    'Descrição: '+n.desc+'\n'+
+    'Valor total: '+money(n.valor||0)+'\n'+
+    'Tipo: '+(n.tipo==='servico'?'Serviço (NFS-e)':'Produto (NF-e)')+'\n'+
+    'Data de emissão: '+nfFmtD(n.data)+
+    (n.osId?('\nOS vinculada: '+(o?o.num:n.osId)):'');
+  copy(txt,'Dados copiados — cole no site da prefeitura!');
+}
+function nfRender(){
+  if(tabAtivo!=='notas')return;
+  const q=norm($('nfQ').value).trim(),dt=$('nfData').value||'';
+  let list=(DB.notas||[]).slice();
+  if(q)list=list.filter(n=>norm(n.cliente).includes(q)||norm(n.num).includes(q));
+  if(dt)list=list.filter(n=>n.data===dt);
+  $('nfCount').textContent=list.length+(list.length===1?' nota encontrada':' notas encontradas')+(dt?' em '+nfFmtD(dt):'');
+  $('nfList').innerHTML=list.length?list.map(n=>{
+    const o=n.osId?DB.ordens.find(x=>x.id===n.osId):null;
+    return '<div class="os-card" data-act="nfDet" data-id="'+n.id+'" style="cursor:pointer">'+
+      '<div class="os-top"><span class="os-num">'+esc(n.num)+'</span><span class="badge '+(n.tipo==='servico'?'st-orcamento':'st-produto')+'">'+(n.tipo==='servico'?'SERVIÇO':'PRODUTO')+'</span><span class="os-data">'+nfFmtD(n.data)+'</span></div>'+
+      '<div class="os-cli">'+esc(n.cliente)+'</div>'+
+      '<div style="color:var(--mut);font-size:12.5px;margin-top:4px;line-height:1.5">'+esc(n.desc)+'</div>'+
+      '<div class="os-val" style="margin-top:8px"><span style="color:var(--gold)"><b>'+money(n.valor)+'</b></span><span style="color:var(--gold)">'+(n.osId?('OS '+(o?esc(o.num):'')):'SEM OS')+'</span></div>'+
+    '</div>';
+  }).join(''):'<div class="empty">'+((q||dt)?'Nenhuma nota encontrada com esse filtro.':'Nenhuma nota ainda. Toque em ＋ para lançar a primeira — a emissão é manual, no site da prefeitura.')+'</div>';
 }
 function osDel(id){
   admCtx={purpose:'delOs',id};$('admNote').textContent='Digite a senha de administrador para EXCLUIR esta ordem.';mopen('mSenha');setTimeout(()=>$('admPass').focus(),80);
@@ -3878,6 +4024,12 @@ document.addEventListener('click',e=>{
     case 'goOs':mclose('mMais');goTab('os');break;
     case 'goCaixa':mclose('mMais');goTab('caixa');break;
     case 'goEst':mclose('mMais');goTab('estoque');break;
+    case 'goNotas':mclose('mMais');goTab('notas');break;
+    case 'nfNew':nfNew();break;
+    case 'nfGerar':nfGerar(t.dataset.id);break;
+    case 'nfSave':nfSaveNow();break;
+    case 'nfDet':nfDet(t.dataset.id);break;
+    case 'nfCopy':nfCopy(t.dataset.id);break;
     case 'goFinRel':mclose('mMais');goTab('financeiro');break;
     case 'menuLic':mclose('mMais');licAbrir();break;
     case 'menuAbrir':menuFill();mopen('mMais');break;
