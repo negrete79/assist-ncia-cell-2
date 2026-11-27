@@ -27,6 +27,28 @@ novo sozinhos, mesmo com cache)
 
 ## O QUE FOI CRIADO / CORRIGIDO NESTA VERSÃO
 
+0000000. **ATUALIZAÇÃO v1.9.9.9 — RASTREIO DO CLIENTE ATUALIZA COM O MODO BANCADA (correção do bug reportado):**
+    O lojista mudou o status na bancada (ORÇAMENTO → EM REPARO) e o link de
+    rastreio do CLIENTE continuava mostrando ORÇAMENTO. Causas encontradas:
+    (1) Ao ABRIR o app, o aparelho republica TODAS as OSs na nuvem do
+    rastreio (ntfy.sh) usando o banco LOCAL — no balcão, que ainda não tinha
+    puxado a sincronização, isso publicou o status VELHO (21:17) POR CIMA do
+    novo que a bancada tinha publicado (21:15) — e o cliente mostra sempre a
+    ÚLTIMA mensagem do canal. (2) Quando o status chega pela sincronização,
+    o aparelho que recebeu não republicava o rastreio — o cliente só
+    atualizava se o celular da bancada conseguisse publicar direto no ntfy.
+    CORREÇÃO (só no APP — o servidor NÃO muda nesta versão):
+    - Quem recebe mudança pela sincronização REPUBLICA o rastreio das OSs
+      alteradas com o estado NOVO — o balcão, sempre ligado no balcão/bancada,
+      vira o publicador confiável: o cliente atualiza mesmo se o celular da
+      bancada estiver sem acesso ao ntfy naquele momento.
+    - A renovação de abertura agora SÓ roda depois que o aparelho adotou a
+      nuvem (syncBootPronto) — nunca mais publica estado velho por cima do
+      estado novo.
+    TESTADO (2 aparelhos simulados, stub de ntfy): bancada mudou
+    ORÇAMENTO → EM REPARO; balcão puxou pela sincronização e republicou o
+    rastreio com EM REPARO; NENHUMA publicação com estado velho depois da
+    mudança; sem loops (publicações estáveis, trackDirty limpo).
 000000. **ATUALIZAÇÃO v1.9.9.8 — MODO BANCADA: balcão ⇄ bancada ao vivo (como WhatsApp Web):**
     o que faltava era usar o sistema em dois lugares ao mesmo tempo. Agora o
     celular/tablet da BANCADA escaneia um QR mostrado no BALCÃO
