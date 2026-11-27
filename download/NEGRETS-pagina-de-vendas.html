@@ -272,6 +272,59 @@ footer .frow{margin-top:6px}
 .n-est .q.low{color:#e8a44c;border-color:rgba(232,164,76,.45);background:rgba(232,164,76,.08)}
 .n-est .lowtag{display:none;color:#e8a44c;font-size:.66rem;letter-spacing:.08em}
 .n-est .row.islow .lowtag{display:inline}
+/* nota fiscal manual (100% manual — emite no site da prefeitura) */
+.n-os{cursor:pointer}
+.st-produto{color:var(--gold);border-color:rgba(212,175,55,.45);background:rgba(212,175,55,.07)}
+.n-modal{position:absolute;inset:0;z-index:5;display:none;align-items:center;justify-content:center;background:rgba(4,4,4,.74);padding:12px}
+.n-modal.on{display:flex}
+.n-mbox{width:min(490px,100%);max-height:100%;overflow:auto;background:var(--card2);border:1px solid var(--line2);border-radius:16px;padding:16px;animation:nin .3s}
+.n-mhead{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+.n-mhead b{color:var(--gold);font-family:Cinzel,serif;font-size:.92rem;letter-spacing:.08em}
+.n-mhead .d-btn{margin-left:auto}
+.nf-tag{display:inline-block;background:rgba(212,175,55,.1);border:1px solid var(--line2);color:var(--gold);border-radius:99px;padding:3px 12px;font-size:.68rem;letter-spacing:.1em;font-weight:600}
+.nf-intro{color:var(--mut);font-size:.84rem;margin:-4px 0 12px;max-width:560px}
+.nf-intro b{color:var(--gold);font-weight:600}
+.nf-help{background:#0e0e0e;border:1px solid var(--line);border-radius:10px;padding:10px 13px;color:var(--mut);font-size:.8rem;line-height:1.6;margin-top:14px}
+.nf-help b{color:var(--gold);font-weight:600}
+.nf-help ol{margin:4px 0 0 18px}
+.nf-help li::marker{color:var(--gold-d)}
+.nf-actions{display:flex;gap:10px;margin-top:16px}
+.nf-actions .btn{flex:1;padding:12px}
+.nf-chip{display:inline-flex;align-items:center;gap:7px;background:rgba(76,175,109,.1);border:1px solid rgba(143,212,143,.4);color:#8fd48f;border-radius:99px;padding:5px 13px;font-size:.78rem;font-weight:600;letter-spacing:.04em}
+.nf-hint{color:var(--mut);font-size:.8rem;line-height:1.5;margin:0}
+.osd-kv{display:flex;justify-content:space-between;gap:14px;padding:8px 0;border-bottom:1px solid var(--line);font-size:.88rem}
+.osd-kv>span:first-child{color:var(--mut);font-size:.64rem;letter-spacing:.12em;flex:none;padding-top:4px}
+.osd-kv>b{font-weight:500;text-align:right;min-width:0;overflow-wrap:anywhere}
+.nf-srch{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.nf-srch input{background:#0e0e0e;border:1px solid var(--line);border-radius:9px;color:var(--ink);padding:9px 12px;font-family:Jost;font-size:.9rem;outline:none;min-width:0}
+.nf-srch input:focus{border-color:var(--gold-d)}
+.nf-srch .q{flex:1;min-width:150px}
+.nf-srch .dt{width:150px;color-scheme:dark}
+.nf-count{color:var(--mut);font-size:.74rem;margin-bottom:10px;letter-spacing:.03em}
+.nf-table{background:var(--card2);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.nf-hrow,.nf-row{display:grid;grid-template-columns:92px 84px 1.05fr 1.7fr 88px 92px 72px;gap:8px;align-items:center;padding:10px 12px}
+.nf-hrow{background:#0e0e0e;color:var(--mut);font-size:.62rem;letter-spacing:.12em;text-transform:uppercase}
+.nf-row{width:100%;background:transparent;border:none;border-top:1px solid var(--line);color:var(--ink);font-family:Jost;text-align:left;cursor:pointer;transition:background .2s}
+#nflist .nf-row:first-child{border-top:none}
+.nf-row:hover{background:rgba(212,175,55,.06)}
+.nf-row .c-num{color:var(--gold);font-size:.85rem;font-weight:500}
+.nf-row .c-data{color:var(--mut);font-size:.78rem}
+.nf-row .c-cli{font-size:.86rem;font-weight:500}
+.nf-row .c-desc{color:var(--mut);font-size:.78rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nf-row .c-val{font-weight:600;font-size:.86rem;font-variant-numeric:tabular-nums}
+.nf-row .c-os{color:var(--gold);font-size:.7rem;letter-spacing:.06em}
+.nf-row .c-os.none{color:var(--mut)}
+.nf-empty{padding:24px 16px;text-align:center;color:var(--mut);font-size:.88rem}
+.n-form select{width:100%;background:#0e0e0e;border:1px solid var(--line);border-radius:9px;color:var(--ink);padding:10px 12px;font-family:Jost;font-size:.95rem;outline:none;color-scheme:dark}
+.n-form select:focus{border-color:var(--gold-d)}
+.n-form input[type="date"]{color-scheme:dark}
+@media(max-width:640px){
+  .nf-hrow{display:none}
+  .nf-row{grid-template-columns:1fr 1fr;gap:10px;padding:12px 14px}
+  .nf-row span::before{content:attr(data-l);display:block;color:var(--mut);font-size:.58rem;letter-spacing:.14em;text-transform:uppercase;margin-bottom:2px}
+  .nf-row .c-desc{white-space:normal;grid-column:1/-1}
+  .nf-row .c-os{grid-column:1/-1}
+}
 /* rastreio (painel deslizante) */
 .n-slide{position:absolute;top:0;right:0;bottom:0;width:min(340px,86%);background:var(--card2);border-left:1px solid var(--line2);transform:translateX(105%);transition:transform .5s cubic-bezier(.22,.8,.3,1);z-index:4;overflow:auto;padding:14px}
 .n-slide.on{transform:none}
@@ -388,6 +441,7 @@ footer .frow{margin-top:6px}
       <div class="fcard rev"><div class="ico">📈</div><h3>Financeiro</h3><p>Entradas, saídas e resultado por período. O lojista vê se o mês fechou azul sem depender de caderninho.</p></div>
       <div class="fcard rev"><div class="ico">☁️</div><h3>Backup na nuvem</h3><p>Seus dados salvos com código + PIN da loja. Trocou de celular? Restaura tudo em segundos, com o QR do modo bancada.</p></div>
       <div class="fcard rev"><div class="ico">🔑</div><h3>1 ativação, vários aparelhos</h3><p>A licença é da LOJA: balcão, bancada e qualquer aparelho pareado usam a mesma ativação — sem pagar duas vezes.</p><span class="tag">NOVIDADE v1.9.9.10</span></div>
+      <div class="fcard rev"><div class="ico">📑</div><h3>Nota fiscal manual</h3><p>Você emite a NFS-e/NF-e no site da prefeitura como sempre fez. O sistema prepara os dados da OS e guarda o número da nota, vinculado ao cliente — sem API, sem SEFAZ, sem certificado digital.</p><span class="tag">100% MANUAL</span></div>
     </div>
   </div>
 </section>
@@ -408,6 +462,7 @@ footer .frow{margin-top:6px}
       <li>Menu lateral navegável</li>
       <li>OS aprovada em 1 clique</li>
       <li>Pix dinâmico no PDV</li>
+      <li>Nota fiscal manual</li>
     </ol>
   </div>
 </section>
@@ -509,7 +564,7 @@ footer .frow{margin-top:6px}
       <button class="d-btn" id="dnext" title="Próxima etapa" aria-label="Próxima etapa">⏭</button>
       <button class="d-btn" id="dclose" title="Fechar" aria-label="Fechar demonstração">✕</button>
     </div>
-    <div class="d-cap"><b id="dnum">1/8</b><span id="dcap">Carregando demonstração…</span></div>
+    <div class="d-cap"><b id="dnum">1/10</b><span id="dcap">Carregando demonstração…</span></div>
     <div class="d-stage" id="dstage">
       <div class="n-app">
         <div class="n-top">
@@ -546,15 +601,19 @@ footer .frow{margin-top:6px}
             <!-- OS -->
             <div class="n-pane" id="dp-os">
               <div class="n-h"><span>ORDENS DE SERVIÇO</span><i class="ln"></i><button class="btn-sm" id="dosnew" type="button">＋ NOVA OS</button></div>
-              <div class="n-os">
+              <div class="n-os" data-os="NEG-2026-013" title="Abrir detalhes da OS">
                 <div class="os-top"><span class="os-num">NEG-2026-013</span><span class="badge st-reparo">EM REPARO</span><span class="os-data">26/11/2026</span></div>
                 <div class="os-cli">Dona Cida</div><div class="os-apl">Notebook Dell i3 · placa não dá vídeo</div>
               </div>
-              <div class="n-os">
+              <div class="n-os" data-os="NEG-2026-012" title="Abrir detalhes da OS">
                 <div class="os-top"><span class="os-num">NEG-2026-012</span><span class="badge st-entregue">ENTREGUE</span><span class="os-data">25/11/2026</span></div>
                 <div class="os-cli">João Pedro</div><div class="os-apl">Venda — carregador turbo 30W</div>
               </div>
-              <div class="n-os" id="doscard" style="display:none">
+              <div class="n-os" data-os="NEG-2026-011" title="Abrir detalhes da OS">
+                <div class="os-top"><span class="os-num">NEG-2026-011</span><span class="badge st-pronto">PRONTO</span><span class="os-data">26/11/2026</span></div>
+                <div class="os-cli">Carlos Eduardo</div><div class="os-apl">iPhone 12 · tela trincada</div>
+              </div>
+              <div class="n-os" data-os="NEG-2026-014" id="doscard" style="display:none" title="Abrir detalhes da OS">
                 <div class="os-top"><span class="os-num">NEG-2026-014</span><span class="badge st-orcamento" id="dosbadge">ORÇAMENTO</span><span class="os-data">27/11/2026</span></div>
                 <div class="os-cli">Marcos Almeida</div><div class="os-apl">Samsung Galaxy A15 · não liga — caiu na água</div>
                 <div class="os-act" id="dosact"><button class="btn-sm" id="dosbtn" type="button">ORÇAMENTO APROVADO ✓</button></div>
@@ -599,6 +658,20 @@ footer .frow{margin-top:6px}
                 <div class="row"><span>Conector de carga padrão</span><span class="q">9 un</span></div>
               </div>
             </div>
+            <!-- NOTAS FISCAIS (manual) -->
+            <div class="n-pane" id="dp-notas">
+              <div class="n-h"><span>NOTAS FISCAIS</span><i class="ln"></i><button class="btn-sm" id="nfnew" type="button">＋ NOVA NOTA MANUAL</button></div>
+              <p class="nf-intro">Emissão <b>100% manual</b>: a nota é emitida por você no site da prefeitura. O sistema só organiza os dados e guarda o número, vinculado à OS e ao cliente — sem API e sem certificado digital.</p>
+              <div class="nf-srch">
+                <input class="q" id="nfq" placeholder="Buscar por cliente ou nº da nota" autocomplete="off">
+                <input class="dt" id="nfdate" type="date" aria-label="Filtrar por data de emissão">
+              </div>
+              <div class="nf-count" id="nfcount"></div>
+              <div class="nf-table">
+                <div class="nf-hrow"><span>Nº DA NOTA</span><span>DATA</span><span>CLIENTE</span><span>DESCRIÇÃO</span><span>VALOR</span><span>TIPO</span><span>OS</span></div>
+                <div id="nflist"></div>
+              </div>
+            </div>
             <!-- OUTRAS SEÇÕES (menu real) -->
             <div class="n-pane" id="dp-dummy">
               <div class="n-h"><span>RECURSO DO SISTEMA COMPLETO</span><i class="ln"></i></div>
@@ -624,6 +697,7 @@ footer .frow{margin-top:6px}
         <button class="n-ditem" data-p="os" type="button"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="3" width="14" height="18" rx="2"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="12" y2="16"/></svg>OS</button>
         <button class="n-ditem" data-p="pdv" type="button"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1.4 12.5H7.4L6 8Z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/></svg>Vendas · PDV</button>
         <button class="n-ditem" data-p="dummy" type="button"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10 12 4l8 6"/><path d="M5 10v8M9.7 10v8M14.3 10v8M19 10v8"/><path d="M3 20h18"/></svg>Financeiro</button>
+        <button class="n-ditem" data-p="notas" type="button"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8L14 3Z"/><path d="M14 3v5h5"/><line x1="9" y1="12.5" x2="15" y2="12.5"/><line x1="9" y1="16" x2="13" y2="16"/></svg>Notas Fiscais</button>
         <button class="n-ditem" data-p="dummy" type="button"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19.5a5.5 5.5 0 0 1 11 0"/><circle cx="17" cy="9.5" r="2.6"/><path d="M15.5 19.5a4.8 4.8 0 0 1 5-4"/></svg>Clientes</button>
         <button class="n-ditem" data-p="estoque" type="button"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="M4 7.5 12 12l8-4.5"/><path d="M12 12v9"/></svg>Estoque</button>
         <button class="n-ditem" data-p="dummy" type="button"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 16.5 9 11 13 14 20 6.5"/><path d="M20 11v8H4"/></svg>Relatórios</button>
@@ -646,9 +720,61 @@ footer .frow{margin-top:6px}
           <div class="ph-ft">Link enviado por WhatsApp · só o cliente desta OS vê</div>
         </div>
       </div>
+      <!-- DETALHES DA OS -->
+      <div class="n-modal" id="osdet">
+        <div class="n-mbox">
+          <div class="n-mhead"><b id="osd-title">OS</b><span class="badge st-pronto" id="osd-badge">PRONTO</span><button class="d-btn" id="osd-x" type="button" aria-label="Fechar">✕</button></div>
+          <div class="osd-kv"><span>CLIENTE</span><b id="osd-cli"></b></div>
+          <div class="osd-kv"><span>APARELHO / SERVIÇO</span><b id="osd-apl"></b></div>
+          <div class="osd-kv"><span>ENTRADA</span><b id="osd-data"></b></div>
+          <div class="osd-kv"><span>VALOR TOTAL</span><b id="osd-val"></b></div>
+          <div class="osd-kv"><span>ITENS DA OS</span><b id="osd-serv"></b></div>
+          <div id="osd-nfzone" style="margin-top:14px"></div>
+        </div>
+      </div>
+      <!-- GERAR / NOVA NOTA FISCAL (manual) -->
+      <div class="n-modal" id="nfmodal">
+        <div class="n-mbox">
+          <div class="n-mhead"><b id="nf-title">GERAR NOTA FISCAL</b><button class="d-btn" id="nfm-x" type="button" aria-label="Fechar">✕</button></div>
+          <div class="n-form" style="max-width:none;background:transparent;border:none;padding:0">
+            <label>CLIENTE</label><input id="nf-cli" autocomplete="off">
+            <label>CPF / CNPJ DO CLIENTE — OPCIONAL</label><input id="nf-doc" placeholder="Pode ficar vazio" autocomplete="off" inputmode="numeric">
+            <label>DESCRIÇÃO DO SERVIÇO</label><textarea id="nf-desc" placeholder="O que vai na nota"></textarea>
+            <label>VALOR TOTAL (R$)</label><input id="nf-val" inputmode="decimal" placeholder="0,00" autocomplete="off">
+            <label>TIPO</label>
+            <select id="nf-tipo"><option value="servico">Serviço (NFS-e)</option><option value="produto">Produto (NF-e)</option></select>
+            <label>DATA DA EMISSÃO</label><input id="nf-data" type="date">
+          </div>
+          <div class="nf-help"><b>Como funciona (manual):</b><ol><li>Copie os dados acima.</li><li>Emita a nota no site da sua prefeitura.</li><li>Volte aqui e digite o número da nota abaixo.</li></ol></div>
+          <div class="n-form" style="max-width:none;background:transparent;border:none;padding:0;margin-top:6px">
+            <label>NÚMERO DA NOTA FISCAL</label><input id="nf-num" placeholder="Número que a prefeitura gerou" autocomplete="off" inputmode="numeric">
+          </div>
+          <div class="nf-actions">
+            <button class="btn btn-ghost" id="nf-copy" type="button">📋 COPIAR DADOS</button>
+            <button class="btn btn-gold" id="nf-save" type="button">SALVAR NOTA</button>
+          </div>
+        </div>
+      </div>
+      <!-- DETALHE DA NOTA -->
+      <div class="n-modal" id="nfdet">
+        <div class="n-mbox">
+          <div class="n-mhead"><b>NOTA FISCAL</b><span class="nf-tag" id="nfd-num"></span><button class="d-btn" id="nfd-x" type="button" aria-label="Fechar">✕</button></div>
+          <div class="osd-kv"><span>TIPO</span><b><span class="badge st-orcamento" id="nfd-tipo"></span></b></div>
+          <div class="osd-kv"><span>CLIENTE</span><b id="nfd-cli"></b></div>
+          <div class="osd-kv"><span>CPF / CNPJ</span><b id="nfd-doc"></b></div>
+          <div class="osd-kv"><span>DESCRIÇÃO</span><b id="nfd-desc"></b></div>
+          <div class="osd-kv"><span>VALOR</span><b id="nfd-val"></b></div>
+          <div class="osd-kv"><span>DATA DA EMISSÃO</span><b id="nfd-data"></b></div>
+          <div class="osd-kv"><span>OS VINCULADA</span><b id="nfd-os"></b></div>
+          <div class="nf-actions">
+            <button class="btn btn-ghost" id="nf-copy2" type="button">📋 COPIAR DADOS</button>
+            <button class="btn btn-gold" id="nf-seeos" type="button">VER OS</button>
+          </div>
+        </div>
+      </div>
       <div id="dend"><div class="in">
         <h3>É assim que o NEGRET'S trabalha por você</h3>
-        <p>Este é o layout real do sistema: painel do dia, menu lateral, OS, Vendas · PDV com Pix dinâmico do Mercado Pago e rastreio do cliente. Teste completo por <b style="color:var(--gold)">30 dias grátis</b> — 1 ativação cobre todos os aparelhos da loja.</p>
+        <p>Este é o layout real do sistema: painel do dia, menu lateral, OS, Vendas · PDV com Pix dinâmico do Mercado Pago, rastreio do cliente e nota fiscal manual (a nota é emitida no site da prefeitura — o sistema guarda o número). Teste completo por <b style="color:var(--gold)">30 dias grátis</b> — 1 ativação cobre todos os aparelhos da loja.</p>
         <div class="ctas">
           <a class="btn btn-gold" data-assinar href="#planos">COMEÇAR TESTE GRÁTIS</a>
           <button class="btn btn-ghost" id="dreplay">▶ REVER</button>
@@ -689,6 +815,7 @@ function gate(tk){return new Promise(function(res,rej){
 function pane(id){
   document.querySelectorAll('.n-pane').forEach(function(p){p.classList.remove('on')});
   var p=$('#dp-'+id);if(p)p.classList.add('on');
+  if(id==='notas')nfRender();
   document.querySelectorAll('.n-drawer button').forEach(function(b){b.classList.toggle('on',b.dataset.p===id)});
 }
 function setCap(i){num.textContent=(i+1)+'/'+steps.length;cap.textContent=steps[i].cap}
@@ -756,12 +883,171 @@ function drawQR(){
   fin(0,0);fin(N-7,0);fin(0,N-7);
 }
 
+/* ═══ NOTA FISCAL MANUAL — 100% manual, sem API/SEFAZ/certificado ═══
+   A nota é emitida pelo usuário no site da prefeitura. O sistema só
+   organiza os dados e guarda o número (tabela notas_fiscais).         */
+var NF_KEY='negrets_notas_fiscais_v1';
+var OSDB={
+ 'NEG-2026-011':{status:'pronto',cliente:'Carlos Eduardo',apl:'iPhone 12 · tela trincada',data:'26/11/2026',valor:380,serv:['Troca de tela','Mão de obra']},
+ 'NEG-2026-012':{status:'entregue',cliente:'João Pedro',apl:'Venda — carregador turbo 30W',data:'25/11/2026',valor:89.90,serv:['Venda de acessório']},
+ 'NEG-2026-013':{status:'reparo',cliente:'Dona Cida',apl:'Notebook Dell i3 · placa não dá vídeo',data:'26/11/2026',valor:null,serv:['Diagnóstico de placa']}
+};
+var NF_ST={orcamento:['ORÇAMENTO','st-orcamento'],reparo:['EM REPARO','st-reparo'],pronto:['PRONTO','st-pronto'],entregue:['ENTREGUE','st-entregue']};
+function nfLoad(){try{return JSON.parse(localStorage.getItem(NF_KEY)||'null')}catch(e){return null}}
+function nfStore(l){try{localStorage.setItem(NF_KEY,JSON.stringify(l))}catch(e){}}
+function nfAll(){
+  var l=nfLoad();
+  if(!l){l=[
+   {id:1,os_id:'NEG-2026-012',cliente:'João Pedro',numero_nota:'00008765',tipo:'produto',descricao:'Venda de acessório — carregador turbo 30W',valor:89.90,cpf_cnpj_cliente:'',data_emissao:'2026-11-25',criado_em:'2026-11-25T09:12:00'},
+   {id:2,os_id:null,cliente:'Auto Peças Silva',numero_nota:'00008740',tipo:'servico',descricao:'Serviço de instalação de rastreador veicular',valor:150,cpf_cnpj_cliente:'12.345.678/0001-90',data_emissao:'2026-11-24',criado_em:'2026-11-24T15:40:00'}
+  ];nfStore(l)}
+  return l;
+}
+function nfUpsert(n){
+  var l=nfAll(),i=-1,k;
+  for(k=0;k<l.length;k++){if(l[k].numero_nota===n.numero_nota&&(l[k].os_id||null)===(n.os_id||null)){i=k;break}}
+  if(i>=0){n.id=l[i].id;l[i]=n}
+  else{n.id=l.reduce(function(m,x){return Math.max(m,x.id||0)},0)+1;l.push(n)}
+  nfStore(l);return n;
+}
+function nfByOs(os){return nfAll().filter(function(x){return x.os_id===os})}
+function nfFind(id){var l=nfAll(),k;for(k=0;k<l.length;k++)if(l[k].id===id)return l[k];return null}
+function nfParseVal(s){var v=parseFloat(String(s).trim().replace(/\./g,'').replace(',','.'));return isNaN(v)?0:v}
+function nfFmtDate(iso){if(!iso)return '—';var p=iso.split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:iso}
+function nfToday(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function nfRender(){
+  var box=$('#nflist'),qi=$('#nfq');if(!box||!qi)return;
+  var q=(qi.value||'').trim().toLowerCase(),dt=($('#nfdate')&&$('#nfdate').value)||'';
+  var l=nfAll().slice().sort(function(a,b){return (b.data_emissao||'').localeCompare(a.data_emissao||'')||b.id-a.id});
+  if(q)l=l.filter(function(n){return (n.cliente||'').toLowerCase().indexOf(q)>=0||(n.numero_nota||'').toLowerCase().indexOf(q)>=0});
+  if(dt)l=l.filter(function(n){return n.data_emissao===dt});
+  $('#nfcount').textContent=l.length+(l.length===1?' nota encontrada':' notas encontradas')+(dt?' em '+nfFmtDate(dt):'');
+  box.innerHTML=l.map(function(n){
+    return '<button type="button" class="nf-row" data-id="'+n.id+'">'+
+     '<span class="c-num" data-l="Nº da nota">'+esc(n.numero_nota)+'</span>'+
+     '<span class="c-data" data-l="Data">'+nfFmtDate(n.data_emissao)+'</span>'+
+     '<span class="c-cli" data-l="Cliente">'+esc(n.cliente)+'</span>'+
+     '<span class="c-desc" data-l="Descrição">'+esc(n.descricao)+'</span>'+
+     '<span class="c-val" data-l="Valor">'+fmtMoney2(n.valor)+'</span>'+
+     '<span class="c-tipo" data-l="Tipo"><span class="badge '+(n.tipo==='servico'?'st-orcamento':'st-produto')+'">'+(n.tipo==='servico'?'SERVIÇO':'PRODUTO')+'</span></span>'+
+     '<span class="c-os'+(n.os_id?'':' none')+'" data-l="OS">'+(n.os_id?'OS '+String(n.os_id).replace('NEG-2026-',''):'—')+'</span>'+
+    '</button>';
+  }).join('')||'<div class="nf-empty">Nenhuma nota encontrada. Use “＋ Nova Nota Manual” para criar a primeira.</div>';
+  box.querySelectorAll('.nf-row').forEach(function(r){r.addEventListener('click',function(){nfDetOpen(+r.dataset.id)})});
+}
+function osDetOpen(id){
+  var o=OSDB[id];if(!o)return;
+  $('#osd-title').textContent=id;
+  var sb=NF_ST[o.status]||['—','st-entregue'];
+  var b=$('#osd-badge');b.className='badge '+sb[1];b.textContent=sb[0];
+  $('#osd-cli').textContent=o.cliente;
+  $('#osd-apl').textContent=o.apl;
+  $('#osd-data').textContent=o.data;
+  $('#osd-val').textContent=o.valor!=null?fmtMoney2(o.valor):'— (define ao faturar)';
+  $('#osd-serv').textContent=o.serv&&o.serv.length?o.serv.join(' · '):'—';
+  var zona=$('#osd-nfzone');zona.innerHTML='';
+  var nota=nfByOs(id)[0];
+  if(o.status==='pronto'||o.status==='entregue'){
+    if(nota){
+      var chip=document.createElement('span');chip.className='nf-chip';chip.textContent='✓ NOTA Nº '+nota.numero_nota+' VINCULADA';
+      var vb=document.createElement('button');vb.type='button';vb.className='btn-sm';vb.style.marginLeft='8px';vb.textContent='VER NOTA';
+      vb.onclick=function(){$('#osdet').classList.remove('on');nfDetOpen(nota.id)};
+      zona.appendChild(chip);zona.appendChild(vb);
+    }else{
+      var gb=document.createElement('button');gb.type='button';gb.id='osd-gnf';gb.className='btn btn-gold';gb.style.width='100%';gb.textContent='GERAR NOTA FISCAL';
+      gb.onclick=function(){nfOpenOs(id)};
+      zona.appendChild(gb);
+    }
+  }else{
+    var h=document.createElement('p');h.className='nf-hint';
+    h.textContent='O botão “Gerar Nota Fiscal” aparece aqui quando a OS fica PRONTO ou ENTREGUE.';
+    zona.appendChild(h);
+  }
+  $('#osdet').classList.add('on');
+}
+function nfOpenOs(osId){
+  var o=OSDB[osId];if(!o)return;
+  $('#nf-title').textContent='GERAR NOTA FISCAL — '+osId;
+  $('#nf-cli').value=o.cliente;
+  $('#nf-doc').value='';
+  $('#nf-desc').value=o.serv&&o.serv.length?o.serv.join(', ')+' ('+osId+')':'Serviço de reparo — '+o.apl+' ('+osId+')';
+  $('#nf-val').value=o.valor!=null?o.valor.toFixed(2).replace('.',','):'';
+  $('#nf-tipo').value='servico';
+  $('#nf-data').value=nfToday();
+  $('#nf-num').value='';
+  var m=$('#nfmodal');m.dataset.os=osId;delete m.dataset.manual;
+  m.classList.add('on');
+}
+function nfOpenManual(){
+  $('#nf-title').textContent='NOVA NOTA MANUAL';
+  $('#nf-cli').value='';$('#nf-doc').value='';$('#nf-desc').value='';$('#nf-val').value='';
+  $('#nf-tipo').value='servico';$('#nf-data').value=nfToday();$('#nf-num').value='';
+  var m=$('#nfmodal');m.dataset.manual='1';delete m.dataset.os;
+  m.classList.add('on');
+}
+function nfSave(){
+  var m=$('#nfmodal'),os=m.dataset.os||null;
+  var cliente=$('#nf-cli').value.trim(),numv=$('#nf-num').value.trim();
+  var desc=$('#nf-desc').value.trim(),val=nfParseVal($('#nf-val').value);
+  if(!cliente){toast('Digite o nome do cliente');return}
+  if(!desc){toast('Digite a descrição que vai na nota');return}
+  if(!(val>0)){toast('Digite o valor total da nota');return}
+  if(!numv){toast('Digite o número da nota que a prefeitura gerou');return}
+  nfUpsert({os_id:os,cliente:cliente,numero_nota:numv,tipo:$('#nf-tipo').value,descricao:desc,valor:val,cpf_cnpj_cliente:$('#nf-doc').value.trim(),data_emissao:$('#nf-data').value||nfToday(),criado_em:new Date().toISOString()});
+  m.classList.remove('on');
+  nfRender();
+  if(os&&$('#osdet').classList.contains('on'))osDetOpen(os);
+  toast(os?('Nota nº '+numv+' salva e vinculada à OS ✓'):('Nota manual nº '+numv+' salva ✓'),'ok');
+}
+function nfDetOpen(id){
+  var n=nfFind(id);if(!n)return;
+  var d=$('#nfdet');d.dataset.id=n.id;
+  $('#nfd-num').textContent='Nº '+n.numero_nota;
+  var tb=$('#nfd-tipo');tb.className='badge '+(n.tipo==='servico'?'st-orcamento':'st-produto');
+  tb.textContent=n.tipo==='servico'?'SERVIÇO':'PRODUTO';
+  $('#nfd-cli').textContent=n.cliente;
+  $('#nfd-doc').textContent=n.cpf_cnpj_cliente||'—';
+  $('#nfd-desc').textContent=n.descricao;
+  $('#nfd-val').textContent=fmtMoney2(n.valor);
+  $('#nfd-data').textContent=nfFmtDate(n.data_emissao);
+  $('#nfd-os').textContent=n.os_id||'— (nota manual, sem OS)';
+  $('#nf-seeos').style.display=n.os_id?'':'none';
+  d.classList.add('on');
+}
+function nfCopyNote(n){
+  var txt='DADOS PARA A NOTA FISCAL — emissão manual\n'+
+   'Cliente: '+n.cliente+'\n'+
+   'CPF/CNPJ: '+(n.cpf_cnpj_cliente||'—')+'\n'+
+   'Descrição: '+n.descricao+'\n'+
+   'Valor total: '+fmtMoney2(n.valor||0)+'\n'+
+   'Tipo: '+(n.tipo==='servico'?'Serviço (NFS-e)':'Produto (NF-e)')+'\n'+
+   'Data de emissão: '+nfFmtDate(n.data_emissao)+
+   (n.os_id?'\nOS vinculada: '+n.os_id:'');
+  function ok(){toast('Dados copiados — cole no site da prefeitura ✓','blue')}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(ok,function(){nfCopyFallback(txt,ok)});
+  }else nfCopyFallback(txt,ok);
+}
+function nfCopyFallback(txt,ok){
+  try{
+    var t=document.createElement('textarea');t.value=txt;
+    t.style.position='fixed';t.style.opacity='0';
+    document.body.appendChild(t);t.select();
+    document.execCommand('copy');t.remove();ok();
+  }catch(e){toast('Copie manualmente: selecione os dados na tela')}
+}
+
 /* ---- volta o mini-sistema ao estado inicial ---- */
 function resetDemo(){
   $('#ncli').value='';$('#napl').value='';$('#ndef').value='';
   var b=$('#dosbadge');b.className='badge st-orcamento';b.textContent='ORÇAMENTO';
   $('#dosact').style.display='';$('#doscard').style.display='none';$('#doscard').classList.remove('pop');
   $('#ndrawer').classList.remove('on');$('#nscrim').classList.remove('on');
+  ['osdet','nfmodal','nfdet'].forEach(function(m){var el=$('#'+m);if(el)el.classList.remove('on')});
+  /* a nota criada pelo roteiro da animação é removida para o ciclo repetir */
+  var rl=nfAll().filter(function(n){return !(n.os_id==='NEG-2026-011'&&n.numero_nota==='00012345')});
+  if(rl.length!==nfAll().length)nfStore(rl);
   $('#nslide').classList.remove('on');
   $('#nqr').classList.remove('on');
   var ap=$('#nqap');ap.classList.remove('on');
@@ -863,6 +1149,32 @@ var steps=[
     toast('Bateria S23 em estoque baixo');
     await wait(tk,1600);
   }},
+ {id:'nf',cap:'Nota fiscal manual: com a OS PRONTO, o botão dourado prepara os dados — a nota é emitida por você no site da prefeitura.',
+  run:async function(tk){
+    await gate(tk);await wait(tk,300);
+    await cclick(tk,$('#nhamb'),460);await wait(tk,750);
+    await cclick(tk,document.querySelector('.n-drawer button[data-p="os"]'),620);await wait(tk,550);
+    await cclick(tk,document.querySelector('.n-os[data-os="NEG-2026-011"]'),520);await wait(tk,800);
+    var g=$('#osd-gnf');
+    if(g){
+      await cclick(tk,g,520);await wait(tk,1000);
+      await cmove(tk,$('#nf-num'),480);
+      await typeInto(tk,$('#nf-num'),'00012345');
+      await wait(tk,600);
+      await cclick(tk,$('#nf-save'),480);
+      await wait(tk,1400);
+    }else{await wait(tk,1200)}
+    await cclick(tk,$('#osd-x'),420);await wait(tk,350);
+  }},
+ {id:'nf',cap:'Notas Fiscais: número, data, cliente, valor e a OS vinculada — tudo guardadinho e buscável.',
+  run:async function(tk){
+    await gate(tk);await wait(tk,300);
+    await cclick(tk,$('#nhamb'),460);await wait(tk,750);
+    await cclick(tk,document.querySelector('.n-drawer button[data-p="notas"]'),620);await wait(tk,800);
+    await cmove(tk,document.querySelector('.nf-row'),520);
+    await cclick(tk,document.querySelector('.nf-row'),480);await wait(tk,1500);
+    await cclick(tk,$('#nfd-x'),420);await wait(tk,500);
+  }},
  {id:'inicio',cap:'Fim da demonstração — teste o sistema completo por 30 dias grátis.',
   run:async function(tk){
     pane('inicio');await gate(tk);await wait(tk,400);
@@ -928,17 +1240,46 @@ $('#nfab').onclick=function(){pane('nova')};
 $('#dosnew').onclick=function(){pane('nova')};
 $('#nbtn').onclick=function(){
   var c=$('#doscard');c.style.display='block';c.classList.add('pop');
+  OSDB['NEG-2026-014']={status:'orcamento',cliente:$('#ncli').value.trim()||'Marcos Almeida',apl:$('#napl').value.trim()||'Samsung Galaxy A15',data:'27/11/2026',valor:null,serv:[]};
   pane('os');
   toast('OS NEG-2026-014 criada ✓','ok');
 };
-$('#dosbtn').onclick=function(){
+$('#dosbtn').onclick=function(e){
+  e.stopPropagation();
   var b=$('#dosbadge');if(b.textContent!=='ORÇAMENTO')return;
   b.className='badge st-reparo';b.textContent='EM REPARO';
   $('#dosact').style.display='none';
+  if(OSDB['NEG-2026-014'])OSDB['NEG-2026-014'].status='reparo';
   toast('Sincronizado com a bancada ●','blue');
 };
 $('#nbtnpay').onclick=function(){$('#nqr').classList.add('on');drawQR()};
 $('#nqrcopy').onclick=function(){toast('Código Pix copiado ✓','blue')};
+/* ══ NOTAS FISCAIS — interações (funcionam na animação e fora dela) ══ */
+$('#nfnew').onclick=nfOpenManual;
+$('#osd-x').onclick=function(){$('#osdet').classList.remove('on')};
+$('#nfm-x').onclick=function(){$('#nfmodal').classList.remove('on')};
+$('#nfd-x').onclick=function(){$('#nfdet').classList.remove('on')};
+['osdet','nfmodal','nfdet'].forEach(function(m){
+  var el=$('#'+m);
+  el.addEventListener('click',function(e){if(e.target===el)el.classList.remove('on')});
+});
+$('#nf-save').onclick=nfSave;
+$('#nf-copy').onclick=function(){
+  var m=$('#nfmodal');
+  nfCopyNote({cliente:$('#nf-cli').value.trim(),cpf_cnpj_cliente:$('#nf-doc').value.trim(),
+    descricao:$('#nf-desc').value.trim(),valor:nfParseVal($('#nf-val').value),
+    tipo:$('#nf-tipo').value,data_emissao:$('#nf-data').value,os_id:m.dataset.os||null});
+};
+$('#nf-copy2').onclick=function(){var n=nfFind(+($('#nfdet').dataset.id||0));if(n)nfCopyNote(n)};
+$('#nf-seeos').onclick=function(){
+  var n=nfFind(+($('#nfdet').dataset.id||0));
+  if(n&&n.os_id){$('#nfdet').classList.remove('on');osDetOpen(n.os_id)}
+};
+$('#nfq').addEventListener('input',nfRender);
+$('#nfdate').addEventListener('change',nfRender);
+document.querySelectorAll('#dp-os .n-os').forEach(function(c){
+  c.addEventListener('click',function(){osDetOpen(c.dataset.os)});
+});
 
 function abrir(){
   if(open)return;
