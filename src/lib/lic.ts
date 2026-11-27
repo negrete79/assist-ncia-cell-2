@@ -378,6 +378,29 @@ export async function resolveStore(input: SyncInput): Promise<StoreRow> {
   return created
 }
 
+/* ---------------- v1.9.9.10: licença é da LOJA, não do aparelho ----------------
+   Aparelhos pareados ao MESMO backup (cod+PIN — modo bancada) compartilham a
+   licença: o did do aparelho DONO do backup viaja dentro do próprio backup
+   (config._licDid), então nenhum campo novo no banco é preciso (sem migration).
+   Resultado: 1 ativação cobre balcão + bancada + qualquer aparelho pareado. */
+const sha256 = (s: string) => crypto.createHash('sha256').update(s).digest('hex')
+
+export async function resolveOwnerByBackup(cod: string, pin: string): Promise<StoreRow | null> {
+  const c = (cod || '').trim().toUpperCase()
+  const p = (pin || '').trim()
+  if (!c || !p) return null
+  const row = await db.backupLoja.findUnique({ where: { cod: c } })
+  if (!row || row.pinHash !== sha256(p)) return null
+  try {
+    const data = JSON.parse(row.data) as { config?: { _licDid?: string } }
+    const did = (data?.config?._licDid || '').trim()
+    if (!/^[A-Za-z0-9_-]{8,64}$/.test(did)) return null
+    return await resolveStore({ did })
+  } catch {
+    return null
+  }
+}
+
 /* ------------------------------ Ativação ------------------------------ */
 
 const KEY_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
