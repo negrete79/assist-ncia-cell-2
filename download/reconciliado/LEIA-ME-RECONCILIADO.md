@@ -27,6 +27,37 @@ novo sozinhos, mesmo com cache)
 
 ## O QUE FOI CRIADO / CORRIGIDO NESTA VERSÃO
 
+00000000. **ATUALIZAÇÃO v1.9.9.10 — 1 ATIVAÇÃO PARA TODOS OS APARELHOS DA LOJA:**
+    Pergunta do lojista: "quando uso o sistema conectado ao outro aparelho,
+    tenho de ativar o segundo?" — Antes, sim: a licença era POR APARELHO
+    (cada deviceId era uma loja diferente no servidor) e a bancada precisava
+    de ativação própria — ou de novo contato com o suporte. AGORA NÃO
+    PRECISA MAIS: a licença é da LOJA. Todo aparelho pareado ao backup
+    (código + PIN — o QR do modo bancada) usa a MESMA licença do aparelho
+    principal.
+    - Quem pareou HERDA: trial, licença paga, plano e vencimento — na hora,
+      sem digitar chave nem pagar de novo.
+    - Chave de ativação ou Pix feitos em QUALQUER aparelho pareado
+      creditam a LOJA — ativa/renova todos de uma vez.
+    - Aparelho SEM pareamento continua com a licença dele (comportamento de
+      sempre, anti-reset por WhatsApp mantido).
+    - Backup salvo ANTES desta versão não tem o did do dono embutido: a
+      licença compartilhada liga na PRIMEIRA salva depois da atualização
+      (o balcão salva sozinho a cada mudança — automático).
+    COMO FUNCIONA (sem migration de banco): o did do aparelho DONO do
+    backup viaja dentro do próprio backup (config._licDid) e o servidor
+    resolve a licença pelo par cod+PIN em lic/sync, lic/pay e ativar-chave.
+    SERVIDOR: src/lib/lic.ts (+resolveOwnerByBackup) e as rotas
+    src/app/api/lic/sync, lic/pay e lic/ativar-chave.
+    SITE: lic-gate.js (manda cod+PIN no sync/Pix/chave + aviso "aparelho
+    vinculado à loja" na tela de bloqueio) e app.html (dono embutido no
+    backup ao salvar + re-sync da licença na entrada pelo QR).
+    TESTADO: servidor REAL (Next+Prisma): bancada pareada herdou a licença
+    de 1 ano do dono (shared:true); chave digitada NA bancada creditou a
+    loja (+30 dias → 395 restantes); Pix NA bancada com loja licenciada →
+    "Licença já ativa"; PIN errado → volta ao estado próprio do aparelho.
+    Navegador (2 aparelhos): bancada entrou pelo QR e abriu LICENCIADA sem
+    ativar nada — 365 dias herdados, sem bloqueio, OS da loja ao vivo.
 0000000. **ATUALIZAÇÃO v1.9.9.9 — RASTREIO DO CLIENTE ATUALIZA COM O MODO BANCADA (correção do bug reportado):**
     O lojista mudou o status na bancada (ORÇAMENTO → EM REPARO) e o link de
     rastreio do CLIENTE continuava mostrando ORÇAMENTO. Causas encontradas:

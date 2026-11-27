@@ -25,6 +25,11 @@ const server = http.createServer(async (req, res) => {
     res.end(fs.readFileSync(APP));
     return;
   }
+  if (req.method === 'GET' && url.pathname === '/lic-gate.js') {
+    res.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8' });
+    res.end(fs.readFileSync(path.resolve(__dirname, '..', 'download', 'reconciliado', 'lic-gate.js')));
+    return;
+  }
   if (req.method === 'POST' && url.pathname === '/api/backup') {
     let raw = '';
     for await (const c of req) raw += c;
@@ -54,6 +59,48 @@ const server = http.createServer(async (req, res) => {
       return;
     }
     res.writeHead(400, {'Content-Type':'application/json'}); res.end(JSON.stringify({error:'Ação inválida.'}));
+    return;
+  }
+  /* v1.9.9.10: lic/sync com a MESMA lógica da rota real — cod+PIN válido
+     devolve a licença da LOJA (dono do backup, via config._licDid) */
+  if (req.method === 'POST' && url.pathname === '/api/lic/sync') {
+    let raw = '';
+    for await (const c of req) raw += c;
+    let body = {};
+    try { body = JSON.parse(raw); } catch {}
+    const cod = (body.cod || '').trim().toUpperCase();
+    const pin = (body.pin || '').trim();
+    let owner = null;
+    if (cod && pin) {
+      const row = storeGet()[cod];
+      if (row && row.pinHash === sha(pin)) {
+        try { owner = (JSON.parse(row.data).config || {})._licDid || null; } catch {}
+      }
+    }
+    if (owner) {
+      log('lic/sync PAREADO → licença da loja (dono ' + owner.slice(0, 6) + '…)');
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({
+        state: { mode: 'licensed', daysLeft: 365, untilIso: new Date(Date.now() + 365 * 864e5).toISOString(), planNote: 'Manual — 1 ano' },
+        store: { name: 'Loja (dono)', status: 'active', trialEnd: new Date().toISOString(), licensedUntil: new Date(Date.now() + 365 * 864e5).toISOString(), planNote: 'Manual — 1 ano' },
+        commerce: { price: 147, trialDays: 30, mpMode: 'demo', suporteZap: '5531982517147' },
+        shared: true,
+      }));
+      return;
+    }
+    log('lic/sync próprio (sem pareamento válido) → trial');
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({
+      state: { mode: 'trial', daysLeft: 30, untilIso: new Date(Date.now() + 30 * 864e5).toISOString(), planNote: null, name: null, licenseKey: null },
+      store: { name: null, status: 'trial', trialEnd: new Date(Date.now() + 30 * 864e5).toISOString(), licensedUntil: null, planNote: null },
+      commerce: { price: 147, trialDays: 30, mpMode: 'demo', suporteZap: '5531982517147' },
+      shared: false,
+    }));
+    return;
+  }
+  if (req.method === 'GET' && url.pathname === '/api/lic/pubinfo') {
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ price: 147, trialDays: 30, mpMode: 'demo', suporteZap: '5531982517147', banners: [] }));
     return;
   }
   res.writeHead(404); res.end('nf');
