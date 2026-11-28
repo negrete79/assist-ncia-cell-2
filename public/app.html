@@ -447,7 +447,7 @@ body.nfprint>*:not(#printArea){display:none!important}
 .gA4foot{text-align:center;font-size:11px;color:#666;margin-top:18px;border-top:1px solid #ddd;padding-top:9px}
 #gPrevWrap{background:#2a2a2a;border-radius:12px;padding:10px;overflow-x:auto}
 @media(max-width:640px){#gPrevWrap .gA4{transform:scale(.5);transform-origin:top left;margin-bottom:-48%}}
-@media print{body{background:#fff!important}body *{visibility:hidden!important}#garPrint{display:block!important;position:absolute;left:0;top:0;width:100%}#garPrint *{visibility:visible!important}#garPrint .gA4{min-height:auto}}
+@media print{body{background:#fff!important}body *{visibility:hidden!important}#garPrint,#printArea.on,#cupom58.on{display:block!important;position:absolute;left:0;top:0;width:100%;visibility:visible!important}#garPrint *,#printArea.on *,#cupom58.on *{visibility:visible!important}#garPrint .gA4{min-height:auto}#printArea.on{position:absolute!important;inset:auto!important;padding:0!important}#cupom58.on{position:absolute!important;inset:auto!important;padding:2mm!important}}
 </style>
 </head>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
@@ -727,13 +727,26 @@ body.nfprint>*:not(#printArea){display:none!important}
   <div class="seloWrap"><span class="seloLic" id="seloLicCfg" title="Licença do sistema"></span></div>
   <div class="cfg-sec"><div class="cs-t">LOJA &amp; CUPOM</div>
     <label class="fld req"><span>NOME DA LOJA</span><input id="cNome" placeholder="NEGRET'S ASSISTÊNCIA"></label>
-    <label class="fld"><span>CNPJ (SAI NO CUPOM E NAS OS)</span><input id="cCnpj" inputmode="numeric" placeholder="00.000.000/0000-00" oninput="maskCnpj(this)"></label>
+    <label class="fld"><span>CNPJ OU CPF (SAI NO CUPOM E NAS OS)</span><input id="cCnpj" inputmode="numeric" placeholder="00.000.000/0000-00" oninput="maskCnpj(this)"></label>
+    <label class="fld"><span>INSCRIÇÃO ESTADUAL</span><input id="cIe" placeholder="Ex.: 002.123456.00-12"></label>
+<label class="fld"><span>INSCRIÇÃO MUNICIPAL</span><input id="cIm" placeholder="Ex.: 123456"></label>
+    <div class="fld" style="margin-top:8px"><span>LOGO DA LOJA (PNG — SAI NO PDF DA NOTA E DA OS)</span>
+      <div style="display:flex;align-items:center;gap:10px;margin-top:6px;flex-wrap:wrap">
+        <img id="logoPrev" alt="logo da loja" style="display:none;width:52px;height:52px;object-fit:contain;border:1.5px solid rgba(212,175,55,.45);border-radius:8px;background:#fff;padding:3px">
+        <span id="logoVazio" class="m-note" style="margin:0">Sem logo — pode ficar em branco</span>
+        <input id="cLogoFile" type="file" accept="image/png,image/jpeg" style="display:none" onchange="logoPick(this)">
+        <button class="btn ghost sm" type="button" onclick="document.getElementById('cLogoFile').click()">📱 PUXAR DO DISPOSITIVO</button>
+        <button class="btn ghost sm" type="button" id="logoDel" style="display:none" onclick="logoDel()">REMOVER</button>
+      </div>
+    </div>
     <label class="fld"><span>ENDEREÇO</span><input id="cEnd" placeholder="Rua, número, bairro"></label>
     <div class="f2">
       <label class="fld"><span>WHATSAPP DA LOJA</span><input id="cZap" inputmode="tel" placeholder="31982517147"></label>
       <label class="fld"><span>CIDADE (para o Pix)</span><input id="cCid" placeholder="Ex.: Belo Horizonte"></label>
     </div>
     <label class="fld"><span>RODAPÉ DO CUPOM</span><input id="cRod" placeholder="Obrigado pela confiança!"></label>
+    <label class="fld"><span>LINK NOTA DE SERVIÇO - PREFEITURA</span><input id="cLinkPref" placeholder="Cole o link da prefeitura"></label>
+<label class="fld"><span>LINK SEFAZ</span><input id="cLinkSefaz" placeholder="Cole o link do Sefaz"></label>
   </div>
   <div class="cfg-sec" style="border-color:rgba(212,175,55,.45)"><div class="cs-t">ATIVAÇÃO DO SISTEMA</div>
     <div id="licAtivBox" class="m-note" style="text-align:left">—</div>
@@ -1144,7 +1157,10 @@ body.nfprint>*:not(#printArea){display:none!important}
     <div class="cs-t">EMISSÃO MANUAL — COMO FUNCIONA</div>
     <p class="m-note">1. Copie os dados acima. 2. Emita a nota no site da sua prefeitura. 3. Volte aqui e digite o número da nota abaixo.</p>
     <button class="btn ghost blk wide-mt" data-act="nfCopy" data-id="" type="button">📋 COPIAR DADOS PARA A PREFEITURA</button>
+<button class="btn ghost blk wide-mt" data-act="nfPref" type="button">🏛️ ABRIR SITE DA PREFEITURA</button>
+<button class="btn ghost blk wide-mt" data-act="nfSefaz" type="button">🧾 ABRIR SITE DA SEFAZ</button>
   </div>
+  <label class="fld" style="margin-top:6px"><span>LINK DA NOTA — PDF/DOCUMENTO (OPCIONAL)</span><input id="nfLink" inputmode="url" placeholder="Cole aqui o link da nota emitida (pode ficar vazio)" autocomplete="off"></label>
   <label class="fld req" style="margin-top:6px"><span>NÚMERO DA NOTA FISCAL</span><input id="nfNum" inputmode="numeric" placeholder="Número que a prefeitura gerou" autocomplete="off"></label>
   <button class="btn blk" data-act="nfSave" type="button">SALVAR NOTA</button>
 </div></div>
@@ -1156,6 +1172,8 @@ body.nfprint>*:not(#printArea){display:none!important}
   <button class="btn ghost blk wide-mt" data-act="nfPdf" type="button">📄 BAIXAR PDF DA NOTA</button>
   <button class="btn ghost blk wide-mt" data-act="nfWa" type="button">💬 ENVIAR POR WHATSAPP</button>
   <button class="btn ghost blk wide-mt" data-act="nfCopy" data-id="" type="button">📋 COPIAR DADOS</button>
+  <button class="btn ghost blk wide-mt" data-act="nfPref" type="button">🏛️ NOTA PREFEITURA</button>
+<button class="btn ghost blk wide-mt" data-act="nfSefaz" type="button">🧾 NOTA SEFAZ</button>
 </div></div>
 
 <div class="mask" id="mCupom"><div class="sheet">
@@ -2296,6 +2314,7 @@ function nfCtxFill(osId){
   $('nfSub').textContent='Dados preenchidos da OS '+o.num+'. Confira, emita manualmente no site da prefeitura e guarde o número aqui.';
   $('nfCli').value=o.cliente||'';
   $('nfDoc').value=cpfAchado||'';
+  $('nfLink').value='';
   const pecas=(o.pecas||[]).map(p=>((+p.qtd>1?(+p.qtd)+'x ':'')+(p.nome||''))).join(', ');
   const servs=(o.servicos||[]).join(', ');
   let desc=(o.marca+' '+o.modelo).trim();
@@ -2317,7 +2336,7 @@ function nfNew(){
   nfCtx={osId:null,manual:true};
   $('nfT').textContent='Nova Nota Manual';
   $('nfSub').textContent='Nota sem OS vinculada — preencha os dados, emita no site da prefeitura e salve o número.';
-  ['nfCli','nfDoc','nfDesc','nfVal','nfNum'].forEach(k=>{$(k).value='';});
+  ['nfCli','nfDoc','nfDesc','nfVal','nfNum','nfLink'].forEach(k=>{$(k).value='';});
   $('nfTipo').value='servico';
   $('nfDt').value=nfToday();
   document.querySelector('#mNf [data-act="nfCopy"]').dataset.id='';
@@ -2336,7 +2355,7 @@ function nfSaveNow(){
   const cli=cliId?DB.clientes.find(c=>c.id===cliId):null;
   const rec={id:uid(),osId,cliId,cliente,cpfCnpj:$('nfDoc').value.trim()||(cli&&cli.cpf)||oCpf,
     num:numv,tipo:$('nfTipo').value,desc,valor,
-    data:$('nfDt').value||nfToday(),criado:Date.now()};
+    data:$('nfDt').value||nfToday(),link:$('nfLink').value.trim(),criado:Date.now()};
   DB.notas=DB.notas||[];
   const i=DB.notas.findIndex(n=>n.num===rec.num&&(n.osId||null)===(osId||null));
   if(i>=0){rec.id=DB.notas[i].id;DB.notas[i]=rec;}else DB.notas.unshift(rec);
@@ -2355,6 +2374,7 @@ function nfDet(id){
     '<div style="color:var(--mut);font-size:12.5px;margin-top:6px;line-height:1.5">'+esc(n.desc)+'</div>'+
     '<div class="os-val" style="margin-top:10px"><span>Total <b>'+money(n.valor)+'</b></span></div>'+
     '<div style="color:var(--mut);font-size:12px;margin-top:8px">OS vinculada: '+(n.osId?(o?esc(o.num):esc(n.osId)):'— (nota manual)')+'</div>'+
+    ((n.link)?'<div style="margin-top:6px;font-size:12.5px">🔗 <a href="'+esc(n.link)+'" target="_blank" rel="noopener" style="color:var(--gold);word-break:break-all">'+esc(n.link)+'</a></div>':'')+
     '</div>';
   document.querySelector('#mNfDet [data-act="nfCopy"]').dataset.id=n.id;
   mopen('mNfDet');
@@ -2369,6 +2389,7 @@ function nfCopy(id){
     'CPF/CNPJ: '+(n.cpfCnpj||'—')+'\n'+
     'Descrição: '+n.desc+'\n'+
     'Valor total: '+money(n.valor||0)+'\n'+
+    (n.link?'Link da nota: '+n.link+'\n':'')+
     'Tipo: '+(n.tipo==='servico'?'Serviço (NFS-e)':'Produto (NF-e)')+'\n'+
     'Data de emissão: '+nfFmtD(n.data)+
     (n.osId?('\nOS vinculada: '+(o?o.num:n.osId)):'');
@@ -3213,20 +3234,31 @@ async function pdfJs(o){
   const doc=new jsPDF({unit:'mm',format:'a4'});
   doc.setDrawColor(212,175,55);doc.setLineWidth(.8);doc.rect(12,12,186,273);
   doc.setLineWidth(.2);doc.rect(14.5,14.5,181,268);
-  doc.setDrawColor(212,175,55);doc.setLineWidth(.9);
-  doc.line(105,26,127,48);doc.line(127,48,105,70);doc.line(105,70,83,48);doc.line(83,48,105,26);
-  doc.setLineWidth(.3);
-  doc.line(105,35,116,48);doc.line(116,48,105,61);doc.line(105,61,94,48);doc.line(94,48,105,35);
-  doc.setFont('times','bold');doc.setFontSize(22);doc.setTextColor(212,175,55);doc.text('N',105,55.5,{align:'center'});
+  const Llogo=DB.config.loja.logo||'';
+  if(Llogo){try{doc.addImage(Llogo,'PNG',91,25,28,28);}catch(e){
+    doc.setDrawColor(212,175,55);doc.setLineWidth(.9);
+    doc.line(105,26,127,48);doc.line(127,48,105,70);doc.line(105,70,83,48);doc.line(83,48,105,26);
+    doc.setLineWidth(.3);
+    doc.line(105,35,116,48);doc.line(116,48,105,61);doc.line(105,61,94,48);doc.line(94,48,105,35);
+    doc.setFont('times','bold');doc.setFontSize(22);doc.setTextColor(212,175,55);doc.text('N',105,55.5,{align:'center'});
+  }}else{
+    doc.setDrawColor(212,175,55);doc.setLineWidth(.9);
+    doc.line(105,26,127,48);doc.line(127,48,105,70);doc.line(105,70,83,48);doc.line(83,48,105,26);
+    doc.setLineWidth(.3);
+    doc.line(105,35,116,48);doc.line(116,48,105,61);doc.line(105,61,94,48);doc.line(94,48,105,35);
+    doc.setFont('times','bold');doc.setFontSize(22);doc.setTextColor(212,175,55);doc.text('N',105,55.5,{align:'center'});
+  }
   doc.setFontSize(24);doc.setTextColor(20,20,20);tracked(doc,105,80,"NEGRET'S",3.4,'center');
   doc.setFontSize(9);doc.setTextColor(140,125,70);tracked(doc,105,87,'ASSISTENCIA TECNICA & VENDAS',1.4,'center');
   const L=DB.config.loja;
-  const cont=[L.cnpj?'CNPJ: '+L.cnpj:'',L.endereco,L.zap?'WhatsApp: '+limpaTel(L.zap):''].filter(Boolean).join('  •  ');
+  const cont=[L.cnpj?'CNPJ: '+L.cnpj:'',L.ie?'IE: '+L.ie:'',L.im?'IM: '+L.im:'',L.endereco,L.zap?'WhatsApp: '+limpaTel(L.zap):''].filter(Boolean).join('  •  ');
   if(cont){doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(120,112,90);doc.text(cont.slice(0,95),105,93,{align:'center'});}
   doc.setFontSize(16);doc.setTextColor(30,30,30);tracked(doc,105,104,'ORDEM DE SERVICO',2.2,'center');
   doc.setFont('helvetica','bold');doc.setFontSize(13);doc.setTextColor(212,175,55);doc.text(o.num,105,111,{align:'center'});
   doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(110,105,95);
   doc.text('Emitida em '+fmtDT(o.data),105,117,{align:'center'});
+  const _nfOs=nfByOs(o.id);
+  if(_nfOs){doc.setFont('helvetica','bold');doc.setFontSize(9.5);doc.setTextColor(30,30,30);doc.text('NOTA FISCAL Nº '+_nfOs.num,105,122,{align:'center'});}
   let y=126;
   /* dados completos do cliente: prioriza o cadastro vinculado (cliId) */
   const cliReg=(o.cliId&&DB.clientes.find(x=>x.id===o.cliId))||null;
@@ -3318,15 +3350,24 @@ async function finPDF(){
   /* cabeçalho igual ao da OS: moldura, losango, NEGRET'S */
   doc.setDrawColor(212,175,55);doc.setLineWidth(.8);doc.rect(12,12,186,273);
   doc.setLineWidth(.2);doc.rect(14.5,14.5,181,268);
-  doc.setDrawColor(212,175,55);doc.setLineWidth(.9);
-  doc.line(105,26,127,48);doc.line(127,48,105,70);doc.line(105,70,83,48);doc.line(83,48,105,26);
-  doc.setLineWidth(.3);
-  doc.line(105,35,116,48);doc.line(116,48,105,61);doc.line(105,61,94,48);doc.line(94,48,105,35);
-  doc.setFont('times','bold');doc.setFontSize(22);doc.setTextColor(212,175,55);doc.text('N',105,55.5,{align:'center'});
+  const Llogo=DB.config.loja.logo||'';
+  if(Llogo){try{doc.addImage(Llogo,'PNG',91,25,28,28);}catch(e){
+    doc.setDrawColor(212,175,55);doc.setLineWidth(.9);
+    doc.line(105,26,127,48);doc.line(127,48,105,70);doc.line(105,70,83,48);doc.line(83,48,105,26);
+    doc.setLineWidth(.3);
+    doc.line(105,35,116,48);doc.line(116,48,105,61);doc.line(105,61,94,48);doc.line(94,48,105,35);
+    doc.setFont('times','bold');doc.setFontSize(22);doc.setTextColor(212,175,55);doc.text('N',105,55.5,{align:'center'});
+  }}else{
+    doc.setDrawColor(212,175,55);doc.setLineWidth(.9);
+    doc.line(105,26,127,48);doc.line(127,48,105,70);doc.line(105,70,83,48);doc.line(83,48,105,26);
+    doc.setLineWidth(.3);
+    doc.line(105,35,116,48);doc.line(116,48,105,61);doc.line(105,61,94,48);doc.line(94,48,105,35);
+    doc.setFont('times','bold');doc.setFontSize(22);doc.setTextColor(212,175,55);doc.text('N',105,55.5,{align:'center'});
+  }
   doc.setFontSize(24);doc.setTextColor(20,20,20);tracked(doc,105,80,"NEGRET'S",3.4,'center');
   doc.setFontSize(9);doc.setTextColor(140,125,70);tracked(doc,105,87,'ASSISTENCIA TECNICA & VENDAS',1.4,'center');
   const L=DB.config.loja;
-  const cont=[L.cnpj?'CNPJ: '+L.cnpj:'',L.endereco,L.zap?'WhatsApp: '+limpaTel(L.zap):''].filter(Boolean).join('  •  ');
+  const cont=[L.cnpj?'CNPJ: '+L.cnpj:'',L.ie?'IE: '+L.ie:'',L.im?'IM: '+L.im:'',L.endereco,L.zap?'WhatsApp: '+limpaTel(L.zap):''].filter(Boolean).join('  •  ');
   if(cont){doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(120,112,90);doc.text(cont.slice(0,95),105,93,{align:'center'});}
   const now=new Date(),Y=now.getFullYear(),M=now.getMonth();
   const MES=['JANEIRO','FEVEREIRO','MARCO','ABRIL','MAIO','JUNHO','JULHO','AGOSTO','SETEMBRO','OUTUBRO','NOVEMBRO','DEZEMBRO'][M];
@@ -3447,12 +3488,13 @@ function pdfOsDoc(o,fts){
   tracked(doc,105,32,"NEGRET'S",2.6,'center');
   doc.setFontSize(8);doc.setTextColor(140,125,70);
   tracked(doc,105,38,'ASSISTENCIA TECNICA & VENDAS',1.1,'center');
-  const cont=[L.cnpj?'CNPJ: '+L.cnpj:'',L.endereco,L.zap?'WhatsApp: '+limpaTel(L.zap):''].filter(Boolean).join('  •  ');
+  const cont=[L.cnpj?'CNPJ: '+L.cnpj:'',L.ie?'IE: '+L.ie:'',L.im?'IM: '+L.im:'',L.endereco,L.zap?'WhatsApp: '+limpaTel(L.zap):''].filter(Boolean).join('  •  ');
   if(cont){doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(120,112,90);doc.text(cont.slice(0,100),105,44,{align:'center'});}
   doc.setFont('times','bold');doc.setFontSize(13);doc.setTextColor(30,30,30);
   tracked(doc,105,53,'RESUMO COMPLETO DA ORDEM DE SERVICO',1.2,'center');
   doc.setFont('helvetica','bold');doc.setFontSize(12);doc.setTextColor(212,175,55);
   doc.text(o.num,105,60,{align:'center'});
+  const nfTop=nfByOs(o.id); if(nfTop){doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(35,32,25);doc.text('NOTA FISCAL Nº '+nfTop.num,105,70,{align:'center'});}
   doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(110,105,95);
   doc.text('OS emitida em '+fmtDT(o.data)+'  •  status atual: '+(ST[o.status]||o.status),105,65.5,{align:'center'});
   let y=74;
@@ -3540,6 +3582,7 @@ function pdfOsDoc(o,fts){
   if(falta>0){doc.setFont('helvetica','bold');doc.setFontSize(9.5);doc.setTextColor(180,60,60);doc.text('EM ABERTO',142,y+4.4);}
   else{doc.setFont('helvetica','bold');doc.setFontSize(9.5);doc.setTextColor(60,130,60);doc.text('QUITADA',142,y+4.4);}
   y+=11;
+const nfRecOs=nfByOs(o.id); if(nfRecOs){doc.__lx=22;lb('NOTA FISCAL');doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(35,32,25);doc.text('NOTA FISCAL Nº '+nfRecOs.num,22,y+4.4); y+=11;}
   if(o.pags&&o.pags.length){
     doc.__lx=22;lb('PAGAMENTOS RECEBIDOS');
     doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(45,42,35);
@@ -3815,7 +3858,8 @@ function cfgOpen(){
   admCtx={purpose:'cfg'};$('admNote').textContent='Digite a senha de administrador para abrir as Configurações.';mclose('mMais');mopen('mSenha');setTimeout(()=>$('admPass').focus(),80);
 }
 function maskCnpj(el){const d=String(el.value||'').replace(/\D/g,'').slice(0,14);let v=d;
-  if(d.length>12)v=d.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{1,2}).*/,'$1.$2.$3/$4-$5');
+  if(d.length<=11)v=d.length>9?d.replace(/^(\d{3})(\d{3})(\d{3})(\d{1,2}).*/,'$1.$2.$3-$4'):d.length>6?d.replace(/^(\d{3})(\d{3})(\d{1,3}).*/,'$1.$2.$3'):d.length>3?d.replace(/^(\d{3})(\d{1,3}).*/,'$1.$2'):d;
+  else if(d.length>12)v=d.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{1,2}).*/,'$1.$2.$3/$4-$5');
   else if(d.length===12)v=d.replace(/^(\d{2})(\d{3})(\d{3})(\d{4}).*/,'$1.$2.$3/$4');
   else if(d.length>8)v=d.replace(/^(\d{2})(\d{3})(\d{3})(\d{1,4}).*/,'$1.$2.$3/$4');
   else if(d.length>5)v=d.replace(/^(\d{2})(\d{3})(\d{1,3}).*/,'$1.$2.$3');
@@ -3825,8 +3869,9 @@ function cfgFill(){
   try{licAtivFill();}catch(e){}
   const c=DB.config;
   $('cNome').value=c.loja.nome||'';$('cEnd').value=c.loja.endereco||'';$('cZap').value=c.loja.zap||'';
-  $('cCnpj').value=c.loja.cnpj||'';
+  $('cCnpj').value=c.loja.cnpj||'';$('cIe').value=c.loja.ie||'';$('cIm').value=c.loja.im||'';logoFill();
   $('cCid').value=c.loja.cidade||'';$('cRod').value=c.loja.rodape||'';
+  $('cLinkPref').value=c.loja.linkPref||'';$('cLinkSefaz').value=c.loja.linkSefaz||'';
   $('cPixChave').value=c.pix.chave||'';$('cPixNome').value=c.pix.recebedor||'';
   $('cImeiApi').value=(c.imei&&c.imei.apiUrl)||'';
   $('cNovaSenha').value='';
@@ -3834,6 +3879,35 @@ function cfgFill(){
   pixTokStatus();
   bkcStFill();
 }
+/* ---------- LOGO DA LOJA (PNG/JPG do dispositivo — opcional) ---------- */
+function logoFill(){
+  const lg=DB.config.loja.logo||'';
+  const im=$('logoPrev'),vz=$('logoVazio'),dl=$('logoDel');
+  if(!im)return;
+  if(lg){im.src=lg;im.style.display='block';vz.style.display='none';dl.style.display='inline-block';}
+  else{im.removeAttribute('src');im.style.display='none';vz.style.display='inline';dl.style.display='none';}
+}
+function logoPick(inp){
+  const f=inp.files&&inp.files[0];if(!f)return;
+  if(!/^image\/(png|jpeg)$/.test(f.type)){toast('Use um arquivo PNG ou JPG.');inp.value='';return;}
+  const rd=new FileReader();
+  rd.onload=()=>{
+    const img=new Image();
+    img.onload=()=>{
+      const MAX=280,escL=Math.min(1,MAX/Math.max(img.width,img.height,1));
+      const cv=document.createElement('canvas');
+      cv.width=Math.max(1,Math.round(img.width*escL));cv.height=Math.max(1,Math.round(img.height*escL));
+      try{cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);}catch(e){toast('Não deu para ler a imagem.');return;}
+      let url;try{url=cv.toDataURL('image/png');}catch(e){toast('Não deu para processar a imagem.');return;}
+      if(url.length>220000){toast('Imagem muito grande — use uma menor (ex.: salvada em tamanho médio).');return;}
+      DB.config.loja.logo=url;save();logoFill();toast('Logo salva ✓ sai no PDF da nota e da OS.');
+    };
+    img.onerror=()=>{toast('Arquivo de imagem inválido.');};
+    img.src=rd.result;
+  };
+  rd.readAsDataURL(f);inp.value='';
+}
+function logoDel(){DB.config.loja.logo='';save();logoFill();toast('Logo removida.');}
 function bkcStFill(){
   const b=DB.config.bkc;
   if(b&&b.cod)bkcSt('✔ Último backup na nuvem: '+new Date(b.ts).toLocaleString('pt-BR')+' — código <b>'+esc(b.cod)+'</b>.');
@@ -3844,9 +3918,12 @@ function cfgSave(){
   c.loja.nome=$('cNome').value.trim()||"NEGRET'S ASSISTÊNCIA";
   c.loja.endereco=$('cEnd').value.trim();
   c.loja.cnpj=$('cCnpj').value.trim();
+  c.loja.ie=$('cIe').value.trim();c.loja.im=$('cIm').value.trim();
   c.loja.zap=$('cZap').value.trim();
   c.loja.cidade=$('cCid').value.trim();
   c.loja.rodape=$('cRod').value.trim();
+  c.loja.linkPref=$('cLinkPref').value.trim();
+c.loja.linkSefaz=$('cLinkSefaz').value.trim();
   c.pix.chave=$('cPixChave').value.trim();
   c.pix.recebedor=$('cPixNome').value.trim();
   c.imei={apiUrl:$('cImeiApi').value.trim()};
@@ -4053,6 +4130,8 @@ document.addEventListener('click',e=>{
     case 'nfPrint':nfPrint();break;
     case 'nfPdf':nfPdf();break;
     case 'nfWa':nfWa();break;
+    case 'nfPref':{const u=(c.loja&&c.loja.linkPref||'').trim();if(!u){alert('Link da Prefeitura não configurado em Configurações > Loja');break;}window.open(u,'_blank');break;}
+case 'nfSefaz':{const u=(c.loja&&c.loja.linkSefaz||'').trim();if(!u){alert('Link da Sefaz não configurado em Configurações > Loja');break;}window.open(u,'_blank');break;}
     case 'goFinRel':mclose('mMais');goTab('financeiro');break;
     case 'menuLic':mclose('mMais');licAbrir();break;
     case 'menuAbrir':menuFill();mopen('mMais');break;
@@ -4721,10 +4800,12 @@ function nfNotaHTML(n){
   const o=n.osId?DB.ordens.find(x=>x.id===n.osId):null;
   return '<div style="font-family:Georgia,serif;color:#000;max-width:186mm;margin:0 auto">'
     +'<div style="display:flex;align-items:flex-start;gap:6mm;border-bottom:2.5px solid #000;padding-bottom:4mm">'
-    +'<svg width="50" height="50" viewBox="0 0 72 72" style="flex:0 0 auto"><path d="M36 4 68 36 36 68 4 36Z" fill="none" stroke="#000" stroke-width="3"/><path d="M36 15 57 36 36 57 15 36Z" fill="none" stroke="#000" stroke-width="1.3"/><text x="36" y="47" font-family="Georgia,serif" font-size="30" font-weight="bold" fill="#000" text-anchor="middle">N</text></svg>'
+    +(L.logo?'<img src="'+L.logo+'" width="50" height="50" style="flex:0 0 auto;object-fit:contain" alt="logo da loja">':'<svg width="50" height="50" viewBox="0 0 72 72" style="flex:0 0 auto"><path d="M36 4 68 36 36 68 4 36Z" fill="none" stroke="#000" stroke-width="3"/><path d="M36 15 57 36 36 57 15 36Z" fill="none" stroke="#000" stroke-width="1.3"/><text x="36" y="47" font-family="Georgia,serif" font-size="30" font-weight="bold" fill="#000" text-anchor="middle">N</text></svg>')
     +'<div style="flex:1;min-width:0">'
     +'<div style="font-size:19px;font-weight:700;letter-spacing:1px">'+esc((L.nome||"NEGRET'S").toUpperCase())+'</div>'
     +(L.cnpj?'<div style="font-size:11px;margin-top:1px">CNPJ: '+esc(L.cnpj)+'</div>':'')
+    +(L.ie?'<div style="font-size:11px">Inscrição Estadual: '+esc(L.ie)+'</div>':'')
+    +(L.im?'<div style="font-size:11px">Inscrição Municipal: '+esc(L.im)+'</div>':'')
     +(L.endereco?'<div style="font-size:11px">'+esc(L.endereco)+'</div>':'')
     +(L.zap?'<div style="font-size:11px">WhatsApp: '+esc(L.zap)+'</div>':'')
     +'</div>'
@@ -4748,6 +4829,7 @@ function nfNotaHTML(n){
     +'<div style="font-size:12px">Tipo: <b>'+(n.tipo==='servico'?'Serviço (NFS-e)':'Produto (NF-e)')+'</b></div>'
     +'<div style="font-size:16px">VALOR TOTAL: <b>'+money(n.valor)+'</b></div>'
     +'</div>'
+    +(n.link?'<div style="margin-top:6mm;border:1.2px solid #000;padding:2.5mm 3mm;font-size:11px"><b>LINK DA NOTA:</b> <span style="word-break:break-all">'+esc(n.link)+'</span></div>':'')
     +'<div style="margin-top:16mm;display:flex;justify-content:space-between;gap:12mm;font-size:11px">'
     +'<div style="flex:1;border-top:1px solid #000;padding-top:2mm;text-align:center">Assinatura do cliente</div>'
     +'<div style="flex:1;border-top:1px solid #000;padding-top:2mm;text-align:center">'+esc(L.nome||"NEGRET'S")+'</div>'
@@ -4764,7 +4846,7 @@ function nfPrint(){
   const st=$('pstyle');st.textContent='@page{size:A4;margin:12mm}';
   setTimeout(()=>{window.print();setTimeout(()=>{pa.classList.remove('on','nfdoc');document.body.classList.remove('nfprint');st.textContent='@page{size:A4;margin:12mm}';},400);},60);
 }
-async function nfPdf(){
+async function nfPdf(){ nfPrint(); return;
   const n=nfCur();if(!n){toast('Abra uma nota primeiro.');return;}
   try{await ensureJsPDF();}catch(e){toast('PDF indisponível — conecte à internet uma vez para carregar o gerador.');return;}
   const {jsPDF}=window.jspdf;
@@ -4841,6 +4923,8 @@ function nfWa(){
   const zap=limpaTel((o&&o.whats)||(cli&&cli.tel)||'');
   let msg='*'+(L.nome||"NEGRET'S")+'* — Nota Fiscal Nº '+n.num+'\n'
     +(L.cnpj?'CNPJ: '+L.cnpj+'\n':'')
+    +(L.ie?('Inscrição Estadual: '+L.ie+'\n'):'')
+    +(L.im?('Inscrição Municipal: '+L.im+'\n'):'')
     +'Tipo: '+(n.tipo==='servico'?'Serviço (NFS-e)':'Produto (NF-e)')+'\n'
     +'Data de emissão: '+nfFmtD(n.data)+'\n'
     +'Cliente: '+n.cliente+(n.cpfCnpj?' ('+n.cpfCnpj+')':'')+'\n'
@@ -4848,9 +4932,47 @@ function nfWa(){
     +(n.osId?('\nOS vinculada: '+(o?o.num:n.osId)+'\n'):'')
     +'\n*VALOR TOTAL: '+money(n.valor)+'*\n\n'
     +'Nota emitida no site da prefeitura — nº '+n.num+'.\n'
+    +(n.link?('\nLink da nota: '+n.link+'\n'):'')
     +(L.rodape||'Obrigado pela preferência!');
   window.open('https://wa.me/'+zap+'?text='+encodeURIComponent(msg),'_blank');
 }
+</script>
+<script>
+function acharLink(querPref){
+  try{
+    for(var i=0;i<localStorage.length;i++){
+      var k = localStorage.key(i);
+      var raw = localStorage.getItem(k);
+      if(!raw || raw.indexOf('link')===-1) continue;
+      try{
+        var obj = JSON.parse(raw);
+        var loja = obj && obj.config ? obj.config.loja : (obj && obj.loja ? obj.loja : null);
+        if(loja){
+          var u = querPref ? (loja.linkPref||'') : (loja.linkSefaz||'');
+          if(u) return u;
+        }
+      }catch(e){}
+    }
+  }catch(e){}
+  return '';
+}
+document.addEventListener('click', function(e){
+  var b = e.target.closest('button');
+  if(!b) return;
+  var t = (b.textContent||'').toUpperCase();
+  var querPref = t.indexOf('ABRIR') > -1 && t.indexOf('PREFEITURA') > -1;
+  var querSefaz = t.indexOf('SEFAZ') > -1;
+  if(!querPref && !querSefaz) return;
+  e.stopPropagation();
+  var url = acharLink(querPref);
+  if(!url){
+    var el = querPref ? document.getElementById('cLinkPref') : document.getElementById('cLinkSefaz');
+    if(el && el.value) url = el.value;
+  }
+  if(!url){ alert('Vá em Configurações e cadastre o link.'); return; }
+  if(url.indexOf('http')!==0) url = 'https://' + url;
+  window.open(url,'_blank');
+});
 </script>
 </body>
 </html>
