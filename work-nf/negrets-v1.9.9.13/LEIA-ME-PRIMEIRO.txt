@@ -1,0 +1,61 @@
+════════════════════════════════════════════════════════════════════
+ NEGRETS ASSISTÊNCIA CELL — v1.9.9.13
+ Notas Fiscais: dados da loja, logo, links e nº da NF na OS
+════════════════════════════════════════════════════════════════════
+
+O QUE MUDOU NESTA VERSÃO (tudo somado ao que já existia na v1.9.9.12:
+
+1) CONFIGURAÇÕES DA LOJA — INSCRIÇÃO ESTADUAL E MUNICIPAL
+   • Os campos INSCRIÇÃO ESTADUAL (Ex.: 002.123456.00-12) e INSCRIÇÃO
+     MUNICIPAL (Ex.: 123456) agora ficam logo depois do CNPJ/CPF e
+     REALMENTE SALVAM (antes os campos existiam mas não gravavam).
+   • O campo de CNPJ agora aceita CPF também (máscara muda sozinha:
+     000.000.000-00 para até 11 dígitos, CNPJ para 14).
+
+2) LOGO DA LOJA (PNG/JPG) — PUXA DO DISPOSITIVO
+   • Em Configurações > LOJA & CUPOM: botão "📱 PUXAR DO DISPOSITIVO".
+   • A imagem é reduzida automaticamente e salva no aparelho; pode
+     ficar em branco — sem logo, os PDFs usam o losango dourado "N"
+     de sempre (nada muda para quem não cadastrar).
+   • Botão REMOVER para apagar.
+
+3) LINK DA NOTA (opcional) NO FORMULÁRIO DA NOTA FISCAL
+   • Novo campo "LINK DA NOTA — PDF/DOCUMENTO (OPCIONAL)" no
+     formulário da nota (antes do número). Cole o link do PDF da nota
+     hospedado onde você quiser (prefeitura, Drive, etc.).
+   • O link aparece nos detalhes da nota (clicável), na mensagem do
+     WhatsApp e sai no PDF/impressão da nota (caixa "LINK DA NOTA").
+   • Pode ficar em branco — nada aparece se não preencher.
+   • Continuam funcionando os links da PREFEITURA e da SEFAZ nas
+     Configurações (abrem por cima dos botões 🏛️/🧾).
+
+4) NÚMERO DA NOTA FISCAL NA OS
+   • No card da OS já aparecia "NOTA Nº X ✓". Agora o PDF A4 da OS
+     também mostra "NOTA FISCAL Nº X" logo abaixo da data de emissão.
+
+5) PDF E IMPRESSÃO COMPLETOS
+   • PDF/impressão da NOTA: logo da loja (se houver) no cabeçalho +
+     Inscrição Estadual/Municipal (se preenchidas) + caixa do link.
+   • PDF A4 da OS (e do fechamento financeiro): logo da loja no lugar
+     do losango (se houver) + IE/IM na linha de contato.
+   • WhatsApp da nota: inclui IE/IM e o link quando preenchidos.
+
+NÃO MEXEU EM NADA DO QUE JÁ FUNCIONA:
+   • Fluxo da OS, PDV, caixa, Pix, licença, backup/sync — intactos.
+   • Sem logo/IE/IM/link, os documentos saem exatamente como antes.
+   • Notas antigas continuam válidas (o link é opcional em cada nota).
+
+COMO INSTALAR
+   • site/app.html — substitua o app.html publicado (no repositório,
+     é o public/app.html). site/lic-gate.js — substitua também
+     (versão igual à da raiz).
+   • servidor/ — IGUAL à versão anterior (nada mudou no backend).
+   • Banco: se usar a tabela notas_fiscais do notas_fiscais.sql,
+     rode o ALTER TABLE novo (coluna link) no fim do arquivo.
+   • Notas ficam em DB.notas (localStorage), viajam no backup/sync.
+
+TESTADO (navegador real, celular 780px):
+   campos IE/IM salvando e recarregando ✓ • upload de logo com
+   preview/REMOVER ✓ • logo+IE/IM+link saindo no PDF da nota ✓ •
+   "NOTA FISCAL Nº X" no PDF da OS ✓ • tudo em branco = documentos
+   idênticos aos de antes ✓ • WhatsApp com IE/IM/link ✓

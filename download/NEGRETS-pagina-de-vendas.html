@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEGRET'S — Sistema para Assistência Técnica & Vendas | Teste grátis 30 dias</title>
+<meta name="description" content="Ordens de serviço, bancada ao vivo, caixa com Pix dinâmico Mercado Pago, estoque, financeiro e rastreio do cliente. Teste grátis 30 dias — a partir de R$ 26,31/mês, 1 ativação para toda a loja.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Jost:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#080808;--card:#121212;--card2:#161513;--line:#1e1e1e;--line2:#2e2a1f;
+  --gold:#d4af37;--gold-d:#a8842c;--gold-l:#e2c14d;--ink:#ece7dc;--mut:#8f897a;
+  --ok:#4caf6d;--ok-l:#8fd48f;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:Jost,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-weight:300;line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.cinzel{font-family:Cinzel,Georgia,serif;letter-spacing:.05em}
+.wrap{max-width:1120px;margin:0 auto;padding:0 clamp(16px,4vw,32px)}
+section{padding:clamp(52px,8vw,96px) 0}
+.glow{position:fixed;inset:0;pointer-events:none;background:
+  radial-gradient(55% 32% at 50% -2%,rgba(212,175,55,.11),transparent 70%),
+  radial-gradient(38% 26% at 88% 55%,rgba(212,175,55,.05),transparent 70%),
+  radial-gradient(30% 22% at 4% 80%,rgba(212,175,55,.04),transparent 70%);z-index:0}
+main,footer,.topbar{position:relative;z-index:1}
+/* ---------- reveal on scroll ---------- */
+.rev{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
+.rev.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.rev{opacity:1;transform:none;transition:none}}
+/* ---------- topbar ---------- */
+.topbar{position:sticky;top:0;z-index:50;background:rgba(8,8,8,.82);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.topbar .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:11px;padding-bottom:11px}
+.brand{display:flex;align-items:center;gap:10px;font-family:Cinzel,Georgia,serif;font-weight:700;letter-spacing:.22em;color:var(--gold);font-size:clamp(.85rem,2.2vw,1.02rem);text-decoration:none;white-space:nowrap}
+.brand svg{width:30px;height:30px;flex:none}
+.topnav{display:flex;gap:clamp(10px,2vw,26px);align-items:center}
+.topnav a{color:var(--mut);text-decoration:none;font-size:.92rem;letter-spacing:.05em;transition:color .2s}
+.topnav a:hover{color:var(--gold)}
+.btn-top{border:1px solid var(--gold);color:var(--gold)!important;padding:8px 18px;border-radius:11px;font-weight:600;font-size:.85rem}
+.btn-top:hover{background:rgba(212,175,55,.08)}
+@media(max-width:640px){.topnav a:not(.btn-top){display:none}}
+/* ---------- botões ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;border-radius:13px;padding:15px clamp(22px,3vw,32px);font-family:Jost;font-size:clamp(.95rem,2vw,1.04rem);font-weight:600;letter-spacing:.07em;text-decoration:none;cursor:pointer;border:1px solid transparent;transition:transform .18s,box-shadow .18s,background .18s,border-color .18s}
+.btn:active{transform:scale(.98)}
+.btn-gold{background:linear-gradient(180deg,var(--gold-l),#c49a2e);color:#161204;box-shadow:0 8px 26px rgba(212,175,55,.26),inset 0 1px 0 rgba(255,255,255,.35)}
+.btn-gold:hover{transform:translateY(-2px);box-shadow:0 12px 34px rgba(212,175,55,.4)}
+.btn-ghost{background:rgba(212,175,55,.03);color:var(--gold);border-color:var(--line2)}
+.btn-ghost:hover{background:rgba(212,175,55,.08);border-color:var(--gold-d)}
+/* ---------- section head ---------- */
+.sec-head{text-align:center;max-width:740px;margin:0 auto clamp(34px,5vw,58px)}
+.kick{display:inline-flex;align-items:center;gap:12px;color:var(--gold-d);letter-spacing:.32em;font-size:.78rem;text-transform:uppercase;font-weight:500}
+.kick::before,.kick::after{content:"";width:26px;height:1px;background:linear-gradient(90deg,transparent,var(--gold-d));display:inline-block}
+.kick::after{background:linear-gradient(90deg,var(--gold-d),transparent)}
+.sec-head h2{font-size:clamp(1.55rem,4.5vw,2.4rem);color:var(--ink);margin-top:14px;line-height:1.25}
+.sec-head p{color:var(--mut);margin-top:14px;font-size:clamp(.98rem,2.2vw,1.08rem)}
+/* ---------- hero ---------- */
+.hero{text-align:center;padding-top:clamp(44px,6vw,76px)}
+.hero .logo{width:clamp(76px,12vw,106px);height:clamp(76px,12vw,106px);margin:0 auto 22px;filter:drop-shadow(0 0 30px rgba(212,175,55,.4))}
+.hero .chip{display:inline-flex;align-items:center;gap:9px;border:1px solid var(--line2);background:rgba(212,175,55,.06);color:var(--gold);border-radius:99px;padding:6px 16px;font-size:.78rem;letter-spacing:.14em;margin-bottom:22px}
+.hero .chip i{width:7px;height:7px;border-radius:50%;background:var(--ok-l);animation:blip 1.8s infinite}
+@keyframes blip{0%,100%{opacity:1}50%{opacity:.3}}
+.hero h1{font-size:clamp(2rem,6.4vw,3.6rem);color:var(--gold);line-height:1.12;text-shadow:0 0 60px rgba(212,175,55,.25)}
+.hero h1 small{display:block;font-size:clamp(.88rem,2.4vw,1.12rem);color:var(--ink);font-family:Jost;font-weight:300;letter-spacing:.3em;margin-top:14px;text-transform:uppercase}
+.hero p.lead{max-width:660px;margin:22px auto 0;color:var(--mut);font-size:clamp(1rem,2.4vw,1.16rem)}
+.hero p.lead b{color:var(--ink);font-weight:500}
+.hero .ctas{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:32px}
+.hero .micro{margin-top:16px;color:var(--mut);font-size:.88rem;letter-spacing:.04em}
+.hero .micro b{color:var(--gold);font-weight:600}
+.hero .micro .sep{margin:0 8px;color:var(--line2)}
+/* ---------- strip ---------- */
+.strip{border-block:1px solid var(--line);background:var(--card2)}
+.strip .wrap{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(12px,4vw,46px);padding-top:17px;padding-bottom:17px}
+.strip span{color:var(--mut);font-size:clamp(.8rem,2vw,.92rem);letter-spacing:.06em;white-space:nowrap}
+.strip b{color:var(--gold);font-weight:600}
+/* ---------- como funciona ---------- */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(14px,3vw,30px)}
+@media(max-width:760px){.steps{grid-template-columns:1fr}}
+.step{position:relative;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px 22px;text-align:center;transition:border-color .25s,transform .25s}
+.step:hover{border-color:var(--line2);transform:translateY(-3px)}
+.step .num{width:44px;height:44px;border-radius:50%;border:1px solid var(--gold-d);color:var(--gold);font-family:Cinzel,serif;font-size:1.1rem;display:inline-flex;align-items:center;justify-content:center;margin-bottom:14px;background:rgba(212,175,55,.06)}
+.step h3{font-family:Jost;font-weight:600;font-size:1.05rem;letter-spacing:.04em;color:var(--ink)}
+.step p{color:var(--mut);font-size:.92rem;margin-top:8px}
+.step .hl{color:var(--gold);font-weight:500}
+@media(min-width:761px){.step:not(:last-child)::after{content:"→";position:absolute;right:-23px;top:38px;color:var(--gold-d);font-size:1.2rem;z-index:2}}
+/* ---------- features ---------- */
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:16px}
+.fcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px 22px;transition:border-color .25s,transform .25s,box-shadow .25s;position:relative;overflow:hidden}
+.fcard::before{content:"";position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,rgba(212,175,55,.5),transparent);opacity:0;transition:opacity .25s}
+.fcard:hover{border-color:var(--line2);transform:translateY(-4px);box-shadow:0 14px 40px rgba(0,0,0,.35)}
+.fcard:hover::before{opacity:1}
+.fcard .ico{font-size:1.75rem;margin-bottom:12px}
+.fcard h3{font-family:Jost;font-weight:600;font-size:1.03rem;letter-spacing:.03em;color:var(--ink)}
+.fcard p{color:var(--mut);font-size:.92rem;margin-top:8px}
+.fcard .tag{display:inline-block;margin-top:12px;background:rgba(212,175,55,.1);border:1px solid var(--line2);color:var(--gold);border-radius:99px;padding:2px 11px;font-size:.72rem;letter-spacing:.08em}
+/* ---------- demo band ---------- */
+.demo-band{background:linear-gradient(180deg,var(--card2),var(--bg));border-block:1px solid var(--line);text-align:center}
+.demo-band .playbig{width:clamp(86px,14vw,118px);height:clamp(86px,14vw,118px);border-radius:50%;border:1px solid var(--gold);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;background:radial-gradient(circle,rgba(212,175,55,.18),rgba(212,175,55,.03));margin:8px auto 22px;transition:transform .25s,box-shadow .25s;animation:pulseB 3s infinite}
+@keyframes pulseB{0%,100%{box-shadow:0 0 0 0 rgba(212,175,55,.28)}55%{box-shadow:0 0 0 18px rgba(212,175,55,0)}}
+.demo-band .playbig:hover{transform:scale(1.06)}
+.demo-band .playbig svg{width:38%;height:38%;fill:var(--gold);margin-left:6%}
+.demo-band ol{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:10px 30px;margin-top:24px;color:var(--mut);font-size:.92rem}
+.demo-band ol li::before{content:"— ";color:var(--gold-d)}
+/* ---------- planos ---------- */
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:20px;max-width:1020px;margin:0 auto;align-items:stretch}
+.plan{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(26px,4vw,38px) clamp(22px,3.5vw,34px);text-align:center;position:relative;display:flex;flex-direction:column;transition:transform .25s,box-shadow .25s,border-color .25s}
+.plan:hover{transform:translateY(-4px)}
+.plan.feat{border:1px solid transparent;background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(180deg,var(--gold-l),#7a5f1d) border-box;box-shadow:0 16px 60px rgba(212,175,55,.14)}
+.plan.feat:hover{box-shadow:0 20px 70px rgba(212,175,55,.22)}
+.rib{position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:linear-gradient(180deg,var(--gold-l),#c49a2e);color:#161204;border-radius:99px;padding:4px 20px;font-size:.75rem;font-weight:700;letter-spacing:.12em;white-space:nowrap;box-shadow:0 4px 14px rgba(212,175,55,.35)}
+.plan h3{color:var(--gold);font-size:1.12rem;letter-spacing:.14em}
+.plan .off{display:inline-block;margin-top:10px;color:var(--ok-l);border:1px solid rgba(143,212,143,.4);background:rgba(76,175,109,.08);border-radius:99px;padding:3px 13px;font-size:.74rem;letter-spacing:.1em;font-weight:600}
+.plan .p-big{font-size:clamp(2.1rem,6vw,3rem);font-weight:700;font-family:Jost;color:var(--ink);margin-top:14px;font-variant-numeric:tabular-nums}
+.plan .p-big sup{font-size:.42em;color:var(--mut);font-weight:400}
+.plan .p-eq{color:var(--mut);font-size:.88rem;margin-top:2px}
+.plan .p-total{color:var(--ink);font-size:.95rem;font-weight:500;margin-top:12px}
+.plan .p-total s{color:var(--mut);font-weight:300;margin-right:8px}
+.plan .p-save{color:var(--ok-l);font-size:.85rem;margin-top:4px;font-weight:500}
+.plan ul{list-style:none;text-align:left;margin:24px 0;display:grid;gap:11px;flex:1}
+.plan li{display:flex;gap:10px;align-items:flex-start;font-size:.93rem;color:var(--ink)}
+.plan li::before{content:"✓";color:var(--ok-l);font-weight:700;flex:none}
+.plan li.dim{color:var(--mut)}
+.plan li.dim::before{content:"—";color:var(--mut);font-weight:400}
+.plan .btn{width:100%}
+.plan .fine{color:var(--mut);font-size:.78rem;margin-top:12px}
+.plans-note{text-align:center;color:var(--mut);font-size:.85rem;margin-top:26px;letter-spacing:.03em}
+.plans-note b{color:var(--gold);font-weight:600}
+/* ---------- faq ---------- */
+.faq{max-width:780px;margin:0 auto;display:grid;gap:12px}
+.faq details{background:var(--card);border:1px solid var(--line);border-radius:15px;overflow:hidden;transition:border-color .25s}
+.faq details:hover{border-color:var(--line2)}
+.faq details[open]{border-color:var(--line2)}
+.faq summary{cursor:pointer;list-style:none;padding:17px 22px;display:flex;justify-content:space-between;gap:14px;font-weight:500;letter-spacing:.03em;color:var(--ink);font-size:.98rem}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";color:var(--gold);font-size:1.35rem;flex:none;line-height:1.2}
+.faq details[open] summary::after{content:"−"}
+.faq details p{padding:0 22px 19px;color:var(--mut);font-size:.94rem}
+.faq details p b{color:var(--ink);font-weight:600}
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--line);padding:38px 0 46px;text-align:center;color:var(--mut);font-size:.88rem}
+footer .fbrand{font-family:Cinzel,serif;color:var(--gold);letter-spacing:.22em;font-weight:700;margin-bottom:10px;font-size:1.05rem}
+footer a{color:var(--gold);text-decoration:none}
+footer .frow{margin-top:6px}
+</style>
+<style>
+/* ============ MODAL — RÉPLICA DO LAYOUT REAL DO NEGRET'S ============ */
+#dwrap{position:fixed;inset:0;z-index:999;display:none;align-items:center;justify-content:center;background:rgba(4,4,4,.84);backdrop-filter:blur(6px);padding:clamp(8px,2vw,24px)}
+#dwrap.on{display:flex}
+.d-frame{width:100%;max-width:980px;height:min(88vh,780px);display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line2);border-radius:18px;overflow:hidden;box-shadow:0 30px 90px rgba(0,0,0,.65);animation:din .25s}
+@keyframes din{from{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:none}}
+@media(max-width:680px){.d-frame{height:100dvh;max-width:none;border-radius:0;border:none}}
+.d-head{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--card2);flex:none;flex-wrap:wrap}
+.d-head .brand{font-size:.8rem}
+.d-badge{background:rgba(212,175,55,.1);border:1px solid var(--line2);color:var(--gold);border-radius:99px;padding:3px 10px;font-size:.64rem;letter-spacing:.12em;white-space:nowrap}
+.n-live{display:inline-flex;align-items:center;gap:6px;background:rgba(76,175,109,.12);border:1px solid rgba(76,175,109,.4);color:#7ddc9c;border-radius:99px;padding:2px 10px;font-size:.64rem;letter-spacing:.1em;white-space:nowrap}
+.n-live i{width:7px;height:7px;border-radius:50%;background:#4caf6d;animation:pl 1.6s infinite}
+@keyframes pl{0%,100%{opacity:1}50%{opacity:.25}}
+.d-head .grow{flex:1}
+.d-btn{background:transparent;border:1px solid var(--line2);color:var(--ink);border-radius:9px;min-width:36px;height:36px;padding:0 10px;font-size:1rem;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.d-btn:hover{border-color:var(--gold-d);color:var(--gold)}
+.d-btn.primary{border-color:var(--gold);color:var(--gold)}
+.d-cap{flex:none;display:flex;align-items:baseline;gap:10px;padding:9px 16px;border-bottom:1px solid var(--line);background:rgba(212,175,55,.04)}
+.d-cap b{color:var(--gold);font-family:Cinzel,serif;font-size:.78rem;white-space:nowrap;letter-spacing:.1em}
+.d-cap span{color:var(--ink);font-size:.93rem;line-height:1.35}
+.d-stage{flex:1;position:relative;overflow:hidden;background:#0b0b0b}
+/* ---- app real: topbar com hamb + diamante + título ---- */
+.n-app{height:100%;display:flex;flex-direction:column}
+.n-top{flex:none;display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--line);background:#0d0c0a}
+.n-hamb{flex:none;width:44px;height:44px;border:1px solid var(--line2);border-radius:12px;background:transparent;color:var(--gold);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.n-hamb:hover{border-color:var(--gold-d)}
+.n-diamond{flex:none;width:clamp(38px,5vw,48px);height:clamp(38px,5vw,48px)}
+.n-title{display:flex;flex-direction:column;gap:2px;min-width:0;padding-right:8px}
+.n-title b{font-family:Cinzel,Georgia,serif;color:var(--gold);letter-spacing:.18em;font-size:clamp(1rem,2.6vw,1.35rem);font-weight:700;white-space:nowrap}
+.n-title small{color:var(--gold-d);letter-spacing:.22em;font-size:.58rem;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.n-body{flex:1;display:flex;min-height:0}
+.n-main{flex:1;min-width:0;padding:14px;overflow:auto;position:relative}
+.n-pane{display:none;animation:nin .3s}
+.n-pane.on{display:block}
+@keyframes nin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+/* título de seção real (PAINEL DO DIA) */
+.n-h{font-family:Cinzel,serif;color:var(--gold);font-size:clamp(1.02rem,2.8vw,1.45rem);letter-spacing:.14em;margin-bottom:14px;display:flex;align-items:center;gap:12px;font-weight:600}
+.n-h .ln{flex:1;height:1px;background:linear-gradient(90deg,var(--gold-d),transparent)}
+.n-h .eye{color:var(--gold);flex:none;display:inline-flex}
+.n-h .btn-sm{flex:none}
+/* drawer real (menu lateral) */
+.n-scrim{position:absolute;inset:0;background:rgba(0,0,0,.55);z-index:3;opacity:0;pointer-events:none;transition:opacity .4s}
+.n-scrim.on{opacity:1;pointer-events:auto}
+.n-drawer{position:absolute;top:0;left:0;bottom:0;width:min(310px,85%);background:#0e0d0b;border-right:1px solid var(--line2);transform:translateX(-105%);transition:transform .45s cubic-bezier(.22,.8,.3,1);z-index:4;overflow:auto;padding:16px}
+.n-drawer.on{transform:none}
+.n-dhead{display:flex;gap:13px;align-items:center;padding:4px 2px 14px}
+.n-dlogo{flex:none;width:52px;height:52px;border-radius:50%;border:2px solid var(--gold-d);background:rgba(212,175,55,.08);display:flex;align-items:center;justify-content:center;font-family:Cinzel,serif;color:var(--gold);font-size:1.35rem;font-weight:700}
+.n-dname b{display:block;color:var(--ink);font-weight:600;font-size:1rem;letter-spacing:.03em;line-height:1.25}
+.n-dname small{color:var(--mut);letter-spacing:.16em;font-size:.58rem;text-transform:uppercase}
+.n-lic{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:2px 0 14px}
+.n-lic .ok{color:#8fd48f;font-weight:600;font-size:.92rem;letter-spacing:.03em}
+.n-lic .ven{color:var(--mut);font-size:.86rem;margin-top:2px}
+.n-lic .gr{display:block;text-align:right;color:var(--gold);font-size:.9rem;text-decoration:underline;text-underline-offset:3px;margin-top:4px;cursor:default}
+.n-dsep{height:1px;background:var(--line);margin:6px 0 10px}
+.n-ditem{display:flex;align-items:center;gap:14px;width:100%;background:transparent;border:none;color:var(--ink);font-family:Jost;font-size:1rem;letter-spacing:.03em;padding:12px 10px;border-radius:10px;cursor:pointer;text-align:left}
+.n-ditem svg{flex:none;color:var(--mut)}
+.n-ditem:hover,.n-ditem.on{background:rgba(212,175,55,.09);color:var(--gold)}
+.n-ditem:hover svg,.n-ditem.on svg{color:var(--gold)}
+/* painel real: banner + licença + stats */
+.n-banner{border:1px solid var(--gold-d);border-radius:18px;padding:12px;background:linear-gradient(160deg,#131009,#0d0c0a);margin-bottom:12px}
+.n-bhead{display:flex;align-items:center;justify-content:center;gap:8px;padding:2px 0 10px}
+.n-bhead svg{width:24px;height:24px;flex:none}
+.n-bhead b{font-family:Cinzel,serif;color:var(--gold);letter-spacing:.2em;font-size:.88rem}
+.n-btiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.n-btile{border:1px solid var(--gold-d);outline:1px solid rgba(212,175,55,.3);outline-offset:3px;border-radius:6px;background:#0a0908;padding:10px 4px 8px;text-align:center}
+.n-btile .em{font-size:clamp(1.4rem,4vw,2rem);line-height:1.25}
+.n-btile span{display:block;color:var(--ink);font-weight:600;letter-spacing:.14em;font-size:.6rem;margin-top:6px}
+.n-brib{margin:13px auto 0;max-width:94%;background:linear-gradient(180deg,var(--gold-l),#c49a2e);color:#1c1503;border-radius:4px;padding:6px 12px;text-align:center;font-size:.62rem;font-weight:600;line-height:1.5;letter-spacing:.02em;box-shadow:0 3px 12px rgba(212,175,55,.3)}
+.n-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px}
+.n-stat{background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:15px 16px}
+.n-stat .l{color:var(--mut);font-size:.66rem;letter-spacing:.18em;text-transform:uppercase}
+.n-stat .v{font-family:Cinzel,Georgia,serif;color:var(--gold);font-size:clamp(1.4rem,4vw,2.05rem);font-weight:700;margin-top:6px;font-variant-numeric:tabular-nums;line-height:1.15}
+.n-stat .s{color:var(--mut);font-size:.82rem;margin-top:4px}
+.n-fab{position:absolute;right:16px;bottom:16px;width:56px;height:56px;border-radius:50%;background:linear-gradient(180deg,var(--gold-l),#c49a2e);color:#161204;font-size:1.9rem;font-weight:400;border:none;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 26px rgba(212,175,55,.4);cursor:pointer;z-index:2;font-family:Jost}
+.n-fab:hover{transform:scale(1.05)}
+/* badges de status reais (st-*) */
+.badge{border-radius:8px;padding:2px 10px;font-size:.66rem;letter-spacing:.08em;border:1px solid;white-space:nowrap;font-weight:500}
+.st-orcamento{color:#7fb8e8;border-color:rgba(127,184,232,.45);background:rgba(127,184,232,.08)}
+.st-reparo{color:#e8a44c;border-color:rgba(232,164,76,.4);background:rgba(232,164,76,.07)}
+.st-pronto{color:#8fd48f;border-color:rgba(143,212,143,.4);background:rgba(143,212,143,.07)}
+.st-entregue{color:#9b9b9b;border-color:#333;background:rgba(255,255,255,.03)}
+/* card de OS real */
+.n-os{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin-bottom:9px}
+.n-os .os-top{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.n-os .os-num{color:var(--gold);font-size:.76rem;letter-spacing:.08em}
+.n-os .os-data{color:var(--mut);font-size:.7rem;margin-left:auto}
+.n-os .os-cli{font-size:.92rem;color:var(--ink);font-weight:500;margin-top:6px}
+.n-os .os-apl{color:var(--mut);font-size:.8rem;margin-top:1px}
+.n-os .os-act{margin-top:10px}
+.btn-sm{background:rgba(212,175,55,.1);border:1px solid var(--gold-d);color:var(--gold);border-radius:9px;padding:6px 14px;font-family:Jost;font-size:.76rem;font-weight:600;letter-spacing:.06em;cursor:pointer}
+.btn-sm:hover{background:rgba(212,175,55,.18)}
+@keyframes pop{0%{opacity:0;transform:scale(.93)}60%{transform:scale(1.02)}100%{opacity:1;transform:scale(1)}}
+.pop{animation:pop .45s}
+/* nova OS */
+.n-form{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:16px;max-width:460px}
+.n-form label{display:block;color:var(--mut);font-size:.72rem;letter-spacing:.1em;margin:12px 0 5px}
+.n-form input,.n-form textarea{width:100%;background:#0e0e0e;border:1px solid var(--line);border-radius:9px;color:var(--ink);padding:10px 12px;font-family:Jost;font-size:.95rem;outline:none}
+.n-form input:focus,.n-form textarea:focus{border-color:var(--gold-d)}
+.n-form textarea{min-height:56px;resize:none}
+.n-form .btn{margin-top:16px;width:100%;padding:12px}
+.n-form input.caret,.n-form textarea.caret{border-color:var(--gold)}
+/* PDV + Pix dinâmico */
+.n-caixa{max-width:470px;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:16px}
+.n-line{display:flex;justify-content:space-between;font-size:.9rem;color:var(--ink);padding:6px 0}
+.n-line span:last-child{font-variant-numeric:tabular-nums}
+.n-total{display:flex;justify-content:space-between;border-top:1px solid var(--line2);margin-top:8px;padding-top:10px;font-weight:600;font-size:1.05rem}
+.n-total span:last-child{color:var(--gold)}
+.n-pay{margin-top:14px;width:100%;padding:12px;border-radius:11px;border:none;background:linear-gradient(180deg,#e2c14d,#c49a2e);color:#161204;font-family:Jost;font-weight:700;letter-spacing:.06em;cursor:pointer;font-size:.95rem}
+.n-qrbox{display:none;background:#fff;border-radius:16px;padding:14px;margin-top:14px;animation:nin .35s}
+.n-qrbox.on{display:block}
+.n-qrhead{display:flex;align-items:center;justify-content:center;gap:8px;color:#111;font-size:.78rem;font-weight:600;letter-spacing:.06em}
+.n-qrhead .mp{color:#00aee6;font-weight:700}
+.n-qrbox canvas{display:block;margin:10px auto 6px;border:1px solid #e4e4e4;padding:6px;background:#fff}
+.n-qrcode{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.62rem;color:#555;background:#f4f4f4;border-radius:8px;padding:7px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.n-qrcopy{margin-top:9px;width:100%;padding:9px;border-radius:9px;border:1px solid #d5d5d5;background:#fff;color:#111;font-family:Jost;font-size:.74rem;font-weight:600;letter-spacing:.04em;cursor:pointer}
+.n-qrcopy:hover{background:#f6f6f6}
+.n-qrmeta{font-size:.72rem;color:#666;text-align:center;margin-top:9px;line-height:1.5}
+.n-qrap{display:none;margin-top:9px;border-radius:10px;padding:11px;text-align:center;background:rgba(76,175,109,.12);border:1px solid #4caf6d;color:#1f7a44;font-weight:700;letter-spacing:.06em;font-size:.92rem}
+.n-qrap.on{display:block;animation:pop .4s}
+.n-wait{display:none;text-align:center;color:#666;font-size:.8rem;margin-top:9px;letter-spacing:.04em}
+.n-wait.on{display:block}
+.n-wait i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#00aee6;margin-left:4px;animation:pl 1.2s infinite}
+/* estoque */
+.n-est{background:var(--card2);border:1px solid var(--line);border-radius:12px;max-width:470px;overflow:hidden}
+.n-est .row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 14px;border-bottom:1px solid var(--line);font-size:.9rem}
+.n-est .row:last-child{border-bottom:none}
+.n-est .q{background:#0e0e0e;border:1px solid var(--line);border-radius:8px;padding:2px 12px;color:var(--ink);font-variant-numeric:tabular-nums}
+.n-est .q.low{color:#e8a44c;border-color:rgba(232,164,76,.45);background:rgba(232,164,76,.08)}
+.n-est .lowtag{display:none;color:#e8a44c;font-size:.66rem;letter-spacing:.08em}
+.n-est .row.islow .lowtag{display:inline}
+/* nota fiscal manual (100% manual — emite no site da prefeitura) */
+.n-os{cursor:pointer}
+.st-produto{color:var(--gold);border-color:rgba(212,175,55,.45);background:rgba(212,175,55,.07)}
+.n-modal{position:absolute;inset:0;z-index:5;display:none;align-items:center;justify-content:center;background:rgba(4,4,4,.74);padding:12px}
+.n-modal.on{display:flex}
+.n-mbox{width:min(490px,100%);max-height:100%;overflow:auto;background:var(--card2);border:1px solid var(--line2);border-radius:16px;padding:16px;animation:nin .3s}
+.n-mhead{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+.n-mhead b{color:var(--gold);font-family:Cinzel,serif;font-size:.92rem;letter-spacing:.08em}
+.n-mhead .d-btn{margin-left:auto}
+.nf-tag{display:inline-block;background:rgba(212,175,55,.1);border:1px solid var(--line2);color:var(--gold);border-radius:99px;padding:3px 12px;font-size:.68rem;letter-spacing:.1em;font-weight:600}
+.nf-intro{color:var(--mut);font-size:.84rem;margin:-4px 0 12px;max-width:560px}
+.nf-intro b{color:var(--gold);font-weight:600}
+.nf-help{background:#0e0e0e;border:1px solid var(--line);border-radius:10px;padding:10px 13px;color:var(--mut);font-size:.8rem;line-height:1.6;margin-top:14px}
+.nf-help b{color:var(--gold);font-weight:600}
+.nf-help ol{margin:4px 0 0 18px}
+.nf-help li::marker{color:var(--gold-d)}
+.nf-actions{display:flex;gap:10px;margin-top:16px}
+.nf-actions .btn{flex:1;padding:12px}
+.nf-chip{display:inline-flex;align-items:center;gap:7px;background:rgba(76,175,109,.1);border:1px solid rgba(143,212,143,.4);color:#8fd48f;border-radius:99px;padding:5px 13px;font-size:.78rem;font-weight:600;letter-spacing:.04em}
+.nf-hint{color:var(--mut);font-size:.8rem;line-height:1.5;margin:0}
+.osd-kv{display:flex;justify-content:space-between;gap:14px;padding:8px 0;border-bottom:1px solid var(--line);font-size:.88rem}
+.osd-kv>span:first-child{color:var(--mut);font-size:.64rem;letter-spacing:.12em;flex:none;padding-top:4px}
+.osd-kv>b{font-weight:500;text-align:right;min-width:0;overflow-wrap:anywhere}
+.nf-srch{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.nf-srch input{background:#0e0e0e;border:1px solid var(--line);border-radius:9px;color:var(--ink);padding:9px 12px;font-family:Jost;font-size:.9rem;outline:none;min-width:0}
+.nf-srch input:focus{border-color:var(--gold-d)}
+.nf-srch .q{flex:1;min-width:150px}
+.nf-srch .dt{width:150px;color-scheme:dark}
+.nf-count{color:var(--mut);font-size:.74rem;margin-bottom:10px;letter-spacing:.03em}
+.nf-table{background:var(--card2);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.nf-hrow,.nf-row{display:grid;grid-template-columns:92px 84px 1.05fr 1.7fr 88px 92px 72px;gap:8px;align-items:center;padding:10px 12px}
+.nf-hrow{background:#0e0e0e;color:var(--mut);font-size:.62rem;letter-spacing:.12em;text-transform:uppercase}
+.nf-row{width:100%;background:transparent;border:none;border-top:1px solid var(--line);color:var(--ink);font-family:Jost;text-align:left;cursor:pointer;transition:background .2s}
+#nflist .nf-row:first-child{border-top:none}
+.nf-row:hover{background:rgba(212,175,55,.06)}
+.nf-row .c-num{color:var(--gold);font-size:.85rem;font-weight:500}
+.nf-row .c-data{color:var(--mut);font-size:.78rem}
+.nf-row .c-cli{font-size:.86rem;font-weight:500}
+.nf-row .c-desc{color:var(--mut);font-size:.78rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nf-row .c-val{font-weight:600;font-size:.86rem;font-variant-numeric:tabular-nums}
+.nf-row .c-os{color:var(--gold);font-size:.7rem;letter-spacing:.06em}
+.nf-row .c-os.none{color:var(--mut)}
+.nf-empty{padding:24px 16px;text-align:center;color:var(--mut);font-size:.88rem}
+.n-form select{width:100%;background:#0e0e0e;border:1px solid var(--line);border-radius:9px;color:var(--ink);padding:10px 12px;font-family:Jost;font-size:.95rem;outline:none;color-scheme:dark}
+.n-form select:focus{border-color:var(--gold-d)}
+.n-form input[type="date"]{color-scheme:dark}
+@media(max-width:640px){
+  .nf-hrow{display:none}
+  .nf-row{grid-template-columns:1fr 1fr;gap:10px;padding:12px 14px}
+  .nf-row span::before{content:attr(data-l);display:block;color:var(--mut);font-size:.58rem;letter-spacing:.14em;text-transform:uppercase;margin-bottom:2px}
+  .nf-row .c-desc{white-space:normal;grid-column:1/-1}
+  .nf-row .c-os{grid-column:1/-1}
+}
+/* rastreio (painel deslizante) */
+.n-slide{position:absolute;top:0;right:0;bottom:0;width:min(340px,86%);background:var(--card2);border-left:1px solid var(--line2);transform:translateX(105%);transition:transform .5s cubic-bezier(.22,.8,.3,1);z-index:4;overflow:auto;padding:14px}
+.n-slide.on{transform:none}
+.n-slide .sh{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.n-slide .sh b{color:var(--gold);font-family:Cinzel,serif;font-size:.78rem;letter-spacing:.12em}
+.n-phone{width:min(290px,100%);margin:0 auto;border:1px solid var(--line2);border-radius:22px;background:#0c0c0c;padding:16px 16px 20px;box-shadow:0 12px 40px rgba(0,0,0,.5)}
+.n-phone .ph-top{text-align:center;color:var(--gold);font-family:Cinzel,serif;font-size:.7rem;letter-spacing:.2em;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.n-phone .ph-os{text-align:center;color:var(--mut);font-size:.7rem;margin-top:10px;letter-spacing:.08em}
+.n-st{margin:12px auto;text-align:center;font-size:1rem;font-weight:600;letter-spacing:.06em;border-radius:12px;padding:12px;transition:all .4s;border:1px solid}
+.n-st.s0{color:#7fb8e8;border-color:rgba(127,184,232,.45);background:rgba(127,184,232,.08)}
+.n-st.s1{color:#e8a44c;border-color:rgba(232,164,76,.4);background:rgba(232,164,76,.07)}
+.n-bar{height:7px;background:#0e0e0e;border-radius:99px;overflow:hidden;margin:6px 2px 14px}
+.n-bar i{display:block;height:100%;width:25%;background:linear-gradient(90deg,var(--gold-d),var(--gold));border-radius:99px;transition:width .8s}
+.n-tl{list-style:none;display:grid;gap:9px}
+.n-tl li{display:flex;gap:9px;font-size:.8rem;color:var(--mut);align-items:flex-start}
+.n-tl li::before{content:"●";color:var(--gold-d);font-size:.6rem;margin-top:5px;flex:none}
+.n-tl li.new{color:var(--ink);animation:pop .5s}
+.n-phone .ph-ft{text-align:center;color:var(--mut);font-size:.66rem;margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+/* fim + botão SAIR */
+#dend{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(8,8,8,.92);z-index:5;padding:20px}
+#dend.on{display:flex}
+#dend .in{text-align:center;max-width:480px}
+#dend h3{color:var(--gold);font-size:clamp(1.2rem,3.5vw,1.7rem)}
+#dend p{color:var(--mut);margin:12px 0 22px}
+#dend .ctas{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.d-exit{position:absolute;top:10px;right:10px;z-index:8;display:inline-flex;align-items:center;gap:9px;background:rgba(10,9,8,.9);border:1px solid var(--gold-d);color:var(--gold);border-radius:99px;padding:10px 18px;font-family:Jost;font-size:.78rem;font-weight:600;letter-spacing:.1em;cursor:pointer;backdrop-filter:blur(6px);box-shadow:0 6px 20px rgba(0,0,0,.5);transition:background .2s,color .2s;white-space:nowrap}
+.d-exit:hover{background:var(--gold);color:#161204}
+.d-exit .t-short{display:none}
+@media(max-width:560px){.d-exit .t-long{display:none}.d-exit .t-short{display:inline}.d-exit{padding:10px 14px}}
+/* toasts + cursor */
+#dtoasts{position:absolute;bottom:14px;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:8px;z-index:6;pointer-events:none}
+.n-toast{background:#101010;border:1px solid var(--line2);border-left:3px solid var(--gold);color:var(--ink);border-radius:10px;padding:9px 16px;font-size:.85rem;box-shadow:0 8px 30px rgba(0,0,0,.5);animation:tin .3s}
+.n-toast.ok{border-left-color:#4caf6d}
+.n-toast.blue{border-left-color:#7fb8e8}
+@keyframes tin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.n-toast.out{opacity:0;transition:opacity .5s}
+#dcur{position:absolute;left:0;top:0;z-index:9;pointer-events:none;transition:transform .55s cubic-bezier(.22,.8,.3,1);will-change:transform}
+#dcur svg{display:block;filter:drop-shadow(0 3px 8px rgba(0,0,0,.6))}
+#dcur.press{transition:transform .1s}
+#dcur.press svg{transform:scale(.82)}
+.d-rip{position:absolute;z-index:6;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;border:2px solid var(--gold);animation:rip .5s forwards;pointer-events:none}
+@keyframes rip{from{opacity:.9;transform:scale(.4)}to{opacity:0;transform:scale(2.6)}}
+@media(max-width:680px){
+  .n-title small{letter-spacing:.14em}
+}
+@media(prefers-reduced-motion:reduce){#dcur{transition:none}.n-pane,.pop,.n-toast{animation:none}}
+</style>
+</head>
+<body>
+<div class="glow"></div>
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="#top"><svg viewBox="0 0 72 72" width="30" height="30"><circle cx="36" cy="36" r="33" fill="none" stroke="#d4af37" stroke-width="4"/><text x="36" y="49" font-family="Georgia,serif" font-size="34" font-weight="bold" fill="#d4af37" text-anchor="middle">N</text></svg>NEGRET'S</a>
+    <nav class="topnav">
+      <a href="#recursos">Recursos</a>
+      <a href="#demo">Demonstração</a>
+      <a href="#planos">Preços</a>
+      <a class="btn-top" href="#planos">COMEÇAR GRÁTIS</a>
+    </nav>
+  </div>
+</header>
+<main id="top">
+<!-- HERO -->
+<section class="hero">
+  <div class="wrap">
+    <svg class="logo" viewBox="0 0 72 72"><circle cx="36" cy="36" r="33" fill="none" stroke="#d4af37" stroke-width="3"/><text x="36" y="49" font-family="Georgia,serif" font-size="34" font-weight="bold" fill="#d4af37" text-anchor="middle">N</text></svg>
+    <div class="chip"><i></i>NOVIDADE — 1 ATIVAÇÃO PARA TODA A LOJA</div>
+    <h1>NEGRET'S<small>Assistência Técnica & Vendas</small></h1>
+    <p class="lead">O sistema completo da sua loja em um só lugar: <b>ordens de serviço, bancada ao vivo, caixa com Pix, estoque, financeiro e rastreio do cliente</b> — no celular e no computador, sem planilha e sem caderno.</p>
+    <div class="ctas">
+      <button class="btn btn-gold" data-abre-demo>▶ VER DEMONSTRAÇÃO</button>
+      <a class="btn btn-ghost" href="#planos">TESTAR 30 DIAS GRÁTIS</a>
+    </div>
+    <p class="micro">A partir de <b>R$ 26,31/mês</b><span class="sep">·</span>Teste grátis de <b>30 dias</b><span class="sep">·</span>Pix Mercado Pago, ativação na hora</p>
+  </div>
+</section>
+<!-- STRIP -->
+<div class="strip"><div class="wrap">
+  <span><b>30 dias grátis</b> — sistema completo</span>
+  <span><b>1 ativação</b> — todos os aparelhos da loja</span>
+  <span><b>Pix dinâmico</b> — aprovado na hora</span>
+  <span><b>Backup na nuvem</b> — código + PIN</span>
+  <span><b>Suporte</b> — WhatsApp</span>
+</div></div>
+<!-- COMO FUNCIONA -->
+<section id="como">
+  <div class="wrap">
+    <div class="sec-head rev">
+      <div class="kick">Simples assim</div>
+      <h2>Comece hoje, pague só se gostar</h2>
+      <p>Do cadastro ao sistema rodando na sua loja em poucos minutos — sem instalar nada, funciona no navegador.</p>
+    </div>
+    <div class="steps">
+      <div class="step rev"><div class="num">1</div><h3>Cadastre sua loja</h3><p>Nome da loja, logo e o que você trabalha. Em <span class="hl">2 minutos</span> o sistema já está no ar, no celular e no computador.</p></div>
+      <div class="step rev"><div class="num">2</div><h3>Teste 30 dias grátis</h3><p>Use <span class="hl">tudo, sem limites</span>: OS, bancada, caixa, estoque, financeiro e rastreio. Sem cartão, sem compromisso.</p></div>
+      <div class="step rev"><div class="num">3</div><h3>Assine se gostar</h3><p>Gera o <span class="hl">Pix dentro do sistema</span>, aprova na hora e libera sozinho. 1 ativação cobre balcão, bancada e aparelhos pareados.</p></div>
+    </div>
+  </div>
+</section>
+<!-- FEATURES -->
+<section id="recursos">
+  <div class="wrap">
+    <div class="sec-head rev">
+      <div class="kick">Tudo que o sistema faz</div>
+      <h2>Feito para o balcão e para a bancada</h2>
+      <p>Cada recurso nasceu do dia a dia de assistência técnica: a OS que entra, a peça que falta, o cliente que liga perguntando "e aí, ficou pronto?"</p>
+    </div>
+    <div class="feat">
+      <div class="fcard rev"><div class="ico">🧾</div><h3>Ordens de serviço</h3><p>Abertura com fotos, acessórios, IMEI e checklist. Número automático, histórico completo e status do orçamento à entrega.</p></div>
+      <div class="fcard rev"><div class="ico">🔧</div><h3>Bancada ao vivo</h3><p>A bancada acompanha o mesmo sistema do balcão: quando o status muda, todo mundo vê na hora — nada de quadro branco.</p><span class="tag">SINCRONIZADO</span></div>
+      <div class="fcard rev"><div class="ico">📲</div><h3>Rastreio do cliente</h3><p>Cada OS gera um link. O cliente acompanha o reparo pelo celular, sem ligar na loja — e você ganha tempo no balcão.</p></div>
+      <div class="fcard rev"><div class="ico">⚡</div><h3>Pix dinâmico Mercado Pago</h3><p>QR gerado na hora com o valor certo, status APROVADO automático quando cai e baixa no caixa sozinho. O dinheiro cai na sua conta MP.</p><span class="tag">QR DINÂMICO</span></div>
+      <div class="fcard rev"><div class="ico">📦</div><h3>Estoque inteligente</h3><p>Peça que entra na OS baixa do estoque sozinha. Alerta de estoque baixo antes de você prometer prazo sem peça.</p></div>
+      <div class="fcard rev"><div class="ico">📈</div><h3>Financeiro</h3><p>Entradas, saídas e resultado por período. O lojista vê se o mês fechou azul sem depender de caderninho.</p></div>
+      <div class="fcard rev"><div class="ico">☁️</div><h3>Backup na nuvem</h3><p>Seus dados salvos com código + PIN da loja. Trocou de celular? Restaura tudo em segundos, com o QR do modo bancada.</p></div>
+      <div class="fcard rev"><div class="ico">🔑</div><h3>1 ativação, vários aparelhos</h3><p>A licença é da LOJA: balcão, bancada e qualquer aparelho pareado usam a mesma ativação — sem pagar duas vezes.</p><span class="tag">NOVIDADE v1.9.9.10</span></div>
+      <div class="fcard rev"><div class="ico">📑</div><h3>Nota fiscal manual</h3><p>Você emite a NFS-e/NF-e no site da prefeitura como sempre fez. O sistema prepara os dados da OS e guarda o número da nota, vinculado ao cliente — sem API, sem SEFAZ, sem certificado digital.</p><span class="tag">100% MANUAL</span></div>
+    </div>
+  </div>
+</section>
+<!-- DEMO BAND -->
+<section id="demo" class="demo-band">
+  <div class="wrap">
+    <div class="sec-head rev" style="margin-bottom:0">
+      <div class="kick">Veja antes de assinar</div>
+      <h2>Assista alguém usando o sistema</h2>
+      <p>Demonstração automática com o layout real do NEGRET'S: painel do dia, menu lateral, OS, Vendas · PDV com Pix dinâmico do Mercado Pago e o rastreio do cliente.</p>
+    </div>
+    <div class="playbig rev" data-abre-demo role="button" aria-label="Abrir demonstração" style="margin-top:34px">
+      <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+    </div>
+    <div style="margin-top:6px"><button class="btn btn-gold" data-abre-demo>▶ ABRIR DEMONSTRAÇÃO</button></div>
+    <ol>
+      <li>Painel do dia real</li>
+      <li>Menu lateral navegável</li>
+      <li>OS aprovada em 1 clique</li>
+      <li>Pix dinâmico no PDV</li>
+      <li>Nota fiscal manual</li>
+    </ol>
+  </div>
+</section>
+<!-- PLANOS -->
+<section id="planos">
+  <div class="wrap">
+    <div class="sec-head rev">
+      <div class="kick">Mensalidades</div>
+      <h2>Preço simples, sem surpresa</h2>
+      <p>Comece usando hoje de graça por 30 dias. Só assine quando o sistema já estiver trabalhando por você.</p>
+    </div>
+    <div class="plans">
+      <div class="plan rev">
+        <h3>MENSAL</h3>
+        <div class="p-big"><sup>R$</sup> 29,90</div>
+        <div class="p-eq">por mês, cobrança mensal</div>
+        <ul>
+          <li>Sistema completo, sem limites</li>
+          <li>Balcão + bancada + aparelhos pareados</li>
+          <li>Pix dinâmico Mercado Pago</li>
+          <li>Suporte no WhatsApp</li>
+          <li class="dim">Sem desconto — flexibilidade total</li>
+        </ul>
+        <a class="btn btn-ghost" data-assinar href="#planos">COMEÇAR PELO MENSAL</a>
+        <div class="fine">Cobre quando quiser sem multa.</div>
+      </div>
+      <div class="plan rev">
+        <div class="rib">12% OFF</div>
+        <h3>SEMESTRAL</h3>
+        <div class="p-big"><sup>R$</sup> 26,31</div>
+        <div class="p-eq">por mês no plano de 6 meses</div>
+        <div class="p-total"><s>R$ 179,40</s>R$ 157,87 a cada 6 meses</div>
+        <div class="p-save">Você economiza R$ 21,53</div>
+        <ul>
+          <li>Tudo do plano mensal</li>
+          <li>Sistema completo por 6 meses</li>
+          <li>1 ativação para toda a loja</li>
+          <li>Backup na nuvem incluído</li>
+        </ul>
+        <a class="btn btn-ghost" data-assinar href="#planos">ASSINAR SEMESTRAL</a>
+        <div class="fine">Pix de R$ 157,87 — liberação automática.</div>
+      </div>
+      <div class="plan feat rev">
+        <div class="rib">MAIS ESCOLHIDO · 12% OFF</div>
+        <h3>ANUAL</h3>
+        <div class="p-big"><sup>R$</sup> 26,31</div>
+        <div class="p-eq">por mês no plano de 1 ano</div>
+        <div class="p-total"><s>R$ 358,80</s>R$ 315,74 a cada 12 meses</div>
+        <div class="p-save">Você economiza R$ 43,06</div>
+        <ul>
+          <li>Tudo do plano mensal por 12 meses</li>
+          <li>1 ativação para toda a loja</li>
+          <li>Pix dinâmico + cupom 58mm</li>
+          <li>Backup na nuvem + chave de ativação alternativa</li>
+          <li>Prioridade no suporte WhatsApp</li>
+        </ul>
+        <a class="btn btn-gold" data-assinar href="#planos">ASSINAR ANUAL</a>
+        <div class="fine">Pix de R$ 315,74 — liberação automática.</div>
+      </div>
+    </div>
+    <p class="plans-note">Preço <b>por loja</b> — todos os aparelhos pareados incluídos · Teste grátis de 30 dias em qualquer plano · Pagamento via Pix (Mercado Pago), dentro do próprio sistema.</p>
+  </div>
+</section>
+<!-- FAQ -->
+<section id="faq">
+  <div class="wrap">
+    <div class="sec-head rev">
+      <div class="kick">Dúvidas</div>
+      <h2>Perguntas que o lojista sempre faz</h2>
+    </div>
+    <div class="faq">
+      <details class="rev"><summary>O teste de 30 dias cobra alguma coisa?</summary><p><b>Não.</b> O teste é gratuito e o sistema completo. Ele começa quando a loja é cadastrada no primeiro acesso. Se você não assinar, o sistema pausa quando o teste termina — e <b>seus dados continuam salvos</b> no aparelho e no backup da nuvem.</p></details>
+      <details class="rev"><summary>Quanto custa e quais planos existem?</summary><p>A mensalidade é <b>R$ 29,90/mês</b>. Nos planos de <b>6 meses</b> e <b>1 ano</b> você ganha <b>12% de desconto</b>: R$ 157,87 a cada 6 meses ou R$ 315,74 ao ano — nos dois, equivale a <b>R$ 26,31/mês</b>. O preço é por loja e já inclui todos os aparelhos pareados.</p></details>
+      <details class="rev"><summary>Como eu pago a mensalidade?</summary><p>O próprio sistema gera o <b>Pix com QR dinâmico (Mercado Pago)</b>, com o valor exato do seu plano. Quando o pagamento cai, aparece <b>APROVADO</b> na tela e a licença libera <b>automaticamente</b> — em segundos, sem esperar ninguém. Também existe ativação por chave que o suporte manda no WhatsApp.</p></details>
+      <details class="rev"><summary>Preciso ativar o sistema em cada celular da loja?</summary><p><b>Não.</b> A licença é da loja, não do aparelho. O balcão ativa uma vez e qualquer aparelho <b>pareado pelo QR</b> (código + PIN do backup) usa a mesma licença — bancada, segundo celular, o que for. Uma mensalidade cobre a loja inteira.</p></details>
+      <details class="rev"><summary>Se eu trocar de celular ou o computador quebrar, perco os dados?</summary><p><b>Não.</b> Além dos dados ficarem salvos no aparelho, a loja tem <b>backup na nuvem</b> com código + PIN. Restaurar é colar o código, digitar o PIN e baixar — em segundos, com tudo de volta.</p></details>
+      <details class="rev"><summary>O cliente vê meu sistema?</summary><p>O cliente só acessa o <b>link de rastreio da OS dele</b>: status, histórico e previsão. Ele não entra no sistema da loja nem vê nada dos outros clientes.</p></details>
+      <details class="rev"><summary>Preciso de internet o tempo todo?</summary><p>O sistema funciona no navegador do celular e do computador, com <b>tolerância offline</b>: sem conexão, os dados continuam salvos no aparelho e a licença ainda vale por um período de tolerância. Com internet de volta, tudo re-sincroniza.</p></details>
+    </div>
+  </div>
+</section>
+</main>
+<footer>
+  <div class="wrap">
+    <div class="fbrand">NEGRET'S</div>
+    <p class="frow">Sistema para assistência técnica & vendas · a partir de R$ 26,31/mês · teste grátis 30 dias</p>
+    <p class="frow">Suporte no WhatsApp: <a href="https://wa.me/5531982517147" target="_blank" rel="noopener">(31) 98251-7147</a></p>
+  </div>
+</footer>
+<div id="dwrap" role="dialog" aria-modal="true" aria-label="Demonstração do sistema NEGRET'S">
+  <div class="d-frame">
+    <div class="d-head">
+      <a class="brand" href="#top"><svg viewBox="0 0 72 72" width="22" height="22"><circle cx="36" cy="36" r="33" fill="none" stroke="#d4af37" stroke-width="4"/><text x="36" y="49" font-family="Georgia,serif" font-size="34" font-weight="bold" fill="#d4af37" text-anchor="middle">N</text></svg>NEGRET'S</a>
+      <span class="d-badge">DEMONSTRAÇÃO AUTOMÁTICA</span>
+      <span class="n-live"><i></i>AO VIVO</span>
+      <span class="grow"></span>
+      <button class="d-btn" id="drestart" title="Reiniciar" aria-label="Reiniciar demonstração">⏮</button>
+      <button class="d-btn primary" id="dplay" title="Pausar/Continuar" aria-label="Pausar ou continuar">⏸</button>
+      <button class="d-btn" id="dnext" title="Próxima etapa" aria-label="Próxima etapa">⏭</button>
+      <button class="d-btn" id="dclose" title="Fechar" aria-label="Fechar demonstração">✕</button>
+    </div>
+    <div class="d-cap"><b id="dnum">1/10</b><span id="dcap">Carregando demonstração…</span></div>
+    <div class="d-stage" id="dstage">
+      <div class="n-app">
+        <div class="n-top">
+          <button class="n-hamb" id="nhamb" type="button" aria-label="Abrir menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg></button>
+          <svg class="n-diamond" viewBox="0 0 72 72"><rect x="16" y="16" width="40" height="40" transform="rotate(45 36 36)" fill="none" stroke="#d4af37" stroke-width="2.6"/><rect x="23" y="23" width="26" height="26" transform="rotate(45 36 36)" fill="none" stroke="#d4af37" stroke-width="1.4"/><text x="36" y="45" font-family="Georgia,serif" font-size="26" font-weight="bold" fill="#d4af37" text-anchor="middle">N</text></svg>
+          <div class="n-title"><b>NEGRET'S</b><small>Assistência Técnica &amp; Vendas</small></div>
+        </div>
+        <div class="n-body">
+          <div class="n-main">
+            <!-- INÍCIO — PAINEL DO DIA REAL -->
+            <div class="n-pane on" id="dp-inicio">
+              <div class="n-h"><span>PAINEL DO DIA</span><svg class="eye" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.6"/></svg><i class="ln"></i></div>
+              <div class="n-banner">
+                <div class="n-bhead"><svg viewBox="0 0 72 72"><rect x="16" y="16" width="40" height="40" transform="rotate(45 36 36)" fill="none" stroke="#d4af37" stroke-width="3"/><text x="36" y="45" font-family="Georgia,serif" font-size="24" font-weight="bold" fill="#d4af37" text-anchor="middle">N</text></svg><b>NEGRET'S</b></div>
+                <div class="n-btiles">
+                  <div class="n-btile"><div class="em">🦅</div><span>FOCO</span></div>
+                  <div class="n-btile"><div class="em">🐺</div><span>EXECUÇÃO</span></div>
+                  <div class="n-btile"><div class="em">🦁</div><span>DISCIPLINA</span></div>
+                </div>
+                <div class="n-brib">Comece um novo dia com foco, execute com coragem e tenha disciplina para vencer. O sucesso é construído todos os dias.</div>
+              </div>
+              <div class="n-lic">
+                <div class="ok">✓ ATIVO · Plano ativo</div>
+                <div class="ven">Vencimento: 24 Jun 2027</div>
+                <span class="gr">Ativar / Gerenciar</span>
+              </div>
+              <div class="n-stats">
+                <div class="n-stat"><div class="l">FATURAMENTO HOJE</div><div class="v" id="f-fat">R$ 0,00</div><div class="s">12 vendas</div></div>
+                <div class="n-stat"><div class="l">LUCRO HOJE</div><div class="v" id="f-luc">R$ 0,00</div><div class="s">custos descontados</div></div>
+                <div class="n-stat"><div class="l">OS EM ABERTO</div><div class="v" id="f-os">0</div><div class="s">na loja agora</div></div>
+                <div class="n-stat"><div class="l">A RECEBER (OS)</div><div class="v" id="f-rec">R$ 0,00</div><div class="s">saldo de todas as OS</div></div>
+              </div>
+            </div>
+            <!-- OS -->
+            <div class="n-pane" id="dp-os">
+              <div class="n-h"><span>ORDENS DE SERVIÇO</span><i class="ln"></i><button class="btn-sm" id="dosnew" type="button">＋ NOVA OS</button></div>
+              <div class="n-os" data-os="NEG-2026-013" title="Abrir detalhes da OS">
+                <div class="os-top"><span class="os-num">NEG-2026-013</span><span class="badge st-reparo">EM REPARO</span><span class="os-data">26/11/2026</span></div>
+                <div class="os-cli">Dona Cida</div><div class="os-apl">Notebook Dell i3 · placa não dá vídeo</div>
+              </div>
+              <div class="n-os" data-os="NEG-2026-012" title="Abrir detalhes da OS">
+                <div class="os-top"><span class="os-num">NEG-2026-012</span><span class="badge st-entregue">ENTREGUE</span><span class="os-data">25/11/2026</span></div>
+                <div class="os-cli">João Pedro</div><div class="os-apl">Venda — carregador turbo 30W</div>
+              </div>
+              <div class="n-os" data-os="NEG-2026-011" title="Abrir detalhes da OS">
+                <div class="os-top"><span class="os-num">NEG-2026-011</span><span class="badge st-pronto">PRONTO</span><span class="os-data">26/11/2026</span></div>
+                <div class="os-cli">Carlos Eduardo</div><div class="os-apl">iPhone 12 · tela trincada</div>
+              </div>
+              <div class="n-os" data-os="NEG-2026-014" id="doscard" style="display:none" title="Abrir detalhes da OS">
+                <div class="os-top"><span class="os-num">NEG-2026-014</span><span class="badge st-orcamento" id="dosbadge">ORÇAMENTO</span><span class="os-data">27/11/2026</span></div>
+                <div class="os-cli">Marcos Almeida</div><div class="os-apl">Samsung Galaxy A15 · não liga — caiu na água</div>
+                <div class="os-act" id="dosact"><button class="btn-sm" id="dosbtn" type="button">ORÇAMENTO APROVADO ✓</button></div>
+              </div>
+            </div>
+            <!-- NOVA -->
+            <div class="n-pane" id="dp-nova">
+              <div class="n-h"><span>NOVA ORDEM DE SERVIÇO</span><i class="ln"></i></div>
+              <div class="n-form">
+                <label>CLIENTE</label><input id="ncli" placeholder="Nome do cliente" autocomplete="off" readonly>
+                <label>APARELHO</label><input id="napl" placeholder="Marca e modelo" autocomplete="off" readonly>
+                <label>DEFEITO RELATADO</label><textarea id="ndef" placeholder="O que o cliente contou…" readonly></textarea>
+                <button class="btn btn-gold" id="nbtn" type="button">CRIAR ORDEM DE SERVIÇO</button>
+              </div>
+            </div>
+            <!-- VENDAS · PDV + PIX DINÂMICO -->
+            <div class="n-pane" id="dp-pdv">
+              <div class="n-h"><span>VENDAS · PDV</span><i class="ln"></i></div>
+              <div class="n-caixa">
+                <div class="n-line"><span>Serviço — reparo A15</span><span>R$ 150,00</span></div>
+                <div class="n-line"><span>Película + capa (venda)</span><span>R$ 30,00</span></div>
+                <div class="n-total"><span>TOTAL</span><span>R$ 180,00</span></div>
+                <button class="n-pay" id="nbtnpay" type="button">RECEBER VIA PIX</button>
+              </div>
+              <div class="n-qrbox" id="nqr">
+                <div class="n-qrhead"><span>Pix dinâmico</span><span class="mp">Mercado Pago</span></div>
+                <canvas id="nqrc" width="180" height="180"></canvas>
+                <div class="n-qrcode">0002012658002BR.GOV.BCB.PIX•TecnoCel Assistência•R$ 180,00•52040000…</div>
+                <button class="n-qrcopy" id="nqrcopy" type="button">COPIAR CÓDIGO PIX (COPIA E COLA)</button>
+                <div class="n-wait on" id="nqwait">Aguardando pagamento<i></i></div>
+                <div class="n-qrap" id="nqap">✓ APROVADO — R$ 180,00</div>
+                <div class="n-qrmeta">QR gerado com o valor exato · cai direto na conta Mercado Pago da loja · baixa automática no PDV</div>
+              </div>
+            </div>
+            <!-- ESTOQUE -->
+            <div class="n-pane" id="dp-estoque">
+              <div class="n-h"><span>ESTOQUE DE PEÇAS</span><i class="ln"></i></div>
+              <div class="n-est">
+                <div class="row" id="rtela"><span>Tela Samsung A15 <em class="lowtag" style="margin-left:8px">— BAIXOU COM A VENDA</em></span><span class="q" id="qtela">3 un</span></div>
+                <div class="row" id="rbat"><span>Bateria S23 <em class="lowtag" style="margin-left:8px">— ESTOQUE BAIXO</em></span><span class="q low" id="qbat">1 un</span></div>
+                <div class="row"><span>Película A15</span><span class="q">14 un</span></div>
+                <div class="row"><span>Conector de carga padrão</span><span class="q">9 un</span></div>
+              </div>
+            </div>
+            <!-- NOTAS FISCAIS (manual) -->
+            <div class="n-pane" id="dp-notas">
+              <div class="n-h"><span>NOTAS FISCAIS</span><i class="ln"></i><button class="btn-sm" id="nfnew" type="button">＋ NOVA NOTA MANUAL</button></div>
+              <p class="nf-intro">Emissão <b>100% manual</b>: a nota é emitida por você no site da prefeitura. O sistema só organiza os dados e guarda o número, vinculado à OS e ao cliente — sem API e sem certificado digital.</p>
+              <div class="nf-srch">
+                <input class="q" id="nfq" placeholder="Buscar por cliente ou nº da nota" autocomplete="off">
+                <input class="dt" id="nfdate" type="date" aria-label="Filtrar por data de emissão">
+              </div>
+              <div class="nf-count" id="nfcount"></div>
+              <div class="nf-table">
+                <div class="nf-hrow"><span>Nº DA NOTA</span><span>DATA</span><span>CLIENTE</span><span>DESCRIÇÃO</span><span>VALOR</span><span>TIPO</span><span>OS</span></div>
+                <div id="nflist"></div>
+              </div>
+            </div>
+            <!-- OUTRAS SEÇÕES (menu real) -->
+            <div class="n-pane" id="dp-dummy">
+              <div class="n-h"><span>RECURSO DO SISTEMA COMPLETO</span><i class="ln"></i></div>
+              <p style="color:var(--mut);font-size:.92rem;max-width:420px">Financeiro, Clientes, Relatórios e Cadastros fazem parte do sistema completo — nesta demonstração automática mostramos os fluxos principais: OS, Vendas · PDV e Estoque.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- DRAWER REAL -->
+      <div class="n-scrim" id="nscrim"></div>
+      <div class="n-drawer" id="ndrawer">
+        <div class="n-dhead">
+          <div class="n-dlogo">N</div>
+          <div class="n-dname"><b>NEGRET'S ASSISTÊNCIA CELL</b><small>Assistência Técnica &amp; Vendas</small></div>
+        </div>
+        <div class="n-lic">
+          <div class="ok">✓ ATIVO · Plano ativo</div>
+          <div class="ven">Vencimento: 24 Jun 2027</div>
+          <span class="gr">Gerenciar</span>
+        </div>
+        <div class="n-dsep"></div>
+        <button class="n-ditem on" data-p="inicio" type="button"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>Início</button>
+        <button class="n-ditem" data-p="os" type="button"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="3" width="14" height="18" rx="2"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="12" y2="16"/></svg>OS</button>
+        <button class="n-ditem" data-p="pdv" type="button"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1.4 12.5H7.4L6 8Z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/></svg>Vendas · PDV</button>
+        <button class="n-ditem" data-p="dummy" type="button"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10 12 4l8 6"/><path d="M5 10v8M9.7 10v8M14.3 10v8M19 10v8"/><path d="M3 20h18"/></svg>Financeiro</button>
+        <button class="n-ditem" data-p="notas" type="button"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8L14 3Z"/><path d="M14 3v5h5"/><line x1="9" y1="12.5" x2="15" y2="12.5"/><line x1="9" y1="16" x2="13" y2="16"/></svg>Notas Fiscais</button>
+        <button class="n-ditem" data-p="dummy" type="button"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19.5a5.5 5.5 0 0 1 11 0"/><circle cx="17" cy="9.5" r="2.6"/><path d="M15.5 19.5a4.8 4.8 0 0 1 5-4"/></svg>Clientes</button>
+        <button class="n-ditem" data-p="estoque" type="button"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="M4 7.5 12 12l8-4.5"/><path d="M12 12v9"/></svg>Estoque</button>
+        <button class="n-ditem" data-p="dummy" type="button"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 16.5 9 11 13 14 20 6.5"/><path d="M20 11v8H4"/></svg>Relatórios</button>
+        <button class="n-ditem" data-p="dummy" type="button"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="4.5" width="14" height="17" rx="2"/><rect x="9" y="2.5" width="6" height="4" rx="1.2"/><line x1="9" y1="11" x2="15" y2="11"/><line x1="9" y1="15" x2="13" y2="15"/></svg>Cadastros</button>
+        <div class="n-dsep"></div>
+        <button class="n-ditem" data-p="dummy" type="button"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M18.5 5.5l-1.8 1.8M7.3 16.7l-1.8 1.8"/></svg>Configurações</button>
+      </div>
+      <!-- RASTREIO -->
+      <div class="n-slide" id="nslide">
+        <div class="sh"><span>🔗</span><b>LINK DO CLIENTE — RASTREIO</b></div>
+        <div class="n-phone">
+          <div class="ph-top">NEGRET'S · RASTREIO</div>
+          <div class="ph-os">OS NEG-2026-014 · TecnoCel Assistência</div>
+          <div class="n-st s0" id="nst">ORÇAMENTO</div>
+          <div class="n-bar"><i id="nbar"></i></div>
+          <ul class="n-tl" id="ntl">
+            <li>OS aberta — aparelho recebido hoje</li>
+            <li>Aguardando aprovação do orçamento</li>
+          </ul>
+          <div class="ph-ft">Link enviado por WhatsApp · só o cliente desta OS vê</div>
+        </div>
+      </div>
+      <!-- DETALHES DA OS -->
+      <div class="n-modal" id="osdet">
+        <div class="n-mbox">
+          <div class="n-mhead"><b id="osd-title">OS</b><span class="badge st-pronto" id="osd-badge">PRONTO</span><button class="d-btn" id="osd-x" type="button" aria-label="Fechar">✕</button></div>
+          <div class="osd-kv"><span>CLIENTE</span><b id="osd-cli"></b></div>
+          <div class="osd-kv"><span>APARELHO / SERVIÇO</span><b id="osd-apl"></b></div>
+          <div class="osd-kv"><span>ENTRADA</span><b id="osd-data"></b></div>
+          <div class="osd-kv"><span>VALOR TOTAL</span><b id="osd-val"></b></div>
+          <div class="osd-kv"><span>ITENS DA OS</span><b id="osd-serv"></b></div>
+          <div id="osd-nfzone" style="margin-top:14px"></div>
+        </div>
+      </div>
+      <!-- GERAR / NOVA NOTA FISCAL (manual) -->
+      <div class="n-modal" id="nfmodal">
+        <div class="n-mbox">
+          <div class="n-mhead"><b id="nf-title">GERAR NOTA FISCAL</b><button class="d-btn" id="nfm-x" type="button" aria-label="Fechar">✕</button></div>
+          <div class="n-form" style="max-width:none;background:transparent;border:none;padding:0">
+            <label>CLIENTE</label><input id="nf-cli" autocomplete="off">
+            <label>CPF / CNPJ DO CLIENTE — OPCIONAL</label><input id="nf-doc" placeholder="Pode ficar vazio" autocomplete="off" inputmode="numeric">
+            <label>DESCRIÇÃO DO SERVIÇO</label><textarea id="nf-desc" placeholder="O que vai na nota"></textarea>
+            <label>VALOR TOTAL (R$)</label><input id="nf-val" inputmode="decimal" placeholder="0,00" autocomplete="off">
+            <label>TIPO</label>
+            <select id="nf-tipo"><option value="servico">Serviço (NFS-e)</option><option value="produto">Produto (NF-e)</option></select>
+            <label>DATA DA EMISSÃO</label><input id="nf-data" type="date">
+          </div>
+          <div class="nf-help"><b>Como funciona (manual):</b><ol><li>Copie os dados acima.</li><li>Emita a nota no site da sua prefeitura.</li><li>Volte aqui e digite o número da nota abaixo.</li></ol></div>
+          <div class="n-form" style="max-width:none;background:transparent;border:none;padding:0;margin-top:6px">
+            <label>NÚMERO DA NOTA FISCAL</label><input id="nf-num" placeholder="Número que a prefeitura gerou" autocomplete="off" inputmode="numeric">
+          </div>
+          <div class="nf-actions">
+            <button class="btn btn-ghost" id="nf-copy" type="button">📋 COPIAR DADOS</button>
+            <button class="btn btn-gold" id="nf-save" type="button">SALVAR NOTA</button>
+          </div>
+        </div>
+      </div>
+      <!-- DETALHE DA NOTA -->
+      <div class="n-modal" id="nfdet">
+        <div class="n-mbox">
+          <div class="n-mhead"><b>NOTA FISCAL</b><span class="nf-tag" id="nfd-num"></span><button class="d-btn" id="nfd-x" type="button" aria-label="Fechar">✕</button></div>
+          <div class="osd-kv"><span>TIPO</span><b><span class="badge st-orcamento" id="nfd-tipo"></span></b></div>
+          <div class="osd-kv"><span>CLIENTE</span><b id="nfd-cli"></b></div>
+          <div class="osd-kv"><span>CPF / CNPJ</span><b id="nfd-doc"></b></div>
+          <div class="osd-kv"><span>DESCRIÇÃO</span><b id="nfd-desc"></b></div>
+          <div class="osd-kv"><span>VALOR</span><b id="nfd-val"></b></div>
+          <div class="osd-kv"><span>DATA DA EMISSÃO</span><b id="nfd-data"></b></div>
+          <div class="osd-kv"><span>OS VINCULADA</span><b id="nfd-os"></b></div>
+          <div class="nf-actions">
+            <button class="btn btn-ghost" id="nf-copy2" type="button">📋 COPIAR DADOS</button>
+            <button class="btn btn-gold" id="nf-seeos" type="button">VER OS</button>
+          </div>
+        </div>
+      </div>
+      <div id="dend"><div class="in">
+        <h3>É assim que o NEGRET'S trabalha por você</h3>
+        <p>Este é o layout real do sistema: painel do dia, menu lateral, OS, Vendas · PDV com Pix dinâmico do Mercado Pago, rastreio do cliente e nota fiscal manual (a nota é emitida no site da prefeitura — o sistema guarda o número). Teste completo por <b style="color:var(--gold)">30 dias grátis</b> — 1 ativação cobre todos os aparelhos da loja.</p>
+        <div class="ctas">
+          <a class="btn btn-gold" data-assinar href="#planos">COMEÇAR TESTE GRÁTIS</a>
+          <button class="btn btn-ghost" id="dreplay">▶ REVER</button>
+        </div>
+      </div></div>
+      <div id="dtoasts"></div>
+      <button class="d-exit" id="dexit" type="button" aria-label="Sair da animação"><span>✕</span><span class="t-long">SAIR DA ANIMAÇÃO</span><span class="t-short">SAIR</span></button>
+      <button class="n-fab" id="nfab" type="button" aria-label="Nova OS">＋</button>
+      <div id="dcur"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M2 2 L2 20 L7.5 15 L11 22 L13.5 20.5 L10 14 L17 14 Z" fill="#fff" stroke="#d4af37" stroke-width="1.4"/></svg></div>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+'use strict';
+/* ══════════════════════════════════════════════════════════════════
+   CONFIGURE AQUI — link do seu sistema (botões COMEÇAR TESTE / ASSINAR)
+   Ex.: var APP_URL='https://seudominio.com/app.html';
+   Vazio: os botões apenas rolam até a seção de planos.               */
+var APP_URL='';
+
+var $=function(s){return document.querySelector(s)};
+var wrap=$('#dwrap'),stage=$('#dstage'),cur=$('#dcur'),cap=$('#dcap'),num=$('#dnum'),dend=$('#dend');
+var open=false,paused=false,looping=false,token=null,idx=0;
+
+function wait(tk,ms){return new Promise(function(res,rej){
+  var left=ms,iv=setInterval(function(){
+    if(tk.ab){clearInterval(iv);rej('ab');return}
+    if(paused)return;
+    left-=100;
+    if(left<=0){clearInterval(iv);res()}
+  },100);
+})}
+function gate(tk){return new Promise(function(res,rej){
+  var iv=setInterval(function(){if(tk.ab){clearInterval(iv);rej('ab')}else if(!paused){clearInterval(iv);res()}},120);
+})}
+
+function pane(id){
+  document.querySelectorAll('.n-pane').forEach(function(p){p.classList.remove('on')});
+  var p=$('#dp-'+id);if(p)p.classList.add('on');
+  if(id==='notas')nfRender();
+  document.querySelectorAll('.n-drawer button').forEach(function(b){b.classList.toggle('on',b.dataset.p===id)});
+}
+function setCap(i){num.textContent=(i+1)+'/'+steps.length;cap.textContent=steps[i].cap}
+function toast(msg,cls){
+  var t=document.createElement('div');t.className='n-toast'+(cls?' '+cls:'');t.textContent=msg;
+  $('#dtoasts').appendChild(t);
+  setTimeout(function(){t.classList.add('out')},2400);
+  setTimeout(function(){t.remove()},3000);
+}
+function pointOf(el){
+  var r=el.getBoundingClientRect(),s=stage.getBoundingClientRect();
+  return{x:r.left-s.left+r.width/2,y:r.top-s.top+r.height/2};
+}
+async function cmove(tk,el,d){
+  var p=pointOf(el);
+  cur.classList.remove('press');
+  cur.style.transform='translate('+p.x+'px,'+p.y+'px)';
+  await wait(tk,d||620);
+}
+async function cclick(tk,el,d){
+  await cmove(tk,el,d);
+  var p=pointOf(el);
+  cur.classList.add('press');
+  var rip=document.createElement('div');rip.className='d-rip';
+  rip.style.left=p.x+'px';rip.style.top=p.y+'px';
+  stage.appendChild(rip);setTimeout(function(){rip.remove()},520);
+  await wait(tk,260);
+  cur.classList.remove('press');
+  try{el.click()}catch(e){}
+  return el;
+}
+async function typeInto(tk,el,txt){
+  el.classList.add('caret');el.value='';
+  for(var i=0;i<txt.length;i++){el.value+=txt[i];await wait(tk,34)}
+  el.classList.remove('caret');await wait(tk,220);
+}
+function countTo(tk,el,to,fmt){return new Promise(function(res,rej){
+  var v=0,iv=setInterval(function(){
+    if(tk.ab){clearInterval(iv);rej('ab');return}
+    if(paused)return;
+    v+=Math.max(1,Math.ceil(to/26));
+    if(v>=to){v=to;clearInterval(iv)}
+    el.textContent=fmt(v);
+    if(v===to)res();
+  },40);
+})}
+function fmtMoney2(v){return 'R$ '+v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}
+
+/* QR visual (padrão determinístico — é uma demonstração, não pagável) */
+function drawQR(){
+  var c=$('#nqrc');if(!c)return;
+  var x=c.getContext('2d'),N=25,m=c.width/N,s=7;
+  x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+  function rnd(){s=(s*16807)%2147483647;return s/2147483647}
+  function fin(px,py){
+    x.fillStyle='#111';x.fillRect(px*m,py*m,7*m,7*m);
+    x.fillStyle='#fff';x.fillRect((px+1)*m,(py+1)*m,5*m,5*m);
+    x.fillStyle='#111';x.fillRect((px+2)*m,(py+2)*m,3*m,3*m);
+  }
+  x.fillStyle='#111';
+  for(var i=0;i<N;i++)for(var j=0;j<N;j++){
+    var inF=(i<8&&j<8)||(i>=N-8&&j<8)||(i<8&&j>=N-8);
+    if(!inF&&rnd()<.46)x.fillRect(i*m,j*m,m,m);
+  }
+  fin(0,0);fin(N-7,0);fin(0,N-7);
+}
+
+/* ═══ NOTA FISCAL MANUAL — 100% manual, sem API/SEFAZ/certificado ═══
+   A nota é emitida pelo usuário no site da prefeitura. O sistema só
+   organiza os dados e guarda o número (tabela notas_fiscais).         */
+var NF_KEY='negrets_notas_fiscais_v1';
+var OSDB={
+ 'NEG-2026-011':{status:'pronto',cliente:'Carlos Eduardo',apl:'iPhone 12 · tela trincada',data:'26/11/2026',valor:380,serv:['Troca de tela','Mão de obra']},
+ 'NEG-2026-012':{status:'entregue',cliente:'João Pedro',apl:'Venda — carregador turbo 30W',data:'25/11/2026',valor:89.90,serv:['Venda de acessório']},
+ 'NEG-2026-013':{status:'reparo',cliente:'Dona Cida',apl:'Notebook Dell i3 · placa não dá vídeo',data:'26/11/2026',valor:null,serv:['Diagnóstico de placa']}
+};
+var NF_ST={orcamento:['ORÇAMENTO','st-orcamento'],reparo:['EM REPARO','st-reparo'],pronto:['PRONTO','st-pronto'],entregue:['ENTREGUE','st-entregue']};
+function nfLoad(){try{return JSON.parse(localStorage.getItem(NF_KEY)||'null')}catch(e){return null}}
+function nfStore(l){try{localStorage.setItem(NF_KEY,JSON.stringify(l))}catch(e){}}
+function nfAll(){
+  var l=nfLoad();
+  if(!l){l=[
+   {id:1,os_id:'NEG-2026-012',cliente:'João Pedro',numero_nota:'00008765',tipo:'produto',descricao:'Venda de acessório — carregador turbo 30W',valor:89.90,cpf_cnpj_cliente:'',data_emissao:'2026-11-25',criado_em:'2026-11-25T09:12:00'},
+   {id:2,os_id:null,cliente:'Auto Peças Silva',numero_nota:'00008740',tipo:'servico',descricao:'Serviço de instalação de rastreador veicular',valor:150,cpf_cnpj_cliente:'12.345.678/0001-90',data_emissao:'2026-11-24',criado_em:'2026-11-24T15:40:00'}
+  ];nfStore(l)}
+  return l;
+}
+function nfUpsert(n){
+  var l=nfAll(),i=-1,k;
+  for(k=0;k<l.length;k++){if(l[k].numero_nota===n.numero_nota&&(l[k].os_id||null)===(n.os_id||null)){i=k;break}}
+  if(i>=0){n.id=l[i].id;l[i]=n}
+  else{n.id=l.reduce(function(m,x){return Math.max(m,x.id||0)},0)+1;l.push(n)}
+  nfStore(l);return n;
+}
+function nfByOs(os){return nfAll().filter(function(x){return x.os_id===os})}
+function nfFind(id){var l=nfAll(),k;for(k=0;k<l.length;k++)if(l[k].id===id)return l[k];return null}
+function nfParseVal(s){var v=parseFloat(String(s).trim().replace(/\./g,'').replace(',','.'));return isNaN(v)?0:v}
+function nfFmtDate(iso){if(!iso)return '—';var p=iso.split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:iso}
+function nfToday(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function nfRender(){
+  var box=$('#nflist'),qi=$('#nfq');if(!box||!qi)return;
+  var q=(qi.value||'').trim().toLowerCase(),dt=($('#nfdate')&&$('#nfdate').value)||'';
+  var l=nfAll().slice().sort(function(a,b){return (b.data_emissao||'').localeCompare(a.data_emissao||'')||b.id-a.id});
+  if(q)l=l.filter(function(n){return (n.cliente||'').toLowerCase().indexOf(q)>=0||(n.numero_nota||'').toLowerCase().indexOf(q)>=0});
+  if(dt)l=l.filter(function(n){return n.data_emissao===dt});
+  $('#nfcount').textContent=l.length+(l.length===1?' nota encontrada':' notas encontradas')+(dt?' em '+nfFmtDate(dt):'');
+  box.innerHTML=l.map(function(n){
+    return '<button type="button" class="nf-row" data-id="'+n.id+'">'+
+     '<span class="c-num" data-l="Nº da nota">'+esc(n.numero_nota)+'</span>'+
+     '<span class="c-data" data-l="Data">'+nfFmtDate(n.data_emissao)+'</span>'+
+     '<span class="c-cli" data-l="Cliente">'+esc(n.cliente)+'</span>'+
+     '<span class="c-desc" data-l="Descrição">'+esc(n.descricao)+'</span>'+
+     '<span class="c-val" data-l="Valor">'+fmtMoney2(n.valor)+'</span>'+
+     '<span class="c-tipo" data-l="Tipo"><span class="badge '+(n.tipo==='servico'?'st-orcamento':'st-produto')+'">'+(n.tipo==='servico'?'SERVIÇO':'PRODUTO')+'</span></span>'+
+     '<span class="c-os'+(n.os_id?'':' none')+'" data-l="OS">'+(n.os_id?'OS '+String(n.os_id).replace('NEG-2026-',''):'—')+'</span>'+
+    '</button>';
+  }).join('')||'<div class="nf-empty">Nenhuma nota encontrada. Use “＋ Nova Nota Manual” para criar a primeira.</div>';
+  box.querySelectorAll('.nf-row').forEach(function(r){r.addEventListener('click',function(){nfDetOpen(+r.dataset.id)})});
+}
+function osDetOpen(id){
+  var o=OSDB[id];if(!o)return;
+  $('#osd-title').textContent=id;
+  var sb=NF_ST[o.status]||['—','st-entregue'];
+  var b=$('#osd-badge');b.className='badge '+sb[1];b.textContent=sb[0];
+  $('#osd-cli').textContent=o.cliente;
+  $('#osd-apl').textContent=o.apl;
+  $('#osd-data').textContent=o.data;
+  $('#osd-val').textContent=o.valor!=null?fmtMoney2(o.valor):'— (define ao faturar)';
+  $('#osd-serv').textContent=o.serv&&o.serv.length?o.serv.join(' · '):'—';
+  var zona=$('#osd-nfzone');zona.innerHTML='';
+  var nota=nfByOs(id)[0];
+  if(o.status==='pronto'||o.status==='entregue'){
+    if(nota){
+      var chip=document.createElement('span');chip.className='nf-chip';chip.textContent='✓ NOTA Nº '+nota.numero_nota+' VINCULADA';
+      var vb=document.createElement('button');vb.type='button';vb.className='btn-sm';vb.style.marginLeft='8px';vb.textContent='VER NOTA';
+      vb.onclick=function(){$('#osdet').classList.remove('on');nfDetOpen(nota.id)};
+      zona.appendChild(chip);zona.appendChild(vb);
+    }else{
+      var gb=document.createElement('button');gb.type='button';gb.id='osd-gnf';gb.className='btn btn-gold';gb.style.width='100%';gb.textContent='GERAR NOTA FISCAL';
+      gb.onclick=function(){nfOpenOs(id)};
+      zona.appendChild(gb);
+    }
+  }else{
+    var h=document.createElement('p');h.className='nf-hint';
+    h.textContent='O botão “Gerar Nota Fiscal” aparece aqui quando a OS fica PRONTO ou ENTREGUE.';
+    zona.appendChild(h);
+  }
+  $('#osdet').classList.add('on');
+}
+function nfOpenOs(osId){
+  var o=OSDB[osId];if(!o)return;
+  $('#nf-title').textContent='GERAR NOTA FISCAL — '+osId;
+  $('#nf-cli').value=o.cliente;
+  $('#nf-doc').value='';
+  $('#nf-desc').value=o.serv&&o.serv.length?o.serv.join(', ')+' ('+osId+')':'Serviço de reparo — '+o.apl+' ('+osId+')';
+  $('#nf-val').value=o.valor!=null?o.valor.toFixed(2).replace('.',','):'';
+  $('#nf-tipo').value='servico';
+  $('#nf-data').value=nfToday();
+  $('#nf-num').value='';
+  var m=$('#nfmodal');m.dataset.os=osId;delete m.dataset.manual;
+  m.classList.add('on');
+}
+function nfOpenManual(){
+  $('#nf-title').textContent='NOVA NOTA MANUAL';
+  $('#nf-cli').value='';$('#nf-doc').value='';$('#nf-desc').value='';$('#nf-val').value='';
+  $('#nf-tipo').value='servico';$('#nf-data').value=nfToday();$('#nf-num').value='';
+  var m=$('#nfmodal');m.dataset.manual='1';delete m.dataset.os;
+  m.classList.add('on');
+}
+function nfSave(){
+  var m=$('#nfmodal'),os=m.dataset.os||null;
+  var cliente=$('#nf-cli').value.trim(),numv=$('#nf-num').value.trim();
+  var desc=$('#nf-desc').value.trim(),val=nfParseVal($('#nf-val').value);
+  if(!cliente){toast('Digite o nome do cliente');return}
+  if(!desc){toast('Digite a descrição que vai na nota');return}
+  if(!(val>0)){toast('Digite o valor total da nota');return}
+  if(!numv){toast('Digite o número da nota que a prefeitura gerou');return}
+  nfUpsert({os_id:os,cliente:cliente,numero_nota:numv,tipo:$('#nf-tipo').value,descricao:desc,valor:val,cpf_cnpj_cliente:$('#nf-doc').value.trim(),data_emissao:$('#nf-data').value||nfToday(),criado_em:new Date().toISOString()});
+  m.classList.remove('on');
+  nfRender();
+  if(os&&$('#osdet').classList.contains('on'))osDetOpen(os);
+  toast(os?('Nota nº '+numv+' salva e vinculada à OS ✓'):('Nota manual nº '+numv+' salva ✓'),'ok');
+}
+function nfDetOpen(id){
+  var n=nfFind(id);if(!n)return;
+  var d=$('#nfdet');d.dataset.id=n.id;
+  $('#nfd-num').textContent='Nº '+n.numero_nota;
+  var tb=$('#nfd-tipo');tb.className='badge '+(n.tipo==='servico'?'st-orcamento':'st-produto');
+  tb.textContent=n.tipo==='servico'?'SERVIÇO':'PRODUTO';
+  $('#nfd-cli').textContent=n.cliente;
+  $('#nfd-doc').textContent=n.cpf_cnpj_cliente||'—';
+  $('#nfd-desc').textContent=n.descricao;
+  $('#nfd-val').textContent=fmtMoney2(n.valor);
+  $('#nfd-data').textContent=nfFmtDate(n.data_emissao);
+  $('#nfd-os').textContent=n.os_id||'— (nota manual, sem OS)';
+  $('#nf-seeos').style.display=n.os_id?'':'none';
+  d.classList.add('on');
+}
+function nfCopyNote(n){
+  var txt='DADOS PARA A NOTA FISCAL — emissão manual\n'+
+   'Cliente: '+n.cliente+'\n'+
+   'CPF/CNPJ: '+(n.cpf_cnpj_cliente||'—')+'\n'+
+   'Descrição: '+n.descricao+'\n'+
+   'Valor total: '+fmtMoney2(n.valor||0)+'\n'+
+   'Tipo: '+(n.tipo==='servico'?'Serviço (NFS-e)':'Produto (NF-e)')+'\n'+
+   'Data de emissão: '+nfFmtDate(n.data_emissao)+
+   (n.os_id?'\nOS vinculada: '+n.os_id:'');
+  function ok(){toast('Dados copiados — cole no site da prefeitura ✓','blue')}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(ok,function(){nfCopyFallback(txt,ok)});
+  }else nfCopyFallback(txt,ok);
+}
+function nfCopyFallback(txt,ok){
+  try{
+    var t=document.createElement('textarea');t.value=txt;
+    t.style.position='fixed';t.style.opacity='0';
+    document.body.appendChild(t);t.select();
+    document.execCommand('copy');t.remove();ok();
+  }catch(e){toast('Copie manualmente: selecione os dados na tela')}
+}
+
+/* ---- volta o mini-sistema ao estado inicial ---- */
+function resetDemo(){
+  $('#ncli').value='';$('#napl').value='';$('#ndef').value='';
+  var b=$('#dosbadge');b.className='badge st-orcamento';b.textContent='ORÇAMENTO';
+  $('#dosact').style.display='';$('#doscard').style.display='none';$('#doscard').classList.remove('pop');
+  $('#ndrawer').classList.remove('on');$('#nscrim').classList.remove('on');
+  ['osdet','nfmodal','nfdet'].forEach(function(m){var el=$('#'+m);if(el)el.classList.remove('on')});
+  /* a nota criada pelo roteiro da animação é removida para o ciclo repetir */
+  var rl=nfAll().filter(function(n){return !(n.os_id==='NEG-2026-011'&&n.numero_nota==='00012345')});
+  if(rl.length!==nfAll().length)nfStore(rl);
+  $('#nslide').classList.remove('on');
+  $('#nqr').classList.remove('on');
+  var ap=$('#nqap');ap.classList.remove('on');
+  var w=$('#nqwait');w.classList.add('on');
+  var pb=$('#nbtnpay');pb.textContent='RECEBER VIA PIX';
+  var st=$('#nst');st.className='n-st s0';st.textContent='ORÇAMENTO';
+  $('#nbar').style.width='25%';
+  $('#ntl').innerHTML='<li>OS aberta — aparelho recebido hoje</li><li>Aguardando aprovação do orçamento</li>';
+  $('#rtela').classList.remove('islow');
+  var q=$('#qtela');q.textContent='3 un';q.classList.remove('low');
+  $('#f-fat').textContent=fmtMoney2(0);$('#f-luc').textContent=fmtMoney2(0);
+  $('#f-os').textContent='0';$('#f-rec').textContent=fmtMoney2(0);
+  dend.classList.remove('on');
+  $('#dtoasts').innerHTML='';
+  cur.style.transform='translate('+(stage.clientWidth/2-11)+'px,'+(stage.clientHeight*0.78)+'px)';
+  drawQR();
+}
+
+/* ---- roteiro (layout e fluxos reais do sistema) ---- */
+var steps=[
+ {id:'inicio',cap:'Início do sistema real: banner de foco, licença ATIVA e os números da loja.',
+  run:async function(tk){
+    resetDemo();pane('inicio');await gate(tk);await wait(tk,500);
+    await countTo(tk,$('#f-fat'),1240,fmtMoney2);
+    await countTo(tk,$('#f-luc'),48730,function(v){return fmtMoney2(v/100)});
+    await countTo(tk,$('#f-os'),8,function(v){return String(v)});
+    await countTo(tk,$('#f-rec'),920,fmtMoney2);
+    await wait(tk,1000);
+  }},
+ {id:'os',cap:'Menu lateral real: Início, OS, Vendas · PDV, Financeiro e mais — navegação igual no celular.',
+  run:async function(tk){
+    await gate(tk);await wait(tk,400);
+    await cclick(tk,$('#nhamb'),480);
+    await wait(tk,750);
+    await cclick(tk,document.querySelector('.n-drawer button[data-p="os"]'),620);
+    await wait(tk,650);
+  }},
+ {id:'nova',cap:'Criando uma ordem de serviço: cliente, aparelho e defeito.',
+  run:async function(tk){
+    await gate(tk);await wait(tk,350);
+    await cclick(tk,$('#dosnew'),520);
+    await wait(tk,600);
+    await cmove(tk,$('#ncli'),450);
+    await typeInto(tk,$('#ncli'),'Marcos Almeida');
+    await typeInto(tk,$('#napl'),'Samsung Galaxy A15');
+    await typeInto(tk,$('#ndef'),'Não liga — caiu na água');
+    await wait(tk,300);
+    await cclick(tk,$('#nbtn'));
+    await wait(tk,400);
+  }},
+ {id:'os',cap:'Orçamento aprovado: um clique e a OS vai para EM REPARO — balcão e bancada sincronizados.',
+  run:async function(tk){
+    await gate(tk);await wait(tk,500);
+    await cmove(tk,$('#doscard'),480);
+    await cclick(tk,$('#dosbtn'),420);
+    await wait(tk,1900);
+  }},
+ {id:'rastreio',cap:'O cliente acompanha pelo link: EM REPARO em tempo real, sem ligar na loja.',
+  run:async function(tk){
+    await gate(tk);await wait(tk,350);
+    $('#nslide').classList.add('on');
+    await wait(tk,700);
+    var st=$('#nst');st.className='n-st s1';st.textContent='EM REPARO 🔧';
+    $('#nbar').style.width='55%';
+    var li=document.createElement('li');li.className='new';
+    li.textContent='Orçamento aprovado — reparo iniciado';
+    $('#ntl').appendChild(li);
+    await wait(tk,1900);
+    $('#nslide').classList.remove('on');
+    await wait(tk,400);
+  }},
+ {id:'pdv',cap:'Vendas · PDV: QR dinâmico do Mercado Pago com o valor exato — e APROVADO na hora.',
+  run:async function(tk){
+    await gate(tk);await wait(tk,300);
+    await cclick(tk,$('#nhamb'),460);
+    await wait(tk,750);
+    await cclick(tk,document.querySelector('.n-drawer button[data-p="pdv"]'),620);
+    await wait(tk,550);
+    await cclick(tk,$('#nbtnpay'),480);
+    await wait(tk,900);
+    await cclick(tk,$('#nqrcopy'),520);
+    await wait(tk,2100);
+    $('#nqwait').classList.remove('on');
+    $('#nqap').classList.add('on');
+    $('#nbtnpay').textContent='✓ RECEBIDO — R$ 180,00';
+    toast('Pix aprovado — baixa automática no PDV ✓','ok');
+    await wait(tk,2000);
+  }},
+ {id:'estoque',cap:'Estoque baixa sozinho com a venda — e avisa quando a peça fica baixa.',
+  run:async function(tk){
+    await gate(tk);await wait(tk,300);
+    await cclick(tk,$('#nhamb'),460);
+    await wait(tk,750);
+    await cclick(tk,document.querySelector('.n-drawer button[data-p="estoque"]'),620);
+    await wait(tk,550);
+    $('#rtela').classList.add('islow');
+    var q=$('#qtela');q.textContent='2 un';q.classList.add('low');
+    await cmove(tk,$('#rbat'),650);
+    toast('Bateria S23 em estoque baixo');
+    await wait(tk,1600);
+  }},
+ {id:'nf',cap:'Nota fiscal manual: com a OS PRONTO, o botão dourado prepara os dados — a nota é emitida por você no site da prefeitura.',
+  run:async function(tk){
+    await gate(tk);await wait(tk,300);
+    await cclick(tk,$('#nhamb'),460);await wait(tk,750);
+    await cclick(tk,document.querySelector('.n-drawer button[data-p="os"]'),620);await wait(tk,550);
+    await cclick(tk,document.querySelector('.n-os[data-os="NEG-2026-011"]'),520);await wait(tk,800);
+    var g=$('#osd-gnf');
+    if(g){
+      await cclick(tk,g,520);await wait(tk,1000);
+      await cmove(tk,$('#nf-num'),480);
+      await typeInto(tk,$('#nf-num'),'00012345');
+      await wait(tk,600);
+      await cclick(tk,$('#nf-save'),480);
+      await wait(tk,1400);
+    }else{await wait(tk,1200)}
+    await cclick(tk,$('#osd-x'),420);await wait(tk,350);
+  }},
+ {id:'nf',cap:'Notas Fiscais: número, data, cliente, valor e a OS vinculada — tudo guardadinho e buscável.',
+  run:async function(tk){
+    await gate(tk);await wait(tk,300);
+    await cclick(tk,$('#nhamb'),460);await wait(tk,750);
+    await cclick(tk,document.querySelector('.n-drawer button[data-p="notas"]'),620);await wait(tk,800);
+    await cmove(tk,document.querySelector('.nf-row'),520);
+    await cclick(tk,document.querySelector('.nf-row'),480);await wait(tk,1500);
+    await cclick(tk,$('#nfd-x'),420);await wait(tk,500);
+  }},
+ {id:'inicio',cap:'Fim da demonstração — teste o sistema completo por 30 dias grátis.',
+  run:async function(tk){
+    pane('inicio');await gate(tk);await wait(tk,400);
+    dend.classList.add('on');
+    await wait(tk,9000);
+    dend.classList.remove('on');
+  }}
+];
+
+async function loop(){
+  looping=true;
+  while(open){
+    token={ab:false,jump:null};
+    setCap(idx);
+    try{await gate(token);await steps[idx].run(token)}catch(e){}
+    if(!open)break;
+    var nj=token.jump;
+    idx=(nj!==null&&nj!==undefined)?nj:(idx+1)%steps.length;
+    await new Promise(function(r){setTimeout(r,260)});
+  }
+  looping=false;
+}
+function start(){
+  if(!open||looping)return;
+  resetDemo();idx=0;paused=false;setPlay();
+  loop();
+}
+function setPlay(){$('#dplay').textContent=paused?'▶':'⏸'}
+function fechar(){
+  open=false;
+  if(token)token.ab=true;
+  wrap.classList.remove('on');
+  document.body.style.overflow='';
+}
+$('#dplay').onclick=function(){paused=!paused;setPlay()};
+$('#dnext').onclick=function(){
+  if(!token)return;
+  token.ab=true;token.jump=(idx+1)%steps.length;
+  paused=false;setPlay();
+};
+$('#drestart').onclick=function(){
+  if(!looping){start();return}
+  if(token){token.ab=true;token.jump=0}
+  paused=false;setPlay();
+};
+$('#dreplay').onclick=function(){
+  dend.classList.remove('on');
+  if(token){token.ab=true;token.jump=0}
+};
+$('#dclose').onclick=fechar;
+/* ══ SAIR DA ANIMAÇÃO ══ */
+$('#dexit').onclick=fechar;
+/* ══ interações reais da réplica (funcionam na animação e fora dela) ══ */
+$('#nhamb').onclick=function(){$('#ndrawer').classList.add('on');$('#nscrim').classList.add('on')};
+$('#nscrim').onclick=function(){$('#ndrawer').classList.remove('on');$('#nscrim').classList.remove('on')};
+document.querySelectorAll('.n-drawer button').forEach(function(b){
+  b.addEventListener('click',function(){
+    pane(b.dataset.p);
+    $('#ndrawer').classList.remove('on');$('#nscrim').classList.remove('on');
+  });
+});
+$('#nfab').onclick=function(){pane('nova')};
+$('#dosnew').onclick=function(){pane('nova')};
+$('#nbtn').onclick=function(){
+  var c=$('#doscard');c.style.display='block';c.classList.add('pop');
+  OSDB['NEG-2026-014']={status:'orcamento',cliente:$('#ncli').value.trim()||'Marcos Almeida',apl:$('#napl').value.trim()||'Samsung Galaxy A15',data:'27/11/2026',valor:null,serv:[]};
+  pane('os');
+  toast('OS NEG-2026-014 criada ✓','ok');
+};
+$('#dosbtn').onclick=function(e){
+  e.stopPropagation();
+  var b=$('#dosbadge');if(b.textContent!=='ORÇAMENTO')return;
+  b.className='badge st-reparo';b.textContent='EM REPARO';
+  $('#dosact').style.display='none';
+  if(OSDB['NEG-2026-014'])OSDB['NEG-2026-014'].status='reparo';
+  toast('Sincronizado com a bancada ●','blue');
+};
+$('#nbtnpay').onclick=function(){$('#nqr').classList.add('on');drawQR()};
+$('#nqrcopy').onclick=function(){toast('Código Pix copiado ✓','blue')};
+/* ══ NOTAS FISCAIS — interações (funcionam na animação e fora dela) ══ */
+$('#nfnew').onclick=nfOpenManual;
+$('#osd-x').onclick=function(){$('#osdet').classList.remove('on')};
+$('#nfm-x').onclick=function(){$('#nfmodal').classList.remove('on')};
+$('#nfd-x').onclick=function(){$('#nfdet').classList.remove('on')};
+['osdet','nfmodal','nfdet'].forEach(function(m){
+  var el=$('#'+m);
+  el.addEventListener('click',function(e){if(e.target===el)el.classList.remove('on')});
+});
+$('#nf-save').onclick=nfSave;
+$('#nf-copy').onclick=function(){
+  var m=$('#nfmodal');
+  nfCopyNote({cliente:$('#nf-cli').value.trim(),cpf_cnpj_cliente:$('#nf-doc').value.trim(),
+    descricao:$('#nf-desc').value.trim(),valor:nfParseVal($('#nf-val').value),
+    tipo:$('#nf-tipo').value,data_emissao:$('#nf-data').value,os_id:m.dataset.os||null});
+};
+$('#nf-copy2').onclick=function(){var n=nfFind(+($('#nfdet').dataset.id||0));if(n)nfCopyNote(n)};
+$('#nf-seeos').onclick=function(){
+  var n=nfFind(+($('#nfdet').dataset.id||0));
+  if(n&&n.os_id){$('#nfdet').classList.remove('on');osDetOpen(n.os_id)}
+};
+$('#nfq').addEventListener('input',nfRender);
+$('#nfdate').addEventListener('change',nfRender);
+document.querySelectorAll('#dp-os .n-os').forEach(function(c){
+  c.addEventListener('click',function(){osDetOpen(c.dataset.os)});
+});
+
+function abrir(){
+  if(open)return;
+  open=true;wrap.classList.add('on');
+  document.body.style.overflow='hidden';
+  start();
+}
+wrap.addEventListener('click',function(e){if(e.target===wrap)fechar()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&open)fechar()});
+window.addEventListener('resize',function(){
+  if(!open)return;
+  var b=document.querySelector('.n-drawer button.on');
+  if(b)cmove(token||{ab:false},b,300).catch(function(){});
+});
+document.querySelectorAll('[data-abre-demo]').forEach(function(b){b.addEventListener('click',abrir)});
+document.querySelectorAll('[data-assinar]').forEach(function(a){
+  a.addEventListener('click',function(e){
+    if(APP_URL){e.preventDefault();window.open(APP_URL,'_blank','noopener')}
+    /* sem APP_URL configurado: o link segue para #planos */
+  });
+});
+/* reveal on scroll */
+if('IntersectionObserver' in window){
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}});
+  },{threshold:.12});
+  document.querySelectorAll('.rev').forEach(function(el){io.observe(el)});
+}else{
+  document.querySelectorAll('.rev').forEach(function(el){el.classList.add('in')});
+}
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+CORREÇÃO DO ERRO DE BUILD NA VERCEL (v1.9.9.8)
+===============================================
+
+O QUE ACONTECEU
+  O build falhou com:
+  "Export storeStateHealed doesn't exist... Did you mean to import storeState?"
+
+CAUSA
+  As rotas novas (lic/pay, lic/sync, lic/ativar-chave, admin/*) importam a
+  função storeStateHealed — ela existe APENAS no lic.ts NOVO (a cura do
+  vencimento v1.9.9.5). No deploy, o arquivo src/lib/lic.ts do projeto
+  ficou na versão antiga.
+
+  Além disso, o admin/export/route.ts do pacote anterior tinha um erro de
+  sintaxe (um parêntese faltando, linha 74) — JÁ CORRIGIDO neste pacote.
+
+O QUE FAZER (substitua TODOS, mantendo os mesmos caminhos no projeto)
+  1. src/lib/lic.ts                    ← O PRINCIPAL (era o que faltou)
+  2. src/app/api/admin/export/route.ts ← parêntese corrigido
+  3. src/app/api/backup/route.ts       ← ato "check" do modo bancada
+  4. src/app/api/lic/pay/route.ts
+  5. src/app/api/lic/sync/route.ts
+  6. src/app/api/lic/ativar-chave/route.ts
+  7. src/app/api/admin/stores/route.ts
+  8. src/app/api/admin/stats/route.ts
+
+  Depois: REDEPLOY (npm run build / nova deploy na Vercel).
+  Se o projeto é via GitHub: commit desses 8 arquivos e push → a Vercel
+  gera deploy novo sozinha.
+
+VALIDADO
+  Verificação de tipos (tsc) do projeto inteiro com esses arquivos:
+  ZERO erros em src/. O build passa.
