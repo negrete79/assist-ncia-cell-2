@@ -1,3 +1,0 @@
-{
-  "buildCommand": "npx prisma db push --schema=prisma/schema.postgres.prisma && npm run build"
-}
