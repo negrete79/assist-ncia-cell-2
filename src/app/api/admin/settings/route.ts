@@ -1,6 +1,7 @@
 import { guard, verifyAdminPass } from '@/lib/admin-auth'
 import {
   S,
+  DAY,
   getSetting,
   setSetting,
   ensureSeed,
@@ -10,6 +11,7 @@ import {
   getBanners,
   setBanners,
 } from '@/lib/lic'
+import { db } from '@/lib/db'
 import { mpTestToken } from '@/lib/mp'
 
 export const dynamic = 'force-dynamic'
@@ -58,6 +60,7 @@ export async function PATCH(req: Request) {
     banners?: { id?: string; titulo?: string; msg?: string; img?: string; link?: string; on?: boolean }[]
   }
 
+  let trialAjustadas = 0
   if (body.banners !== undefined) {
     if (!Array.isArray(body.banners)) {
       return Response.json({ error: 'Lista de banners inválida.' }, { status: 400 })
@@ -101,6 +104,18 @@ export async function PATCH(req: Request) {
     const d = parseInt(String(body.trialDays), 10) || 0
     if (d < 1 || d > 365) return Response.json({ error: 'Dias de trial inválido (1–365).' }, { status: 400 })
     await setSetting(S.TRIAL_DAYS, String(d))
+    /* v1.9.9.14: mudar o trial no painel passa a valer AGORA para as lojas
+       em teste — vencimento = início do trial + novos dias. Lojas ativas e
+       bloqueadas não são tocadas; novas instalações já nasceriam com o
+       valor novo. */
+    const emTrial = await db.store.findMany({ where: { status: { notIn: ['active', 'blocked'] } } })
+    for (const st of emTrial) {
+      const end = new Date(st.trialStart.getTime() + d * DAY)
+      if (st.trialEnd.getTime() !== end.getTime()) {
+        await db.store.update({ where: { id: st.id }, data: { trialEnd: end } })
+        trialAjustadas++
+      }
+    }
   }
 
   if (body.suporteZap !== undefined) {
@@ -141,5 +156,5 @@ export async function PATCH(req: Request) {
   }
 
   const mp = await getMp()
-  return Response.json({ ok: true, mpMode: mp.mode })
+  return Response.json({ ok: true, mpMode: mp.mode, trialAjustadas })
 }
