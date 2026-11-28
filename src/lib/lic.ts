@@ -337,19 +337,7 @@ const cleanDigits = (s?: string) => (s || '').replace(/\D/g, '').slice(0, 15)
 /**
  * Resolve a loja do aparelho. Anti-reset: se o WhatsApp já pertence a outra
  * instalação, reutiliza a MESMA loja (o trial não recomeça).
- * v1.9.9.14: a licença SEGUE o WhatsApp — entre lojas com o mesmo WhatsApp,
- * a ATIVA tem prioridade. Era a causa de "ativei (painel/chave/Pix) e o
- * sistema continua em trial": o aparelho resolvia para a própria linha
- * (em trial) em vez da loja ativada.
  */
-export async function licencaAtivaPorWhats(whatsapp: string | null, exceptId?: string): Promise<StoreRow | null> {
-  if (!whatsapp) return null
-  return db.store.findFirst({
-    where: { whatsapp, status: 'active', ...(exceptId ? { id: { not: exceptId } } : {}) },
-    orderBy: { licensedUntil: 'desc' },
-  })
-}
-
 export async function resolveStore(input: SyncInput): Promise<StoreRow> {
   await ensureSeed()
   const { did } = input
@@ -359,12 +347,6 @@ export async function resolveStore(input: SyncInput): Promise<StoreRow> {
 
   let store = await db.store.findUnique({ where: { deviceId: did } })
   if (store) {
-    const ativa = await licencaAtivaPorWhats(whatsapp, store.id)
-    if (ativa) {
-      await db.store.update({ where: { id: ativa.id }, data: { lastSeen: new Date() } })
-      await logEvent(ativa.id, 'registro', 'Aparelho herdou esta licença (mesmo WhatsApp — linha em trial ignorada)')
-      return ativa
-    }
     const data: { lastSeen: Date; name?: string; whatsapp?: string; cnpj?: string } = { lastSeen: new Date() }
     if (!store.name && name) data.name = name
     if (!store.whatsapp && whatsapp) data.whatsapp = whatsapp
@@ -376,17 +358,9 @@ export async function resolveStore(input: SyncInput): Promise<StoreRow> {
   if (whatsapp) {
     const found = await db.store.findFirst({ where: { whatsapp }, orderBy: { createdAt: 'asc' } })
     if (found) {
-      const ativa = found.status === 'active' ? found : await licencaAtivaPorWhats(whatsapp, found.id)
-      const alvo = ativa || found
-      await db.store.update({ where: { id: alvo.id }, data: { lastSeen: new Date() } })
-      await logEvent(
-        alvo.id,
-        'registro',
-        alvo.id === found.id
-          ? 'Acessado por novo aparelho (mesmo WhatsApp) — trial não reiniciado'
-          : 'Aparelho herdou esta licença (mesmo WhatsApp — linha em trial ignorada)',
-      )
-      return alvo
+      await db.store.update({ where: { id: found.id }, data: { lastSeen: new Date() } })
+      await logEvent(found.id, 'registro', 'Acessado por novo aparelho (mesmo WhatsApp) — trial não reiniciado')
+      return found
     }
   }
 
@@ -484,13 +458,6 @@ export async function redeemActivationKey(
   const store = await resolveStore({ did, ...meta })
   if (key.usedByStoreId && key.usedByStoreId !== store.id) {
     throw new Error('Esta chave já foi usada em outro aparelho — chame o suporte.')
-  }
-  /* v1.9.9.14: mesma chave na mesma loja é idempotente — re-digitar a chave
-     (ou o app reenviar) NÃO soma dias de novo. Era a causa de licenças
-     infladas (ex.: plano de 30 dias virando 240): 30 dias × cada resgate. */
-  if (key.usedByStoreId === store.id && key.usedAt) {
-    await logEvent(store.id, 'ativacao', `Chave ${key.key} reenviada — já aplicada antes, dias não somados`)
-    return store
   }
   if (!key.usedByStoreId) {
     await db.licenseKey.update({
