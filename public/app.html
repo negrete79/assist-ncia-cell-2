@@ -840,6 +840,7 @@ body.nfprint>*:not(#printArea){display:none!important}
     <input id="pImgFile" type="file" accept="image/*" style="display:none" onchange="pImgFilePick(this)">
   </div>
   <label class="fld"><span>DESCRIÇÃO DO PRODUTO (OPCIONAL — APARECE NO CATÁLOGO)</span><textarea id="pDesc" rows="2" placeholder="Ex.: Capinha anti-impacto, bordas reforçadas, várias cores"></textarea></label>
+  <label class="fld"><span>MARCA / MODELO DO PRODUTO (OPCIONAL)</span><input id="pMarca" placeholder="Ex.: Samsung / Moto G15"></label>
   <label class="fld"><span>CÓDIGO DE BARRAS / QR (OPCIONAL)</span><div class="cod-row"><input id="pCod" placeholder="Bata o código com a câmera ou digite" autocomplete="off"><button class="btn ghost" data-act="prodScan" type="button" title="Ler código com a câmera"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" aria-hidden="true" style="flex:0 0 auto"><path d="M3 8V5.2C3 4 4 3 5.2 3H8M16 3h2.8C20 3 21 4 21 5.2V8M21 16v2.8c0 1.2-1 2.2-2.2 2.2H16M8 21H5.2C4 21 3 20 3 18.8V16" stroke-width="2" stroke-linecap="round"/><rect x="6.6" y="6.6" width="3.7" height="3.7" rx=".7" stroke-width="1.6"/><rect x="13.7" y="6.6" width="3.7" height="3.7" rx=".7" stroke-width="1.6"/><rect x="6.6" y="13.7" width="3.7" height="3.7" rx=".7" stroke-width="1.6"/><g fill="currentColor" stroke="none"><rect x="13.9" y="13.9" width="1.7" height="1.7" rx=".35"/><rect x="16.5" y="13.9" width="1.7" height="1.7" rx=".35"/><rect x="15.2" y="15.7" width="1.7" height="1.7" rx=".35"/><rect x="13.9" y="17.4" width="1.7" height="1.7" rx=".35"/><rect x="16.5" y="17.4" width="1.7" height="1.7" rx=".35"/></g></svg>LER</button></div></label>
   <div class="f2">
     <label class="fld req"><span>CUSTO (R$)</span><input id="pCusto" inputmode="decimal" placeholder="0,00"></label>
@@ -902,9 +903,10 @@ body.nfprint>*:not(#printArea){display:none!important}
     <label class="fld"><span>PRODUTO VENDIDO</span><input id="gProduto"></label>
     <div class="f2">
       <label class="fld"><span>QUANTIDADE</span><input id="gQtd" inputmode="numeric" value="1"></label>
-      <label class="fld"><span>MARCA / MODELO (OPCIONAL)</span><input id="gMarca"></label>
+      <label class="fld"><span>MARCA / MODELO (AUTO DO CADASTRO)</span><input id="gMarca"></label>
     </div>
-    <label class="fld"><span>CÓDIGO / Nº DE SÉRIE (OPCIONAL)</span><input id="gSerie"></label>
+    <label class="fld"><span>CÓDIGO / Nº DE SÉRIE (AUTO DO CADASTRO)</span><input id="gSerie"></label>
+    <label class="fld"><span>DESCRIÇÃO DO PRODUTO (AUTO DO CADASTRO)</span><textarea id="gDesc" rows="2"></textarea></label>
   </div>
   <div class="f2">
     <label class="fld"><span>CLIENTE</span><input id="gCli" placeholder="Nome do cliente"></label>
@@ -2991,12 +2993,12 @@ function zoomAbrir(src,titulo,desc){
   $('zoomDesc').textContent=desc||'';
   mopen('mZoom');
 }
-function prodNew(){editingProd=null;$('mProdT').textContent='Novo Produto';$('pNome').value='';$('pCod').value='';$('pCusto').value='';$('pPreco').value='';$('pEst').value='';$('pMin').value='';$('pDesc').value='';pImgSet('');renderFornSel();$('pForn').value='';mopen('mProd');setTimeout(()=>$('pNome').focus(),80);}
-function prodEdit(id){const p=DB.produtos.find(x=>x.id===id);if(!p)return;editingProd=p;$('mProdT').textContent='Editar Produto';$('pNome').value=p.nome;$('pCod').value=p.cod||'';$('pCusto').value=campoDec(p.custo);$('pPreco').value=campoDec(p.preco);$('pEst').value=p.estoque;$('pMin').value=p.min;$('pDesc').value=p.desc||'';pImgSet(p.img||'');renderFornSel();$('pForn').value=p.forn||'';mopen('mProd');}
+function prodNew(){editingProd=null;$('mProdT').textContent='Novo Produto';$('pNome').value='';$('pCod').value='';$('pCusto').value='';$('pPreco').value='';$('pEst').value='';$('pMin').value='';$('pDesc').value='';$('pMarca').value='';pImgSet('');renderFornSel();$('pForn').value='';mopen('mProd');setTimeout(()=>$('pNome').focus(),80);}
+function prodEdit(id){const p=DB.produtos.find(x=>x.id===id);if(!p)return;editingProd=p;$('mProdT').textContent='Editar Produto';$('pNome').value=p.nome;$('pCod').value=p.cod||'';$('pCusto').value=campoDec(p.custo);$('pPreco').value=campoDec(p.preco);$('pEst').value=p.estoque;$('pMin').value=p.min;$('pDesc').value=p.desc||'';$('pMarca').value=p.marca||'';pImgSet(p.img||'');renderFornSel();$('pForn').value=p.forn||'';mopen('mProd');}
 function prodSave(){
   const nome=$('pNome').value.trim();
   if(!nome){toast('Informe o nome do produto.');return;}
-  const data={nome,cod:$('pCod').value.trim(),custo:dec($('pCusto').value),preco:dec($('pPreco').value),estoque:Math.max(0,parseInt($('pEst').value)||0),min:Math.max(0,parseInt($('pMin').value)||0),forn:$('pForn').value||'',img:pImgData||'',desc:$('pDesc').value.trim()};
+  const data={nome,cod:$('pCod').value.trim(),custo:dec($('pCusto').value),preco:dec($('pPreco').value),estoque:Math.max(0,parseInt($('pEst').value)||0),min:Math.max(0,parseInt($('pMin').value)||0),forn:$('pForn').value||'',marca:$('pMarca').value.trim(),img:pImgData||'',desc:$('pDesc').value.trim()};
   if(editingProd)Object.assign(editingProd,data);
   else DB.produtos.unshift({id:uid(),...data});
   save();mclose('mProd');renderProdutos();toast('Produto salvo.');
@@ -4642,20 +4644,44 @@ function garAbrirOs(id){
     mopen('mGar');
   }catch(e){ alert('Erro garantia OS: '+e.message); console.error(e); }
 }
+/* v1.9.9.16: preenche a garantia de VENDA/PRODUTO puxando o CADASTRO do
+   produto pelo pid do item — marca/modelo, código/nº de série e descrição */
+function garFillVenda(vv){
+  const c=vv.cliente?(DB.clientes.find(x=>x.id===vv.cliente)||DB.clientes.find(x=>norm(x.nome)===norm(vv.cliente))):null;
+  $('gOsV').value='VD-'+String(vv.id).slice(-6).toUpperCase();
+  $('gCli').value=(c&&c.nome)||vv.cliente||'';
+  $('gFone').value=limpaTel((c&&(c.tel||c.whats))||'');
+  $('gProduto').value=(vv.itens||[]).map(i=>i.nome+(+i.qtd>1?' ×'+i.qtd:'')).filter(Boolean).join(' + ');
+  $('gQtd').value=(vv.itens||[]).reduce((a,i)=>a+(+i.qtd||1),0)||1;
+  const prods=(vv.itens||[]).map(i=>DB.produtos.find(p=>p.id===i.pid)||null).filter(Boolean);
+  $('gMarca').value=prods.map(p=>p.marca||'').filter(Boolean).join(', ');
+  $('gSerie').value=prods.map(p=>p.cod||'').filter(Boolean).join(', ');
+  const gd=$('gDesc');if(gd)gd.value=prods.map(p=>p.desc||'').filter(Boolean).join(' • ');
+  $('gValor').value=garNum(vv.total);$('gData').value=garIsoDate(vv.data);garSel(90);
+}
 function garAbrirVenda(){
   const v=cupomTarget;if(!v)return;
   garT={tipo:'venda',vendaId:v.id};
-  /* puxa o cadastro completo do cliente pelo nome (nome + WhatsApp do cadastro) */
-  const c=v.cliente?(DB.clientes.find(x=>x.id===v.cliente)||DB.clientes.find(x=>norm(x.nome)===norm(v.cliente))):null;
-  $('gOsV').value=v.origemOS||('VD-'+String(v.id).slice(-6).toUpperCase());
-  $('gCli').value=(c&&c.nome)||v.cliente||'';
-  $('gFone').value=limpaTel((c&&(c.tel||c.whats))||'');
-  $('gProduto').value=(v.itens||[]).map(i=>i.nome+(i.qtd>1?' ×'+i.qtd:'')).filter(Boolean).join(' + ');
-  $('gQtd').value=(v.itens||[]).reduce((a,i)=>a+(+i.qtd||1),0)||1;
-  $('gMarca').value='';$('gSerie').value='';
-  $('gValor').value=garNum(v.total);$('gData').value=garIsoDate(v.data);garSel(90);
+  garFillVenda(v);
   garSetTipo('venda');mopen('mGar');
 }
+/* digitar o nº da VENDA (VD-XXXXXX) no modal da garantia puxa tudo sozinho */
+function garPullVenda(q){
+  const v=norm(q).replace(/[^a-z0-9]/g,'');if(v.length<3)return null;
+  let m=DB.vendas.find(x=>norm('VD-'+String(x.id).slice(-6).toUpperCase()).replace(/[^a-z0-9]/g,'')===v)||null;
+  if(!m)m=DB.vendas.find(x=>norm(x.origemOS||'').replace(/[^a-z0-9]/g,'')===v)||null;
+  return m;
+}
+function garAutoPullVenda(){
+  const vv=garPullVenda($('gOsV').value);if(!vv)return;
+  garT={tipo:'venda',vendaId:vv.id};garSetTipo('venda');garFillVenda(vv);
+}
+(function(){
+  const gv=$('gOsV');if(!gv)return;let tv=null;
+  gv.addEventListener('input',function(){clearTimeout(tv);tv=setTimeout(garAutoPullVenda,300);});
+  gv.addEventListener('change',garAutoPullVenda);
+  gv.addEventListener('blur',garAutoPullVenda);
+})();
 /* digitar o nº da OS no modal da garantia puxa os dados da ordem automaticamente */
 function garPullOs(q){
   const v=norm(q).replace(/[^a-z0-9]/g,'');if(!v)return null;
@@ -4707,7 +4733,7 @@ function garDados(){
     dias:$('gGar').value,validade:$('gValidade').value,
     aparelho:$('gAparelho').value,imei:$('gImei').value,servico:$('gServico').value,peca:$('gPeca').value,
     cpf:(($('gCpf')||{}).value||''),cor:(($('gCor')||{}).value||''),prods:(($('gProds')||{}).value||''),
-    produto:$('gProduto').value,qtd:$('gQtd').value||'1',marca:$('gMarca').value,serie:$('gSerie').value||'-'
+    produto:$('gProduto').value,qtd:$('gQtd').value||'1',marca:$('gMarca').value,serie:$('gSerie').value||'-',desc:(($('gDesc')||{}).value||'')
   };
 }
 function garMontar(){
@@ -4719,7 +4745,7 @@ function garMontar(){
   if(d.tipo==='servico'){
     desc='<div><b>Nº DA OS</b>'+esc(d.os)+'</div><div><b>CLIENTE</b>'+esc(d.cliente)+'</div>'+(d.cpf?'<div><b>CPF</b>'+esc(d.cpf)+'</div>':'')+(d.cor?'<div><b>COR DO APARELHO</b>'+esc(d.cor)+'</div>':'')+'<div><b>APARELHO</b>'+esc(d.aparelho||'—')+'</div><div><b>IMEI</b>'+esc(d.imei||'—')+'</div><div><b>SERVIÇO</b>'+esc(d.servico||'—')+'</div><div><b>PEÇAS USADAS</b>'+esc(d.peca||'—')+'</div>'+(d.prods?'<div><b>PRODUTOS VENDIDOS</b>'+esc(d.prods)+'</div>':'');
   }else{
-    desc='<div><b>Nº DA VENDA</b>'+esc(d.os)+'</div><div><b>CLIENTE</b>'+esc(d.cliente)+'</div><div><b>PRODUTO</b>'+esc(d.produto||'—')+'</div><div><b>MARCA / MODELO</b>'+esc(d.marca||'—')+'</div><div><b>QUANTIDADE</b>'+esc(d.qtd)+'</div><div><b>CÓDIGO / SÉRIE</b>'+esc(d.serie)+'</div>';
+    desc='<div><b>Nº DA VENDA</b>'+esc(d.os)+'</div><div><b>CLIENTE</b>'+esc(d.cliente)+'</div><div><b>PRODUTO</b>'+esc(d.produto||'—')+'</div><div><b>MARCA / MODELO</b>'+esc(d.marca||'—')+'</div><div><b>QUANTIDADE</b>'+esc(d.qtd)+'</div><div><b>CÓDIGO / SÉRIE</b>'+esc(d.serie)+'</div>'+(d.desc?'<div><b>DESCRIÇÃO</b>'+esc(d.desc)+'</div>':'');
   }
   const dataBr=d.data?new Date(d.data+'T12:00:00').toLocaleDateString('pt-BR'):'—';
   /* QR agora abre o WhatsApp da loja com a verificação pronta — links aparecem
