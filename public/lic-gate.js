@@ -58,6 +58,7 @@
   var overlayEl = null, bannerEl = null, activeEl = null, pwaOvEl = null;
   var pwaEvt = null;           // evento beforeinstallprompt capturado
   var syncedOnce = false;      // já falou com o servidor nesta sessão?
+  var syncDateRetried = false; // v1.9.9.15: refaz 1 sync quando a licença vem sem data
   var currentPayId = null, pollTimer = null, payPollTries = 0;
   var syncing = false;
   var sharedMode = false;     // v1.9.9.10: aparelho usa a licença da LOJA (modo bancada)
@@ -230,6 +231,19 @@
       sharedMode = !!j.shared;
       try { if (sharedMode) localStorage.setItem('negrets_lic_shared', '1'); else localStorage.removeItem('negrets_lic_shared'); } catch (e) {}
       cacheWrite(state);
+      /* v1.9.9.15: licença ATIVA sem data = registro sendo curado no servidor.
+         O primeiro sync GRAVA a cura; refaz UMA vez em 4s para trazer a data
+         (acaba o "Vencimento: a confirmar…" depois de ativar). */
+      if (state && state.mode === 'licensed' && !state.untilIso && !syncDateRetried) {
+        var savedV = null;
+        try { savedV = localStorage.getItem(LS_VENC); } catch (e) {}
+        if (!savedV) {
+          syncDateRetried = true;
+          setTimeout(function () {
+            sync().then(function () { apply(state, {}); }).catch(function () {});
+          }, 4000);
+        }
+      }
       return j;
     }).finally(function () { syncing = false; });
   }

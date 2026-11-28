@@ -447,7 +447,7 @@ body.nfprint>*:not(#printArea){display:none!important}
 .gA4foot{text-align:center;font-size:11px;color:#666;margin-top:18px;border-top:1px solid #ddd;padding-top:9px}
 #gPrevWrap{background:#2a2a2a;border-radius:12px;padding:10px;overflow-x:auto}
 @media(max-width:640px){#gPrevWrap .gA4{transform:scale(.5);transform-origin:top left;margin-bottom:-48%}}
-@media print{body{background:#fff!important}body *{visibility:hidden!important}#garPrint,#printArea.on,#cupom58.on{display:block!important;position:absolute;left:0;top:0;width:100%;visibility:visible!important}#garPrint *,#printArea.on *,#cupom58.on *{visibility:visible!important}#garPrint .gA4{min-height:auto}#printArea.on{position:absolute!important;inset:auto!important;padding:0!important}#cupom58.on{position:absolute!important;inset:auto!important;padding:2mm!important}}
+@media print{body{background:#fff!important}body *{visibility:hidden!important}#garPrint,#printArea.on,#printArea:not(:empty),#cupom58.on,#cupom58:not(:empty){display:block!important;position:absolute!important;left:0!important;top:0!important;width:100%;visibility:visible!important}#garPrint *,#printArea.on *,#printArea:not(:empty) *,#cupom58.on *,#cupom58:not(:empty) *{visibility:visible!important}#garPrint .gA4{min-height:auto}#printArea.on,#printArea:not(:empty){inset:auto!important;top:0!important;padding:6mm!important}#cupom58.on,#cupom58:not(:empty){inset:auto!important;top:0!important;padding:2mm!important}}
 </style>
 </head>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
@@ -895,7 +895,7 @@ body.nfprint>*:not(#printArea){display:none!important}
       <label class="fld"><span>IMEI</span><input id="gImei" inputmode="numeric" maxlength="15"></label>
     </div>
     <label class="fld"><span>SERVIÇO EXECUTADO</span><input id="gServico"></label>
-    <label class="fld"><span>PEÇA UTILIZADA (OPCIONAL)</span><input id="gPeca"></label>
+    <label class="fld"><span>PEÇAS USADAS (AUTO DA OS)</span><input id="gPeca"></label><label class="fld"><span>PRODUTOS VENDIDOS (AUTO DA OS)</span><input id="gProds"></label>
   </div>
   <div id="gCamposV" style="display:none">
     <label class="fld"><span>Nº DA VENDA</span><input id="gOsV"></label>
@@ -924,7 +924,7 @@ body.nfprint>*:not(#printArea){display:none!important}
     <label class="fld"><span>VÁLIDA ATÉ</span><input id="gValidade" readonly></label>
   </div>
   <button class="btn blk" data-act="gVis" type="button"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:7px" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>VISUALIZAR GARANTIA (A4)</button>
-  <p class="m-note" style="margin-bottom:0">Dados puxados da OS/venda — ajuste o que quiser antes de gerar. Usa nome, WhatsApp, endereço e CNPJ já configurados da loja.</p>
+  <p class="m-note" style="margin-bottom:0">Peças usadas e produtos vendidos são PUXADOS da OS/venda automaticamente — ajuste o que quiser antes de gerar. Usa nome, WhatsApp, endereço e CNPJ já configurados da loja.</p>
 </div></div>
 
 <div class="mask" id="mGarPrev"><div class="sheet" style="max-width:620px">
@@ -3098,9 +3098,9 @@ document.addEventListener('keydown',e=>{
 /* ---------- CUPOM 58MM — impressão térmica, PDF e WhatsApp ---------- */
 function cupomHTML(v){
   const L=DB.config.loja;
-  const linhas=v.itens.map(i=>`<div style="display:flex;justify-content:space-between;gap:6px;margin:2.4mm 0">
-    <div style="flex:1;min-width:0"><div style="font-weight:700">${esc(String(i.nome).slice(0,30))}</div><div style="font-size:10px">${i.qtd} x ${i.preco.toFixed(2).replace('.',',')}</div></div>
-    <div style="white-space:nowrap;font-weight:700">${(i.preco*i.qtd).toFixed(2).replace('.',',')}</div></div>`).join('');
+  const linhas=(v.itens||[]).map(i=>{const q=+i.qtd||1,p=+i.preco||0;return `<div style="display:flex;justify-content:space-between;gap:6px;margin:2.4mm 0">
+    <div style="flex:1;min-width:0"><div style="font-weight:700">${esc(String(i.nome||'Item').slice(0,30))}</div><div style="font-size:10px">${q} x ${p.toFixed(2).replace('.',',')}</div></div>
+    <div style="white-space:nowrap;font-weight:700">${(p*q).toFixed(2).replace('.',',')}</div></div>`}).join('');
   const pags=(v.pags||[]).map(p=>`<div style="display:flex;justify-content:space-between"><span>${esc(p.f||'—')}</span><span>${(+p.v||0).toFixed(2).replace('.',',')}</span></div>`).join('');
   return `<div style="font-family:'Courier New',monospace;font-size:11.5px;line-height:1.35;color:#000;padding:1mm 0">
     <div style="text-align:center">
@@ -3117,9 +3117,9 @@ function cupomHTML(v){
     <div style="border-top:1px dashed #000;margin:2.4mm 0"></div>
     ${linhas}
     <div style="border-top:1px dashed #000;margin:2.4mm 0"></div>
-    <div style="display:flex;justify-content:space-between"><span>Subtotal</span><span>${(v.sub||v.total).toFixed(2).replace('.',',')}</span></div>
-    ${v.desc?`<div style="display:flex;justify-content:space-between"><span>Desconto${v.descPct?' ('+v.descPct+'%)':''}</span><span>-${(v.desc||0).toFixed(2).replace('.',',')}</span></div>`:''}
-    <div style="display:flex;justify-content:space-between;font-size:15px;font-weight:700;margin-top:1.6mm"><span>TOTAL</span><span>R$ ${(v.total||0).toFixed(2).replace('.',',')}</span></div>
+    <div style="display:flex;justify-content:space-between"><span>Subtotal</span><span>${(+v.sub||+v.total||0).toFixed(2).replace('.',',')}</span></div>
+    ${v.desc?`<div style="display:flex;justify-content:space-between"><span>Desconto${v.descPct?' ('+v.descPct+'%)':''}</span><span>-${(+v.desc||0).toFixed(2).replace('.',',')}</span></div>`:''}
+    <div style="display:flex;justify-content:space-between;font-size:15px;font-weight:700;margin-top:1.6mm"><span>TOTAL</span><span>R$ ${(+(v.total)||0).toFixed(2).replace('.',',')}</span></div>
     <div style="margin-top:1mm">${pags||`<div style="display:flex;justify-content:space-between"><span>Pagamento</span><span>${esc(v.forma||'—')}</span></div>`}</div>
     ${v.vendedor?`<div style="display:flex;justify-content:space-between"><span>Vendedor</span><span>${esc(v.vendedor)}</span></div>`:''}
     <div style="border-top:1px dashed #000;margin:2.4mm 0"></div>
@@ -3129,11 +3129,14 @@ function cupomHTML(v){
 }
 function cupom58(v){
   if(!v){toast('Nenhuma venda selecionada.');return;}
-  $('cupom58').innerHTML=cupomHTML(v);
+  let html='';try{html=cupomHTML(v);}catch(e){console.error('cupomHTML',e);}
+  if(!html){toast('Não consegui montar o cupom desta venda — confira os itens.');return;}
+  $('cupom58').innerHTML=html;
   $('cupom58').classList.add('on');
   const st=$('pstyle');
   st.textContent='@page{size:58mm auto;margin:2mm}';
-  setTimeout(()=>{window.print();setTimeout(()=>{$('cupom58').classList.remove('on');st.textContent='@page{size:A4;margin:12mm}';},400);},60);
+  try{$('garPrint').innerHTML='';$('printArea').classList.remove('on');$('printArea').innerHTML='';}catch(e){}
+  setTimeout(()=>{window.print();setTimeout(()=>{$('cupom58').classList.remove('on');st.textContent='@page{size:A4;margin:12mm}';},500);},250);
 }
 async function cupomPdf(v){
   if(!v)return;
@@ -3338,6 +3341,7 @@ function fallbackPrint(o){
     <p><b>Serviços:</b> ${esc((o.servicos||[]).join(', ')||'—')}</p>
     <p><b>Responsável:</b> ${esc(o.resp||'—')}</p>
     <p><b>Total:</b> ${money(o.valor)} — <b>Pago:</b> ${money(pagoTotal(o))} — <b>Falta:</b> ${money(faltaDe(o))}</p></div>`;
+  try{$('garPrint').innerHTML='';$('cupom58').classList.remove('on');$('cupom58').innerHTML='';}catch(e){}
   $('printArea').classList.add('on');
   const st=$('pstyle');st.textContent='@page{size:A4;margin:14mm}';
   setTimeout(()=>{window.print();setTimeout(()=>{$('printArea').classList.remove('on');st.textContent='@page{size:A4;margin:12mm}';},400);},60);
@@ -3437,6 +3441,7 @@ function finPrint(){
     <h2 style="text-align:center">NEGRET'S — RELATORIO FINANCEIRO ${String(M+1).padStart(2,'0')}/${Y}</h2>
     <p style="text-align:center"><b>Entradas:</b> ${money(ent)} — <b>Saídas:</b> ${money(sai)} — <b>Saldo:</b> ${money(ent-sai)} — <b>Lucro:</b> ${money(ent-custo-sai)}</p>
     <p style="text-align:center">Pix: ${money(ff.pix)} · Dinheiro: ${money(ff.din)} · Crédito: ${money(ff.cred)} · Débito: ${money(ff.deb)}</p></div>`;
+  try{$('garPrint').innerHTML='';$('cupom58').classList.remove('on');$('cupom58').innerHTML='';}catch(e){}
   $('printArea').classList.add('on');
   const st=$('pstyle');st.textContent='@page{size:A4;margin:14mm}';
   setTimeout(()=>{window.print();setTimeout(()=>{$('printArea').classList.remove('on');st.textContent='@page{size:A4;margin:12mm}';},400);},60);
@@ -4394,7 +4399,7 @@ function menuFill(){
   if(!L||(L.mode!=='licensed'&&L.mode!=='trial')){box.innerHTML='<span class="mp-mut">Licença não sincronizada ainda.</span>';return;}
   const ate=L.untilIso?fmtLicBR(L.untilIso):'';
   const selo=L.mode==='licensed'?'<span class="mp-selo ok">✓ ATIVO · Plano ativo</span>':'<span class="mp-selo tr">◆ TRIAL'+((typeof L.daysLeft==='number')?(' · '+L.daysLeft+(L.daysLeft===1?' dia':' dias')):'')+'</span>';
-  box.innerHTML=selo+'<small class="mp-venc">Vencimento: '+(ate||(L.mode==='licensed'?'a confirmar…':'—'))+'</small><button class="mp-ger" data-act="menuLic" type="button">Gerenciar</button>';
+  box.innerHTML=selo+'<small class="mp-venc">Vencimento: '+(ate||(L.tipo==='vitalicio'?'sem vencimento — vitalícia':(L.mode==='licensed'?'a confirmar…':'—')))+'</small><button class="mp-ger" data-act="menuLic" type="button">Gerenciar</button>';
 }
 /* preço da mensalidade vindo do painel da licenciadora (pubinfo) */
 function licPrecoTxt(){
@@ -4522,7 +4527,7 @@ function renderLicTop(){
   if(!L||(L.mode!=='licensed'&&L.mode!=='trial')){box.style.display='none';return;}
   const ate=L.untilIso?fmtLicBR(L.untilIso):'';
   if(L.mode==='licensed'){
-    box.innerHTML='<div class="licTopBox"><div class="licTopTxt"><span class="licSeal ok">✓ ATIVO · '+esc(planoAtualTxt(L))+'</span><small class="licVenc">Vencimento: '+(ate||'a confirmar…')+'</small></div><button class="licLink" data-act="licAbrir" type="button">Ativar / Gerenciar</button></div>';
+    box.innerHTML='<div class="licTopBox"><div class="licTopTxt"><span class="licSeal ok">✓ ATIVO · '+esc(planoAtualTxt(L))+'</span><small class="licVenc">Vencimento: '+(ate||(L.tipo==='vitalicio'?'sem vencimento — vitalícia':'a confirmar…'))+'</small></div><button class="licLink" data-act="licAbrir" type="button">Ativar / Gerenciar</button></div>';
   }else{
     const dias=(typeof L.daysLeft==='number')?L.daysLeft:0;
     const urg=dias<=5?' urg':'';
@@ -4627,6 +4632,9 @@ function garAbrirOs(id){
     set('gImei', o.imei);
     set('gServico', svs||o.defeito);
     set('gPeca', pcs);
+    /* v1.9.9.15: PRODUTOS VENDIDOS da OS — vendas ligadas por origemOS (fora as linhas de pagamento com refOS) */
+    const prods = DB.vendas.filter(v=>v.origemOS===o.num).flatMap(v=>(v.itens||[])).filter(i=>!i.refOS).map(i=>((+i.qtd>1?(+i.qtd)+'x ':'')+(i.nome||''))).filter(Boolean).join(' • ');
+    set('gProds', prods);
     set('gValor', garNum(o.valor));
     set('gData', garIsoDate(o.data));
     if(typeof garSel==='function') garSel(o.gar||90);
@@ -4672,6 +4680,9 @@ function garAutoPull(){
   $('gCor').value=o.cor||'';
   $('gServico').value=svs||o.defeito||'';
   $('gPeca').value=pcs;
+  /* v1.9.9.15: produtos vendidos da OS — puxa obrigatório */
+  const prods=DB.vendas.filter(v=>v.origemOS===o.num).flatMap(v=>(v.itens||[])).filter(i=>!i.refOS).map(i=>((+i.qtd>1?(+i.qtd)+'x ':'')+(i.nome||''))).filter(Boolean).join(' • ');
+  const gp=$('gProds');if(gp)gp.value=prods;
   $('gValor').value=garNum(o.valor);$('gData').value=garIsoDate(o.data);garSel(o.gar);
   if(garLastPull!==o.id){garLastPull=o.id;toast('OS '+o.num+' carregada ✓');}
 }
@@ -4695,7 +4706,7 @@ function garDados(){
     valor:$('gValor').value||'0,00',data:$('gData').value,
     dias:$('gGar').value,validade:$('gValidade').value,
     aparelho:$('gAparelho').value,imei:$('gImei').value,servico:$('gServico').value,peca:$('gPeca').value,
-    cpf:(($('gCpf')||{}).value||''),cor:(($('gCor')||{}).value||''),
+    cpf:(($('gCpf')||{}).value||''),cor:(($('gCor')||{}).value||''),prods:(($('gProds')||{}).value||''),
     produto:$('gProduto').value,qtd:$('gQtd').value||'1',marca:$('gMarca').value,serie:$('gSerie').value||'-'
   };
 }
@@ -4706,7 +4717,7 @@ function garMontar(){
   const titulo=d.tipo==='servico'?'CERTIFICADO DE GARANTIA — SERVIÇO':'CERTIFICADO DE GARANTIA — PRODUTO';
   let desc='';
   if(d.tipo==='servico'){
-    desc='<div><b>Nº DA OS</b>'+esc(d.os)+'</div><div><b>CLIENTE</b>'+esc(d.cliente)+'</div>'+(d.cpf?'<div><b>CPF</b>'+esc(d.cpf)+'</div>':'')+(d.cor?'<div><b>COR DO APARELHO</b>'+esc(d.cor)+'</div>':'')+'<div><b>APARELHO</b>'+esc(d.aparelho||'—')+'</div><div><b>IMEI</b>'+esc(d.imei||'—')+'</div><div><b>SERVIÇO</b>'+esc(d.servico||'—')+'</div><div><b>PEÇA</b>'+esc(d.peca||'—')+'</div>';
+    desc='<div><b>Nº DA OS</b>'+esc(d.os)+'</div><div><b>CLIENTE</b>'+esc(d.cliente)+'</div>'+(d.cpf?'<div><b>CPF</b>'+esc(d.cpf)+'</div>':'')+(d.cor?'<div><b>COR DO APARELHO</b>'+esc(d.cor)+'</div>':'')+'<div><b>APARELHO</b>'+esc(d.aparelho||'—')+'</div><div><b>IMEI</b>'+esc(d.imei||'—')+'</div><div><b>SERVIÇO</b>'+esc(d.servico||'—')+'</div><div><b>PEÇAS USADAS</b>'+esc(d.peca||'—')+'</div>'+(d.prods?'<div><b>PRODUTOS VENDIDOS</b>'+esc(d.prods)+'</div>':'');
   }else{
     desc='<div><b>Nº DA VENDA</b>'+esc(d.os)+'</div><div><b>CLIENTE</b>'+esc(d.cliente)+'</div><div><b>PRODUTO</b>'+esc(d.produto||'—')+'</div><div><b>MARCA / MODELO</b>'+esc(d.marca||'—')+'</div><div><b>QUANTIDADE</b>'+esc(d.qtd)+'</div><div><b>CÓDIGO / SÉRIE</b>'+esc(d.serie)+'</div>';
   }
@@ -4725,8 +4736,8 @@ function garMontar(){
     :'1. Não cobre mau uso, queda, quebra, líquido ou violação do produto.<br>2. Produto deve ser apresentado com este certificado e nota/cupom.<br>3. Acessórios como capinha e película não têm garantia contra desgaste natural.<br>4. Válida apenas para o produto descrito acima.';
   return '<div class="gA4">'+head+'<div class="gA4title"><h3>'+titulo+'</h3><span>Documento válido mediante apresentação</span></div><div class="gA4grid">'+desc+'<div><b>VALOR</b>R$ '+esc(d.valor)+'</div><div><b>DATA</b>'+dataBr+'</div></div><div class="gA4box"><h4>GARANTIA</h4><p>Válida por <b>'+esc(d.dias)+'</b> dias, até <b>'+esc(d.validade)+'</b>, cobrindo apenas defeito de fabricação.</p></div><div class="gA4box"><h4>TERMOS DE GARANTIA</h4><p>'+termos+'</p></div><div class="gA4flex"><div><b>Validação:</b><br>Nº '+esc(d.os)+' • Válida até '+esc(d.validade)+'<br><small>Escaneie o QR para validar no WhatsApp da loja</small></div><div class="gA4qr"><img src="'+urlQR+'" alt="QR"><small>QR CODE — Nº '+esc(d.os)+'</small></div></div><div class="gA4sign"><div>Assinatura do Cliente</div><div>'+esc(c.nome)+'</div></div><div class="gA4foot">'+esc(c.nome)+' • '+esc(c.rodape)+'</div></div>';
 }
-function garVisualizar(){$('gPrevWrap').innerHTML=garMontar();mopen('mGarPrev');}
-function garImprimir(){$('garPrint').innerHTML=garMontar();mclose('mGarPrev');setTimeout(()=>window.print(),300);}
+function garVisualizar(){const h=garMontar();$('gPrevWrap').innerHTML=h;$('garPrint').innerHTML=h;mopen('mGarPrev');}
+function garImprimir(){let h='';try{h=garMontar();}catch(e){console.error('garMontar',e);alert('Erro ao montar a garantia: '+e.message);return;}if(!h){alert('Preencha os dados da garantia antes de imprimir.');return;}$('garPrint').innerHTML=h;try{$('cupom58').classList.remove('on');$('cupom58').innerHTML='';$('printArea').classList.remove('on');$('printArea').innerHTML='';}catch(e){}mclose('mGarPrev');setTimeout(()=>window.print(),300);}
 async function garPDF(){
   const d=garDados(),L=DB.config.loja||{};
   const nomeLoja=(L.nome||'NEGRETS').replace(/\s+/g,'');
