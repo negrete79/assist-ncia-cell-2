@@ -24,7 +24,7 @@
 <style>
 :root{
   --bg:#080808; --card:#121212; --line:#1e1e1e;
-  --gold:#d4af37; --gold-d:#a8842c;
+  --gold:#e8622a; --gold-d:#a8842c;
   --ink:#ece7dc; --mut:#8f897a;
   --serif:'Cinzel',Georgia,serif;
   --sans:'Jost','Avenir Next','Segoe UI',sans-serif;
@@ -32,9 +32,9 @@
 /* ===== v1.9.9.17 — TEMA CLARO / ESCURO ===== */
 body{transition:background-color .2s ease,color .2s ease}
 html[data-theme="light"]{
-  --bg:#f4f1ea; --card:#ffffff; --line:#e3dccb;
+  --bg:#f7f7f5; --card:#ffffff; --line:#e3dccb;
   --ink:#28231a; --mut:#837c6c;
-  --gold:#9e7d1e; --gold-d:#7d6317;
+  --gold:#c14e17; --gold-d:#7d6317;
 }
 html[data-theme="light"] body{background:var(--bg);color:var(--ink)}
 html[data-theme="light"] .top{background:#fbf9f3;border-bottom-color:#e3dccb}
@@ -63,12 +63,71 @@ html[data-theme="light"] .mp-it{color:#4a4334}
 html[data-theme="light"] ::-webkit-scrollbar-thumb{background:#cfc5a8}
 html:not([data-theme="light"]) .tema-ico-lua{display:none}
 html[data-theme="light"] .tema-ico-sol{display:none}
+/* ===== v1.9.9.19 AGENDA INTELIGENTE (black & gold) ===== */
+.ag-badge{background:#e74c3c;color:#fff;border-radius:99px;font-size:10.5px;padding:2.5px 10px;font-weight:700;letter-spacing:.08em}
+#agRes .stats{margin-bottom:12px}
+.ag-tap{cursor:pointer}
+.ag-tap.ag-al{border-color:#e74c3c!important}
+.ag-tap.ag-al .vl{color:#e74c3c}
+.ag-nav{display:flex;align-items:center;gap:6px;margin-bottom:10px}
+.ag-tit{font-family:var(--serif);color:var(--gold);font-size:13px;letter-spacing:.14em;margin:0 auto;text-transform:uppercase}
+.ag-nav .ibtn{width:34px;height:34px;font-size:16px}
+.ag-calhead{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:4px}
+.ag-calhead span{text-align:center;font-size:9px;letter-spacing:.18em;color:var(--mut);padding:2px 0}
+.ag-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.ag-cell{min-height:66px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:3px 4px;display:flex;flex-direction:column;gap:2px;overflow:hidden;cursor:pointer}
+.ag-cell.off{background:transparent;border-color:transparent;cursor:default}
+.ag-cell.hoje{border-color:var(--gold)}
+.ag-cell.sel{background:rgba(232,98,42,.1)}
+.ag-drop.hot{border-color:var(--gold)!important;background:rgba(232,98,42,.22)!important;box-shadow:inset 0 0 0 1px var(--gold)}
+.ag-dnum{font-size:10.5px;color:var(--mut)}
+.ag-cell.hoje .ag-dnum{color:var(--gold);font-weight:700}
+.ag-mais{font-size:8.5px;color:var(--mut)}
+.ag-card{--stc:#f5c542;background:var(--card);border:1px solid #242218;border-left:3px solid var(--stc);border-radius:12px;padding:8px 10px;margin-bottom:8px;touch-action:pan-y;cursor:pointer}
+.ag-card.mini{margin:0;padding:2px 4px;border-radius:7px;border-left-width:2.5px;font-size:10px;display:flex;align-items:center;gap:3px;white-space:nowrap;overflow:hidden}
+.ag-card.st-atrasado{--stc:#e74c3c}
+.ag-card.st-conserto{--stc:#4a9ce8}
+.ag-card.st-pronto{--stc:#2ecc71}
+.ag-card.st-entregue{--stc:#9aa0a6;opacity:.68}
+.ag-card.dragging{opacity:.35}
+.ag-ghost{position:fixed;z-index:400;pointer-events:none;opacity:.95;width:200px;--stc:#f5c542;background:var(--card);border:1px solid var(--gold);border-left:3px solid var(--stc);border-radius:10px;padding:8px 10px;font-size:12px;box-shadow:0 12px 30px rgba(0,0,0,.6)}
+.ag-card .ag-h{color:var(--gold);font-weight:700;font-size:10.5px}
+.ag-card.mini b{color:var(--ink);font-weight:600}
+.ag-card.mini .ag-dot{width:6px;height:6px;border-radius:50%;margin-left:auto;flex:0 0 auto}
+.ag-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ag-st{font-size:8.5px;letter-spacing:.14em;padding:2.5px 8px;border-radius:99px;border:1px solid;font-weight:600;flex:0 0 auto}
+.ag-card>b{display:block;color:var(--ink);font-size:13.5px;margin-top:3px}
+.ag-card>small{display:block;color:var(--mut);font-size:11px;margin-top:1px}
+.ag-btm{display:flex;align-items:center;justify-content:space-between;margin-top:5px;font-size:11px}
+.ag-tec{color:var(--gold)}
+.ag-val{color:var(--mut);font-weight:600}
+.ag-week{display:grid;grid-template-columns:repeat(7,minmax(132px,1fr));gap:6px;overflow-x:auto;padding-bottom:4px}
+.ag-wcol{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px;min-height:180px}
+.ag-wcol.hoje{border-color:var(--gold)}
+.ag-whead{font-size:9px;letter-spacing:.14em;color:var(--gold);margin-bottom:6px;text-align:center}
+.wdrop{min-height:150px}
+.wdrop .ag-card.mini{margin-bottom:5px;white-space:normal}
+.ag-vazio{display:block;text-align:center;color:var(--mut);font-size:10px;padding:12px 0}
+.ag-dialist .ag-card{padding:11px 12px}
+.ag-detcli{display:block;font-family:var(--serif);color:var(--gold);font-size:17px;letter-spacing:.04em;margin:6px 0 10px}
+.ag-rows{display:flex;flex-direction:column;gap:7px;margin-bottom:12px}
+.ag-rows>div{display:flex;justify-content:space-between;align-items:center;gap:10px;background:rgba(232,98,42,.05);border:1px solid var(--line);border-radius:10px;padding:8px 11px;font-size:12.5px;color:var(--ink)}
+.ag-rows span{font-size:9px;letter-spacing:.16em;color:var(--mut)}
+.ag-chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}
+.ag-chips .chip.on{background:rgba(232,98,42,.16);color:var(--gold);border-color:rgba(232,98,42,.5)}
+.ag-acts{display:flex;flex-wrap:wrap;gap:8px}
+@media(max-width:560px){.ag-grid{gap:2px}.ag-cell{min-height:58px;padding:2px 3px}.ag-cell .ag-card.mini{font-size:9px}}
+html[data-theme="light"] .ag-card{border-color:#ddd3b9}
+html[data-theme="light"] .ag-ghost{background:#fff}
+html[data-theme="light"] .ag-rows>div{background:#faf8f3}
+.fld textarea{width:100%;background:#0d0d0d;border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:10px 12px;font-size:13.5px;font-family:inherit}
+html[data-theme="light"] .fld textarea{background:#fff;border-color:#ddd}
 
 /* camadas: topo 40 < nav 90 < instalar 95 < modal 200 < toasts 300 */
 *{margin:0;padding:0;box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{background:var(--bg);color:var(--ink);font:400 15px/1.45 var(--sans);-webkit-font-smoothing:antialiased;min-height:100vh;padding-bottom:18px}
-::selection{background:rgba(212,175,55,.35)}
+::selection{background:rgba(232,98,42,.35)}
 ::-webkit-scrollbar{width:7px;height:7px}
 ::-webkit-scrollbar-thumb{background:#26241d;border-radius:99px}
 button,input,select,textarea{font-family:var(--sans);font-size:15px;color:var(--ink)}
@@ -78,39 +137,39 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
 
 /* ===== topo ===== */
 .top{background:#0a0a0a;border-bottom:1px solid #17150e;position:sticky;top:0;z-index:40}
-.top::after{content:'';display:block;height:1px;background:linear-gradient(90deg,transparent,rgba(212,175,55,.5),transparent)}
+.top::after{content:'';display:block;height:1px;background:linear-gradient(90deg,transparent,rgba(232,98,42,.5),transparent)}
 .brand{display:flex;align-items:center;gap:13px;padding:13px 0 11px}
-.brand svg{flex:0 0 auto;filter:drop-shadow(0 0 10px rgba(212,175,55,.18))}
+.brand svg{flex:0 0 auto;filter:drop-shadow(0 0 10px rgba(232,98,42,.18))}
 .wm{display:block;font-family:var(--serif);font-weight:700;font-size:21px;letter-spacing:.26em;margin-right:-.26em;color:var(--gold);line-height:1.1}
 .brand small{display:block;font-size:9px;letter-spacing:.3em;color:var(--mut);margin-top:3px;font-weight:400}
 /* selo dourado da licença — só nas Configurações, repintado por renderSeloLic */
-.seloLic{display:none;align-items:center;gap:6px;padding:7px 13px;border:1px solid rgba(212,175,55,.5);background:rgba(212,175,55,.12);color:#d4af37;border-radius:99px;font-size:10px;letter-spacing:.16em;font-weight:600;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto}
+.seloLic{display:none;align-items:center;gap:6px;padding:7px 13px;border:1px solid rgba(232,98,42,.5);background:rgba(232,98,42,.12);color:#e8622a;border-radius:99px;font-size:10px;letter-spacing:.16em;font-weight:600;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto}
 .seloWrap{display:flex;justify-content:center;padding:0 0 10px}
 .gear{margin-left:auto;background:none;border:1px solid #26241d;border-radius:12px;width:42px;height:42px;color:var(--gold);display:flex;align-items:center;justify-content:center;flex:0 0 auto;transition:.2s}
-.gear:active{transform:scale(.92);background:rgba(212,175,55,.08)}
+.gear:active{transform:scale(.92);background:rgba(232,98,42,.08)}
 
 /* ===== navegação — menu lateral + botão flutuante (v1.9.9) ===== */
 .hamb{background:none;border:1px solid #26241d;border-radius:12px;width:42px;height:42px;color:var(--gold);display:flex;align-items:center;justify-content:center;flex:0 0 auto;transition:.2s}
-.hamb:active{transform:scale(.92);background:rgba(212,175,55,.08)}
-.fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:88;width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--gold),#e8c95c);color:#080808;border:2px solid #0a0a0a;font-size:28px;font-weight:600;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 22px rgba(212,175,55,.35);transition:.18s;line-height:1}
+.hamb:active{transform:scale(.92);background:rgba(232,98,42,.08)}
+.fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:88;width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--gold),#f28a45);color:#080808;border:2px solid #0a0a0a;font-size:28px;font-weight:600;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 22px rgba(232,98,42,.35);transition:.18s;line-height:1}
 .fab:active{transform:scale(.92)}
 .mask.side{align-items:stretch;justify-content:flex-start;padding:0}
 .mask.side .sheet{height:100%;max-height:100%;width:min(84vw,330px);max-width:min(84vw,330px);border-radius:0;border:0;border-right:1px solid #1a1a1a;animation:slideL .22s;padding:14px 12px calc(14px + env(safe-area-inset-bottom,0px))}
 @keyframes slideL{from{transform:translateX(-16px);opacity:.35}to{transform:none;opacity:1}}
 .menuProf{display:flex;flex-direction:column}
 .mp-prof{display:flex;align-items:center;gap:11px;padding:4px 6px 12px}
-.mp-ava{width:44px;height:44px;border-radius:50%;border:1.6px solid rgba(212,175,55,.6);color:var(--gold);font-family:var(--serif);font-size:20px;font-weight:700;display:flex;align-items:center;justify-content:center;background:rgba(212,175,55,.08);flex:0 0 auto}
+.mp-ava{width:44px;height:44px;border-radius:50%;border:1.6px solid rgba(232,98,42,.6);color:var(--gold);font-family:var(--serif);font-size:20px;font-weight:700;display:flex;align-items:center;justify-content:center;background:rgba(232,98,42,.08);flex:0 0 auto}
 .mp-id b{display:block;color:#ece7dc;font-size:15px;letter-spacing:.04em}
 .mp-id small{display:block;color:var(--mut);font-size:9.5px;letter-spacing:.16em;margin-top:2px}
 .mp-plano{position:relative;border:1px solid #1e1e1e;background:#0d0d0d;border-radius:14px;padding:11px 13px 28px;margin:2px 2px 4px}
 .mp-selo{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.06em}
-.mp-selo.ok{color:#8fd48f}.mp-selo.tr{color:#d9c26a}
+.mp-selo.ok{color:#8fd48f}.mp-selo.tr{color:#ef8f4e}
 .mp-venc{display:block;color:var(--mut);font-size:11.5px;margin-top:4px}
-.mp-ger{position:absolute;right:13px;bottom:8px;color:#d4af37;font-size:11.5px;background:none;border:0;text-decoration:underline;text-underline-offset:3px;padding:2px 0}
+.mp-ger{position:absolute;right:13px;bottom:8px;color:#e8622a;font-size:11.5px;background:none;border:0;text-decoration:underline;text-underline-offset:3px;padding:2px 0}
 .mp-sep{height:1px;background:#191919;margin:10px 4px}
 .mp-it{display:flex;align-items:center;gap:13px;background:none;border:0;color:#cfc9bb;font-size:14.5px;padding:12px 10px;border-radius:12px;text-align:left;transition:.15s}
 .mp-it svg{width:19px;height:19px;color:#8f897a;flex:0 0 auto}
-.mp-it:active{background:rgba(212,175,55,.07);color:var(--gold)}
+.mp-it:active{background:rgba(232,98,42,.07);color:var(--gold)}
 .mp-it:active svg{color:var(--gold)}
 .mp-mut{color:var(--mut);font-size:11.5px}
 .mask.quick{align-items:flex-end;justify-content:flex-end;padding:0 14px calc(86px + env(safe-area-inset-bottom,0px));background:rgba(0,0,0,.5)}
@@ -121,17 +180,17 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
 .q-it svg{width:18px;height:18px;color:var(--gold);flex:0 0 auto}
 .q-it b{display:block;font-size:13.5px;color:#ece7dc;font-weight:600}
 .q-it small{display:block;color:var(--mut);font-size:10.5px;margin-top:1px}
-.q-it:active{background:rgba(212,175,55,.07)}
+.q-it:active{background:rgba(232,98,42,.07)}
 
 /* ===== abas ===== */
 .tab{display:none;padding-top:16px}
 .tab.on{display:block;animation:fadein .22s}
 @keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .t-title{font-family:var(--serif);color:var(--gold);font-size:17px;letter-spacing:.12em;margin:2px 0 12px;display:flex;align-items:center;gap:10px}
-.t-title::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(212,175,55,.4),transparent)}
+.t-title::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(232,98,42,.4),transparent)}
 .seg{display:flex;background:#0d0d0d;border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px;margin-bottom:12px}
 .seg button{flex:1;background:none;border:0;color:var(--mut);padding:8px 6px;border-radius:9px;font-size:12.5px;letter-spacing:.06em;transition:.2s}
-.seg button.on{background:rgba(212,175,55,.14);color:var(--gold)}
+.seg button.on{background:rgba(232,98,42,.14);color:var(--gold)}
 
 /* ===== stats ===== */
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
@@ -143,15 +202,15 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
 /* ===== gráfico barras ===== */
 .bars{display:flex;align-items:flex-end;gap:8px;height:96px;background:#0d0d0d;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:16px}
 .bw{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:5px}
-.bw .b{width:100%;max-width:34px;background:linear-gradient(180deg,rgba(212,175,55,.85),rgba(212,175,55,.15));border-radius:6px 6px 2px 2px;min-height:3px}
-.bw.hi .b{background:linear-gradient(180deg,var(--gold),var(--gold-d));box-shadow:0 0 12px rgba(212,175,55,.35)}
+.bw .b{width:100%;max-width:34px;background:linear-gradient(180deg,rgba(232,98,42,.85),rgba(232,98,42,.15));border-radius:6px 6px 2px 2px;min-height:3px}
+.bw.hi .b{background:linear-gradient(180deg,var(--gold),var(--gold-d));box-shadow:0 0 12px rgba(232,98,42,.35)}
 .bw .bl{font-size:9px;color:var(--mut);letter-spacing:.08em}
 
 /* ===== busca ===== */
 .search{position:relative}
 .search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:17px;height:17px;stroke:var(--mut)}
 .search input{width:100%;background:#0d0d0d;border:1px solid #242218;border-radius:13px;padding:12px 14px 12px 40px;color:var(--ink);outline:none;transition:.2s}
-.search input:focus{border-color:var(--gold-d);box-shadow:0 0 0 3px rgba(212,175,55,.08)}
+.search input:focus{border-color:var(--gold-d);box-shadow:0 0 0 3px rgba(232,98,42,.08)}
 
 /* ===== cards OS/clientes ===== */
 .os-card{background:linear-gradient(165deg,#121212,#0d0d0d);border:1px solid var(--line);border-radius:16px;padding:15px;margin-bottom:12px;break-inside:avoid}
@@ -159,14 +218,14 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
 .os-num{font-family:var(--serif);color:var(--gold);font-size:14px;letter-spacing:.08em;font-weight:700}
 .os-data{margin-left:auto;font-size:11px;color:var(--mut)}
 .badge{font-size:9.5px;letter-spacing:.14em;padding:4px 9px;border-radius:99px;border:1px solid;font-weight:500}
-.st-analise{color:#d9c26a;border-color:rgba(217,194,106,.4);background:rgba(217,194,106,.07)}
+.st-analise{color:#ef8f4e;border-color:rgba(217,194,106,.4);background:rgba(217,194,106,.07)}
 .st-orcamento{color:#7fb8e8;border-color:rgba(127,184,232,.45);background:rgba(127,184,232,.08)}
-.st-produto{color:var(--gold);border-color:rgba(212,175,55,.45);background:rgba(212,175,55,.07)}
+.st-produto{color:var(--gold);border-color:rgba(232,98,42,.45);background:rgba(232,98,42,.07)}
 .st-reparo{color:#e8a44c;border-color:rgba(232,164,76,.4);background:rgba(232,164,76,.07)}
 .st-pronto{color:#8fd48f;border-color:rgba(143,212,143,.4);background:rgba(143,212,143,.07)}
 .st-entregue{color:#9b9b9b;border-color:#333;background:rgba(255,255,255,.03)}
 .st-atraso{color:#ff9c9c;border-color:rgba(224,112,112,.55);background:rgba(224,112,112,.1);animation:blinkA 1.8s infinite}
-.al-fin{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:rgba(212,175,55,.07);border:1px solid rgba(212,175,55,.45);border-radius:12px;padding:10px 14px;margin-bottom:8px;color:#e6dfc8;font-size:13.5px;cursor:pointer;transition:.15s}
+.al-fin{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:rgba(232,98,42,.07);border:1px solid rgba(232,98,42,.45);border-radius:12px;padding:10px 14px;margin-bottom:8px;color:#e6dfc8;font-size:13.5px;cursor:pointer;transition:.15s}
 .al-fin:active{transform:scale(.98)}
 .al-fin b{color:var(--gold)}
 .al-fin small{margin-left:auto;color:var(--gold);font-size:10px;letter-spacing:.1em;white-space:nowrap}
@@ -175,9 +234,9 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
 .al-fin.verm small{color:#e07070}
 @keyframes blinkA{0%,100%{opacity:1}50%{opacity:.5}}
 .bell{position:relative;margin-left:auto;background:none;border:1px solid #26241d;border-radius:12px;width:42px;height:42px;color:var(--gold);display:flex;align-items:center;justify-content:center;flex:0 0 auto;transition:.2s}
-.bell:active{transform:scale(.92);background:rgba(212,175,55,.08)}
+.bell:active{transform:scale(.92);background:rgba(232,98,42,.08)}
 .bell .bdg{position:absolute;top:-6px;right:-6px;background:#e07070;color:#080808;font-size:10px;font-weight:700;min-width:18px;height:18px;border-radius:99px;display:flex;align-items:center;justify-content:center;padding:0 4px;border:2px solid #0a0a0a}
-.alert-note{background:linear-gradient(135deg,rgba(224,112,112,.12),rgba(212,175,55,.08));border:1px solid rgba(224,112,112,.45);border-radius:14px;padding:10px 12px;font-size:12.5px;color:#ffd9d9;display:flex;align-items:center;gap:9px;margin-bottom:10px;line-height:1.45}
+.alert-note{background:linear-gradient(135deg,rgba(224,112,112,.12),rgba(232,98,42,.08));border:1px solid rgba(224,112,112,.45);border-radius:14px;padding:10px 12px;font-size:12.5px;color:#ffd9d9;display:flex;align-items:center;gap:9px;margin-bottom:10px;line-height:1.45}
 .os-cli{font-size:16px;font-weight:500;margin-top:7px}
 .os-dev{font-size:13px;color:var(--mut);margin-top:2px}
 .os-def{font-size:13.5px;color:#cfc9b8;margin-top:6px;line-height:1.4}
@@ -185,15 +244,15 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
 .os-val b{color:var(--ink);font-size:13.5px;font-weight:500}
 .os-val b.gold{color:var(--gold)}
 .acts{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
-.tag{display:inline-flex;align-items:center;font-size:11px;color:#d9c26a;background:rgba(212,175,55,.08);border:1px solid rgba(212,175,55,.25);padding:3px 9px;border-radius:99px}
+.tag{display:inline-flex;align-items:center;font-size:11px;color:#ef8f4e;background:rgba(232,98,42,.08);border:1px solid rgba(232,98,42,.25);padding:3px 9px;border-radius:99px}
 .resp-tag{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:#cfc9b8;border:1px solid #242218;padding:3px 9px;border-radius:99px}
-.os-tag{display:inline-flex;font-size:9.5px;color:var(--gold);border:1px solid rgba(212,175,55,.45);border-radius:6px;padding:1px 6px;margin-left:6px;letter-spacing:.1em}
+.os-tag{display:inline-flex;font-size:9.5px;color:var(--gold);border:1px solid rgba(232,98,42,.45);border-radius:6px;padding:1px 6px;margin-left:6px;letter-spacing:.1em}
 .empty{color:var(--mut);font-size:13.5px;text-align:center;padding:26px 12px;border:1px dashed #242218;border-radius:14px;line-height:1.5}
 
 /* ===== bancada kanban ===== */
 .kb{display:grid;grid-template-columns:1fr;gap:12px}
 .kb h4{font-size:11px;letter-spacing:.22em;color:var(--mut);margin-bottom:8px;display:flex;gap:8px;align-items:center}
-.kb h4 b{background:rgba(212,175,55,.15);color:var(--gold);border-radius:8px;padding:1px 8px;font-size:12px}
+.kb h4 b{background:rgba(232,98,42,.15);color:var(--gold);border-radius:8px;padding:1px 8px;font-size:12px}
 .fg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .fg .ph{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;border:1px solid #242218;background:#0d0d0d}
 .fg .ph img{width:100%;height:100%;object-fit:cover;display:block}
@@ -205,10 +264,10 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
 .photo-wait{display:flex;align-items:center;justify-content:center;color:#5a5140;font-size:11px;letter-spacing:.1em}
 
 /* ===== botões ===== */
-.btn{background:linear-gradient(135deg,var(--gold),#e3c258);color:#080808;border:0;border-radius:12px;padding:11px 16px;font-weight:600;font-size:13.5px;letter-spacing:.06em;transition:.18s;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px}
+.btn{background:linear-gradient(135deg,var(--gold),#ee7c35);color:#080808;border:0;border-radius:12px;padding:11px 16px;font-weight:600;font-size:13.5px;letter-spacing:.06em;transition:.18s;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px}
 .btn:active{transform:scale(.96)}
-.btn.ghost{background:none;color:var(--gold);border:1px solid rgba(212,175,55,.5)}
-.btn.ghost:active{background:rgba(212,175,55,.1)}
+.btn.ghost{background:none;color:var(--gold);border:1px solid rgba(232,98,42,.5)}
+.btn.ghost:active{background:rgba(232,98,42,.1)}
 .btn.danger{background:none;color:#e07070;border:1px solid rgba(224,112,112,.45)}
 .btn.danger:active{background:rgba(224,112,112,.08)}
 .btn.sm{padding:8px 12px;font-size:12px;min-height:36px;border-radius:10px}
@@ -252,11 +311,11 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
 .adm-lock{width:56px;height:56px;border-radius:50%;border:1.5px solid rgba(200,164,74,.45);background:radial-gradient(circle at 30% 25%,rgba(200,164,74,.16),rgba(200,164,74,.04));display:inline-flex;align-items:center;justify-content:center;color:var(--gold);margin-bottom:10px}
 .adm-lock svg{display:block}
 .chip{background:#0d0d0d;border:1px solid #242218;color:#b6b0a0;border-radius:99px;padding:7px 13px;font-size:12.5px;transition:.18s}
-.chip.on{background:rgba(212,175,55,.16);border-color:var(--gold-d);color:var(--gold)}
+.chip.on{background:rgba(232,98,42,.16);border-color:var(--gold-d);color:var(--gold)}
 .chips{display:flex;flex-wrap:wrap;gap:7px}
 .chip-add{display:flex;gap:8px;margin-top:9px}
 /* banner de promoção no painel — broadcast da licenciadora */
-.promoBanner{position:relative;overflow:hidden;border:1px solid rgba(212,175,55,.55);border-radius:14px;background:linear-gradient(120deg,#171104,#0e0e0e 55%,#171104);padding:14px 16px;text-align:center}
+.promoBanner{position:relative;overflow:hidden;border:1px solid rgba(232,98,42,.55);border-radius:14px;background:linear-gradient(120deg,#171104,#0e0e0e 55%,#171104);padding:14px 16px;text-align:center}
 .promoBanner .pbShine{position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgba(231,201,79,.18) 50%,transparent 60%);transform:translateX(-120%);animation:pbShine 2.8s infinite}
 @keyframes pbShine{0%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
 .promoBanner .pbImg{display:block;width:100%;height:auto;border-radius:10px;margin-bottom:9px;background:#0b0b0b}
@@ -264,7 +323,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
 .promoBanner .pbMsg{font-size:12.5px;color:#d9d4c5;margin-top:5px;line-height:1.45}
 .promoBanner.linkado{cursor:pointer}
 .promoBanner .pbAbrir{margin-top:9px;font-size:9.5px;letter-spacing:.22em;color:#b8912a}
-.avisoChip{margin:-4px 0 10px;padding:11px 14px;border:1px dashed rgba(212,175,55,.5);border-radius:12px;background:rgba(212,175,55,.06);color:#d4af37;font-size:12px;font-weight:600;letter-spacing:.08em;display:flex;gap:9px;align-items:center;cursor:pointer}
+.avisoChip{margin:-4px 0 10px;padding:11px 14px;border:1px dashed rgba(232,98,42,.5);border-radius:12px;background:rgba(232,98,42,.06);color:#e8622a;font-size:12px;font-weight:600;letter-spacing:.08em;display:flex;gap:9px;align-items:center;cursor:pointer}
 .avisoChip small{color:var(--mut);font-weight:400;font-size:10.5px;letter-spacing:0}
 .avisoChip.on{border-style:solid;background:rgba(143,212,143,.06);color:#8fd48f;cursor:default}
 /* busca de peças na OS — sugestões com foto do produto */
@@ -290,7 +349,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
 .fld>span{display:block;font-size:10px;letter-spacing:.18em;color:var(--mut);margin-bottom:6px}
 .fld input,.fld select,.fld textarea{width:100%;background:#0d0d0d;border:1px solid #242218;border-radius:12px;padding:11px 13px;color:var(--ink);outline:none;transition:.2s;-webkit-appearance:none;appearance:none}
 .fld textarea{min-height:64px;resize:vertical}
-.fld input:focus,.fld select:focus,.fld textarea:focus{border-color:var(--gold-d);box-shadow:0 0 0 3px rgba(212,175,55,.08)}
+.fld input:focus,.fld select:focus,.fld textarea:focus{border-color:var(--gold-d);box-shadow:0 0 0 3px rgba(232,98,42,.08)}
 .fld select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23d4af37' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center;padding-right:34px}
 .fld.req>span::after{content:' *';color:var(--gold)}
 .f2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -313,7 +372,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
 /* ===== formas de pagamento ===== */
 .pay{display:flex;gap:8px;flex-wrap:wrap}
 .payb{flex:1;min-width:calc(50% - 4px);background:#0d0d0d;border:1px solid #242218;color:#b6b0a0;border-radius:12px;padding:11px 8px;font-size:13px;transition:.18s;min-height:44px}
-.payb.on{background:rgba(212,175,55,.16);border-color:var(--gold);color:var(--gold);font-weight:600}
+.payb.on{background:rgba(232,98,42,.16);border-color:var(--gold);color:var(--gold);font-weight:600}
 .split{display:flex;flex-direction:column;gap:9px;margin:4px 0 8px}
 .split-row{display:grid;grid-template-columns:1.25fr 1fr 36px;gap:8px;align-items:center}
 .split-row select,.split-row input{background:#0d0d0d;border:1px solid #242218;border-radius:11px;padding:10px 11px;color:var(--ink);outline:none;width:100%;-webkit-appearance:none;appearance:none}
@@ -368,7 +427,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
 .list-row .rn small{display:block;font-size:11px;color:var(--mut);margin-top:2px}
 .cfg-sec{background:#0e0e0e;border:1px solid var(--line);border-radius:16px;padding:15px;margin-bottom:14px}
 .cs-t{font-size:11px;letter-spacing:.24em;color:var(--gold);margin-bottom:10px;display:flex;align-items:center;gap:8px}
-.cs-t::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(212,175,55,.35),transparent)}
+.cs-t::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(232,98,42,.35),transparent)}
 .cs-t .ibtn{margin-left:auto;width:30px;height:30px;font-size:17px}
 
 /* ===== pagamento / pix / cupom ===== */
@@ -379,7 +438,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
 .rec-sum>div{background:#0d0d0d;border:1px solid #1e1e1e;border-radius:12px;padding:9px 6px;text-align:center}
 .rec-sum span{display:block;font-size:9px;letter-spacing:.16em;color:var(--mut)}
 .rec-sum b{display:block;font-size:14.5px;margin-top:3px;font-weight:600}
-.rec-sum .hl{border-color:rgba(212,175,55,.45)}
+.rec-sum .hl{border-color:rgba(232,98,42,.45)}
 .rec-sum .hl b{color:var(--gold)}
 .sign-wrap{background:#fff;border-radius:14px;padding:6px;margin-bottom:10px}
 #cvSign{width:100%;height:auto;touch-action:none;display:block}
@@ -390,13 +449,13 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
 /* v1.9.9.12 — impressão da NOTA FISCAL: enquanto imprime, só o documento aparece na folha */
 #printArea.nfdoc{font-family:Georgia,serif}
 body.nfprint>*:not(#printArea){display:none!important}
-#installBtn{display:none;position:fixed;right:14px;bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:95;background:linear-gradient(135deg,var(--gold),#e8c95c);color:#080808;border:0;border-radius:99px;padding:11px 16px;font-weight:600;font-size:13px;box-shadow:0 8px 24px rgba(212,175,55,.4)}
+#installBtn{display:none;position:fixed;right:14px;bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:95;background:linear-gradient(135deg,var(--gold),#f28a45);color:#080808;border:0;border-radius:99px;padding:11px 16px;font-weight:600;font-size:13px;box-shadow:0 8px 24px rgba(232,98,42,.4)}
 #installBtn.show{display:block}
 #toasts{position:fixed;left:0;right:0;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:300;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
-.toast{background:#1a1712;border:1px solid rgba(212,175,55,.55);color:#f0e6c8;padding:11px 18px;border-radius:99px;font-size:13.5px;max-width:88vw;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.5);animation:fadein .2s}
+.toast{background:#1a1712;border:1px solid rgba(232,98,42,.55);color:#fdeadd;padding:11px 18px;border-radius:99px;font-size:13.5px;max-width:88vw;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.5);animation:fadein .2s}
 .link-step{display:flex;gap:10px;align-items:flex-start;margin-bottom:9px;font-size:13.5px}
 .link-step .dot{width:22px;height:22px;border-radius:50%;border:1.5px solid #333;display:flex;align-items:center;justify-content:center;font-size:11px;flex:0 0 auto;color:var(--mut);margin-top:1px}
-.link-step.done .dot{border-color:var(--gold);color:var(--gold);background:rgba(212,175,55,.12)}
+.link-step.done .dot{border-color:var(--gold);color:var(--gold);background:rgba(232,98,42,.12)}
 
 /* ===== RESPONSIVO — TABLET (>=700px) ===== */
 @media (min-width:700px){
@@ -423,37 +482,37 @@ body.nfprint>*:not(#printArea){display:none!important}
 }
 @media (hover:hover) and (pointer:fine){
   .btn:hover{filter:brightness(1.08)}
-  .btn.ghost:hover{background:rgba(212,175,55,.08)}
+  .btn.ghost:hover{background:rgba(232,98,42,.08)}
   .pitem:hover{border-color:var(--gold-d);transform:translateY(-2px)}
   .chip:hover,.payb:hover{border-color:var(--gold-d)}
   .gear:hover{border-color:var(--gold-d)}
 }
 /* ---------- CATÁLOGO VISUAL + ZOOM (v1.9.5) ---------- */
 .cat-card{background:#141414;border:1px solid #2a2a2a;border-radius:12px;padding:10px;cursor:pointer;text-align:left}
-.cat-card:active{border-color:var(--gold,#d4af37)}
+.cat-card:active{border-color:var(--gold,#e8622a)}
 .cat-img{height:110px;border-radius:8px;background:#0d0d0d;border:1px solid #2a2a2a;display:flex;align-items:center;justify-content:center;overflow:hidden;margin-bottom:8px}
 .cat-img img{width:100%;height:100%;object-fit:cover;display:block}
 .cat-img span{color:#555;font-size:10.5px;letter-spacing:.1em}
 .cat-nome{font-size:13.5px;font-weight:700;color:#eee;line-height:1.25}
 .cat-desc{font-size:11px;color:#9a9a9a;margin-top:3px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.cat-rod{display:flex;justify-content:space-between;align-items:center;margin-top:7px;font-size:12.5px;color:#d4af37}
+.cat-rod{display:flex;justify-content:space-between;align-items:center;margin-top:7px;font-size:12.5px;color:#e8622a}
 .cat-rod span{color:#8fd48f;font-size:10.5px;letter-spacing:.05em}
 .cat-out{opacity:.55}
 /* ---------- SELO DA LICENÇA NO PAINEL (v1.9.7): banner no topo + modal Gerenciar ---------- */
 .licTopBox{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid #1e1e1e;background:#0d0d0d;border-radius:14px;padding:10px 14px;margin-bottom:14px}
 .licTopBox.urg{border-color:rgba(224,112,112,.45)}
 .licSeal{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.05em}
-.licSeal.ok{color:#8fd48f}.licSeal.tr{color:#d9c26a}.licSeal.urg{color:#ff9c9c}
+.licSeal.ok{color:#8fd48f}.licSeal.tr{color:#ef8f4e}.licSeal.urg{color:#ff9c9c}
 .licSeal.big{font-size:13px;letter-spacing:.09em}
 .licVenc{display:block;color:var(--mut);font-size:11px;margin-top:3px}
-.licLink{background:none;border:0;color:#d4af37;font-size:11.5px;text-decoration:underline;text-underline-offset:3px;padding:4px 0;flex:0 0 auto}
+.licLink{background:none;border:0;color:#e8622a;font-size:11.5px;text-decoration:underline;text-underline-offset:3px;padding:4px 0;flex:0 0 auto}
 .licRows{border:1px solid #1e1e1e;border-radius:14px;overflow:hidden;margin-top:10px}
 .licRows .lr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 13px;border-top:1px solid #191919;font-size:12px}
 .licRows .lr:first-child{border-top:0}
 .licRows .lr span{color:var(--mut);font-size:9.5px;letter-spacing:.14em}
 .licRows .lr b{color:#ece7dc;font-size:12.5px;text-align:right}
 .licBox{border:1px solid rgba(110,200,130,.55);background:rgba(16,40,24,.45);border-radius:14px;padding:12px 14px;font-size:13px;color:#dfe7df;line-height:1.45}
-.licBox.lic-tr{border-color:rgba(212,175,55,.55);background:rgba(40,30,0,.45)}
+.licBox.lic-tr{border-color:rgba(232,98,42,.55);background:rgba(40,30,0,.45)}
 .licBox.lic-urg{border-color:rgba(224,112,112,.7);background:rgba(50,12,12,.45)}
 .licBig{border:1px solid #1e1e1e;background:#0d0d0d;border-radius:14px;padding:16px 12px;text-align:center;margin-top:10px;display:flex;flex-direction:column;align-items:center;gap:6px}
 .licBig small{color:var(--mut);font-size:11px;letter-spacing:.08em}
@@ -461,10 +520,10 @@ body.nfprint>*:not(#printArea){display:none!important}
 .licBig small{display:block;margin-top:5px;color:#9aa89a;font-size:12px}
 /* ---------- GARANTIA — CERTIFICADO A4 (v1.9.8) ---------- */
 .gA4{width:210mm;min-height:297mm;padding:16mm 15mm;background:#fff;color:#000;margin:0 auto;flex-shrink:0;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
-.gA4head{background:#111!important;color:#fff;padding:16px;text-align:center;border-bottom:4px solid #c9a227;display:flex;flex-direction:column;align-items:center;gap:3px}
-.gA4logo{width:52px;height:52px;border:2.5px solid #c9a227;transform:rotate(45deg);display:flex;align-items:center;justify-content:center;background:#111;margin-bottom:6px}
-.gA4logo span{transform:rotate(-45deg);font-size:28px;font-weight:900;color:#c9a227}
-.gA4head h2{color:#c9a227!important;letter-spacing:4px;font-size:21px;white-space:nowrap}
+.gA4head{background:#111!important;color:#fff;padding:16px;text-align:center;border-bottom:4px solid #cf5a20;display:flex;flex-direction:column;align-items:center;gap:3px}
+.gA4logo{width:52px;height:52px;border:2.5px solid #cf5a20;transform:rotate(45deg);display:flex;align-items:center;justify-content:center;background:#111;margin-bottom:6px}
+.gA4logo span{transform:rotate(-45deg);font-size:28px;font-weight:900;color:#cf5a20}
+.gA4head h2{color:#cf5a20!important;letter-spacing:4px;font-size:21px;white-space:nowrap}
 .gA4head p{font-size:11px;color:#ccc;word-break:break-word}
 .gA4title{text-align:center;margin:14px 0}
 .gA4title h3{font-size:18px;letter-spacing:1px}
@@ -473,7 +532,7 @@ body.nfprint>*:not(#printArea){display:none!important}
 .gA4grid div{border:1px solid #ddd;padding:9px;border-radius:8px;overflow-wrap:break-word}
 .gA4grid b{color:#8a6d00;font-size:11px;display:block}
 .gA4box{border:1px solid #ddd;border-radius:8px;padding:11px;margin-top:11px;font-size:13px;line-height:1.6}
-.gA4box h4{color:#c9a227;font-size:12px;margin-bottom:5px}
+.gA4box h4{color:#cf5a20;font-size:12px;margin-bottom:5px}
 .gA4flex{display:flex;justify-content:space-between;align-items:center;margin-top:14px;gap:10px}
 .gA4qr{text-align:center;flex-shrink:0}
 .gA4qr img{width:105px;height:105px;border:1px solid #000;padding:3px;background:#fff}
@@ -492,7 +551,7 @@ body.nfprint>*:not(#printArea){display:none!important}
 <header class="top"><div class="wrap">
   <div class="brand">
     <button class="hamb" data-act="menuAbrir" type="button" aria-label="Abrir menu"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-    <svg width="46" height="46" viewBox="0 0 72 72"><path d="M36 4 68 36 36 68 4 36Z" fill="#080808" stroke="#d4af37" stroke-width="3"/><path d="M36 16 56 36 36 56 16 36Z" fill="none" stroke="#d4af37" stroke-width="1.4"/><text x="36" y="48" font-family="Georgia,serif" font-size="30" font-weight="bold" fill="#d4af37" text-anchor="middle">N</text></svg>
+    <svg width="46" height="46" viewBox="0 0 72 72"><path d="M36 4 68 36 36 68 4 36Z" fill="#080808" stroke="#e8622a" stroke-width="3"/><path d="M36 16 56 36 36 56 16 36Z" fill="none" stroke="#e8622a" stroke-width="1.4"/><text x="36" y="48" font-family="Georgia,serif" font-size="30" font-weight="bold" fill="#e8622a" text-anchor="middle">N</text></svg>
     <div><span class="wm">NEGRET'S</span><small>ASSISTÊNCIA TÉCNICA &amp; VENDAS</small></div>
     <button class="bell" id="alertBell" data-act="goAlertas" title="Aparelhos prontos há 3+ dias aguardando retirada" style="display:none" aria-label="Alertas de retirada"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="bdg" id="bellN">0</span></button>
   </div>
@@ -511,6 +570,7 @@ body.nfprint>*:not(#printArea){display:none!important}
   <div id="licTop" style="display:none"></div>
   <div id="pnSmart"></div>
   <div class="stats" id="pnStats"></div>
+  <div class="stats" id="pnAgenda" style="margin-top:10px"></div>
   <div class="bars" id="pnBars"></div>
   <div id="pnAlertas"></div>
   <div class="t-title">A RECEBER NAS OS</div>
@@ -706,8 +766,86 @@ body.nfprint>*:not(#printArea){display:none!important}
   </div>
 </section>
 
+<!-- ===== AGENDA INTELIGENTE ===== -->
+<section class="tab" id="agenda">
+  <div class="t-title">AGENDA INTELIGENTE<span id="agSupaSt" style="font-size:9px;letter-spacing:.14em;margin-left:auto"></span><span class="ag-badge" id="agAtrasoBadge" style="display:none">⏰</span></div>
+  <div id="agRes"></div>
+  <div class="seg" id="segAg">
+    <button type="button" data-act="agView" data-v="mes" class="on">MÊS</button>
+    <button type="button" data-act="agView" data-v="semana">SEMANA</button>
+    <button type="button" data-act="agView" data-v="dia">DIA</button>
+  </div>
+  <div class="f2">
+    <label class="fld"><span>FILTRAR POR TÉCNICO</span><select id="agTec"></select></label>
+    <label class="fld"><span>BUSCAR (CLIENTE OU MODELO)</span><input id="agQ" placeholder="Ex.: João, Moto g15…" autocomplete="off"></label>
+  </div>
+  <div id="agCal"></div>
+  <div style="margin-top:14px"><button class="btn blk" data-act="agNew" type="button">＋ NOVO AGENDAMENTO</button></div>
+</section>
+
 </main>
 <!-- ===== MODAIS ===== -->
+<!-- PÁGINA DE DIVULGAÇÃO: editor -->
+<div class="mask" id="mSite"><div class="sheet">
+  <div class="m-head"><h3>PÁGINA DE DIVULGAÇÃO</h3><button class="m-x" data-act="mclose">×</button></div>
+  <p class="m-note">Este é o site que divulga o sistema — com teste grátis e cupom. Tudo aqui é editável: valor, cupom, WhatsApp, logo, imagem e textos. Publique na nuvem (Supabase) ou baixe o <b>index.html</b> e suba junto com o app.html na hospedagem.</p>
+  <div class="f2">
+    <label class="fld"><span>MARCA (NOME NO SITE)</span><input id="stMarca" placeholder="NEGRET'S"></label>
+    <label class="fld"><span>WHATSAPP DE CONTATO</span><input id="stZap" inputmode="tel" placeholder="55 31 99999-9999"></label>
+  </div>
+  <label class="fld"><span>TÍTULO PRINCIPAL</span><input id="stTitulo"></label>
+  <label class="fld"><span>FRASE DE DESTAQUE (LARANJA)</span><input id="stDestaque"></label>
+  <div class="f2">
+    <label class="fld"><span>PREÇO (R$/MÊS)</span><input id="stPreco" inputmode="decimal" placeholder="59,90"></label>
+    <label class="fld"><span>CUPOM</span><input id="stCupom" placeholder="BEMVINDO30"></label>
+  </div>
+  <div class="f2">
+    <label class="fld"><span>% OFF NO 1º MÊS</span><input id="stOff" inputmode="numeric" placeholder="30"></label>
+    <label class="fld"><span>DIAS DE TESTE GRÁTIS</span><input id="stDias" inputmode="numeric" placeholder="30"></label>
+  </div>
+  <label class="fld"><span>MENSAGEM QUE SAI NO WHATSAPP</span><input id="stZapMsg" placeholder="Olá! Quero conhecer o sistema…"></label>
+  <div class="cfg-sec" style="margin-top:10px"><div class="cs-t">IMAGENS</div>
+    <label class="fld"><span>LOGO DO SITE</span><input id="stLogoInp" type="file" accept="image/*"></label>
+    <img id="stLogoPrev" alt="logo" style="display:none;max-height:52px;margin:6px 0">
+    <label class="fld" style="margin-top:8px"><span>IMAGEM/PRINT DO SISTEMA (OPCIONAL — TROCA O MOCKUP)</span><input id="stImgInp" type="file" accept="image/*"></label>
+    <img id="stImgPrev" alt="print" style="display:none;max-width:100%;max-height:150px;margin:6px 0;border-radius:10px">
+  </div>
+  <div class="cfg-sec"><div class="cs-t">3 RECURSOS EM DESTAQUE</div>
+    <div class="f2"><label class="fld"><span>1 — TÍTULO</span><input id="stR1t"></label><label class="fld"><span>1 — TEXTO</span><textarea id="stR1d" rows="2"></textarea></label></div>
+    <div class="f2"><label class="fld"><span>2 — TÍTULO</span><input id="stR2t"></label><label class="fld"><span>2 — TEXTO</span><textarea id="stR2d" rows="2"></textarea></label></div>
+    <div class="f2"><label class="fld"><span>3 — TÍTULO</span><input id="stR3t"></label><label class="fld"><span>3 — TEXTO</span><textarea id="stR3d" rows="2"></textarea></label></div>
+  </div>
+  <label class="fld"><span>RODAPÉ (COPYRIGHT)</span><input id="stCopy"></label>
+  <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+    <button class="btn sm" data-act="siteSalvar" type="button">SALVAR</button>
+    <button class="btn ghost sm" data-act="siteBaixar" type="button">⬇ BAIXAR INDEX.HTML</button>
+    <button class="btn ghost sm" data-act="sitePub" type="button">☁ PUBLICAR NO SUPABASE</button>
+  </div>
+  <p class="m-note" id="stPubSt" style="margin-top:8px"></p>
+</div></div>
+<!-- AGENDA: formulário + detalhe -->
+<div class="mask" id="mAgForm"><div class="sheet">
+  <div class="m-head"><h3 id="agFormT">NOVO AGENDAMENTO</h3><button class="m-x" data-act="mclose">×</button></div>
+  <label class="fld req"><span>CLIENTE</span><input id="agFcli" list="dlCli" placeholder="Nome do cliente"></label>
+  <label class="fld"><span>CELULAR / MODELO</span><input id="agFmod" placeholder="Ex.: iPhone 15 Pro, Moto g15…"></label>
+  <label class="fld"><span>SERVIÇO</span><input id="agFsvc" list="dlAgSvc" placeholder="Ex.: Troca de Tela"></label>
+  <datalist id="dlAgSvc"></datalist>
+  <label class="fld"><span>TÉCNICO</span><select id="agFtec"></select></label>
+  <div class="f2">
+    <label class="fld req"><span>DATA DE ENTREGA</span><input id="agFdata" type="date"></label>
+    <label class="fld req"><span>HORA</span><input id="agFhora" type="time"></label>
+  </div>
+  <div class="f2">
+    <label class="fld"><span>VALOR (R$)</span><input id="agFval" inputmode="decimal" placeholder="0,00"></label>
+    <label class="fld"><span>WHATSAPP</span><input id="agFzap" inputmode="tel" placeholder="31 9 9999-9999"></label>
+  </div>
+  <label class="fld"><span>VINCULAR À OS (OPCIONAL)</span><select id="agFos"></select></label>
+  <button class="btn blk" data-act="agFormSave" type="button" style="margin-top:10px">SALVAR AGENDAMENTO</button>
+</div></div>
+<div class="mask" id="mAgDet"><div class="sheet">
+  <div class="m-head"><h3>AGENDAMENTO</h3><button class="m-x" data-act="mclose">×</button></div>
+  <div id="agDetC"></div>
+</div></div>
 <div class="mask side" id="mMais"><div class="sheet">
   <div class="menuProf">
     <div class="mp-prof">
@@ -717,6 +855,7 @@ body.nfprint>*:not(#printArea){display:none!important}
     <div class="mp-plano" id="mpPlano"><span class="mp-mut">Licença não sincronizada ainda.</span></div>
     <div class="mp-sep"></div>
     <button class="mp-it" data-act="goPainel" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Início</button>
+    <button class="mp-it" data-act="goAgenda" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></svg>Agenda</button>
     <button class="mp-it" data-act="goOs" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg>OS</button>
     <button class="mp-it" data-act="goCaixa" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>Vendas · PDV</button>
     <button class="mp-it" data-act="goFin" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M4 18h16M6 18v-7M10 18v-7M14 18v-7M18 18v-7M3 11l9-7 9 7"/></svg>Financeiro</button>
@@ -762,6 +901,20 @@ body.nfprint>*:not(#printArea){display:none!important}
 <div class="mask" id="mCfg"><div class="sheet">
   <div class="m-head"><h3>Configurações</h3><button class="m-x" data-act="mclose">×</button></div>
   <div class="seloWrap"><span class="seloLic" id="seloLicCfg" title="Licença do sistema"></span></div>
+  <div class="cfg-sec"><div class="cs-t">AGENDA NA NUVEM (SUPABASE)</div>
+    <p class="m-note">Opcional: sincroniza a tabela <b>agenda</b> (id, cliente, modelo, servico, tecnico, data, hora, valor, status, whatsapp) do seu projeto Supabase. Sem configurar, a agenda funciona salva no aparelho, como todo o resto do sistema. SQL de criação no LEIA-ME.</p>
+    <label class="fld"><span>PROJECT URL</span><input id="supaUrl" placeholder="https://xxxx.supabase.co"></label>
+    <label class="fld"><span>ANON KEY (PÚBLICA)</span><input id="supaKey" placeholder="eyJhbGciOi…"></label>
+    <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+      <button class="btn sm" data-act="supaSave" type="button">SALVAR & CONECTAR</button>
+      <button class="btn ghost sm" data-act="supaOff" type="button">DESLIGAR</button>
+    </div>
+    <p class="m-note" id="supaSt" style="margin-top:8px"></p>
+  </div>
+  <div class="cfg-sec"><div class="cs-t">PÁGINA DE DIVULGAÇÃO (SITE DE VENDAS)</div>
+    <p class="m-note">Site separado para divulgar o sistema: teste grátis de 30 dias, cupom, preço, WhatsApp, imagens e textos — tudo editável por aqui.</p>
+    <button class="btn blk" data-act="siteAbrir" type="button">EDITAR PÁGINA DE DIVULGAÇÃO</button>
+  </div>
   <div class="cfg-sec"><div class="cs-t">LOJA &amp; CUPOM</div>
     <label class="fld req"><span>NOME DA LOJA</span><input id="cNome" placeholder="NEGRET'S ASSISTÊNCIA"></label>
     <label class="fld"><span>CNPJ OU CPF (SAI NO CUPOM E NAS OS)</span><input id="cCnpj" inputmode="numeric" placeholder="00.000.000/0000-00" oninput="maskCnpj(this)"></label>
@@ -769,7 +922,7 @@ body.nfprint>*:not(#printArea){display:none!important}
 <label class="fld"><span>INSCRIÇÃO MUNICIPAL</span><input id="cIm" placeholder="Ex.: 123456"></label>
     <div class="fld" style="margin-top:8px"><span>LOGO DA LOJA (PNG — SAI NO PDF DA NOTA E DA OS)</span>
       <div style="display:flex;align-items:center;gap:10px;margin-top:6px;flex-wrap:wrap">
-        <img id="logoPrev" alt="logo da loja" style="display:none;width:52px;height:52px;object-fit:contain;border:1.5px solid rgba(212,175,55,.45);border-radius:8px;background:#fff;padding:3px">
+        <img id="logoPrev" alt="logo da loja" style="display:none;width:52px;height:52px;object-fit:contain;border:1.5px solid rgba(232,98,42,.45);border-radius:8px;background:#fff;padding:3px">
         <span id="logoVazio" class="m-note" style="margin:0">Sem logo — pode ficar em branco</span>
         <input id="cLogoFile" type="file" accept="image/png,image/jpeg" style="display:none" onchange="logoPick(this)">
         <button class="btn ghost sm" type="button" onclick="document.getElementById('cLogoFile').click()">📱 PUXAR DO DISPOSITIVO</button>
@@ -785,7 +938,7 @@ body.nfprint>*:not(#printArea){display:none!important}
     <label class="fld"><span>LINK NOTA DE SERVIÇO - PREFEITURA</span><input id="cLinkPref" placeholder="Cole o link da prefeitura"></label>
 <label class="fld"><span>LINK SEFAZ</span><input id="cLinkSefaz" placeholder="Cole o link do Sefaz"></label>
   </div>
-  <div class="cfg-sec" style="border-color:rgba(212,175,55,.45)"><div class="cs-t">ATIVAÇÃO DO SISTEMA</div>
+  <div class="cfg-sec" style="border-color:rgba(232,98,42,.45)"><div class="cs-t">ATIVAÇÃO DO SISTEMA</div>
     <div id="licAtivBox" class="m-note" style="text-align:left">—</div>
     <div style="display:flex;gap:8px;margin-top:8px">
       <button class="btn blk" data-act="licAtivEditar" type="button" style="flex:1">EDITAR ATIVAÇÃO</button>
@@ -800,7 +953,7 @@ body.nfprint>*:not(#printArea){display:none!important}
     <label class="fld req"><span>NOME DO RECEBEDOR</span><input id="cPixNome" placeholder="Como aparece no banco"></label>
     <button class="btn ghost blk" data-act="pixTest" type="button">TESTAR PIX (QR de R$ 1,00)</button>
   </div>
-  <div class="cfg-sec" style="border-color:rgba(212,175,55,.5)"><div class="cs-t">PIX AUTOMÁTICO — MERCADO PAGO</div>
+  <div class="cfg-sec" style="border-color:rgba(232,98,42,.5)"><div class="cs-t">PIX AUTOMÁTICO — MERCADO PAGO</div>
     <p class="m-note">Com o SEU token de produção (APP_USR-…) salvo aqui, as vendas no Pix geram QR <b>dinâmico</b> e, quando o cliente paga, o sistema mostra <b>APROVADO</b>, imprime o cupom 58mm e dá baixa sozinho — e o dinheiro cai na <b>sua conta MP</b>. Sem token, continua o QR estático da chave acima. O token fica salvo apenas neste aparelho. <b>Depois de SALVAR TOKEN, aperte TESTAR PIX (abaixo): apareceu QR DINÂMICO = token funcionou; apareceu o QR da chave = o token foi recusado — copie ele COMPLETO de novo.</b></p>
     <label class="fld"><span>TOKEN DO MERCADO PAGO</span><input id="cPixTok" type="password" autocomplete="off" placeholder="APP_USR-..."></label>
     <div style="display:flex;gap:8px;margin-top:8px">
@@ -861,7 +1014,7 @@ body.nfprint>*:not(#printArea){display:none!important}
 <div class="mask" id="mProd"><div class="sheet">
   <div class="m-head"><h3 id="mProdT">Novo Produto</h3><button class="m-x" data-act="mclose">×</button></div>
   <label class="fld req"><span>NOME</span><input id="pNome" placeholder="Ex.: Capinha Moto G15"></label>
-  <div style="border:1px solid rgba(212,175,55,.35);border-radius:12px;padding:12px;margin:10px 0">
+  <div style="border:1px solid rgba(232,98,42,.35);border-radius:12px;padding:12px;margin:10px 0">
     <div class="cs-t" style="margin:0 0 10px">IMAGEM DO PRODUTO</div>
     <div style="display:flex;gap:12px;align-items:center">
       <div id="pImgPrev" style="width:76px;height:76px;border-radius:10px;background:#101010;border:1px solid #2e2e2e;display:flex;align-items:center;justify-content:center;overflow:hidden;flex:0 0 auto"><span style="color:#555;font-size:10.5px">SEM FOTO</span></div>
@@ -1015,7 +1168,7 @@ body.nfprint>*:not(#printArea){display:none!important}
         <input id="ePecaBusca" type="text" placeholder="Buscar produto por nome ou código…" autocomplete="off" style="width:100%;background:#0d0d0d;border:1px solid #242218;border-radius:10px;padding:9px 12px;color:var(--ink);outline:none">
         <div id="ePecaSug"></div>
       </span>
-      <input id="ePecaQtd" type="number" min="1" value="1" inputmode="numeric" style="width:64px;background:#0d0d0d;border:1px solid #242218;border-radius:10px;padding:9px 10px;color:var(--ink)">
+      <input id="ePecaQtd" type="number" min="1" placeholder="QTD" title="QUANTIDADE — quantas unidades lançar na OS (soma no valor e baixa o estoque)" aria-label="Quantidade de unidades" style="width:64px;background:#0d0d0d;border:1px solid #242218;border-radius:10px;padding:9px 10px;color:var(--ink);text-align:center">
       <button class="btn ghost sm" data-act="pecaAddOs" type="button">+ ADD</button>
       <button class="btn ghost sm" style="flex:0 0 auto;white-space:nowrap;" data-act="catAbrirOs" type="button" title="Catálogo com fotos — toque pra lançar na OS">CATÁLOGO</button>
     </div>
@@ -1035,7 +1188,7 @@ body.nfprint>*:not(#printArea){display:none!important}
   <div style="background:#0d0d0d;border:1px solid #242218;border-radius:12px;padding:12px;font-size:13.5px;color:#cfc9b8;line-height:1.55" id="avMsg"></div>
   <div id="avFalta" style="display:none;margin-top:10px"></div>
   <button class="btn danger blk wide-mt" data-act="avReprovou" id="avReprovouBtn" style="display:none;margin-top:12px">NÃO APROVOU O ORÇAMENTO — ENCERRAR OS</button>
-  <label style="display:flex;align-items:center;gap:10px;margin:14px 0 4px;font-size:13.5px;color:#cfc9b8"><input type="checkbox" id="avLink" checked style="accent-color:#d4af37;width:17px;height:17px"> Incluir link de acompanhamento na mensagem</label>
+  <label style="display:flex;align-items:center;gap:10px;margin:14px 0 4px;font-size:13.5px;color:#cfc9b8"><input type="checkbox" id="avLink" checked style="accent-color:#e8622a;width:17px;height:17px"> Incluir link de acompanhamento na mensagem</label>
   <button class="btn blk wide-mt" data-act="avOk" id="avOk">AVANÇAR E AVISAR NO WHATSAPP</button>
   <button class="btn ghost blk wide-mt" data-act="avSilent">AVANÇAR SEM AVISAR</button>
 </div></div>
@@ -1046,7 +1199,7 @@ body.nfprint>*:not(#printArea){display:none!important}
   <div class="lb-sec" style="margin-bottom:8px">TOQUE NO NOVO STATUS — PODE AVANÇAR OU VOLTAR QUANDO QUISER</div>
   <div class="chips" id="stChips"></div>
   <div style="background:#0d0d0d;border:1px solid #242218;border-radius:12px;padding:12px;font-size:13.5px;color:#cfc9b8;line-height:1.55;margin-top:12px" id="stMsg"></div>
-  <label style="display:flex;align-items:center;gap:10px;margin:14px 0 4px;font-size:13.5px;color:#cfc9b8"><input type="checkbox" id="stLink" checked style="accent-color:#d4af37;width:17px;height:17px"> Incluir link de acompanhamento na mensagem</label>
+  <label style="display:flex;align-items:center;gap:10px;margin:14px 0 4px;font-size:13.5px;color:#cfc9b8"><input type="checkbox" id="stLink" checked style="accent-color:#e8622a;width:17px;height:17px"> Incluir link de acompanhamento na mensagem</label>
   <button class="btn blk wide-mt" data-act="stApply">MUDAR E AVISAR NO WHATSAPP</button>
   <button class="btn ghost blk wide-mt" data-act="stApplySilent">MUDAR SEM AVISAR</button>
   <div class="cs-t" style="margin-top:16px">HISTÓRICO DE STATUS</div>
@@ -1313,12 +1466,13 @@ const sameMonth=(ts,y,m)=>{const d=new Date(ts);return d.getFullYear()===y&&d.ge
 function fornNome(id){const f=DB.fornecedores.find(x=>x.id===id);return f?f.nome:'';}
 
 /* ---------- armazenamento + migração ---------- */
+function zapLoja(){return (DB.config.loja&&DB.config.loja.nome)||"NEGRET'S ASSISTÊNCIA";}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){toast('⚠ Memória do aparelho cheia — a alteração pode não ter sido salva. Remova fotos antigas de produtos ou dados desnecessários.');return;}if(!syncAplicando)syncAgendar();}
 function load(){
   let raw=localStorage.getItem(KEY);
   if(!raw){raw=localStorage.getItem(OLD);if(raw)try{DB=JSON.parse(raw);DB.config=null;}catch(e){DB={};}}
   else try{DB=JSON.parse(raw);}catch(e){DB={};}
-  DB.ordens=DB.ordens||[];DB.vendas=DB.vendas||[];DB.produtos=DB.produtos||[];DB.clientes=DB.clientes||[];DB.fornecedores=DB.fornecedores||[];DB.despesas=DB.despesas||[];DB.caixa=DB.caixa||[];DB.contas=DB.contas||[];DB.notas=DB.notas||[];DB.seq=DB.seq||{};
+  DB.ordens=DB.ordens||[];DB.vendas=DB.vendas||[];DB.produtos=DB.produtos||[];DB.clientes=DB.clientes||[];DB.fornecedores=DB.fornecedores||[];DB.despesas=DB.despesas||[];DB.caixa=DB.caixa||[];DB.contas=DB.contas||[];DB.notas=DB.notas||[];DB.seq=DB.seq||{};DB.agenda=DB.agenda||[];
   const c=DB.config||{};
   c.loja=c.loja||{nome:"NEGRET'S ASSISTÊNCIA",cnpj:'',endereco:'',zap:'',cidade:'',rodape:'Obrigado pela confiança!'};
   c.pix=c.pix||{chave:'',recebedor:''};
@@ -1326,6 +1480,7 @@ function load(){
   c.imei=(c.imei&&typeof c.imei==='object')?c.imei:{apiUrl:''};
   c.servicos=(Array.isArray(c.servicos)&&c.servicos.length)?c.servicos:['Troca de Tela','Troca de Bateria','Reparo de Placa','Reparo Geral','Limpeza','Venda de Acessório'];
   c.equipe=Array.isArray(c.equipe)?c.equipe:[];
+  c.supabase=(c.supabase&&typeof c.supabase==='object')?c.supabase:{url:'',key:''};
   DB.config=c;
   DB.ordens.forEach(o=>{
     o.servicos=Array.isArray(o.servicos)?o.servicos:(o.servico?[o.servico]:[]);
@@ -1514,6 +1669,7 @@ function goTab(t){
   });
   if(t==='painel')renderPainel();
   if(t==='os'){renderOs();}
+  if(t==='agenda')renderAgenda();
   if(t==='nova'){proxNumTxt();renderSvcChips();renderRespSel();renderCliDl();}
   if(t==='caixa'){renderVendas();renderSplits();}
   if(t==='estoque')renderProdutos();
@@ -1932,7 +2088,14 @@ function osPecaAddById(id){
 }
 function pecaAddOs(){
   if(!editTarget)return;
-  const b=$('ePecaBusca');const p=b?osPecaFind(b.value):null;
+  const b=$('ePecaBusca');const v=b?b.value.trim():'';
+  let p=v?osPecaFind(v):null;
+  /* v1.9.9.18: sem match exato? usa a 1ª sugestão da busca — o campo de
+     quantidade ao lado do ADD (QTD) define quantas unidades lançar */
+  if(!p&&v){
+    const q=norm(v);
+    p=DB.produtos.find(x=>norm(x.nome).includes(q)||(x.cod&&String(x.cod).includes(q)))||null;
+  }
   if(!p){toast('Busque o produto e toque na sugestão, ou use o CATÁLOGO.');return;}
   osPecaAddById(p.id);
 }
@@ -2029,7 +2192,7 @@ const btnNF=nfRec?`<button class="btn ghost sm" data-act="nfDet" data-id="${nfRe
     <div class="os-val"><span>Total <b>${money(o.valor)}</b></span><span>Pago <b>${money(pago)}</b></span><span>Falta <b class="${falta>0?'gold':''}">${money(falta)}</b></span></div>
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
       ${sitTag(o)}
-      ${o.resp?`<span class="resp-tag"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>${esc(o.resp)}</span>`:''}
+      ${o.resp?`<span class="resp-tag"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#e8622a" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>${esc(o.resp)}</span>`:''}
       ${o.forma&&o.forma!=='A combinar'?`<span class="resp-tag">${esc(o.forma)}</span>`:''}
       ${o.ass?`<span class="resp-tag">✍ assinado</span>`:''}
       ${(o.fotos&&o.fotos.length)?`<span class="resp-tag">📷 ${o.fotos.length} foto${o.fotos.length===1?'':'s'}</span>`:''}
@@ -2074,11 +2237,11 @@ function renderBancada(){
 
 /* ---------- avançar status + aviso WhatsApp + link ---------- */
 const AVISO={
-  analise:o=>`Olá ${o.cliente}! Seu ${o.marca} ${o.modelo} (*${o.num}*) está em ANÁLISE TÉCNICA — em breve enviaremos novidades. — NEGRET'S Assistência`,
-  orcamento:o=>{const f=faltaDe(o);return `Olá ${o.cliente}! A avaliação do seu ${o.marca} ${o.modelo} (*${o.num}*) ficou pronta. *ORÇAMENTO: ${money(o.valor)}*${(o.servicos&&o.servicos.length)?' — '+o.servicos.join(', '):''}.${f>0?' Entrada registrada: '+money(pagoTotal(o))+'.':''} Responda APROVADO aqui para começarmos o reparo. — NEGRET'S Assistência`;},
-  reparo:o=>`Olá ${o.cliente}! Orçamento aprovado — seu ${o.marca} ${o.modelo} (*${o.num}*) entrou em REPARO. Avisaremos assim que ficar pronto. — NEGRET'S Assistência`,
-  pronto:o=>{const f=faltaDe(o);return `Olá ${o.cliente}! Boa notícia: seu ${o.marca} ${o.modelo} (*${o.num}*) está PRONTO! Já pode retirar na loja.${f>0?' Saldo em aberto: '+money(f)+'.':''} — NEGRET'S Assistência`;},
-  entregue:o=>`Olá ${o.cliente}! Seu ${o.marca} ${o.modelo} (*${o.num}*) foi entregue. Obrigado pela confiança! — NEGRET'S Assistência`
+  analise:o=>`Olá ${o.cliente}! Seu ${o.marca} ${o.modelo} (*${o.num}*) está em ANÁLISE TÉCNICA — em breve enviaremos novidades. — ${zapLoja()}`,
+  orcamento:o=>{const f=faltaDe(o);return `Olá ${o.cliente}! A avaliação do seu ${o.marca} ${o.modelo} (*${o.num}*) ficou pronta. *ORÇAMENTO: ${money(o.valor)}*${(o.servicos&&o.servicos.length)?' — '+o.servicos.join(', '):''}.${f>0?' Entrada registrada: '+money(pagoTotal(o))+'.':''} Responda APROVADO aqui para começarmos o reparo. — ${zapLoja()}`;},
+  reparo:o=>`Olá ${o.cliente}! Orçamento aprovado — seu ${o.marca} ${o.modelo} (*${o.num}*) entrou em REPARO. Avisaremos assim que ficar pronto. — ${zapLoja()}`,
+  pronto:o=>{const f=faltaDe(o);return `Olá ${o.cliente}! Boa notícia: seu ${o.marca} ${o.modelo} (*${o.num}*) está PRONTO! Já pode retirar na loja.${f>0?' Saldo em aberto: '+money(f)+'.':''} — ${zapLoja()}`;},
+  entregue:o=>`Olá ${o.cliente}! Seu ${o.marca} ${o.modelo} (*${o.num}*) foi entregue. Obrigado pela confiança! — ${zapLoja()}`
 };
 /* --- sincronização em tempo real do rastreio (nuvem ntfy.sh, tópico privado por OS) --- */
 const NTFY='https://ntfy.sh/';
@@ -2166,7 +2329,7 @@ async function pollCmds(){
 function waLembrete(id){
   const o=DB.ordens.find(x=>x.id===id);if(!o)return;
   const dpi=Math.floor(diasPronto(o));const f=faltaDe(o);
-  let msg=`Olá ${o.cliente}! Lembrete carinhoso: seu ${o.marca} ${o.modelo} (*${o.num}*) está PRONTO há ${dpi} dia${dpi===1?'':'s'} na NEGRET'S aguardando sua retirada.${f>0?' Saldo em aberto: '+money(f)+'.':''} Estamos de portas abertas! — NEGRET'S Assistência`;
+  let msg=`Olá ${o.cliente}! Lembrete carinhoso: seu ${o.marca} ${o.modelo} (*${o.num}*) está PRONTO há ${dpi} dia${dpi===1?'':'s'} na ${zapLoja()} aguardando sua retirada.${f>0?' Saldo em aberto: '+money(f)+'.':''} Estamos de portas abertas! — ${zapLoja()}`;
   msg+='\n\nAcompanhe: '+trackLink(o);
   window.open('https://wa.me/'+limpaTel(o.whats)+'?text='+encodeURIComponent(msg),'_blank');
 }
@@ -2216,7 +2379,7 @@ function avancar(id){
   $('avOk').textContent=o.status==='orcamento'?'APROVEI — INICIAR REPARO E AVISAR':'AVANÇAR E AVISAR NO WHATSAPP';
   const falta=faltaDe(o);
   $('avFalta').style.display=falta>0?'':'none';
-  $('avFalta').innerHTML=falta>0?`<div style="background:rgba(212,175,55,.08);border:1px solid rgba(212,175,55,.4);border-radius:12px;padding:12px;font-size:13.5px;color:#e6dfc8;display:flex;align-items:center;gap:10px"><span style="flex:1">Falta <b style="color:var(--gold)">${money(falta)}</b> desta OS.</span><button class="btn sm" data-act="avReceber" type="button">RECEBER AGORA</button></div>`:'';
+  $('avFalta').innerHTML=falta>0?`<div style="background:rgba(232,98,42,.08);border:1px solid rgba(232,98,42,.4);border-radius:12px;padding:12px;font-size:13.5px;color:#e6dfc8;display:flex;align-items:center;gap:10px"><span style="flex:1">Falta <b style="color:var(--gold)">${money(falta)}</b> desta OS.</span><button class="btn sm" data-act="avReceber" type="button">RECEBER AGORA</button></div>`:'';
   $('avLink').checked=true;mopen('mAvanco');
 }
 /* orçamento não aprovado: encerra a OS e devolve o aparelho */
@@ -2227,7 +2390,7 @@ function avReprovou(){
   o.hist=(o.hist||[]).concat([{s:'entregue',t:Date.now()}]);
   trackEnsure(o);save();
   if($('avLink').checked){
-    let msg=`Olá ${o.cliente}! O orçamento do ${o.marca} ${o.modelo} (*${o.num}*) não foi aprovado desta vez. Seu aparelho está guardado na loja à sua espera — pode retirar quando quiser. — NEGRET'S Assistência`;
+    let msg=`Olá ${o.cliente}! O orçamento do ${o.marca} ${o.modelo} (*${o.num}*) não foi aprovado desta vez. Seu aparelho está guardado na loja à sua espera — pode retirar quando quiser. — ${zapLoja()}`;
     msg+='\n\nAcompanhe seu serviço em tempo real: '+trackLink(o);
     window.open('https://wa.me/'+limpaTel(o.whats)+'?text='+encodeURIComponent(msg),'_blank');
   }
@@ -2265,7 +2428,7 @@ function renderStChips(){
   const falta=faltaDe(stOs);
   if(stSel===stOs.status){$('stMsg').innerHTML='<span style="color:var(--mut)">Status atual — escolha outro na lista acima (pode voltar!).</span>';}
   else if(stSel==='entregue'&&falta>0){
-    $('stMsg').innerHTML=`<div style="background:rgba(212,175,55,.08);border:1px solid rgba(212,175,55,.4);border-radius:12px;padding:12px;font-size:13.5px;color:#e6dfc8;display:flex;align-items:center;gap:10px"><span style="flex:1">Falta <b style="color:var(--gold)">${money(falta)}</b> desta OS — receba antes ou depois de entregar.</span><button class="btn sm" data-act="stReceber" type="button">RECEBER AGORA</button></div>`;
+    $('stMsg').innerHTML=`<div style="background:rgba(232,98,42,.08);border:1px solid rgba(232,98,42,.4);border-radius:12px;padding:12px;font-size:13.5px;color:#e6dfc8;display:flex;align-items:center;gap:10px"><span style="flex:1">Falta <b style="color:var(--gold)">${money(falta)}</b> desta OS — receba antes ou depois de entregar.</span><button class="btn sm" data-act="stReceber" type="button">RECEBER AGORA</button></div>`;
   }
   else{
     const msg=AVISO[stSel]?AVISO[stSel](stOs):('Atualização de status: '+ST[stSel]);
@@ -2288,7 +2451,7 @@ function aplicarStatus(notify){
   o.hist=(o.hist||[]).concat([{s:stSel,t:Date.now()}]);
   trackEnsure(o);save();
   if(notify){
-    let msg=AVISO[stSel]?AVISO[stSel](o):`Olá ${o.cliente}! Atualização do seu ${o.marca} ${o.modelo} (*${o.num}*): status ${ST[stSel]}. — NEGRET'S Assistência`;
+    let msg=AVISO[stSel]?AVISO[stSel](o):`Olá ${o.cliente}! Atualização do seu ${o.marca} ${o.modelo} (*${o.num}*): status ${ST[stSel]}. — ${zapLoja()}`;
     if($('stLink').checked)msg+='\n\nAcompanhe seu serviço em tempo real: '+trackLink(o);
     window.open('https://wa.me/'+limpaTel(o.whats)+'?text='+encodeURIComponent(msg),'_blank');
   }
@@ -2313,7 +2476,7 @@ function stUndo(){
 }
 function osWa(id){
   const o=DB.ordens.find(x=>x.id===id);if(!o)return;
-  const msg=`*${o.num}* — NEGRET'S Assistência\nCliente: ${o.cliente}\nAparelho: ${o.marca} ${o.modelo}\nDefeito: ${o.defeito}\n${o.servicos&&o.servicos.length?'Serviços: '+o.servicos.join(', ')+'\n':''}Status: ${ST[o.status]}\nTotal: ${money(o.valor)} — Pago: ${money(pagoTotal(o))}\nFalta: ${money(faltaDe(o))}\n\nAcompanhe: ${trackLink(o)}`;
+  const msg=`*${o.num}* — ${zapLoja()}\nCliente: ${o.cliente}\nAparelho: ${o.marca} ${o.modelo}\nDefeito: ${o.defeito}\n${o.servicos&&o.servicos.length?'Serviços: '+o.servicos.join(', ')+'\n':''}Status: ${ST[o.status]}\nTotal: ${money(o.valor)} — Pago: ${money(pagoTotal(o))}\nFalta: ${money(faltaDe(o))}\n\nAcompanhe: ${trackLink(o)}`;
   window.open('https://wa.me/'+limpaTel(o.whats)+'?text='+encodeURIComponent(msg),'_blank');
 }
 function osLink(id){
@@ -2324,7 +2487,7 @@ function osLink(id){
 }
 function linkWa(){
   if(!curLink)return;
-  window.open('https://wa.me/?text='+encodeURIComponent('Acompanhe seu serviço na NEGRET\u2019S: '+curLink),'_blank');
+  window.open('https://wa.me/?text='+encodeURIComponent('Acompanhe seu serviço na '+zapLoja()+': '+curLink),'_blank');
 }
 function linkCopy(){
   if(!curLink)return;
@@ -2569,6 +2732,7 @@ function renderPainel(){
     <div class="stat"><div class="lb">LUCRO HOJE</div><div class="vl">${off?mm:money(luc)}</div><div class="sm">custos descontados</div></div>
     <div class="stat"><div class="lb">OS EM ABERTO</div><div class="vl">${abertas}</div><div class="sm">na loja agora</div></div>
     <div class="stat"><div class="lb">A RECEBER (OS)</div><div class="vl">${off?mm:money(arec)}</div><div class="sm">saldo de todas as OS</div></div>`;
+  renderPnAgenda();
   /* --- ALERTAS INTELIGENTES: estoque baixo + bancada atrasada --- */
   const lowStq=DB.produtos.filter(p=>(+p.estoque||0)<=3);
   const atrasBnc=DB.ordens.filter(o=>o.status==='reparo'&&diasReparo(o)>=5);
@@ -2756,7 +2920,7 @@ function pixPayload(valor){
   const f=(id,v)=>{v=String(v);return id+v.length.toString().padStart(2,'0')+v;};
   const mai=f('00','BR.GOV.BCB.PIX')+f('01',p.chave.trim());
   let pl=f('00','01')+f('26',mai)+f('52','0000')+f('53','986')+f('54',valor.toFixed(2))+f('58','BR')
-    +f('59',ascii(p.recebedor||c.nome||'NEGRETS').toUpperCase().replace(/[^A-Z0-9 ]/g,'').trim().slice(0,25)||'NEGRETS')
+    +f('59',ascii(p.recebedor||c.nome||(DB.config.loja&&DB.config.loja.nome)||'LOJA').toUpperCase().replace(/[^A-Z0-9 ]/g,'').trim().slice(0,25)||(DB.config.loja&&DB.config.loja.nome)||'LOJA')
     +f('60',ascii(c.cidade||'CIDADE').toUpperCase().replace(/[^A-Z0-9 ]/g,'').trim().slice(0,15)||'CIDADE')
     +f('62',f('05','***'))+'6304';
   return pl+crc16(pl);
@@ -2790,7 +2954,7 @@ function openPix(valor,confirmLabel){
   if(!MP_TOKEN){return openPixStatic(valor,confirmLabel);}
   var pixDone=false;
   var pixTmo=setTimeout(function(){if(!pixDone){pixDone=true;pixCaiuNoEstatico(valor,confirmLabel,'O servidor do Pix não respondeu (12s) — usando o QR da chave Pix da loja.');}},12000);
-  fetch('/api/pix',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({valor:Number(valor),descricao:"NEGRET'S - Venda",token:MP_TOKEN})})
+  fetch('/api/pix',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({valor:Number(valor),descricao:((DB.config.loja&&DB.config.loja.nome)||'LOJA')+" - Venda",token:MP_TOKEN})})
   .then(r=>r.json()).then(d=>{
     if(pixDone)return;
     pixDone=true;clearTimeout(pixTmo);
@@ -3143,7 +3307,7 @@ function cupomHTML(v){
   const pags=(v.pags||[]).map(p=>`<div style="display:flex;justify-content:space-between"><span>${esc(p.f||'—')}</span><span>${(+p.v||0).toFixed(2).replace('.',',')}</span></div>`).join('');
   return `<div style="font-family:'Courier New',monospace;font-size:11.5px;line-height:1.35;color:#000;padding:1mm 0">
     <div style="text-align:center">
-      <svg width="40" height="40" viewBox="0 0 72 72" style="display:block;margin:0 auto 1mm"><path d="M36 6 66 36 36 66 6 36Z" fill="none" stroke="#000" stroke-width="3.4"/><path d="M36 17 55 36 36 55 17 36Z" fill="none" stroke="#000" stroke-width="1.5"/><text x="36" y="47.5" font-family="Georgia,serif" font-size="27" font-weight="bold" fill="#000" text-anchor="middle">N</text></svg>
+      <svg width="40" height="40" viewBox="0 0 72 72" style="display:block;margin:0 auto 1mm"><path d="M36 6 66 36 36 66 6 36Z" fill="none" stroke="#000" stroke-width="3.4"/><path d="M36 17 55 36 36 55 17 36Z" fill="none" stroke="#000" stroke-width="1.5"/><text x="36" y="47.5" font-family="Georgia,serif" font-size="27" font-weight="bold" fill="#000" text-anchor="middle">${esc(((L.nome||"N").trim()[0]||"N").toUpperCase())}</text></svg>
       <div style="font-family:Georgia,serif;font-size:14px;font-weight:700;letter-spacing:2px">${esc((L.nome||"NEGRET'S").toUpperCase())}</div>
       ${L.cnpj?`<div style="font-size:10.5px">CNPJ: ${esc(L.cnpj)}</div>`:''}
       ${L.endereco?`<div style="font-size:10.5px">${esc(L.endereco.slice(0,42))}</div>`:''}
@@ -3163,7 +3327,7 @@ function cupomHTML(v){
     ${v.vendedor?`<div style="display:flex;justify-content:space-between"><span>Vendedor</span><span>${esc(v.vendedor)}</span></div>`:''}
     <div style="border-top:1px dashed #000;margin:2.4mm 0"></div>
     <div style="text-align:center;font-size:10.5px">${esc(L.rodape||'Obrigado pela preferência!')}</div>
-    <div style="text-align:center;font-size:9.5px;margin-top:1mm">*** NEGRET'S — ASSISTÊNCIA &amp; VENDAS ***</div>
+    <div style="text-align:center;font-size:9.5px;margin-top:1mm">*** ${esc((L&&L.nome)||'LOJA').toUpperCase()} ***</div>
   </div>`;
 }
 function cupom58(v){
@@ -3236,7 +3400,7 @@ async function cupomPdf(v){
   doc.setFontSize(7.5);
   const rod=ascii(L.rodape||'Obrigado pela preferencia!').slice(0,46);
   doc.text(rod,CX,y,{align:'center'});y+=4.5;
-  doc.setFontSize(7);doc.text("*** NEGRETS ASSISTENCIA E VENDAS ***",CX,y,{align:'center'});
+  doc.setFontSize(7);doc.text("*** "+ascii((L&&L.nome)||'LOJA').toUpperCase().slice(0,30)+" ***",CX,y,{align:'center'});
   doc.save('cupom-'+String(v.id).slice(-6)+'.pdf');
 }
 function cupomWa(v){
@@ -3274,104 +3438,145 @@ async function pdfJs(o){
   try{await ensureJsPDF();}catch(e){fallbackPrint(o);return;}
   const {jsPDF}=window.jspdf;
   const doc=new jsPDF({unit:'mm',format:'a4'});
-  doc.setDrawColor(212,175,55);doc.setLineWidth(.8);doc.rect(12,12,186,273);
+  doc.setDrawColor(232,98,42);doc.setLineWidth(.8);doc.rect(12,12,186,273);
   doc.setLineWidth(.2);doc.rect(14.5,14.5,181,268);
   const Llogo=DB.config.loja.logo||'';
   if(Llogo){try{doc.addImage(Llogo,'PNG',91,25,28,28);}catch(e){
-    doc.setDrawColor(212,175,55);doc.setLineWidth(.9);
+    doc.setDrawColor(232,98,42);doc.setLineWidth(.9);
     doc.line(105,26,127,48);doc.line(127,48,105,70);doc.line(105,70,83,48);doc.line(83,48,105,26);
     doc.setLineWidth(.3);
     doc.line(105,35,116,48);doc.line(116,48,105,61);doc.line(105,61,94,48);doc.line(94,48,105,35);
-    doc.setFont('times','bold');doc.setFontSize(22);doc.setTextColor(212,175,55);doc.text('N',105,55.5,{align:'center'});
+    doc.setFont('times','bold');doc.setFontSize(22);doc.setTextColor(232,98,42);doc.text(((DB.config.loja&&DB.config.loja.nome)||'L').trim()[0].toUpperCase(),105,55.5,{align:'center'});
   }}else{
-    doc.setDrawColor(212,175,55);doc.setLineWidth(.9);
+    doc.setDrawColor(232,98,42);doc.setLineWidth(.9);
     doc.line(105,26,127,48);doc.line(127,48,105,70);doc.line(105,70,83,48);doc.line(83,48,105,26);
     doc.setLineWidth(.3);
     doc.line(105,35,116,48);doc.line(116,48,105,61);doc.line(105,61,94,48);doc.line(94,48,105,35);
-    doc.setFont('times','bold');doc.setFontSize(22);doc.setTextColor(212,175,55);doc.text('N',105,55.5,{align:'center'});
+    doc.setFont('times','bold');doc.setFontSize(22);doc.setTextColor(232,98,42);doc.text(((DB.config.loja&&DB.config.loja.nome)||'L').trim()[0].toUpperCase(),105,55.5,{align:'center'});
   }
-  doc.setFontSize(24);doc.setTextColor(20,20,20);tracked(doc,105,80,"NEGRET'S",3.4,'center');
-  doc.setFontSize(9);doc.setTextColor(140,125,70);tracked(doc,105,87,'ASSISTENCIA TECNICA & VENDAS',1.4,'center');
+  doc.setFontSize(22);doc.setTextColor(20,20,20);tracked(doc,105,72,ascii((DB.config.loja&&DB.config.loja.nome)||'MINHA LOJA').toUpperCase().slice(0,30),'center');
+  doc.setFontSize(8.5);doc.setTextColor(168,92,48);tracked(doc,105,78.5,'ASSISTENCIA TECNICA & VENDAS',1.3,'center');
   const L=DB.config.loja;
   const contA=[L.cnpj?'CNPJ: '+L.cnpj:'',L.ie?'IE: '+L.ie:'',L.im?'IM: '+L.im:''].filter(Boolean).join('  •  ');
   const contB=[L.endereco,L.zap?'WhatsApp: '+limpaTel(L.zap):''].filter(Boolean).join('  •  ');
-  if(contA||contB){doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(120,112,90);if(contA)doc.text(contA.slice(0,130),105,92,{align:'center'});if(contB)doc.text(contB.slice(0,130),105,96.5,{align:'center'});}
-  doc.setFontSize(16);doc.setTextColor(30,30,30);tracked(doc,105,104,'ORDEM DE SERVICO',2.2,'center');
-  doc.setFont('helvetica','bold');doc.setFontSize(13);doc.setTextColor(212,175,55);doc.text(o.num,105,111,{align:'center'});
+  if(contA||contB){doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(120,112,90);if(contA)doc.text(contA.slice(0,130),105,83,{align:'center'});if(contB)doc.text(contB.slice(0,130),105,87.5,{align:'center'});}
+  doc.setFontSize(14);doc.setTextColor(30,30,30);tracked(doc,105,94,'ORDEM DE SERVICO',2,'center');
+  doc.setFont('helvetica','bold');doc.setFontSize(12.5);doc.setTextColor(232,98,42);doc.text(o.num,105,100.5,{align:'center'});
   doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(110,105,95);
-  doc.text('Emitida em '+fmtDT(o.data),105,117,{align:'center'});
+  doc.text('Emitida em '+fmtDT(o.data),105,106,{align:'center'});
   const _nfOs=nfByOs(o.id);
-  if(_nfOs){doc.setFont('helvetica','bold');doc.setFontSize(9.5);doc.setTextColor(30,30,30);doc.text('NOTA FISCAL Nº '+_nfOs.num,105,122,{align:'center'});}
-  let y=126;
+  if(_nfOs){doc.setFont('helvetica','bold');doc.setFontSize(9.5);doc.setTextColor(30,30,30);doc.text('NOTA FISCAL Nº '+_nfOs.num,105,111,{align:'center'});}
+  let y=115;
   /* dados completos do cliente: prioriza o cadastro vinculado (cliId) */
   const cliReg=(o.cliId&&DB.clientes.find(x=>x.id===o.cliId))||null;
   const cpfPdf=(cliReg&&cliReg.cpf)||o.cpf||'-';
   const telPdf=(cliReg&&cliReg.tel)||o.whats||'';
   const endPdf=(cliReg&&cliReg.end)||'';
-  /* altura dinâmica da caixa de conteúdo para nunca sobrepor o termo */
-  const nSv=Math.min(4,Math.max(1,(o.servicos&&o.servicos.length)?o.servicos.length:1));
-  const nEnd=endPdf?1:0;
-  const rowH=11, boxEnd=126+9+(7+nEnd)*rowH+5.5+nSv*6+10+10+5+6;
-  doc.setFillColor(253,251,245);doc.setDrawColor(220,205,160);doc.roundedRect(20,y,170,boxEnd-126,3,3,'FD');
-  y+=9;
-  const campo=(lab,val,yy,xx)=>{
-    doc.setFont('helvetica','bold');doc.setFontSize(7);doc.setTextColor(150,130,70);
-    doc.text(lab,xx,yy);
-    doc.setFont('helvetica','normal');doc.setFontSize(11);doc.setTextColor(35,32,25);
-    doc.text(String(val==null||val===''?'—':val).substring(0,36),xx,yy+5.2);
-  };
-  campo('CLIENTE',o.cliente,y,26);campo('WHATSAPP',limpaTel(telPdf),y,118);y+=rowH;
-  campo('CPF',cpfPdf,y,26);campo('COR',o.cor||'-',y,118);y+=rowH;
-  if(endPdf){campo('ENDERECO',endPdf,y,26);y+=rowH;}
-  campo('APARELHO',o.marca+' '+o.modelo,y,26);campo('IMEI',(o.imei||'—')+((o.imeiSit&&o.imeiSit!=='nao-verificado')?' · '+SIT_LB[o.imeiSit]:''),y,118);y+=rowH;
-  campo('DEFEITO RELATADO',o.defeito,y,26);y+=rowH;
-  campo('ESTADO NA ENTRADA',(o.check&&o.check.length)?o.check.join(' · '):'—',y,26);y+=rowH;
-  campo('OBSERVACOES',o.cond||'—',y,26);y+=rowH;
-  campo('ACESSORIOS',o.acess||'—',y,26);y+=rowH;
-  campo('PECAS USADAS',(o.pecas&&o.pecas.length)?o.pecas.map(p=>p.qtd+'x '+p.nome).join(', '):'—',y,26);y+=rowH;
-  doc.setFont('helvetica','bold');doc.setFontSize(7);doc.setTextColor(150,130,70);
-  doc.text('SERVICOS A EXECUTAR',26,y);
-  doc.setFont('helvetica','normal');doc.setFontSize(10.5);doc.setTextColor(35,32,25);
+  /* v1.9.9.18: TEXTO COMPLETO com quebra de linha (antes cortava em 36
+     caracteres e limitava a 4 serviços) + AUTO-AJUSTE: o conteúdo é
+     medido; se não couber acima da zona da assinatura, a fonte dos
+     campos secundários desce (9.5→7pt) até caber. A assinatura/termo
+     ficam SEMPRE abaixo dos valores — antes eram desenhados em y fixo
+     265 e cobriam o VALOR TOTAL. */
+  const valStr=v=>String(v==null||v===''?'—':v);
+  const LH=f=>f*0.42, TH=f=>f*0.353;
+  const imeiTxt=(o.imei||'—')+((o.imeiSit&&o.imeiSit!=='nao-verificado')?' · '+SIT_LB[o.imeiSit]:'');
+  const pecasTxt=(o.pecas&&o.pecas.length)?o.pecas.map(p=>p.qtd+'x '+p.nome).join(', '):'—';
+  const mk=(lab,val,x,larg,fs)=>[lab,val,x,larg,fs]; /* fs=0 → usa fsSec (auto) */
+  const rows=[
+    [mk('CLIENTE',o.cliente,26,86,11),mk('WHATSAPP',limpaTel(telPdf),118,66,11)],
+    [mk('CPF',cpfPdf,26,86,11),mk('COR',o.cor||'-',118,66,11)],
+  ];
+  if(endPdf)rows.push([mk('ENDERECO',endPdf,26,158,0)]);
+  rows.push(
+    [mk('APARELHO',(o.marca||'')+' '+(o.modelo||''),26,86,11),mk('IMEI',imeiTxt,118,66,11)],
+    [mk('DEFEITO RELATADO',o.defeito,26,158,0)],
+    [mk('ESTADO NA ENTRADA',(o.check&&o.check.length)?o.check.join(' · '):'—',26,158,0)],
+    [mk('OBSERVACOES',o.cond||'—',26,158,0)],
+    [mk('ACESSORIOS',o.acess||'—',26,158,0)],
+    [mk('PECAS USADAS',pecasTxt,26,158,0)]
+  );
   const svcs=(o.servicos&&o.servicos.length)?o.servicos:['—'];
-  svcs.slice(0,4).forEach((s,i)=>{doc.text('• '+String(s).substring(0,44),30,y+5+i*6);});
-  if((o.servicos||[]).length>4)doc.text('• +'+(o.servicos.length-4)+' outros servicos',30,y+5+4*6);
-  y+=5+nSv*6;
-  doc.setFont('helvetica','bold');doc.setFontSize(7);doc.setTextColor(150,130,70);
-  doc.text('RESPONSAVEL TECNICO',118,y);
+  const fsCel=c=>c[4]===0?fsSec:c[4];
+  const cellN=c=>{doc.setFont('helvetica','normal');doc.setFontSize(fsCel(c));return doc.splitTextToSize(valStr(c[1]),c[3]).length;};
+  const cellH=c=>{const n=cellN(c);return 4.3+TH(fsCel(c))+(n-1)*LH(fsCel(c))+1.7;};
+  const svcF=()=>fsSec-0.5;
+  let fsSec=9.5;
+  const medida=f=>{
+    fsSec=f;
+    let yy=115+6+2.5;
+    rows.forEach(r=>{yy+=Math.max.apply(null,r.map(c=>cellH(c)));});
+    yy+=2;
+    doc.setFont('helvetica','normal');doc.setFontSize(svcF());
+    const sh=4.3+svcs.reduce((a,s)=>a+doc.splitTextToSize('• '+String(s),150).length*LH(svcF()),0)+1.2;
+    doc.setFontSize(11);
+    const rh=4.3+doc.splitTextToSize(valStr(o.resp||'—'),66).length*LH(11)+1.2;
+    yy+=Math.max(sh,rh);
+    yy+=13;
+    doc.setFontSize(f);
+    const fn=doc.splitTextToSize(valStr(o.forma||'—'),158).length;
+    yy+=4.3+(fn-1)*LH(f)+TH(f);
+    return yy;
+  };
+  for(const t of [9.5,9,8.5,8,7.5,7]){if(medida(t)<=262)break;}
+  const boxTop=y,padT=6,padB=2.5;
+  const boxH=padT+rows.reduce((a,r)=>a+Math.max.apply(null,r.map(c=>cellH(c))),0)+padB;
+  doc.setFillColor(253,251,245);doc.setDrawColor(220,205,160);doc.roundedRect(20,boxTop,170,boxH,3,3,'FD');
+  y=boxTop+padT;
+  const campo=(c,yy)=>{
+    doc.setFont('helvetica','bold');doc.setFontSize(7);doc.setTextColor(168,92,48);
+    doc.text(c[0],c[2],yy);
+    doc.setFont('helvetica','normal');doc.setFontSize(fsCel(c));doc.setTextColor(35,32,25);
+    doc.splitTextToSize(valStr(c[1]),c[3]).forEach((l,i)=>{doc.text(l,c[2],yy+4.3+i*LH(fsCel(c)));});
+  };
+  rows.forEach(r=>{r.forEach(c=>campo(c,y));y+=Math.max.apply(null,r.map(c=>cellH(c)));});
+  y+=2;
+  doc.setFont('helvetica','bold');doc.setFontSize(7);doc.setTextColor(168,92,48);
+  doc.text('SERVICOS A EXECUTAR',26,y);
+  doc.setFont('helvetica','normal');doc.setFontSize(svcF());doc.setTextColor(35,32,25);
+  const sy0=y;let sy=sy0+4.3;
+  svcs.forEach(s=>{const ls=doc.splitTextToSize('• '+String(s),150);ls.forEach((l,i)=>{doc.text(l,30,sy+i*LH(svcF()));});sy+=ls.length*LH(svcF());});
+  doc.setFont('helvetica','bold');doc.setFontSize(7);doc.setTextColor(168,92,48);
+  doc.text('RESPONSAVEL TECNICO',118,sy0);
   doc.setFont('helvetica','normal');doc.setFontSize(11);doc.setTextColor(35,32,25);
-  doc.text((o.resp||'—').substring(0,26),118,y+5.2);
-  y+=10;
+  const rls=doc.splitTextToSize(valStr(o.resp||'—'),66);
+  rls.forEach((l,i)=>{doc.text(l,118,sy0+4.3+i*LH(11));});
+  y=Math.max(sy,sy0+4.3+(rls.length-1)*LH(11))+1.2;
   const trio=(lab,val,yy,x0,x1)=>{
-    doc.setFont('helvetica','bold');doc.setFontSize(7);doc.setTextColor(150,130,70);doc.text(lab,x0,yy);
+    doc.setFont('helvetica','bold');doc.setFontSize(7);doc.setTextColor(168,92,48);doc.text(lab,x0,yy);
     doc.setFont('helvetica','bold');doc.setFontSize(12);doc.setTextColor(35,32,25);doc.text(val,x1,yy+5,{align:'right'});
   };
-  trio('VALOR TOTAL','R$ '+(o.valor||0).toFixed(2).replace('.',','),y,26,80);
-  trio('JA PAGO','R$ '+pagoTotal(o).toFixed(2).replace('.',','),y,88,132);
-  trio('FALTA','R$ '+faltaDe(o).toFixed(2).replace('.',','),y,140,186);
-  y+=10;
-  doc.setFont('helvetica','bold');doc.setFontSize(7);doc.setTextColor(150,130,70);
+  trio('VALOR TOTAL','R$ '+(o.valor||0).toFixed(2).replace('.',','),y+1,26,80);
+  trio('JA PAGO','R$ '+pagoTotal(o).toFixed(2).replace('.',','),y+1,88,132);
+  trio('FALTA','R$ '+faltaDe(o).toFixed(2).replace('.',','),y+1,140,186);
+  y+=13;
+  doc.setFont('helvetica','bold');doc.setFontSize(7);doc.setTextColor(168,92,48);
   doc.text('PAGAMENTO(S)',26,y);
-  doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(35,32,25);
-  doc.text(String(o.forma||'—').substring(0,44),26,y+4.6);
+  doc.setFont('helvetica','normal');doc.setFontSize(fsSec);doc.setTextColor(35,32,25);
+  const fls=doc.splitTextToSize(valStr(o.forma||'—'),158);
+  fls.forEach((l,i)=>{doc.text(l,26,y+4.3+i*LH(fsSec));});
+  const ypEnd=y+4.3+(fls.length-1)*LH(fsSec)+TH(fsSec);
+  /* assinatura/termo logo abaixo do conteúdo — nunca sobre ele */
   if(o.ass){
-    try{doc.addImage(o.ass,'PNG',30,265,54,20);}catch(e){}
+    const yAss=Math.max(265,Math.min(267,ypEnd+2.5));
+    try{doc.addImage(o.ass,'PNG',30,yAss,54,20);}catch(e){}
   }else{
-    y=262;
+    const yT=Math.max(262,Math.min(264,ypEnd+2.5));
     doc.setDrawColor(120,110,80);doc.setLineDashPattern([1,1],0);doc.setLineWidth(.2);
-    doc.roundedRect(20,y,170,18,2,2);doc.setLineDashPattern([],0);
+    doc.roundedRect(20,yT,170,18,2,2);doc.setLineDashPattern([],0);
     doc.setFont('helvetica','normal');doc.setFontSize(7.6);doc.setTextColor(110,100,80);
     const termo='O aparelho permanece em garantia por 90 dias contados da retirada, limitada ao servico executado. Danos por mau uso, umidade ou tentativa de reparo por terceiros anulam a garantia. Apos 90 dias da conclusao sem retirada, sera cobrada taxa de guarda diaria.';
-    doc.text(doc.splitTextToSize(termo,162),24,y+5);
+    doc.text(doc.splitTextToSize(termo,162),24,yT+5);
   }
   doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(80,75,60);
   doc.line(30,289,90,289);doc.line(120,289,180,289);
   doc.text('ASSINATURA DO CLIENTE',60,293,{align:'center'});
-  doc.text("ASSINATURA NEGRET'S",150,293,{align:'center'});
+  doc.text('ASSINATURA '+ascii((DB.config.loja&&DB.config.loja.nome)||'LOJA').toUpperCase().slice(0,20),150,293,{align:'center'});
   doc.save(pdfNomeOs(o));
 }
 function fallbackPrint(o){
   $('printArea').innerHTML=`<div style="font-family:Georgia,serif;color:#000">
-    <h2 style="text-align:center">NEGRET'S — ORDEM DE SERVIÇO ${esc(o.num)}</h2>
+    <h2 style="text-align:center">${esc((DB.config.loja&&DB.config.loja.nome)||'LOJA')} — ORDEM DE SERVIÇO ${esc(o.num)}</h2>
     <p style="text-align:center">${fmtDT(o.data)}</p>
     <p><b>Cliente:</b> ${esc(o.cliente)} — <b>WhatsApp:</b> ${esc(o.whats)}</p>
     <p><b>Aparelho:</b> ${esc(o.marca)} ${esc(o.modelo)} — <b>IMEI:</b> ${esc(o.imei||'—')}</p>
@@ -3392,32 +3597,32 @@ async function finPDF(){
   const {jsPDF}=window.jspdf;
   const doc=new jsPDF({unit:'mm',format:'a4'});
   /* cabeçalho igual ao da OS: moldura, losango, NEGRET'S */
-  doc.setDrawColor(212,175,55);doc.setLineWidth(.8);doc.rect(12,12,186,273);
+  doc.setDrawColor(232,98,42);doc.setLineWidth(.8);doc.rect(12,12,186,273);
   doc.setLineWidth(.2);doc.rect(14.5,14.5,181,268);
   const Llogo=DB.config.loja.logo||'';
   if(Llogo){try{doc.addImage(Llogo,'PNG',91,25,28,28);}catch(e){
-    doc.setDrawColor(212,175,55);doc.setLineWidth(.9);
+    doc.setDrawColor(232,98,42);doc.setLineWidth(.9);
     doc.line(105,26,127,48);doc.line(127,48,105,70);doc.line(105,70,83,48);doc.line(83,48,105,26);
     doc.setLineWidth(.3);
     doc.line(105,35,116,48);doc.line(116,48,105,61);doc.line(105,61,94,48);doc.line(94,48,105,35);
-    doc.setFont('times','bold');doc.setFontSize(22);doc.setTextColor(212,175,55);doc.text('N',105,55.5,{align:'center'});
+    doc.setFont('times','bold');doc.setFontSize(22);doc.setTextColor(232,98,42);doc.text(((DB.config.loja&&DB.config.loja.nome)||'L').trim()[0].toUpperCase(),105,55.5,{align:'center'});
   }}else{
-    doc.setDrawColor(212,175,55);doc.setLineWidth(.9);
+    doc.setDrawColor(232,98,42);doc.setLineWidth(.9);
     doc.line(105,26,127,48);doc.line(127,48,105,70);doc.line(105,70,83,48);doc.line(83,48,105,26);
     doc.setLineWidth(.3);
     doc.line(105,35,116,48);doc.line(116,48,105,61);doc.line(105,61,94,48);doc.line(94,48,105,35);
-    doc.setFont('times','bold');doc.setFontSize(22);doc.setTextColor(212,175,55);doc.text('N',105,55.5,{align:'center'});
+    doc.setFont('times','bold');doc.setFontSize(22);doc.setTextColor(232,98,42);doc.text(((DB.config.loja&&DB.config.loja.nome)||'L').trim()[0].toUpperCase(),105,55.5,{align:'center'});
   }
-  doc.setFontSize(24);doc.setTextColor(20,20,20);tracked(doc,105,80,"NEGRET'S",3.4,'center');
-  doc.setFontSize(9);doc.setTextColor(140,125,70);tracked(doc,105,87,'ASSISTENCIA TECNICA & VENDAS',1.4,'center');
+  doc.setFontSize(24);doc.setTextColor(20,20,20);tracked(doc,105,80,ascii((DB.config.loja&&DB.config.loja.nome)||'MINHA LOJA').toUpperCase().slice(0,30),'center');
+  doc.setFontSize(9);doc.setTextColor(168,92,48);tracked(doc,105,87,'RELATORIO FINANCEIRO MENSAL',1.4,'center');
   const L=DB.config.loja;
   const contA=[L.cnpj?'CNPJ: '+L.cnpj:'',L.ie?'IE: '+L.ie:'',L.im?'IM: '+L.im:''].filter(Boolean).join('  •  ');
   const contB=[L.endereco,L.zap?'WhatsApp: '+limpaTel(L.zap):''].filter(Boolean).join('  •  ');
   if(contA||contB){doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(120,112,90);if(contA)doc.text(contA.slice(0,130),105,92,{align:'center'});if(contB)doc.text(contB.slice(0,130),105,96.5,{align:'center'});}
   const now=new Date(),Y=now.getFullYear(),M=now.getMonth();
   const MES=['JANEIRO','FEVEREIRO','MARCO','ABRIL','MAIO','JUNHO','JULHO','AGOSTO','SETEMBRO','OUTUBRO','NOVEMBRO','DEZEMBRO'][M];
-  doc.setFontSize(15);doc.setTextColor(30,30,30);tracked(doc,105,103,'RELATORIO FINANCEIRO',2.2,'center');
-  doc.setFont('helvetica','bold');doc.setFontSize(12);doc.setTextColor(212,175,55);doc.text(MES+' / '+Y,105,110,{align:'center'});
+  doc.setFontSize(15);doc.setTextColor(30,30,30);tracked(doc,105,103,'MOVIMENTACAO DO MES',2.2,'center');
+  doc.setFont('helvetica','bold');doc.setFontSize(12);doc.setTextColor(232,98,42);doc.text(MES+' / '+Y,105,110,{align:'center'});
   doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(110,105,95);
   doc.text('Emitido em '+fmtDT(Date.now()),105,115,{align:'center'});
   /* mesmos calculos do renderFin */
@@ -3431,7 +3636,7 @@ async function finPDF(){
   let y=124;
   const card=(lab,val,xx,col)=>{
     doc.setFillColor(253,251,245);doc.setDrawColor(220,205,160);doc.roundedRect(xx,y,42.5,20,2.5,2.5,'FD');
-    doc.setFont('helvetica','bold');doc.setFontSize(6.3);doc.setTextColor(150,130,70);doc.text(lab,xx+21.25,y+6,{align:'center'});
+    doc.setFont('helvetica','bold');doc.setFontSize(6.3);doc.setTextColor(168,92,48);doc.text(lab,xx+21.25,y+6,{align:'center'});
     doc.setFontSize(10.5);doc.setTextColor(col[0],col[1],col[2]);doc.text(val,xx+21.25,y+14.5,{align:'center'});
   };
   card('ENTRADAS DO MES',money(ent),22,[20,110,50]);
@@ -3439,7 +3644,7 @@ async function finPDF(){
   card('SALDO DO MES',money(saldo),111,[35,32,25]);
   card('LUCRO ESTIMADO',money(lucro),155.5,[35,32,25]);
   y+=27;
-  const sec=t=>{doc.setFont('helvetica','bold');doc.setFontSize(7);doc.setTextColor(150,130,70);doc.text(t,22,y);};
+  const sec=t=>{doc.setFont('helvetica','bold');doc.setFontSize(7);doc.setTextColor(168,92,48);doc.text(t,22,y);};
   const row=(a,b)=>{
     y+=6.4;
     doc.setDrawColor(228,218,190);doc.setLineWidth(.15);doc.line(22,y+1.6,188,y+1.6);
@@ -3466,7 +3671,7 @@ async function finPDF(){
   ds.slice(0,9).forEach(d=>row(d.desc+' — '+fmtD(d.ts),'-'+money(d.v)));
   if(ds.length>9)row('+'+(ds.length-9)+' outras saidas','('+money(ds.slice(9).reduce((a,d)=>a+d.v,0))+')');
   doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(120,112,90);
-  doc.text("Documento interno gerado pelo sistema NEGRET'S — "+((L&&L.nome)||'').substring(0,40),105,281,{align:'center'});
+  doc.text("Documento interno — "+((L&&L.nome)||'LOJA').substring(0,40),105,281,{align:'center'});
   doc.save('financeiro-'+String(M+1).padStart(2,'0')+'-'+Y+'.pdf');
   toast('Relatório do mês baixado ✓');
 }
@@ -3477,7 +3682,7 @@ function finPrint(){
   const sai=DB.despesas.filter(d=>sameMonth(d.ts,Y,M)).reduce((a,d)=>a+d.v,0);
   const ff=pagsPorForma(DB.vendas.filter(v=>sameMonth(v.data,Y,M)));
   $('printArea').innerHTML=`<div style="font-family:Georgia,serif;color:#000">
-    <h2 style="text-align:center">NEGRET'S — RELATORIO FINANCEIRO ${String(M+1).padStart(2,'0')}/${Y}</h2>
+    <h2 style="text-align:center">${esc((DB.config.loja&&DB.config.loja.nome)||'LOJA')} — RELATORIO FINANCEIRO ${String(M+1).padStart(2,'0')}/${Y}</h2>
     <p style="text-align:center"><b>Entradas:</b> ${money(ent)} — <b>Saídas:</b> ${money(sai)} — <b>Saldo:</b> ${money(ent-sai)} — <b>Lucro:</b> ${money(ent-custo-sai)}</p>
     <p style="text-align:center">Pix: ${money(ff.pix)} · Dinheiro: ${money(ff.din)} · Crédito: ${money(ff.cred)} · Débito: ${money(ff.deb)}</p></div>`;
   try{$('garPrint').innerHTML='';$('cupom58').classList.remove('on');$('cupom58').innerHTML='';}catch(e){}
@@ -3521,25 +3726,25 @@ function pdfOsDoc(o,fts){
   const L=DB.config.loja;
   const fmtV=v=>'R$ '+(+v||0).toFixed(2).replace('.',',');
   const frame=()=>{
-    doc.setDrawColor(212,175,55);doc.setLineWidth(.8);doc.rect(12,12,186,273);
+    doc.setDrawColor(232,98,42);doc.setLineWidth(.8);doc.rect(12,12,186,273);
     doc.setLineWidth(.2);doc.rect(14.5,14.5,181,268);
   };
   frame();
   /* ---- cabeçalho ---- */
-  doc.setDrawColor(212,175,55);doc.setLineWidth(.7);
+  doc.setDrawColor(232,98,42);doc.setLineWidth(.7);
   doc.line(26,24,35,33);doc.line(35,33,26,42);doc.line(26,42,17,33);doc.line(17,33,26,24);
   doc.setLineWidth(.25);doc.line(26,27.5,31.5,33);doc.line(31.5,33,26,38.5);doc.line(26,38.5,20.5,33);doc.line(20.5,33,26,27.5);
-  doc.setFont('times','bold');doc.setFontSize(11);doc.setTextColor(212,175,55);doc.text('N',26,36.5,{align:'center'});
+  doc.setFont('times','bold');doc.setFontSize(11);doc.setTextColor(232,98,42);doc.text('N',26,36.5,{align:'center'});
   doc.setFont('times','bold');doc.setFontSize(20);doc.setTextColor(20,20,20);
-  tracked(doc,105,32,"NEGRET'S",2.6,'center');
-  doc.setFontSize(8);doc.setTextColor(140,125,70);
+  tracked(doc,105,32,ascii((DB.config.loja&&DB.config.loja.nome)||'MINHA LOJA').toUpperCase().slice(0,30),'center');
+  doc.setFontSize(8);doc.setTextColor(168,92,48);
   tracked(doc,105,38,'ASSISTENCIA TECNICA & VENDAS',1.1,'center');
   const contA=[L.cnpj?'CNPJ: '+L.cnpj:'',L.ie?'IE: '+L.ie:'',L.im?'IM: '+L.im:''].filter(Boolean).join('  •  ');
   const contB=[L.endereco,L.zap?'WhatsApp: '+limpaTel(L.zap):''].filter(Boolean).join('  •  ');
   if(contA||contB){doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(120,112,90);if(contA)doc.text(contA.slice(0,130),105,43.5,{align:'center'});if(contB)doc.text(contB.slice(0,130),105,47.5,{align:'center'});}
   doc.setFont('times','bold');doc.setFontSize(13);doc.setTextColor(30,30,30);
   tracked(doc,105,53,'RESUMO COMPLETO DA ORDEM DE SERVICO',1.2,'center');
-  doc.setFont('helvetica','bold');doc.setFontSize(12);doc.setTextColor(212,175,55);
+  doc.setFont('helvetica','bold');doc.setFontSize(12);doc.setTextColor(232,98,42);
   doc.text(o.num,105,60,{align:'center'});
   const nfTop=nfByOs(o.id); if(nfTop){doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(35,32,25);doc.text('NOTA FISCAL Nº '+nfTop.num,105,70,{align:'center'});}
   doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(110,105,95);
@@ -3547,7 +3752,7 @@ function pdfOsDoc(o,fts){
   let y=74;
   const need=h=>{if(y+h>276){doc.addPage();frame();y=26;}};
   const sec=t=>{need(14);doc.setFont('times','bold');doc.setFontSize(10.5);doc.setTextColor(140,110,40);doc.text(t,20,y);doc.setDrawColor(220,205,160);doc.setLineWidth(.3);doc.line(20,y+1.4,190,y+1.4);y+=7;};
-  const lb=t=>{doc.setFont('helvetica','bold');doc.setFontSize(6.8);doc.setTextColor(150,130,70);doc.text(t,doc.__lx||22,y);};
+  const lb=t=>{doc.setFont('helvetica','bold');doc.setFontSize(6.8);doc.setTextColor(168,92,48);doc.text(t,doc.__lx||22,y);};
   const tx=(t,xx,sz)=>{doc.setFont('helvetica','normal');doc.setFontSize(sz||10);doc.setTextColor(35,32,25);doc.text(String(t==null||t===''?'—':t),xx,y+4.4);};
   const par=t=>{const lines=doc.splitTextToSize(String(t||'—'),168);need(lines.length*4.6+5);doc.setFont('helvetica','normal');doc.setFontSize(9.5);doc.setTextColor(45,42,35);doc.text(lines,22,y+4);y+=lines.length*4.6+5;};
 
@@ -3589,7 +3794,7 @@ function pdfOsDoc(o,fts){
       doc.text(fmtV((+p.preco||0)*(+p.qtd||1)),188,y+4,{align:'right'});
       y+=5.4;});
     const tc=(o.pecas||[]).reduce((a,p)=>a+(+p.preco||0)*(+p.qtd||1),0);
-    doc.setFont('helvetica','bold');doc.setFontSize(8.5);doc.setTextColor(150,130,70);
+    doc.setFont('helvetica','bold');doc.setFontSize(8.5);doc.setTextColor(168,92,48);
     doc.text('Subtotal de peças: '+fmtV(tc),188,y+4,{align:'right'});y+=7;
   }else{par('Nenhuma peça utilizada.');}
 
@@ -3655,7 +3860,7 @@ const nfRecOs=nfByOs(o.id); if(nfRecOs){doc.__lx=22;lb('NOTA FISCAL');doc.setFon
   doc.setFont('helvetica','normal');doc.setFontSize(7.6);doc.setTextColor(110,100,80);
   doc.text(tl,21,y);y+=tl.length*4.2+3;
   doc.setFontSize(7);doc.setTextColor(140,130,100);
-  doc.text("Documento gerado pelo sistema NEGRET'S em "+fmtDT(Date.now())+' — resguardo jurídico da loja.',21,y+2);
+  doc.text("Documento gerado em "+fmtDT(Date.now())+' — resguardo jurídico da loja.',21,y+2);
   return doc;
 }
 async function pdfOsCompleto(o){
@@ -4165,6 +4370,24 @@ document.addEventListener('click',e=>{
     case 'goFin':mclose('mMais');goTab('financeiro');break;
     case 'goCad':mclose('mMais');goTab('cadastros');break;
     case 'temaToggle':temaToggle();break;
+    case 'goAgenda':mclose('mMais');goTab('agenda');break;
+    case 'agView':agViewM=v;renderAgenda();break;
+    case 'agNav':{if(v==='hoje'){agRef=new Date();agSelKey=agKey(agRef);}else if(agViewM==='mes'){agRef=new Date(agRef.getFullYear(),agRef.getMonth()+(+v),1);}else if(agViewM==='semana'){agRef=new Date(agRef);agRef.setDate(agRef.getDate()+(+v)*7);}else{const d=new Date(agSelKey+'T12:00');d.setDate(d.getDate()+(+v));agSelKey=agKey(d);agRef=new Date(d);}renderAgenda();break;}
+    case 'agDiaSel':{agSelKey=v;agViewM='dia';agRef=new Date(v+'T12:00');renderAgenda();break;}
+    case 'agNew':renderAgForm(null);break;
+    case 'agFormSave':agFormSave();break;
+    case 'agDet':agDet(id);break;
+    case 'agStatus':agSetStatus(s);break;
+    case 'agEdit':{const a=DB.agenda.find(x=>x.id===agDetId);mclose('mAgDet');renderAgForm(a);break;}
+    case 'agDel':agExcluir();break;
+    case 'agZap':agZapManual();break;
+    case 'agAbrirOs':agAbrirOs();break;
+    case 'supaSave':supaSalvar();break;
+    case 'supaOff':supaDesligar();break;
+    case 'siteAbrir':siteAbrir();break;
+    case 'siteSalvar':siteSalvar();break;
+    case 'siteBaixar':siteBaixar();break;
+    case 'sitePub':sitePublicar();break;
     case 'goPainel':mclose('mMais');goTab('painel');break;
     case 'goOs':mclose('mMais');goTab('os');break;
     case 'goCaixa':mclose('mMais');goTab('caixa');break;
@@ -4789,11 +5012,11 @@ function garMontar(){
   /* QR agora abre o WhatsApp da loja com a verificação pronta — links aparecem
      de cara no Google Lens/câmera; sem zap cadastrado, cai para o texto simples */
   const zapLoja=limpaTel((DB.config.loja&&DB.config.loja.zap)||'');
-  const msgQR='Validação de garantia — NEGRET'+String.fromCharCode(39)+'S ASSISTÊNCIA CELL'+(d.tipo==='servico'?' — OS ':' — Venda ')+d.os+' | Cliente: '+d.cliente+' | Válida até: '+d.validade;
+  const msgQR='Validação de garantia — '+zapLoja()+(d.tipo==='servico'?' — OS ':' — Venda ')+d.os+' | Cliente: '+d.cliente+' | Válida até: '+d.validade;
   /* conteúdo do QR: link do WhatsApp da loja (abre na câmera/Lens) ou texto simples */
   const conteudoQR=zapLoja
     ?'https://wa.me/55'+zapLoja+'?text='+encodeURIComponent(msgQR)
-    :'NEGRETS GARANTIA '+(d.tipo==='servico'?'SERVICO OS ':'PRODUTO VENDA ')+d.os+' Cliente '+d.cliente+' Valida '+d.validade;
+    :(ascii(zapLoja()).toUpperCase().slice(0,22)+' GARANTIA ')+(d.tipo==='servico'?'SERVICO OS ':'PRODUTO VENDA ')+d.os+' Cliente '+d.cliente+' Valida '+d.validade;
   const urlQR='https://api.qrserver.com/v1/create-qr-code/?size=200x200&margin=5&data='+encodeURIComponent(conteudoQR);
   const termos=d.tipo==='servico'
     ?'1. Não cobre quebra, trinca, queda, pressão, líquido ou oxidação.<br>2. Não cobre se o lacre for rompido ou aparelho aberto por terceiros.<br>3. Desoxidação / aparelho molhado NÃO tem garantia.<br>4. Válida apenas para o serviço descrito nesta garantia.'
@@ -4912,7 +5135,7 @@ function nfNotaHTML(n){
     +'<div style="flex:1;border-top:1px solid #000;padding-top:2mm;text-align:center">Assinatura do cliente</div>'
     +'<div style="flex:1;border-top:1px solid #000;padding-top:2mm;text-align:center">'+esc(L.nome||"NEGRET'S")+'</div>'
     +'</div>'
-    +'<div style="margin-top:10mm;text-align:center;font-size:9.5px;color:#333">Documento gerado pelo sistema NEGRET\u2019S — nota emitida manualmente no site da prefeitura · nº '+esc(n.num)+'</div>'
+    +'<div style="margin-top:10mm;text-align:center;font-size:9.5px;color:#333">Documento gerado em '+fmtDT(Date.now())+' — nota emitida manualmente no site da prefeitura · nº '+esc(n.num)+'</div>'
     +'</div>';
 }
 function nfPrint(){
@@ -4990,7 +5213,7 @@ async function nfPdf(){ nfPrint(); return;
   doc.text('Assinatura do cliente',M+6+(CW/2-14)/2,sy+4.5,{align:'center'});
   doc.text(ascii(L.nome||"NEGRET'S").slice(0,30),M+CW/2+8+(CW/2-14)/2,sy+4.5,{align:'center'});
   doc.setFontSize(7.5);
-  doc.text('Documento gerado pelo sistema NEGRETS - nota emitida manualmente no site da prefeitura - no '+(n.num||''),CX,285,{align:'center'});
+  doc.text('Documento gerado em '+fmtDT(Date.now())+' - nota emitida manualmente no site da prefeitura - no '+(n.num||''),CX,285,{align:'center'});
   doc.save('nota-'+ascii(String(n.num||'')).replace(/[^a-z0-9]+/gi,'-')+'.pdf');
 }
 function nfWa(){
@@ -5023,6 +5246,462 @@ function temaAplicar(t){
   var x=$('mpTemaTxt');if(x)x.textContent=t==='light'?'TEMA ESCURO':'TEMA CLARO';
 }
 function temaToggle(){temaAplicar(document.documentElement.getAttribute('data-theme')==='light'?'dark':'light');}
+/* ===================== v1.9.9.19 — AGENDA INTELIGENTE ===================== */
+function agKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+if(!DB.agenda)DB.agenda=[];
+let agViewM='mes',agRef=new Date(),agSelKey=agKey(new Date()),agTecF='',agQ='',agNotiVistos={};
+
+const AG_ST={pendente:{lb:'PENDENTE',cor:'#f5c542'},conserto:{lb:'EM CONSERTO',cor:'#4a9ce8'},pronto:{lb:'PRONTO',cor:'#2ecc71'},entregue:{lb:'ENTREGUE',cor:'#9aa0a6'}};
+function agAtrasado(a){const t=new Date((a.data||'')+'T'+(a.hora||'23:59')).getTime();return !!t&&t<Date.now();}
+function agDiasAtraso(a){const t=new Date((a.data||'')+'T'+(a.hora||'23:59')).getTime();return t?Math.max(0,Math.floor((Date.now()-t)/864e5)):0;}
+function agAtrasadoMais1(a){return (a.status==='pendente'||a.status==='conserto')&&agDiasAtraso(a)>=1;}
+function agCor(a){return agAtrasado(a)?'#e74c3c':(AG_ST[a.status]||AG_ST.pendente).cor;}
+function agLb(a){return agAtrasado(a)?'ATRASADO':(AG_ST[a.status]||AG_ST.pendente).lb;}
+function agClasse(a){return agAtrasado(a)?'st-atrasado':('st-'+(a.status||'pendente'));}
+function fmtDataBr(k){const p=String(k||'').split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:k;}
+function agSemanaIni(d){const x=new Date(d);x.setDate(x.getDate()-x.getDay());return x;}
+
+function agTecnicos(){return (DB.config.equipe||[]).filter(e=>e.cargo==='tecnico');}
+function renderAgTecSel(){
+  const tecs=agTecnicos();
+  $('agTec').innerHTML='<option value="">TODOS OS TÉCNICOS</option>'+tecs.map(t=>`<option value="${esc(t.nome)}"${agTecF===t.nome?' selected':''}>${esc(t.nome)}</option>`).join('');
+}
+function agFiltradas(){
+  return DB.agenda.filter(a=>{
+    if(agTecF&&a.tecnico!==agTecF)return false;
+    if(agQ){const q=norm(agQ);if(!(norm(a.cliente||'').includes(q)||norm(a.modelo||'').includes(q)))return false;}
+    return true;
+  });
+}
+function agDoDia(key){return agFiltradas().filter(a=>a.data===key).sort((a,b)=>(a.hora||'').localeCompare(b.hora||''));}
+
+/* ---------- cards ---------- */
+function agCardMini(a,dropDia,dropHora){
+  return `<div class="ag-card mini ${agClasse(a)}" draggable="true" data-act="agDet" data-id="${a.id}" data-agdrop="${dropDia!==undefined?'dia|'+dropDia+'|'+(dropHora!==undefined?dropHora:(a.hora||'')):''}"><span class="ag-h">${esc(a.hora||'')}</span> <b>${esc((a.cliente||'').split(' ')[0])}</b><span class="ag-dot" style="background:${agCor(a)}"></span></div>`;
+}
+function agCardFull(a,comDrop){
+  const os=a.osId?DB.ordens.find(x=>x.id===a.osId):null;
+  return `<div class="ag-card ${agClasse(a)}" draggable="true" data-act="agDet" data-id="${a.id}"${comDrop?` data-agdrop="dia|${a.data}|${a.hora||''}"`:''}>
+    <div class="ag-top"><span class="ag-h">${esc(a.hora||'—')}</span><span class="ag-st" style="color:${agCor(a)};border-color:${agCor(a)}">${agLb(a)}${agAtrasadoMais1(a)?' · +'+agDiasAtraso(a)+'d':''}</span></div>
+    <b>${esc(a.cliente||'—')}</b>
+    <small>${esc(a.modelo||'')} · ${esc(a.servico||'')}</small>
+    <div class="ag-btm"><span class="ag-tec">✦ ${esc(a.tecnico||'—')}</span><span class="ag-val">${money(a.valor)}${os?' · OS '+esc(os.num):''}</span></div>
+  </div>`;
+}
+
+/* ---------- visões ---------- */
+function agNavHtml(){
+  const d=agRef;
+  let tit;
+  if(agViewM==='mes')tit=d.toLocaleDateString('pt-BR',{month:'long',year:'numeric'}).toUpperCase();
+  else if(agViewM==='semana'){const ini=agSemanaIni(d),fim=new Date(ini);fim.setDate(fim.getDate()+6);tit=Math.min(ini.getMonth(),fim.getMonth())===ini.getMonth()?ini.toLocaleDateString('pt-BR',{day:'2-digit',month:'short'}).toUpperCase()+' – '+fim.toLocaleDateString('pt-BR',{day:'2-digit',month:'short',year:'numeric'}).toUpperCase():ini.toLocaleDateString('pt-BR',{day:'2-digit',month:'short'}).toUpperCase()+' – '+fim.toLocaleDateString('pt-BR',{day:'2-digit',month:'short',year:'numeric'}).toUpperCase();}
+  else tit=fmtDataBr(agSelKey)+(agSelKey===agKey(new Date())?' · HOJE':'');
+  return `<div class="ag-nav"><button class="ibtn" data-act="agNav" data-v="-1" type="button">‹</button><span class="ag-tit">${tit}</span><button class="ibtn" data-act="agNav" data-v="1" type="button">›</button><button class="ibtn" data-act="agNav" data-v="hoje" type="button" title="Ir para hoje">HOJE</button></div>`;
+}
+function renderAgMes(){
+  const y=agRef.getFullYear(),m=agRef.getMonth();
+  const ini=new Date(y,m,1).getDay(),dias=new Date(y,m+1,0).getDate();
+  let h='<div class="ag-calhead">'+['D','S','T','Q','Q','S','S'].map(x=>'<span>'+x+'</span>').join('')+'</div><div class="ag-grid">';
+  for(let i=0;i<ini;i++)h+='<div class="ag-cell off"></div>';
+  for(let d=1;d<=dias;d++){
+    const key=agKey(new Date(y,m,d));
+    const its=agDoDia(key);
+    h+=`<div class="ag-cell ag-drop${key===agKey(new Date())?' hoje':''}${key===agSelKey?' sel':''}" data-agdrop="dia|${key}|" data-act="agDiaSel" data-v="${key}"><div class="ag-dnum">${d}</div>`;
+    its.slice(0,3).forEach(a=>{h+=agCardMini(a,key);});
+    if(its.length>3)h+='<span class="ag-mais">+'+(its.length-3)+' mais</span>';
+    h+='</div>';
+  }
+  return h+'</div>';
+}
+function renderAgSem(){
+  const ini=agSemanaIni(agRef);
+  let h='<div class="ag-week">';
+  for(let i=0;i<7;i++){
+    const d=new Date(ini);d.setDate(d.getDate()+i);
+    const key=agKey(d),its=agDoDia(key);
+    h+=`<div class="ag-wcol${key===agKey(new Date())?' hoje':''}"><div class="ag-whead">${['DOM','SEG','TER','QUA','QUI','SEX','SÁB'][i]} ${d.getDate()}</div><div class="ag-drop wdrop" data-agdrop="dia|${key}|">`;
+    h+=its.length?its.map(a=>agCardMini(a,key)).join(''):'<span class="ag-vazio">—</span>';
+    h+='</div></div>';
+  }
+  return h+'</div>';
+}
+function renderAgDia(){
+  const its=agDoDia(agSelKey);
+  let h='<div class="ag-dialist">';
+  h+=its.length?its.map(a=>agCardFull(a,true)).join(''):'<div class="empty">Nenhum serviço agendado neste dia.<br><button class="btn ghost sm" data-act="agNew" type="button" style="margin-top:10px">＋ AGENDAR</button></div>';
+  return h+'</div>';
+}
+function renderAgResumo(strip){
+  const hoje=agKey(new Date());
+  const t=DB.agenda.filter(a=>a.data===hoje&&a.status!=='entregue').length;
+  const atr=DB.agenda.filter(a=>(a.status==='pendente'||a.status==='conserto')&&agAtrasado(a)).length;
+  const lim=agKey(new Date(Date.now()+7*864e5));
+  const prox=DB.agenda.filter(a=>a.data>hoje&&a.data<=lim&&a.status!=='entregue').length;
+  const html=`<div class="stats${strip?' ag-strip':''}">
+    <div class="stat ag-tap" data-act="goAgenda"><div class="lb">HOJE TEM</div><div class="vl">${t}</div><div class="sm">serviço${t===1?'':'s'} agendado${t===1?'':'s'}</div></div>
+    <div class="stat ag-tap${atr?' ag-al':''}" data-act="goAgenda"><div class="lb">ATRASADOS</div><div class="vl">${atr}</div><div class="sm">${atr?'⏰ atenção!':'tudo em dia'}</div></div>
+    <div class="stat ag-tap" data-act="goAgenda"><div class="lb">PRÓXIMOS</div><div class="vl">${prox}</div><div class="sm">próximos 7 dias</div></div>
+  </div>`;
+  return html;
+}
+function renderAgenda(){
+  try{
+    renderAgTecSel();
+    document.querySelectorAll('#segAg button').forEach(b=>b.classList.toggle('on',b.dataset.v===agViewM));
+    const supa=supaCfg();
+    $('agSupaSt').textContent=supa?'● nuvem conectada':'○ só neste aparelho';
+    $('agSupaSt').style.color=supa?'var(--ok)':'var(--mut)';
+    const atrT=DB.agenda.filter(agAtrasadoMais1).length;
+    const bd=$('agAtrasoBadge');bd.style.display=atrT?'':'none';bd.textContent=atrT;
+    $('agRes').innerHTML=renderAgResumo(false);
+    $('agCal').innerHTML=agNavHtml()+(agViewM==='mes'?renderAgMes():agViewM==='semana'?renderAgSem():renderAgDia());
+  }catch(e){}
+}
+
+/* ---------- formulário ---------- */
+let agEditId=null;
+function renderAgForm(a){
+  agEditId=a?a.id:null;
+  const tecs=agTecnicos();
+  $('agFormT').textContent=a?'EDITAR AGENDAMENTO':'NOVO AGENDAMENTO';
+  $('agFcli').value=a?a.cliente||'':'';
+  $('agFmod').value=a?a.modelo||'':'';
+  $('agFsvc').value=a?a.servico||'':'';
+  $('agFtec').innerHTML='<option value="">— Definir depois —</option>'+tecs.map(t=>`<option value="${esc(t.nome)}"${a&&a.tecnico===t.nome?' selected':''}>${esc(t.nome)}</option>`).join('');
+  $('agFdata').value=a?a.data||agSelKey:agSelKey;
+  $('agFhora').value=a&&a.hora?a.hora:'09:00';
+  $('agFval').value=a?campoDec(a.valor):'';
+  $('agFzap').value=a?a.whatsapp||'':'';
+  $('agFos').innerHTML='<option value="">— Sem OS vinculada —</option>'+DB.ordens.slice(0,60).map(o=>`<option value="${o.id}"${a&&a.osId===o.id?' selected':''}>OS ${esc(o.num)} — ${esc(o.cliente)}</option>`).join('');
+  $('dlAgSvc').innerHTML=(DB.config.servicos||[]).map(s=>`<option value="${esc(s)}">`).join('');
+  mopen('mAgForm');
+}
+function agFormSave(){
+  const cli=$('agFcli').value.trim();
+  if(!cli){toast('Informe o nome do cliente.');return;}
+  const data=$('agFdata').value;
+  if(!data){toast('Informe a data de entrega.');return;}
+  let a=agEditId?DB.agenda.find(x=>x.id===agEditId):null;
+  if(!a){a={id:'ag'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),criado:Date.now(),status:'pendente'};DB.agenda.unshift(a);}
+  const osId=$('agFos').value||null;
+  const cliReg=DB.clientes.find(x=>norm(x.nome)===norm(cli));
+  Object.assign(a,{cliente:cli,modelo:$('agFmod').value.trim(),servico:$('agFsvc').value.trim(),tecnico:$('agFtec').value,data:data,hora:$('agFhora').value||'09:00',valor:dec($('agFval').value),whatsapp:$('agFzap').value.trim()||((cliReg&&cliReg.tel)||''),osId:osId,atualizado:Date.now()});
+  save();agendaSupaPush(a,false);mclose('mAgForm');renderAgenda();renderPnAgenda();
+  toast('Agendamento salvo ✔');
+}
+function agDet(id){
+  const a=DB.agenda.find(x=>x.id===id);if(!a)return;
+  agDetId=id;
+  const os=a.osId?DB.ordens.find(x=>x.id===a.osId):null;
+  $('agDetC').innerHTML=`
+    <div class="ag-top"><span class="ag-h">${fmtDataBr(a.data)} · ${esc(a.hora||'')}</span><span class="ag-st" style="color:${agCor(a)};border-color:${agCor(a)}">${agLb(a)}${agAtrasadoMais1(a)?' · '+agDiasAtraso(a)+' dia(s)':''}</span></div>
+    <b class="ag-detcli">${esc(a.cliente||'—')}</b>
+    <div class="ag-rows">
+      <div><span>CELULAR</span>${esc(a.modelo||'—')}</div>
+      <div><span>SERVIÇO</span>${esc(a.servico||'—')}</div>
+      <div><span>TÉCNICO</span>${esc(a.tecnico||'—')}</div>
+      <div><span>VALOR</span>${money(a.valor)}</div>
+      <div><span>WHATSAPP</span>${esc(a.whatsapp||'—')}</div>
+      ${os?`<div><span>OS VINCULADA</span>OS ${esc(os.num)} — ${esc(os.cliente)}</div>`:''}
+    </div>
+    <div class="ag-chips">${Object.keys(AG_ST).map(s=>`<button class="chip ${a.status===s?'on':''}" data-act="agStatus" data-s="${s}" type="button">${AG_ST[s].lb}</button>`).join('')}</div>
+    <div class="ag-acts">
+      ${os?'<button class="btn ghost sm" data-act="agAbrirOs" type="button">📄 ABRIR OS COMPLETA</button>':''}
+      <button class="btn ghost sm" data-act="agEdit" type="button">✎ EDITAR</button>
+      <button class="btn ghost sm" data-act="agZap" type="button">💬 MENSAGEM</button>
+      <button class="btn danger sm" data-act="agDel" type="button">EXCLUIR</button>
+    </div>`;
+  mopen('mAgDet');
+}
+let agDetId=null;
+function agSetStatus(s){
+  const a=DB.agenda.find(x=>x.id===agDetId);if(!a)return;
+  a.status=s;a.atualizado=Date.now();
+  save();agendaSupaPush(a,false);
+  if(s==='pronto'){
+    const loja=(DB.config.loja&&DB.config.loja.nome)||"NEGRET'S";
+    const tel=limpaTel(a.whatsapp||'');
+    const msg='Olá '+(a.cliente||'cliente')+', seu '+(a.modelo||'aparelho')+' já está pronto na '+loja+', pode vir buscar!';
+    if(tel){try{window.open('https://wa.me/'+tel+'?text='+encodeURIComponent(msg),'_blank');}catch(e){}toast('✅ Marcado PRONTO — mensagem enviada no WhatsApp.');}
+    else toast('✅ PRONTO — mas sem WhatsApp do cliente para avisar.');
+  }else toast('Status: '+AG_ST[s].lb);
+  mclose('mAgDet');renderAgenda();renderPnAgenda();
+}
+function agZapManual(){
+  const a=DB.agenda.find(x=>x.id===agDetId);if(!a)return;
+  const tel=limpaTel(a.whatsapp||'');if(!tel){toast('Sem WhatsApp cadastrado neste agendamento.');return;}
+  const loja=(DB.config.loja&&DB.config.loja.nome)||"NEGRET'S";
+  const msg='Olá '+(a.cliente||'cliente')+', seu '+(a.modelo||'aparelho')+' já está pronto na '+loja+', pode vir buscar!';
+  window.open('https://wa.me/'+tel+'?text='+encodeURIComponent(msg),'_blank');
+}
+function agExcluir(){
+  const a=DB.agenda.find(x=>x.id===agDetId);if(!a)return;
+  if(!confirm('Excluir o agendamento de '+(a.cliente||'')+'?'))return;
+  DB.agenda=DB.agenda.filter(x=>x.id!==agDetId);
+  save();agendaSupaPush(a,true);mclose('mAgDet');renderAgenda();renderPnAgenda();
+  toast('Agendamento excluído.');
+}
+function agAbrirOs(){
+  const a=DB.agenda.find(x=>x.id===agDetId);if(!a||!a.osId)return;
+  mclose('mAgDet');osEdit(a.osId);
+}
+
+/* ---------- arrastar para mudar dia/hora ---------- */
+(function(){
+  const cal=$('agCal');if(!cal)return;
+  let st=null;
+  cal.addEventListener('pointerdown',function(e){
+    if(e.button&&e.button!==0)return;
+    const card=e.target.closest('.ag-card');if(!card)return;
+    st={x:e.clientX,y:e.clientY,card:card,id:card.dataset.id,src:card.dataset.agdrop||'',t0:Date.now(),drag:false,ghost:null};
+    const mv=function(ev){
+      if(!st)return;
+      if(!st.drag){
+        if(Date.now()-st.t0<220&&Math.hypot(ev.clientX-st.x,ev.clientY-st.y)<14)return;
+        st.drag=true;st.card.classList.add('dragging');
+        st.ghost=st.card.cloneNode(true);st.ghost.className='ag-ghost '+agClasse(DB.agenda.find(x=>x.id===st.id)||{});
+        document.body.appendChild(st.ghost);
+      }
+      st.ghost.style.left=(ev.clientX-84)+'px';st.ghost.style.top=(ev.clientY-18)+'px';
+      document.querySelectorAll('.ag-drop.hot').forEach(x=>x.classList.remove('hot'));
+      const al=document.elementFromPoint(ev.clientX,ev.clientY);
+      const z=al&&al.closest('[data-agdrop]');
+      if(z&&z.dataset.agdrop!==st.src)z.classList.add('hot');
+    };
+    const fim=function(ev){
+      document.removeEventListener('pointermove',mv);document.removeEventListener('pointerup',fim);document.removeEventListener('pointercancel',fim);
+      if(!st)return;
+      const s=st;st=null;
+      if(!s.drag)return;
+      s.ghost&&s.ghost.remove();s.card.classList.remove('dragging');
+      const al=document.elementFromPoint(ev.clientX,ev.clientY);
+      const z=al&&al.closest('[data-agdrop]');
+      document.querySelectorAll('.ag-drop.hot').forEach(x=>x.classList.remove('hot'));
+      if(!z||z.dataset.agdrop===s.src)return;
+      const a=DB.agenda.find(x=>x.id===s.id);if(!a)return;
+      const p=z.dataset.agdrop.split('|');
+      if(p[0]!=='dia')return;
+      const nd=p[1],nh=p[2]||'';
+      if(nd===a.data&&(nh===''||nh===a.hora))return;
+      const antes=fmtDataBr(a.data)+' '+(a.hora||'');
+      a.data=nd;if(nh)a.hora=nh;
+      a.atualizado=Date.now();
+      save();agendaSupaPush(a,false);renderAgenda();renderPnAgenda();
+      toast('📅 Movido: '+antes+' → '+fmtDataBr(a.data)+' '+(a.hora||''));
+    };
+    document.addEventListener('pointermove',mv);document.addEventListener('pointerup',fim);document.addEventListener('pointercancel',fim);
+  });
+})();
+
+/* ---------- notificação de atraso (+1 dia) ---------- */
+function agNotificar(){
+  const at=DB.agenda.filter(a=>agAtrasadoMais1(a)&&!agNotiVistos[a.id]);
+  at.slice(0,3).forEach(a=>{
+    agNotiVistos[a.id]=1;
+    toast('⏰ ATRASADO '+agDiasAtraso(a)+' dia(s): '+a.cliente+' — '+a.modelo+' ('+fmtDataBr(a.data)+'). Toque em Agenda.');
+  });
+  if(at.length>3)toast('⏰ Mais '+(at.length-3)+' agendamento(s) atrasado(s) — veja na Agenda.');
+}
+
+/* ---------- Supabase (tabela "agenda") ---------- */
+function supaCfg(){
+  const s=DB.config&&DB.config.supabase;
+  return s&&s.url&&s.key?s:null;
+}
+async function supaCliente(){
+  if(!supaCfg())return null;
+  if(!window.supabase){
+    await new Promise(function(res,rej){
+      const s=document.createElement('script');
+      s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';
+      s.onload=res;s.onerror=function(){rej(new Error('Falha ao carregar Supabase (internet?)'));};
+      document.head.appendChild(s);
+    });
+  }
+  const c=supaCfg();
+  return window.supabase.createClient(c.url,c.key);
+}
+function supaSt(t,extra){
+  const el=$('supaSt');
+  if(el){el.textContent=t==='ok'?'● Conectado — dados salvos na nuvem.':'● Erro: '+extra;el.style.color=t==='ok'?'var(--ok)':'var(--bad)';}
+}
+async function agendaSupaPush(a,apagar){
+  if(!supaCfg())return;
+  try{
+    const c=await supaCliente();if(!c)return;
+    if(apagar)await c.from('agenda').delete().eq('id',a.id);
+    else await c.from('agenda').upsert({id:a.id,cliente:a.cliente||'',modelo:a.modelo||'',servico:a.servico||'',tecnico:a.tecnico||'',data:a.data||'',hora:a.hora||'',valor:+a.valor||0,status:a.status||'pendente',whatsapp:a.whatsapp||'',os_id:a.osId||null,atualizado:new Date().toISOString()});
+    supaSt('ok');
+  }catch(e){supaSt('erro',(e&&e.message)||e);}
+}
+async function agendaSupaPull(){
+  if(!supaCfg())return;
+  try{
+    const c=await supaCliente();if(!c)return;
+    const r=await c.from('agenda').select('*');
+    if(r.error)throw r.error;
+    (r.data||[]).forEach(function(x){
+      const rem={id:x.id,cliente:x.cliente||'',modelo:x.modelo||'',servico:x.servico||'',tecnico:x.tecnico||'',data:x.data||'',hora:x.hora||'',valor:+x.valor||0,status:x.status||'pendente',whatsapp:x.whatsapp||'',osId:x.os_id||null,atualizado:new Date(x.atualizado||0).getTime()||1};
+      if(!rem.id)return;
+      const loc=DB.agenda.find(y=>y.id===rem.id);
+      if(!loc)DB.agenda.push(rem);
+      else if((rem.atualizado||0)>=(loc.atualizado||0)){const st=loc.status;Object.assign(loc,rem);if(!rem.status)loc.status=st;}
+    });
+    save();supaSt('ok');
+    if(tabAtivo==='agenda')renderAgenda();
+    if(tabAtivo==='painel')renderPnAgenda();
+  }catch(e){supaSt('erro',(e&&e.message)||e);}
+}
+function supaSalvar(){
+  const url=$('supaUrl').value.trim(),key=$('supaKey').value.trim();
+  if(!url||!key){toast('Informe a URL e a anon key do projeto Supabase.');return;}
+  DB.config.supabase={url:url,key:key};
+  save();
+  toast('Supabase salvo — sincronizando a tabela agenda…');
+  agendaSupaPull();
+}
+function supaDesligar(){
+  DB.config.supabase={url:'',key:''};save();
+  if($('supaUrl'))$('supaUrl').value='';if($('supaKey'))$('supaKey').value='';
+  if($('supaSt')){$('supaSt').textContent='● Desligado — os dados ficam só no aparelho.';$('supaSt').style.color='var(--mut)';}
+  toast('Supabase desligado.');
+}
+
+/* ---------- painel ---------- */
+function renderPnAgenda(){
+  const el=$('pnAgenda');if(!el)return;
+  el.innerHTML=renderAgResumo(true);
+}
+
+/* ---------- listeners ---------- */
+(function(){
+  const t=$('agTec'),q=$('agQ');
+  if(t)t.addEventListener('change',function(){agTecF=t.value;renderAgenda();});
+  if(q)q.addEventListener('input',function(){agQ=q.value;renderAgenda();});
+  const u=$('supaUrl'),k=$('supaKey');
+  if(u&&DB.config.supabase){u.value=DB.config.supabase.url||'';if(k)k.value=DB.config.supabase.key||'';}
+  const cli=$('agFcli');
+  if(cli)cli.addEventListener('change',function(){
+    const c=DB.clientes.find(x=>norm(x.nome)===norm(cli.value).trim());
+    if(c){if(c.tel&&!$('agFzap').value)$('agFzap').value=c.tel;}
+  });
+  const os=$('agFos');
+  if(os)os.addEventListener('change',function(){
+    const o=DB.ordens.find(x=>x.id===os.value);if(!o)return;
+    if(!$('agFcli').value)$('agFcli').value=o.cliente||'';
+    if(!$('agFmod').value)$('agFmod').value=(o.marca||'')+' '+(o.modelo||'');
+    if(!$('agFsvc').value)$('agFsvc').value=(o.servicos&&o.servicos[0])||'';
+    if(!$('agFval').value)$('agFval').value=campoDec(o.valor);
+    if(!$('agFzap').value)$('agFzap').value=o.whats||'';
+  });
+})();
+window.addEventListener('load',function(){try{agNotificar();if(supaCfg())agendaSupaPull();}catch(e){}});
+/* ===================== v1.9.9.20 — PÁGINA DE DIVULGAÇÃO (editor no painel) ===================== */
+function siteCfg(){
+  if(!DB.config.site)DB.config.site={};
+  const d={marca:"NEGRET'S",titulo:'Sistema para assistência técnica',destaque:'OS, orçamento e lucro no computador e no celular',preco:'59,90',cupom:'BEMVINDO30',off:'30',dias:'30',zap:'5531982517147',zapMsg:'Olá! Quero conhecer o sistema NEGRET\u2019S.',logo:'',produto:'',rec1:{t:'Ordens de Serviço',d:'Crie, acompanhe e finalize OS em poucos cliques. Controle status, histórico e peças utilizadas.'},rec2:{t:'Orçamentos Profissionais',d:'Gere orçamentos profissionais em segundos. Envie para o cliente e converta em OS com um clique.'},rec3:{t:'Controle de Lucro',d:'Acompanhe receitas, despesas e lucro em tempo real. Relatórios claros para melhores decisões.'},copy:'© 2026 NEGRET\u2019S — Assistência Cell'};
+  const s=DB.config.site;
+  Object.keys(d).forEach(function(k){if(s[k]===undefined||s[k]===null||s[k]==='')s[k]=d[k];});
+  ['rec1','rec2','rec3'].forEach(function(k){s[k]=s[k]||{};if(!s[k].t)s[k].t=d[k].t;if(!s[k].d)s[k].d=d[k].d;});
+  return s;
+}
+function siteAbrir(){
+  const s=siteCfg();
+  $('stMarca').value=s.marca;$('stTitulo').value=s.titulo;$('stDestaque').value=s.destaque;
+  $('stPreco').value=s.preco;$('stCupom').value=s.cupom;$('stOff').value=s.off;$('stDias').value=s.dias;
+  $('stZap').value=s.zap;$('stZapMsg').value=s.zapMsg||'';
+  $('stR1t').value=s.rec1.t;$('stR1d').value=s.rec1.d;$('stR2t').value=s.rec2.t;$('stR2d').value=s.rec2.d;$('stR3t').value=s.rec3.t;$('stR3d').value=s.rec3.d;
+  $('stCopy').value=s.copy||'';
+  sitePrev('stLogoPrev',s.logo);sitePrev('stImgPrev',s.produto);
+  const supa=supaCfg();
+  $('stPubSt').textContent=supa?'● Supabase conectado — pode publicar.':'○ Supabase desligado — use BAIXAR INDEX.HTML e suba o arquivo na hospedagem.';
+  $('stPubSt').style.color=supa?'var(--ok)':'var(--mut)';
+  mopen('mSite');
+}
+function sitePrev(id,img){
+  const el=$(id);
+  if(img){el.src=img;el.style.display='block';}
+  else{el.removeAttribute('src');el.style.display='none';}
+}
+function siteImgReduz(file,cb){
+  const r=new FileReader();
+  r.onload=function(){
+    const img=new Image();
+    img.onload=function(){
+      const mx=680,escala=Math.min(1,mx/Math.max(img.width,img.height));
+      const cv=document.createElement('canvas');
+      cv.width=Math.round(img.width*escala);cv.height=Math.round(img.height*escala);
+      cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+      cb(cv.toDataURL('image/jpeg',.82));
+    };
+    img.onerror=function(){cb(r.result);};
+    img.src=r.result;
+  };
+  r.readAsDataURL(file);
+}
+function siteSalvar(){
+  const s=siteCfg();
+  s.marca=$('stMarca').value.trim()||"NEGRET'S";
+  s.titulo=$('stTitulo').value.trim()||'Sistema para assistência técnica';
+  s.destaque=$('stDestaque').value.trim();
+  s.preco=$('stPreco').value.trim()||'59,90';
+  s.cupom=$('stCupom').value.trim()||'BEMVINDO30';
+  s.off=$('stOff').value.trim()||'30';
+  s.dias=$('stDias').value.trim()||'30';
+  s.zap=$('stZap').value.trim();
+  s.zapMsg=$('stZapMsg').value.trim();
+  ['1','2','3'].forEach(function(n){
+    s['rec'+n]={t:$('stR'+n+'t').value.trim(),d:$('stR'+n+'d').value.trim()};
+  });
+  s.copy=$('stCopy').value.trim();
+  DB.config.site=s;save();
+  toast('Página de divulgação salva ✔');
+}
+function siteZapLink(s){
+  const zap=String(s.zap||'').replace(/\D/g,'');
+  return 'https://wa.me/'+zap+'?text='+encodeURIComponent(s.zapMsg||'Olá! Quero conhecer o sistema.');
+}
+function siteBaixar(){
+  siteSalvar();
+  const s=siteCfg();
+  if(!window.__SITE_TPL){toast('Template indisponível nesta cópia.');return;}
+  const cfg={marca:s.marca,titulo:s.titulo,destaque:s.destaque,preco:s.preco,cupom:s.cupom,off:s.off,dias:s.dias,zap:s.zap,zapMsg:s.zapMsg,logo:s.logo||'',produto:s.produto||'',rec1:s.rec1,rec2:s.rec2,rec3:s.rec3,copy:s.copy};
+  const supa=supaCfg();
+  const html=window.__SITE_TPL
+    .replace('__SITE_CFG__',JSON.stringify(cfg).replace(/</g,'\\u003c'))
+    .replace(/'__SUPA_URL__'/g,JSON.stringify(supa?supa.url:''))
+    .replace(/'__SUPA_KEY__'/g,JSON.stringify(supa?supa.key:''));
+  const blob=new Blob([html],{type:'text/html;charset=utf-8'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download='index.html';
+  document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},800);
+  toast('index.html baixado — suba junto com o app.html na hospedagem ✓');
+}
+async function sitePublicar(){
+  siteSalvar();
+  const s=siteCfg();
+  if(!supaCfg()){toast('Configure o Supabase nas Configurações (AGENDA NA NUVEM) para publicar — ou use BAIXAR INDEX.HTML.');return;}
+  try{
+    const c=await supaCliente();if(!c)return;
+    const e=await c.from('site').upsert({id:'default',cfg:s,atualizado:new Date().toISOString()});
+    if(e.error)throw e.error;
+    $('stPubSt').textContent='● Publicado na nuvem — a página puxa as mudanças sozinha ✓';
+    $('stPubSt').style.color='var(--ok)';
+    toast('Publicado! A página de divulgação já está atualizada na nuvem ✓');
+  }catch(err){
+    $('stPubSt').textContent='● Erro: '+((err&&err.message)||err);
+    $('stPubSt').style.color='var(--bad)';
+    toast('⚠ Não publicou: '+((err&&err.message)||err)+' — rode o SQL da tabela site (LEIA-ME).');
+  }
+}
+/* listeners de imagem (upload com redução automática) */
+(function(){
+  const logo=$('stLogoInp'),prod=$('stImgInp');
+  if(logo)logo.addEventListener('change',function(){if(logo.files&&logo.files[0])siteImgReduz(logo.files[0],function(b64){DB.config.site=DB.config.site||{};DB.config.site.logo=b64;sitePrev('stLogoPrev',b64);toast('Logo carregada — clique em SALVAR para gravar.');});});
+  if(prod)prod.addEventListener('change',function(){if(prod.files&&prod.files[0])siteImgReduz(prod.files[0],function(b64){DB.config.site=DB.config.site||{};DB.config.site.produto=b64;sitePrev('stImgPrev',b64);toast('Imagem carregada — clique em SALVAR para gravar.');});});
+})();
+window.__SITE_TPL="\u003c!DOCTYPE html>\n\u003chtml lang=\"pt-BR\" data-theme=\"light\">\n\u003chead>\n\u003cmeta charset=\"UTF-8\">\n\u003cmeta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n\u003ctitle>NEGRET'S \u2014 Sistema para assist\u00eancia t\u00e9cnica | Teste gr\u00e1tis por 30 dias\u003c/title>\n\u003cmeta name=\"description\" content=\"Sistema de gest\u00e3o para assist\u00eancia t\u00e9cnica de celular: OS, or\u00e7amentos, agenda, estoque, PDV e lucro em tempo real. Teste gr\u00e1tis por 30 dias, sem cart\u00e3o de cr\u00e9dito.\">\n\u003cmeta property=\"og:title\" content=\"NEGRET'S \u2014 Sistema para assist\u00eancia t\u00e9cnica\">\n\u003cmeta property=\"og:description\" content=\"OS, or\u00e7amento e lucro no computador e no celular. Teste gr\u00e1tis por 30 dias.\">\n\u003cmeta property=\"og:type\" content=\"website\">\n\u003clink rel=\"icon\" href=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 72'%3E%3Ccircle cx='36' cy='36' r='34' fill='%23e8622a'/%3E%3Ctext x='36' y='48' font-family='Georgia' font-size='34' font-weight='bold' fill='%23fff' text-anchor='middle'%3EN%3C/text%3E%3C/svg%3E\">\n\u003cscript>\nwindow.SITE_CFG=__SITE_CFG__;\nwindow.SUPA_URL='__SUPA_URL__';\nwindow.SUPA_KEY='__SUPA_KEY__';\n\u003c/script>\n\u003cstyle>\n*{margin:0;padding:0;box-sizing:border-box}\n:root{--lar:#e8622a;--lar2:#f2833c;--lar-esc:#c9500f}\nhtml[data-theme=\"light\"]{--bg:#ffffff;--banda:#ececec;--card:#ffffff;--borda:#e6e6e6;--ink:#111111;--mut:#5f5f5f;--chipbg:#f5f5f5}\nhtml[data-theme=\"dark\"]{--bg:#0d0d0d;--banda:#050505;--card:#141414;--borda:#262626;--ink:#f2f2f2;--mut:#9a9a9a;--chipbg:#1a1a1a}\nhtml{scroll-behavior:smooth}\nbody{background:var(--bg);color:var(--ink);font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif;line-height:1.5;transition:background .25s,color .25s}\n.wrap{max-width:1160px;margin:0 auto;padding:0 22px}\n/* header */\nheader{position:sticky;top:0;z-index:50;background:var(--bg);border-bottom:1px solid var(--borda)}\n.hbar{display:flex;align-items:center;gap:18px;height:72px}\n.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:26px;letter-spacing:.5px;color:var(--lar);text-decoration:none}\n.logo svg{width:34px;height:34px;flex:0 0 auto}\nnav{display:flex;gap:26px;margin-left:auto}\nnav a{color:var(--ink);text-decoration:none;font-weight:600;font-size:15.5px;opacity:.85}\nnav a:hover{opacity:1;color:var(--lar)}\n.cta-topo{background:var(--lar);color:#fff;border:0;border-radius:99px;padding:13px 24px;font-weight:700;font-size:15px;text-decoration:none;white-space:nowrap;transition:.2s}\n.cta-topo:hover{background:var(--lar-esc)}\n#tTema{background:none;border:1.5px solid var(--borda);border-radius:99px;width:40px;height:40px;font-size:17px;cursor:pointer;color:var(--ink)}\n.burger{display:none;background:none;border:0;color:var(--ink);font-size:26px;cursor:pointer}\n/* hero */\n.hero{background:var(--banda);padding:56px 0 64px}\n.hgrid{display:grid;grid-template-columns:1.05fr 1fr;gap:40px;align-items:center}\nh1{font-size:clamp(34px,5.2vw,58px);line-height:1.05;letter-spacing:-1.5px;font-weight:800}\n.hdest{color:var(--lar);font-size:clamp(18px,2.4vw,26px);font-weight:700;margin-top:12px}\n.hbtns{display:flex;gap:14px;margin-top:26px;flex-wrap:wrap;align-items:center}\n.btn-lar{background:var(--lar);color:#fff;border:0;border-radius:12px;padding:16px 30px;font-weight:800;font-size:18px;text-decoration:none;transition:.2s;box-shadow:0 10px 26px rgba(232,98,42,.32)}\n.btn-lar:hover{background:var(--lar-esc);transform:translateY(-1px)}\n.hnota{color:var(--mut);font-size:14.5px;margin-top:14px}\n.hnota b{color:var(--ink)}\n/* mockup */\n.mock{position:relative;min-height:380px}\n.lap{width:100%;max-width:560px;background:#1b1b1b;border-radius:14px 14px 0 0;padding:12px 12px 0;box-shadow:0 30px 60px rgba(0,0,0,.25)}\nhtml[data-theme=\"light\"] .lap{background:#e2e2e2}\n.lap-scr{background:#101010;border-radius:8px 8px 0 0;overflow:hidden;border:2px solid #2c2c2c}\nhtml[data-theme=\"light\"] .lap-scr{background:#fff;border-color:#d0d0d0}\n.lap-base{height:14px;background:linear-gradient(#d8d8d8,#b9b9b9);border-radius:0 0 16px 16px;margin:0 -26px}\n.lap-topo{background:var(--lar);color:#fff;font-weight:700;font-size:13px;padding:9px 14px;display:flex;align-items:center;gap:8px}\n.lap-topo svg{width:15px;height:15px}\n.lap-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;padding:12px}\n.lstat{background:#1d1d1d;border:1px solid #2e2e2e;border-radius:10px;padding:10px 12px}\nhtml[data-theme=\"light\"] .lstat{background:#fafafa;border-color:#e5e5e5}\n.lstat small{display:block;font-size:9.5px;color:#9a9a9a;letter-spacing:.06em}\n.lstat b{font-size:15.5px;color:#fff}\nhtml[data-theme=\"light\"] .lstat b{color:#111}\n.lstat .up{color:#39c26d;font-size:10px}\n.lstat .dn{color:#e07070;font-size:10px}\n.lstat.hoje b{color:var(--lar2)}\n.lcharts{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 12px 14px}\n.lchart{background:#1d1d1d;border:1px solid #2e2e2e;border-radius:10px;padding:12px 12px 8px;height:130px;display:flex;align-items:flex-end;gap:6px}\nhtml[data-theme=\"light\"] .lchart{background:#fafafa;border-color:#e5e5e5}\n.lbar{flex:1;background:linear-gradient(180deg,var(--lar2),var(--lar));border-radius:4px 4px 0 0;opacity:.9}\n.lchart svg{width:100%;height:100%}\n.cel{position:absolute;right:2%;bottom:-6px;width:172px;background:#0b0b0b;border:5px solid #232323;border-radius:24px;box-shadow:0 24px 48px rgba(0,0,0,.45);overflow:hidden}\n.cel-topo{background:var(--lar);color:#fff;font-weight:700;font-size:9.5px;padding:7px 10px;display:flex;gap:5px;align-items:center}\n.cel-corpo{padding:10px 10px 14px;background:#0f0f0f}\n.cel-corpo small{color:#8a8a8a;font-size:8.5px;letter-spacing:.08em;display:block}\n.cel-corpo .big{color:#fff;font-size:21px;font-weight:800}\n.cel-corpo .per{color:#8a8a8a;font-size:9px;margin-bottom:8px}\n.osrow{display:flex;justify-content:space-between;gap:6px;font-size:8.8px;color:#cfcfcf;padding:6px 0;border-top:1px solid #1e1e1e}\n.osrow b{color:#fff}\n.osrow .v{color:#39c26d}\n/* faixa features resumo */\n.strip{padding:26px 0;background:var(--bg)}\n.strip-in{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}\n.chipfeat{background:var(--chipbg);border:1px solid var(--borda);border-radius:99px;padding:8px 16px;font-size:13.5px;font-weight:600;color:var(--mut)}\n/* recursos */\n.sec{padding:64px 0}\n.sec-tit{text-align:center;font-size:clamp(26px,3.4vw,38px);font-weight:800;letter-spacing:-.5px}\n.sec-sub{text-align:center;color:var(--lar);font-weight:700;margin-top:8px;font-size:16.5px}\n.rcard{background:var(--card);border:1px solid var(--borda);border-radius:18px;padding:30px 26px;text-align:center;transition:.2s}\n.rcard:hover{transform:translateY(-3px);box-shadow:0 14px 34px rgba(0,0,0,.10);border-color:var(--lar)}\n.rico{width:58px;height:58px;border-radius:14px;background:linear-gradient(135deg,var(--lar2),var(--lar));display:flex;align-items:center;justify-content:center;margin:0 auto 18px;color:#fff}\n.rico svg{width:28px;height:28px}\n.rcard h3{font-size:20px;margin-bottom:8px}\n.rcard p{color:var(--mut);font-size:14.5px}\n.rgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:40px}\n/* como funciona */\n.passo{background:var(--card);border:1px solid var(--borda);border-radius:16px;padding:24px;text-align:center}\n.passo .num{width:44px;height:44px;border-radius:50%;background:var(--lar);color:#fff;font-weight:800;font-size:19px;display:flex;align-items:center;justify-content:center;margin:0 auto 14px}\n.passo h3{font-size:17.5px;margin-bottom:8px}\n.passo p{color:var(--mut);font-size:13.8px}\n.pgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:40px}\n/* pre\u00e7os */\n.precos{background:var(--banda)}\n.ticket{background:var(--card);border:1px solid var(--borda);border-radius:20px;max-width:560px;margin:44px auto 0;padding:0;box-shadow:0 24px 60px rgba(0,0,0,.14);clip-path:polygon(0 6%,4% 0,96% 0,100% 6%,100% 94%,96% 100%,4% 100%,0 94%)}\n.tick-in{padding:38px 34px;text-align:center}\n.pill{display:inline-block;background:var(--lar);color:#fff;border-radius:99px;padding:7px 20px;font-weight:700;font-size:14px}\n.prec{font-size:56px;font-weight:800;letter-spacing:-2px;margin:14px 0 4px}\n.prec small{font-size:19px;font-weight:600;color:var(--mut);letter-spacing:0}\n.pill.cupom{margin:8px 0 4px}\n.off{font-size:14px;color:var(--mut)}\n.off b{color:var(--ink)}\n.tick-btn{width:100%;background:var(--lar);color:#fff;border:0;border-radius:12px;padding:17px;font-weight:800;font-size:17.5px;margin-top:18px;cursor:pointer;text-decoration:none;display:block;transition:.2s}\n.tick-btn:hover{background:var(--lar-esc)}\n.tick-nota{font-size:13px;color:var(--mut);margin-top:12px}\n.tick-nota b{color:var(--ink)}\n/* faq */\n.faq{max-width:760px;margin:36px auto 0}\n.faq details{background:var(--card);border:1px solid var(--borda);border-radius:12px;margin-bottom:12px;overflow:hidden}\n.faq summary{padding:17px 20px;font-weight:700;font-size:15.5px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:12px}\n.faq summary::-webkit-details-marker{display:none}\n.faq summary:after{content:'+';color:var(--lar);font-weight:800;font-size:19px}\n.faq details[open] summary:after{content:'\u2013'}\n.faq p{padding:0 20px 18px;color:var(--mut);font-size:14.5px}\n/* cta final + contato */\n.final{background:var(--banda);text-align:center}\n.btn-zap{display:inline-flex;align-items:center;gap:10px;background:#1e9e4a;color:#fff;border-radius:12px;padding:16px 30px;font-weight:800;font-size:17px;text-decoration:none;margin-top:24px;transition:.2s}\n.btn-zap:hover{background:#17803c}\n.btn-zap svg{width:22px;height:22px}\nfooter{background:var(--bg);border-top:1px solid var(--borda);padding:26px 0;font-size:13.5px;color:var(--mut)}\n.frow{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center;align-items:center}\nfooter a{color:var(--mut);text-decoration:none}\nfooter a:hover{color:var(--lar)}\n/* zap float */\n.zapfloat{position:fixed;right:18px;bottom:18px;z-index:80;width:58px;height:58px;border-radius:50%;background:#1e9e4a;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 26px rgba(0,0,0,.3);text-decoration:none}\n.zapfloat svg{width:30px;height:30px}\n.zapfloat:hover{transform:scale(1.06)}\n/* responsivo */\n@media(max-width:900px){.hgrid{grid-template-columns:1fr}.mock{min-height:0;margin-top:10px}.cel{width:140px;right:0}.rgrid{grid-template-columns:1fr}.pgrid{grid-template-columns:repeat(2,1fr)}nav{display:none}.burger{display:block;margin-left:auto}nav.aberto{display:flex;position:absolute;top:72px;left:0;right:0;background:var(--bg);flex-direction:column;padding:18px 22px;border-bottom:1px solid var(--borda);gap:16px}}\n@media(max-width:560px){.pgrid{grid-template-columns:1fr}.hbar{height:62px}.cta-topo{padding:10px 16px;font-size:13.5px}.prec{font-size:44px}.tick-in{padding:28px 20px}}\n\u003c/style>\n\u003c/head>\n\u003cbody>\n\u003cheader>\n  \u003cdiv class=\"wrap hbar\">\n    \u003ca class=\"logo\" href=\"#inicio\">\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\u003ccircle cx=\"7.5\" cy=\"15.5\" r=\"4.5\"/>\u003cpath d=\"m10.5 12.5 9.5-9.5 3 3-2.3 2.3-1.8-1.8-1.6 1.6 1.8 1.8-2 2-1.8-1.8-1.6 1.6 1.8 1.8-2.5 2.5\"/>\u003ccircle cx=\"7.5\" cy=\"15.5\" r=\"1.4\" fill=\"currentColor\" stroke=\"none\"/>\u003c/svg>\u003cspan id=\"sMarca\">NEGRET'S\u003c/span>\u003c/a>\n    \u003cnav id=\"navM\">\n      \u003ca href=\"#inicio\">In\u00edcio\u003c/a>\n      \u003ca href=\"#recursos\">Recursos\u003c/a>\n      \u003ca href=\"#precos\">Pre\u00e7os\u003c/a>\n      \u003ca href=\"#contato\">Contato\u003c/a>\n    \u003c/nav>\n    \u003ca class=\"cta-topo\" href=\"app.html\" id=\"ctaNav\">Teste gr\u00e1tis por 30 dias\u003c/a>\n    \u003cbutton id=\"tTema\" title=\"Mudar tema claro/escuro\" aria-label=\"Mudar tema\">\ud83c\udf19\u003c/button>\n    \u003cbutton class=\"burger\" id=\"btnNav\" aria-label=\"Menu\">\u2630\u003c/button>\n  \u003c/div>\n\u003c/header>\n\n\u003csection class=\"hero\" id=\"inicio\">\n  \u003cdiv class=\"wrap hgrid\">\n    \u003cdiv>\n      \u003ch1 id=\"sTitulo\">Sistema para assist\u00eancia t\u00e9cnica\u003c/h1>\n      \u003cdiv class=\"hdest\" id=\"sDestaque\">OS, or\u00e7amento e lucro no computador e no celular\u003c/div>\n      \u003cdiv class=\"hbtns\">\n        \u003ca class=\"btn-lar\" href=\"app.html\" id=\"ctaHero\">Teste gr\u00e1tis por 30 dias\u003c/a>\n      \u003c/div>\n      \u003cdiv class=\"hnota\">Sem cart\u00e3o de cr\u00e9dito &nbsp;\u2022&nbsp; Cancele quando quiser\u003c/div>\n    \u003c/div>\n    \u003cdiv class=\"mock\" id=\"sMock\">\n      \u003cdiv class=\"lap\">\u003cdiv class=\"lap-scr\">\n        \u003cdiv class=\"lap-topo\">\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.1\" stroke-linecap=\"round\">\u003ccircle cx=\"7.5\" cy=\"15.5\" r=\"4.5\"/>\u003cpath d=\"m10.5 12.5 9.5-9.5 3 3-2.3 2.3-1.8-1.8-1.6 1.6 1.8 1.8-2 2-1.8-1.8-1.6 1.6 1.8 1.8-2.5 2.5\"/>\u003c/svg>NEGRET'S \u00b7 Dashboard\u003c/div>\n        \u003cdiv class=\"lap-stats\">\n          \u003cdiv class=\"lstat\">\u003csmall>RECEITA DO M\u00caS\u003c/small>\u003cb>R$ 1.570,00\u003c/b>\u003cspan class=\"up\">\u25b2 12% este m\u00eas\u003c/span>\u003c/div>\n          \u003cdiv class=\"lstat\">\u003csmall>GASTO DO M\u00caS\u003c/small>\u003cb>R$ 1.135,00\u003c/b>\u003cspan class=\"dn\">\u25bc 8% este m\u00eas\u003c/span>\u003c/div>\n          \u003cdiv class=\"lstat hoje\">\u003csmall>LUCRO DO M\u00caS\u003c/small>\u003cb style=\"color:var(--lar2)\">R$ 2.250,00\u003c/b>\u003cspan class=\"up\">\u25b2 18% este m\u00eas\u003c/span>\u003c/div>\n        \u003c/div>\n        \u003cdiv class=\"lcharts\">\n          \u003cdiv class=\"lchart\">\u003cdiv class=\"lbar\" style=\"height:38%\">\u003c/div>\u003cdiv class=\"lbar\" style=\"height:62%\">\u003c/div>\u003cdiv class=\"lbar\" style=\"height:48%\">\u003c/div>\u003cdiv class=\"lbar\" style=\"height:78%\">\u003c/div>\u003cdiv class=\"lbar\" style=\"height:56%\">\u003c/div>\u003cdiv class=\"lbar\" style=\"height:88%\">\u003c/div>\u003cdiv class=\"lbar\" style=\"height:70%\">\u003c/div>\u003cdiv class=\"lbar\" style=\"height:96%\">\u003c/div>\u003c/div>\n          \u003cdiv class=\"lchart\">\u003csvg viewBox=\"0 0 100 60\" preserveAspectRatio=\"none\">\u003cpolyline points=\"0,48 14,40 28,44 42,30 56,34 70,20 84,24 100,10\" fill=\"none\" stroke=\"#f2833c\" stroke-width=\"2.5\" stroke-linecap=\"round\"/>\u003ccircle cx=\"100\" cy=\"10\" r=\"3\" fill=\"#e8622a\"/>\u003c/svg>\u003c/div>\n        \u003c/div>\n      \u003c/div>\u003cdiv class=\"lap-base\">\u003c/div>\u003c/div>\n      \u003cdiv class=\"cel\">\u003cdiv class=\"cel-topo\">\ud83d\udd11 NEGRET'S\u003c/div>\u003cdiv class=\"cel-corpo\">\n        \u003csmall>LUCRO HOJE\u003c/small>\u003cdiv class=\"big\">R$ 2.250,00\u003c/div>\u003cdiv class=\"per\">/m\u00eas\u003c/div>\n        \u003cdiv class=\"osrow\">\u003cspan>OS #1284 \u00b7 Conclu\u00edda\u003c/span>\u003cspan class=\"v\">R$ 220,00\u003c/span>\u003c/div>\n        \u003cdiv class=\"osrow\">\u003cspan>OS #1284 \u00b7 Conclu\u00edda\u003c/span>\u003cspan class=\"v\">R$ 150,00\u003c/span>\u003c/div>\n        \u003cdiv class=\"osrow\">\u003cspan>OS #1283 \u00b7 Em andamento\u003c/span>\u003cspan>R$ 150,00\u003c/span>\u003c/div>\n        \u003cdiv class=\"osrow\">\u003cspan>OS #1281\u003c/span>\u003cspan>\u2014\u003c/span>\u003c/div>\n      \u003c/div>\u003c/div>\n    \u003c/div>\n  \u003c/div>\n\u003c/section>\n\n\u003cdiv class=\"strip\">\u003cdiv class=\"wrap strip-in\" id=\"sStrip\">\n  \u003cspan class=\"chipfeat\">\u2726 Agenda Inteligente\u003c/span>\u003cspan class=\"chipfeat\">\ud83d\udce6 Estoque &amp; pe\u00e7as\u003c/span>\u003cspan class=\"chipfeat\">\ud83d\uded2 PDV / Caixa\u003c/span>\u003cspan class=\"chipfeat\">\ud83e\uddfe Notas fiscais\u003c/span>\u003cspan class=\"chipfeat\">\ud83d\udee1\ufe0f Garantias\u003c/span>\u003cspan class=\"chipfeat\">\ud83d\udc65 Clientes\u003c/span>\u003cspan class=\"chipfeat\">\ud83d\udcac WhatsApp autom\u00e1tico\u003c/span>\n\u003c/div>\u003c/div>\n\n\u003csection class=\"sec\" id=\"recursos\">\n  \u003cdiv class=\"wrap\">\n    \u003ch2 class=\"sec-tit\">Tudo que a sua assist\u00eancia precisa\u003c/h2>\n    \u003cdiv class=\"sec-sub\">No computador e no celular \u2014 funciona nos dois\u003c/div>\n    \u003cdiv class=\"rgrid\">\n      \u003cdiv class=\"rcard\">\u003cdiv class=\"rico\">\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\u003crect x=\"8\" y=\"2\" width=\"8\" height=\"4\" rx=\"1\"/>\u003cpath d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\"/>\u003cpath d=\"M9 12h6M9 16h6\"/>\u003c/svg>\u003c/div>\u003ch3 id=\"r1t\">Ordens de Servi\u00e7o\u003c/h3>\u003cp id=\"r1d\">Crie, acompanhe e finalize OS em poucos cliques. Controle status, hist\u00f3rico e pe\u00e7as utilizadas.\u003c/p>\u003c/div>\n      \u003cdiv class=\"rcard\">\u003cdiv class=\"rico\">\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\u003cpath d=\"M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z\"/>\u003cpath d=\"M14 2v6h6M9 13h6M9 17h4\"/>\u003c/svg>\u003c/div>\u003ch3 id=\"r2t\">Or\u00e7amentos Profissionais\u003c/h3>\u003cp id=\"r2d\">Gere or\u00e7amentos profissionais em segundos. Envie para o cliente e converta em OS com um clique.\u003c/p>\u003c/div>\n      \u003cdiv class=\"rcard\">\u003cdiv class=\"rico\">\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\u003cpath d=\"M3 21h18M6 18v-6M11 18v-9M16 18v-4M21 18V7\"/>\u003c/svg>\u003c/div>\u003ch3 id=\"r3t\">Controle de Lucro\u003c/h3>\u003cp id=\"r3d\">Acompanhe receitas, despesas e lucro em tempo real. Relat\u00f3rios claros para melhores decis\u00f5es.\u003c/p>\u003c/div>\n    \u003c/div>\n  \u003c/div>\n\u003c/section>\n\n\u003csection class=\"sec\" style=\"padding-top:0\" id=\"como\">\n  \u003cdiv class=\"wrap\">\n    \u003ch2 class=\"sec-tit\">Comece a usar em minutos\u003c/h2>\n    \u003cdiv class=\"sec-sub\">Sem instala\u00e7\u00e3o \u2014 abre direto no navegador\u003c/div>\n    \u003cdiv class=\"pgrid\">\n      \u003cdiv class=\"passo\">\u003cdiv class=\"num\">1\u003c/div>\u003ch3>Crie a conta da loja\u003c/h3>\u003cp>Cadastre o nome, logo e WhatsApp da loja \u2014 sai em tudo que o cliente recebe.\u003c/p>\u003c/div>\n      \u003cdiv class=\"passo\">\u003cdiv class=\"num\">2\u003c/div>\u003ch3>Abra a primeira OS\u003c/h3>\u003cp>Aparelho, defeito, pe\u00e7as do estoque e valor \u2014 com checklist e fotos da entrada.\u003c/p>\u003c/div>\n      \u003cdiv class=\"passo\">\u003cdiv class=\"num\">3\u003c/div>\u003ch3>Acompanhe a bancada\u003c/h3>\u003cp>Agenda com t\u00e9cnico e hora de entrega, status por cor e aviso autom\u00e1tico no WhatsApp.\u003c/p>\u003c/div>\n      \u003cdiv class=\"passo\">\u003cdiv class=\"num\">4\u003c/div>\u003ch3>Entregue e veja o lucro\u003c/h3>\u003cp>Pagamento no PDV, garantia gerada e o lucro do m\u00eas atualizado em tempo real.\u003c/p>\u003c/div>\n    \u003c/div>\n  \u003c/div>\n\u003c/section>\n\n\u003csection class=\"sec precos\" id=\"precos\">\n  \u003cdiv class=\"wrap\">\n    \u003ch2 class=\"sec-tit\">Planos simples e sem surpresas\u003c/h2>\n    \u003cdiv class=\"sec-sub\">Um pre\u00e7o s\u00f3 \u2014 todos os recursos liberados\u003c/div>\n    \u003cdiv class=\"ticket\">\u003cdiv class=\"tick-in\">\n      \u003cspan class=\"pill\">Plano Mensal\u003c/span>\n      \u003cdiv class=\"prec\">R$ \u003cspan id=\"sPreco\">59,90\u003c/span>\u003csmall> /m\u00eas\u003c/small>\u003c/div>\n      \u003cdiv>\u003cspan class=\"pill cupom\">Cupom: \u003cspan id=\"sCupom\">BEMVINDO30\u003c/span>\u003c/span>\u003c/div>\n      \u003cdiv class=\"off\">\u003cb>\u003cspan id=\"sOff\">30\u003c/span>% OFF\u003c/b> no primeiro m\u00eas para novos clientes\u003c/div>\n      \u003ca class=\"tick-btn\" href=\"app.html\" id=\"ctaPlano\">Come\u00e7ar agora\u003c/a>\n      \u003cdiv class=\"tick-nota\">\u003cb>Teste gr\u00e1tis por \u003cspan id=\"sDias\">30\u003c/span> dias\u003c/b> &nbsp;\u2022&nbsp; Sem burocracia &nbsp;\u2022&nbsp; Cancele quando quiser\u003c/div>\n    \u003c/div>\u003c/div>\n  \u003c/div>\n\u003c/section>\n\n\u003csection class=\"sec\" id=\"faq\">\n  \u003cdiv class=\"wrap\">\n    \u003ch2 class=\"sec-tit\">D\u00favidas comuns\u003c/h2>\n    \u003cdiv class=\"faq\">\n      \u003cdetails open>\u003csummary>Preciso instalar algo?\u003c/summary>\u003cp>N\u00e3o. O sistema abre direto no navegador, no computador e no celular. Funciona com o mesmo cadastro nos dois \u2014 o que salvar num aparelho aparece no outro.\u003c/p>\u003c/details>\n      \u003cdetails>\u003csummary>Como funciona o teste gr\u00e1tis de 30 dias?\u003c/summary>\u003cp>Voc\u00ea usa TODOS os recursos por 30 dias, sem cart\u00e3o de cr\u00e9dito. No fim do teste, para continuar, assina o plano mensal \u2014 ou simplesmente para de usar, sem multa.\u003c/p>\u003c/details>\n      \u003cdetails>\u003csummary>O que o cupom BEMVINDO30 faz?\u003c/summary>\u003cp>D\u00e1 30% de desconto no primeiro m\u00eas da assinatura para novos clientes. Informe o cupom com o suporte na hora de contratar.\u003c/p>\u003c/details>\n      \u003cdetails>\u003csummary>Meus dados ficam salvos?\u003c/summary>\u003cp>Sim. Os dados ficam salvos no aparelho da loja e voc\u00ea pode sincronizar na sua nuvem (Supabase) e exportar backups quando quiser. Seus dados s\u00e3o seus.\u003c/p>\u003c/details>\n      \u003cdetails>\u003csummary>A OS e o cupom saem com o nome da minha loja?\u003c/summary>\u003cp>Sim. Voc\u00ea cadastra nome, logo, CNPJ, endere\u00e7o e WhatsApp da loja \u2014 tudo que o cliente recebe (OS, cupom, garantia, nota e WhatsApp) sai com a identidade da SUA loja.\u003c/p>\u003c/details>\n    \u003c/div>\n  \u003c/div>\n\u003c/section>\n\n\u003csection class=\"sec final\" id=\"contato\">\n  \u003cdiv class=\"wrap\">\n    \u003ch2 class=\"sec-tit\">Abra a sua primeira OS hoje\u003c/h2>\n    \u003cdiv class=\"sec-sub\">Teste gr\u00e1tis por \u003cspan class=\"dDias\">30\u003c/span> dias \u2014 sem cart\u00e3o de cr\u00e9dito\u003c/div>\n    \u003ca class=\"btn-lar\" href=\"app.html\" id=\"ctaFinal\" style=\"margin-top:26px\">Come\u00e7ar o teste gr\u00e1tis\u003c/a>\n    \u003cdiv>\u003ca class=\"btn-zap\" id=\"sZap\" href=\"#\" target=\"_blank\" rel=\"noopener\">\u003csvg viewBox=\"0 0 24 24\" fill=\"#fff\">\u003cpath d=\"M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.3 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.4.7-.4h.5c.2 0 .4 0 .6.5l.9 2.2c.1.2.1.4 0 .6l-.4.6-.5.5c-.2.2-.3.4-.1.7.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.4 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4.1.2.1.8-.1 1.4Z\"/>\u003c/svg>\u003cspan>Falar no WhatsApp\u003c/span>\u003c/a>\u003c/div>\n  \u003c/div>\n\u003c/section>\n\n\u003cfooter>\u003cdiv class=\"wrap frow\">\n  \u003cspan id=\"sCopy\">\u00a9 2026 NEGRET'S \u2014 Assist\u00eancia Cell\u003c/span>\n  \u003ca id=\"sSup\" href=\"#\" target=\"_blank\" rel=\"noopener\">Suporte\u003c/a>\n  \u003ca href=\"#faq\">Pol\u00edtica de Privacidade\u003c/a>\n  \u003ca href=\"#faq\">Termos de Uso\u003c/a>\n\u003c/div>\u003c/footer>\n\n\u003ca class=\"zapfloat\" id=\"sZapFloat\" href=\"#\" target=\"_blank\" rel=\"noopener\" aria-label=\"WhatsApp\">\u003csvg viewBox=\"0 0 24 24\" fill=\"#fff\">\u003cpath d=\"M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.3 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.4.7-.4h.5c.2 0 .4 0 .6.5l.9 2.2c.1.2.1.4 0 .6l-.4.6-.5.5c-.2.2-.3.4-.1.7.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.4 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4.1.2.1.8-.1 1.4Z\"/>\u003c/svg>\u003c/a>\n\n\u003cscript>\n(function(){\n  var C=window.SITE_CFG||{};\n  var zap=String(C.zap||'').replace(/\\D/g,'');\n  var zapLink='https://wa.me/'+zap+'?text='+encodeURIComponent(C.zapMsg||'Ol\u00e1! Quero conhecer o sistema NEGRET\\u2019S.');\n  function $(i){return document.getElementById(i)}\n  if(C.marca){$('sMarca').textContent=C.marca;}\n  if(C.titulo)$('sTitulo').textContent=C.titulo;\n  if(C.destaque)$('sDestaque').textContent=C.destaque;\n  if(C.preco)$('sPreco').textContent=C.preco;\n  if(C.cupom)$('sCupom').textContent=C.cupom;\n  if(C.off)$('sOff').textContent=C.off;\n  var dias=C.dias||30;\n  $('sDias').textContent=dias;\n  var cta='Teste gr\u00e1tis por '+dias+' dias';\n  $('ctaNav').textContent=cta;$('ctaHero').textContent=cta;\n  var link='app.html'+(C.cupom?'?cupom='+encodeURIComponent(C.cupom):'');\n  ['ctaNav','ctaHero','ctaPlano','ctaFinal'].forEach(function(i){$(i).href=link;});\n  if(zap){$('sZap').href=zapLink;$('sZapFloat').href=zapLink;$('sSup').href=zapLink;}\n  if(C.logo){var lg=document.querySelector('.logo svg');if(lg)lg.outerHTML='\u003cimg src=\"'+C.logo+'\" alt=\"logo\" style=\"height:34px;width:auto\">';}\n  if(C.produto){$('sMock').innerHTML='\u003cimg src=\"'+C.produto+'\" alt=\"Print do sistema\" style=\"max-width:100%;border-radius:18px;box-shadow:0 26px 60px rgba(0,0,0,.25)\">';}\n  ['1','2','3'].forEach(function(n){\n    var r=C['rec'+n];if(!r)return;\n    var t=$('r'+n+'t'),d=$('r'+n+'d');if(t&&r.t)t.textContent=r.t;if(d&&r.d)d.textContent=r.d;\n  });\n  if(C.copy)$('sCopy').textContent=C.copy;\n  /* tema claro/escuro com mem\u00f3ria */\n  var tBtn=$('tTema'),root=document.documentElement;\n  function setTema(t){root.setAttribute('data-theme',t);tBtn.textContent=t==='dark'?'\u2600\ufe0f':'\ud83c\udf19';try{localStorage.setItem('negrets_site_tema',t);}catch(e){}}\n  var salvo='light';try{salvo=localStorage.getItem('negrets_site_tema')||'light';}catch(e){}\n  setTema(salvo==='dark'?'dark':'light');\n  tBtn.onclick=function(){setTema(root.getAttribute('data-theme')==='dark'?'light':'dark');};\n  $('btnNav').onclick=function(){$('navM').classList.toggle('aberto');};\n  /* conte\u00fado ao vivo: puxa da tabela \"site\" no Supabase se configurado */\n  if(window.SUPA_URL&&window.SUPA_KEY&&!window.SUPA_URL.startsWith('__')){\n    (function(){\n      var s=document.createElement('script');\n      s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';\n      s.onload=function(){\n        try{\n          var sb=window.supabase.createClient(window.SUPA_URL,window.SUPA_KEY);\n          sb.from('site').select('cfg').eq('id','default').maybeSingle().then(function(r){\n            var c=r&&r.data&&r.data.cfg;\n            if(!c)return;\n            window.SITE_CFG=Object.assign({},C,c);\n            location.reload();\n          });\n        }catch(e){}\n      };\n      document.head.appendChild(s);\n    })();\n  }\n})();\n\u003c/script>\n\u003c/body>\n\u003c/html>\n";
 </script>
 
 </body>
