@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEGRET'S — Sistema para assistência técnica | Teste grátis por 30 dias</title>
+<meta name="description" content="Sistema de gestão para assistência técnica de celular: OS, orçamentos, agenda, estoque, PDV e lucro em tempo real. Teste grátis por 30 dias, sem cartão de crédito.">
+<meta property="og:title" content="NEGRET'S — Sistema para assistência técnica">
+<meta property="og:description" content="OS, orçamento e lucro no computador e no celular. Teste grátis por 30 dias.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#e8622a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 72'%3E%3Crect width='72' height='72' rx='16' fill='%23e8622a'/%3E%3Ctext x='36' y='49' font-family='Georgia' font-size='36' font-weight='bold' fill='%23fff' text-anchor='middle'%3EN%3C/text%3E%3C/svg%3E">
+<script>
+window.SITE_CFG={"marca": "NEGRET'S", "titulo": "Sistema para assist\u00eancia t\u00e9cnica", "destaque": "OS, or\u00e7amento e lucro no computador e no celular", "preco": "59,90", "cupom": "BEMVINDO30", "off": "30", "dias": "30", "zap": "5531982517147", "zapMsg": "Ol\u00e1! Quero conhecer o sistema NEGRET\u2019S.", "logo": "", "produto": "", "rec1": {"t": "Ordens de Servi\u00e7o", "d": "Crie, acompanhe e finalize OS em poucos cliques. Controle status, hist\u00f3rico e pe\u00e7as utilizadas."}, "rec2": {"t": "Or\u00e7amentos Profissionais", "d": "Gere or\u00e7amentos profissionais em segundos. Envie para o cliente e converta em OS com um clique."}, "rec3": {"t": "Controle de Lucro", "d": "Acompanhe receitas, despesas e lucro em tempo real. Relat\u00f3rios claros para melhores decis\u00f5es."}, "copy": "\u00a9 2026 NEGRET\u2019S \u2014 Assist\u00eancia Cell"};
+window.SUPA_URL="";
+window.SUPA_KEY="";
+</script>
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{--lar:#e8622a;--lar2:#f2833c;--lar-esc:#c9500f;--raio:16px;--sombra:0 18px 50px rgba(20,10,4,.12);--maxw:1140px}
+html[data-theme="light"]{--bg:#ffffff;--bg2:#f6f5f3;--card:#ffffff;--borda:#e8e6e2;--ink:#141414;--ink2:#3a3a3a;--mut:#6d6d6d;--chip:#f4f3f1;--blur:rgba(255,255,255,.82)}
+html[data-theme="dark"]{--bg:#0c0c0c;--bg2:#070707;--card:#151413;--borda:#262421;--ink:#f3f1ee;--ink2:#d6d3cf;--mut:#9c9791;--chip:#1b1a18;--blur:rgba(12,12,12,.82)}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;line-height:1.55;overflow-x:clip;transition:background .3s,color .3s}
+::selection{background:var(--lar);color:#fff}
+img{max-width:100%;height:auto}
+a{color:inherit}
+.wrap{width:100%;max-width:var(--maxw);margin-inline:auto;padding-inline:clamp(16px,4vw,28px)}
+h1,h2,h3{letter-spacing:-.02em;line-height:1.12}
+:focus-visible{outline:2px solid var(--lar);outline-offset:2px;border-radius:6px}
+/* ---------- header ---------- */
+header{position:sticky;top:0;z-index:60;background:var(--blur);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--borda)}
+.hbar{display:flex;align-items:center;gap:14px;height:clamp(60px,8vw,72px)}
+.logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:clamp(19px,4.6vw,25px);letter-spacing:.4px;color:var(--lar);text-decoration:none;white-space:nowrap}
+.logo svg,.logo img{height:clamp(26px,6vw,32px);width:auto;flex:0 0 auto}
+.hnav{display:flex;align-items:center;gap:clamp(14px,2.4vw,28px);margin-left:auto}
+.hnav a.nl{color:var(--ink2);text-decoration:none;font-weight:600;font-size:15px;position:relative;padding:6px 0}
+.hnav a.nl::after{content:'';position:absolute;left:0;bottom:0;width:0;height:2px;background:var(--lar);border-radius:2px;transition:width .22s}
+.hnav a.nl:hover{color:var(--ink)}.hnav a.nl:hover::after{width:100%}
+.cta-topo{background:var(--lar);color:#fff;border:0;border-radius:99px;padding:11px 20px;font-weight:700;font-size:14.5px;text-decoration:none;white-space:nowrap;transition:.2s;box-shadow:0 6px 18px rgba(232,98,42,.28)}
+.cta-topo:hover{background:var(--lar-esc);transform:translateY(-1px)}
+.tbtn{background:none;border:1.5px solid var(--borda);border-radius:99px;width:38px;height:38px;font-size:16px;cursor:pointer;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;transition:.2s;flex:0 0 auto}
+.tbtn:hover{border-color:var(--lar)}
+.burger{display:none;background:none;border:0;color:var(--ink);font-size:24px;cursor:pointer;padding:4px 8px;line-height:1}
+.mmenu{display:none;border-top:1px solid var(--borda);padding:14px clamp(16px,4vw,28px) 20px;flex-direction:column;gap:4px}
+.mmenu.on{display:flex}
+.mmenu a{padding:12px 8px;text-decoration:none;font-weight:600;font-size:16px;color:var(--ink);border-radius:10px}
+.mmenu a:hover{background:var(--chip)}
+.mmenu .cta-m{display:block;text-align:center;background:var(--lar);color:#fff;border-radius:12px;padding:14px;font-weight:800;margin-top:8px}
+/* ---------- hero ---------- */
+.hero{background:linear-gradient(180deg,var(--bg2) 0%,var(--bg) 100%);padding:clamp(38px,7vw,74px) 0 clamp(30px,5vw,56px);position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:-220px;right:-160px;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,rgba(232,98,42,.13),transparent 65%);pointer-events:none}
+.hgrid{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);gap:clamp(24px,4.5vw,52px);align-items:center;position:relative}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;background:var(--chip);border:1px solid var(--borda);color:var(--lar);font-weight:700;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;border-radius:99px;padding:8px 16px}
+h1{font-size:clamp(34px,7.2vw,60px);font-weight:800;letter-spacing:-.03em;margin-top:18px}
+.hdest{color:var(--lar);font-size:clamp(17px,3vw,24px);font-weight:700;margin-top:14px}
+.hbtns{display:flex;gap:12px;margin-top:28px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;border-radius:14px;padding:15px 26px;font-weight:800;font-size:16.5px;text-decoration:none;transition:.2s;cursor:pointer;border:0}
+.btn-lar{background:linear-gradient(135deg,var(--lar2),var(--lar));color:#fff;box-shadow:0 12px 30px rgba(232,98,42,.34)}
+.btn-lar:hover{transform:translateY(-2px);box-shadow:0 16px 36px rgba(232,98,42,.42)}
+.btn-ghost{background:transparent;color:var(--ink);border:1.5px solid var(--borda)}
+.btn-ghost:hover{border-color:var(--lar);color:var(--lar)}
+.hnota{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--mut);font-size:14px;margin-top:16px;align-items:center}
+.hnota span{display:inline-flex;align-items:center;gap:6px}
+.hnota b{color:var(--ink);font-weight:600}
+/* mockup */
+.mock{position:relative;padding:6px 0 10px;min-width:0}
+.lap{width:100%;background:linear-gradient(180deg,#2a2a2a,#161616);border-radius:16px 16px 0 0;padding:10px 10px 0;box-shadow:var(--sombra)}
+.lap-scr{background:#0f0f0f;border-radius:10px 10px 0 0;overflow:hidden;border:2px solid #3a3a3a;border-bottom:0}
+.lap-base{height:13px;background:linear-gradient(#e6e6e6,#b5b5b5);border-radius:0 0 18px 18px;margin:0 -30px;box-shadow:0 10px 24px rgba(0,0,0,.25)}
+.lap-topo{background:var(--lar);color:#fff;font-weight:700;font-size:clamp(10px,1.6vw,13px);padding:9px 14px;display:flex;align-items:center;gap:8px}
+.lap-topo svg{width:15px;height:15px;flex:0 0 auto}
+.lap-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(6px,1.4vw,10px);padding:clamp(8px,1.6vw,12px)}
+.lstat{background:#1c1c1c;border:1px solid #2e2e2e;border-radius:10px;padding:clamp(7px,1.4vw,11px) clamp(8px,1.5vw,12px);min-width:0}
+.lstat small{display:block;font-size:clamp(7px,1.1vw,9.5px);color:#9a9a9a;letter-spacing:.07em;white-space:nowrap}
+.lstat b{font-size:clamp(11px,1.9vw,15.5px);color:#fff;white-space:nowrap}
+.lstat .up{color:#39c26d;font-size:clamp(7px,1.1vw,10px);white-space:nowrap}
+.lstat .dn{color:#e07070;font-size:clamp(7px,1.1vw,10px);white-space:nowrap}
+.lstat.hoje b{color:var(--lar2)}
+.lcharts{display:grid;grid-template-columns:1.2fr 1fr;gap:clamp(6px,1.4vw,10px);padding:0 clamp(8px,1.6vw,12px) clamp(8px,1.6vw,12px)}
+.lchart{background:#1c1c1c;border:1px solid #2e2e2e;border-radius:10px;padding:clamp(8px,1.4vw,12px);height:clamp(84px,12vw,130px);display:flex;align-items:flex-end;gap:clamp(3px,.7vw,6px);min-width:0}
+.lchart.lcl svg{width:100%;height:100%}
+.lbar{flex:1;background:linear-gradient(180deg,var(--lar2),var(--lar));border-radius:3px 3px 0 0}
+.cel{position:absolute;right:clamp(-6px,1vw,2%);bottom:-8px;width:clamp(112px,15vw,168px);background:#0b0b0b;border:clamp(3px,.5vw,5px) solid #262626;border-radius:clamp(16px,2.4vw,24px);box-shadow:0 22px 44px rgba(0,0,0,.45);overflow:hidden}
+.cel-topo{background:var(--lar);color:#fff;font-weight:700;font-size:clamp(7.5px,1vw,9.5px);padding:clamp(5px,.8vw,7px) 10px;display:flex;gap:5px;align-items:center;white-space:nowrap}
+.cel-corpo{padding:clamp(7px,1.2vw,10px) clamp(7px,1.2vw,10px) clamp(10px,1.6vw,14px);background:#0f0f0f}
+.cel-corpo small{color:#8a8a8a;font-size:clamp(6.5px,.9vw,8.5px);letter-spacing:.08em;display:block;white-space:nowrap}
+.cel-corpo .big{color:#fff;font-size:clamp(13px,2.2vw,21px);font-weight:800;white-space:nowrap}
+.cel-corpo .per{color:#8a8a8a;font-size:clamp(6.5px,.9vw,9px);margin-bottom:6px}
+.osrow{display:flex;justify-content:space-between;gap:6px;font-size:clamp(6.5px,.95vw,8.8px);color:#cfcfcf;padding:clamp(4px,.7vw,6px) 0;border-top:1px solid #1e1e1e;min-width:0}
+.osrow span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.osrow b{color:#fff;flex:0 0 auto}
+.osrow .v{color:#39c26d}
+/* ---------- strip ---------- */
+.strip{padding:clamp(18px,3vw,28px) 0;border-block:1px solid var(--borda);background:var(--bg)}
+.strip-in{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.chipfeat{background:var(--chip);border:1px solid var(--borda);border-radius:99px;padding:9px 18px;font-size:clamp(12px,1.6vw,13.5px);font-weight:600;color:var(--ink2)}
+/* ---------- seções ---------- */
+.sec{padding:clamp(48px,8vw,88px) 0}
+.sec.alt{background:var(--bg2)}
+.sec-tit{text-align:center;font-size:clamp(25px,4.6vw,40px);font-weight:800}
+.sec-sub{text-align:center;color:var(--lar);font-weight:700;margin-top:10px;font-size:clamp(14.5px,2.2vw,17px)}
+.sec-head{max-width:680px;margin-inline:auto}
+.rgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2.4vw,24px);margin-top:clamp(28px,5vw,48px)}
+.rcard{background:var(--card);border:1px solid var(--borda);border-radius:var(--raio);padding:clamp(20px,3.4vw,32px) clamp(18px,3vw,26px);text-align:center;transition:.25s;min-width:0}
+.rcard:hover{transform:translateY(-4px);box-shadow:var(--sombra);border-color:rgba(232,98,42,.5)}
+.rico{width:56px;height:56px;border-radius:15px;background:linear-gradient(135deg,var(--lar2),var(--lar));display:flex;align-items:center;justify-content:center;margin:0 auto 16px;color:#fff;box-shadow:0 10px 22px rgba(232,98,42,.3)}
+.rico svg{width:26px;height:26px}
+.rcard h3{font-size:clamp(17px,2.4vw,20px);margin-bottom:9px}
+.rcard p{color:var(--mut);font-size:clamp(13.5px,1.9vw,14.5px)}
+.pgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,2vw,20px);margin-top:clamp(28px,5vw,48px);counter-reset:p}
+.passo{background:var(--card);border:1px solid var(--borda);border-radius:var(--raio);padding:clamp(18px,2.8vw,26px) clamp(16px,2.4vw,22px);text-align:center;position:relative;min-width:0}
+.passo .num{counter-increment:p;width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--lar2),var(--lar));color:#fff;font-weight:800;font-size:18px;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;box-shadow:0 8px 18px rgba(232,98,42,.3)}
+.passo .num::before{content:counter(p)}
+.passo h3{font-size:16.5px;margin-bottom:8px}
+.passo p{color:var(--mut);font-size:13.5px}
+/* ---------- preços ---------- */
+.ticket{background:var(--card);border:1px solid var(--borda);border-top:4px solid var(--lar);border-radius:20px;max-width:520px;margin:clamp(28px,5vw,44px) auto 0;padding:clamp(26px,4.5vw,42px) clamp(20px,4vw,38px);text-align:center;box-shadow:var(--sombra);position:relative}
+.pill{display:inline-block;background:var(--lar);color:#fff;border-radius:99px;padding:7px 20px;font-weight:700;font-size:13.5px;letter-spacing:.02em}
+.prec{font-size:clamp(42px,8vw,58px);font-weight:800;letter-spacing:-.03em;margin:16px 0 6px;color:var(--ink)}
+.prec small{font-size:clamp(15px,2.6vw,19px);font-weight:600;color:var(--mut);letter-spacing:0}
+.pill.cupom{margin:6px 0 6px}
+.off{font-size:14px;color:var(--mut)}
+.off b{color:var(--lar)}
+.tick-btn{width:100%;background:linear-gradient(135deg,var(--lar2),var(--lar));color:#fff;border:0;border-radius:14px;padding:17px;font-weight:800;font-size:17px;margin-top:20px;cursor:pointer;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:10px;transition:.2s;box-shadow:0 12px 28px rgba(232,98,42,.32)}
+.tick-btn:hover{transform:translateY(-2px)}
+.tick-nota{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mut);margin-top:14px;justify-content:center}
+.tick-nota b{color:var(--ink)}
+.tick-nota span{display:inline-flex;align-items:center;gap:5px}
+/* ---------- faq ---------- */
+.faq{max-width:740px;margin:clamp(26px,4.5vw,40px) auto 0;display:grid;gap:12px}
+.faq details{background:var(--card);border:1px solid var(--borda);border-radius:14px;overflow:hidden;transition:.2s}
+.faq details[open]{border-color:rgba(232,98,42,.45)}
+.faq summary{padding:17px clamp(16px,3vw,22px);font-weight:700;font-size:clamp(14.5px,2.2vw,16px);cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:14px;align-items:center;min-width:0}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary .chev{flex:0 0 auto;width:26px;height:26px;border-radius:50%;background:var(--chip);color:var(--lar);display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;transition:transform .25s}
+.faq details[open] .chev{transform:rotate(45deg)}
+.faq .fa{padding:0 clamp(16px,3vw,22px) 18px;color:var(--mut);font-size:14.5px}
+/* ---------- cta final ---------- */
+.final-card{background:linear-gradient(135deg,#d95a20,#e8622a 55%,#f2833c);border-radius:24px;padding:clamp(34px,6vw,64px) clamp(20px,5vw,56px);text-align:center;color:#fff;box-shadow:0 26px 60px rgba(232,98,42,.35)}
+.final-card h2{font-size:clamp(24px,4.6vw,38px);letter-spacing:-.02em}
+.final-card .fsub{color:rgba(255,255,255,.92);font-weight:600;margin-top:10px;font-size:clamp(14.5px,2.2vw,17px)}
+.btn-white{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:var(--lar-esc);border:0;border-radius:14px;padding:16px 30px;font-weight:800;font-size:16.5px;text-decoration:none;margin-top:26px;transition:.2s;box-shadow:0 12px 30px rgba(0,0,0,.18)}
+.btn-white:hover{transform:translateY(-2px)}
+.fnota{color:rgba(255,255,255,.85);font-size:13.5px;margin-top:14px}
+/* ---------- footer ---------- */
+footer{background:var(--bg);border-top:1px solid var(--borda);padding:clamp(34px,5vw,54px) 0 0}
+.fgrid{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:clamp(22px,4vw,44px)}
+.fbrand .logo{font-size:22px}
+.fbrand p{color:var(--mut);font-size:14px;margin-top:10px;max-width:340px}
+.fcol h4{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin-bottom:14px}
+.fcol a{display:block;color:var(--ink2);text-decoration:none;font-size:14.5px;padding:5px 0;font-weight:500}
+.fcol a:hover{color:var(--lar)}
+.fbot{border-top:1px solid var(--borda);margin-top:clamp(26px,4vw,40px);padding:18px 0;text-align:center;font-size:13px;color:var(--mut)}
+/* zap float */
+.zapfloat{position:fixed;right:clamp(14px,2.6vw,20px);bottom:clamp(14px,2.6vw,20px);z-index:70;width:clamp(52px,8vw,58px);height:clamp(52px,8vw,58px);border-radius:50%;background:#1e9e4a;display:flex;align-items:center;justify-content:center;box-shadow:0 12px 28px rgba(10,60,30,.4);text-decoration:none;transition:.2s}
+.zapfloat svg{width:60%;height:60%}
+.zapfloat:hover{transform:scale(1.07)}
+/* reveal */
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+/* ---------- responsivo ---------- */
+@media (max-width:960px){
+  .hgrid{grid-template-columns:1fr;gap:34px}
+  .mock{max-width:560px;margin-inline:auto;width:100%}
+  .rgrid{grid-template-columns:1fr;max-width:480px;margin-inline:auto}
+  .pgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .fgrid{grid-template-columns:1fr 1fr}
+  .fbrand{grid-column:1/-1}
+  .hnav .nl{display:none}
+}
+@media (max-width:760px){
+  .hnav .cta-topo{display:none}
+  .burger{display:inline-flex;margin-left:auto}
+  .hnav{margin-left:0}
+  .mmenu .cta-topo{display:flex;justify-content:center}
+}
+@media (max-width:520px){
+  .pgrid{grid-template-columns:1fr}
+  .fgrid{grid-template-columns:1fr}
+  .hbtns .btn{flex:1 1 100%}
+  .lap{padding:7px 7px 0;border-radius:12px 12px 0 0}
+  .lap-base{margin:0 -18px}
+  .cel{right:-4px}
+  .hero::before{width:340px;height:340px;top:-160px;right:-120px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap hbar">
+    <a class="logo" href="#inicio" aria-label="Início"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.5 12.5 9.5-9.5 3 3-2.3 2.3-1.8-1.8-1.6 1.6 1.8 1.8-2 2-1.8-1.8-1.6 1.6 1.8 1.8-2.5 2.5"/><circle cx="7.5" cy="15.5" r="1.4" fill="currentColor" stroke="none"/></svg><span id="sMarca">NEGRET'S</span></a>
+    <div class="hnav">
+      <a class="nl" href="#recursos">Recursos</a>
+      <a class="nl" href="#como">Como funciona</a>
+      <a class="nl" href="#precos">Preços</a>
+      <a class="nl" href="#contato">Contato</a>
+      <a class="cta-topo" href="app.html" id="ctaNav">Teste grátis por 30 dias</a>
+      <button class="tbtn" id="tTema" title="Mudar tema claro/escuro" aria-label="Mudar tema">🌙</button>
+      <button class="burger" id="btnNav" aria-label="Abrir menu">☰</button>
+    </div>
+  </div>
+  <nav class="mmenu" id="navM">
+    <a href="#recursos">Recursos</a>
+    <a href="#como">Como funciona</a>
+    <a href="#precos">Preços</a>
+    <a href="#contato">Contato</a>
+    <a class="cta-topo cta-m" href="app.html" id="ctaNavM">Teste grátis por 30 dias</a>
+  </nav>
+</header>
+
+<section class="hero" id="inicio">
+  <div class="wrap hgrid">
+    <div>
+      <span class="eyebrow">✦ Tudo em um só lugar</span>
+      <h1 id="sTitulo">Sistema para assistência técnica</h1>
+      <div class="hdest" id="sDestaque">OS, orçamento e lucro no computador e no celular</div>
+      <div class="hbtns">
+        <a class="btn btn-lar" href="app.html" id="ctaHero">Teste grátis por 30 dias</a>
+        <a class="btn btn-ghost" href="#recursos">Ver recursos</a>
+      </div>
+      <div class="hnota">
+        <span>✓ <b>Sem cartão de crédito</b></span>
+        <span>✓ <b>Cancele quando quiser</b></span>
+        <span>✓ <b>Funciona no PC e no celular</b></span>
+      </div>
+    </div>
+    <div class="mock" id="sMock">
+      <div class="lap"><div class="lap-scr">
+        <div class="lap-topo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.5 12.5 9.5-9.5 3 3-2.3 2.3-1.8-1.8-1.6 1.6 1.8 1.8-2 2-1.8-1.8-1.6 1.6 1.8 1.8-2.5 2.5"/></svg>NEGRET'S · Dashboard</div>
+        <div class="lap-stats">
+          <div class="lstat"><small>RECEITA DO MÊS</small><b>R$ 1.570,00</b><span class="up">▲ 12% este mês</span></div>
+          <div class="lstat"><small>GASTO DO MÊS</small><b>R$ 1.135,00</b><span class="dn">▼ 8% este mês</span></div>
+          <div class="lstat hoje"><small>LUCRO DO MÊS</small><b style="color:var(--lar2)">R$ 2.250,00</b><span class="up">▲ 18% este mês</span></div>
+        </div>
+        <div class="lcharts">
+          <div class="lchart"><div class="lbar" style="height:38%"></div><div class="lbar" style="height:62%"></div><div class="lbar" style="height:48%"></div><div class="lbar" style="height:78%"></div><div class="lbar" style="height:56%"></div><div class="lbar" style="height:88%"></div><div class="lbar" style="height:70%"></div><div class="lbar" style="height:96%"></div></div>
+          <div class="lchart lcl"><svg viewBox="0 0 100 60" preserveAspectRatio="none"><polyline points="0,48 14,40 28,44 42,30 56,34 70,20 84,24 100,10" fill="none" stroke="#f2833c" stroke-width="2.5" stroke-linecap="round"/><circle cx="100" cy="10" r="3" fill="#e8622a"/></svg></div>
+        </div>
+      </div><div class="lap-base"></div></div>
+      <div class="cel"><div class="cel-topo">🔑 NEGRET'S</div><div class="cel-corpo">
+        <small>LUCRO HOJE</small><div class="big">R$ 2.250,00</div><div class="per">/mês</div>
+        <div class="osrow"><span>OS #1284 · Concluída</span><span class="v">R$ 220,00</span></div>
+        <div class="osrow"><span>OS #1284 · Concluída</span><span class="v">R$ 150,00</span></div>
+        <div class="osrow"><span>OS #1283 · Em andamento</span><span>R$ 150,00</span></div>
+        <div class="osrow"><span>OS #1281</span><span>—</span></div>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<div class="strip"><div class="wrap strip-in" id="sStrip">
+  <span class="chipfeat">✦ Agenda Inteligente</span><span class="chipfeat">📦 Estoque &amp; peças</span><span class="chipfeat">🛒 PDV / Caixa</span><span class="chipfeat">🧾 Notas fiscais</span><span class="chipfeat">🛡️ Garantias</span><span class="chipfeat">👥 Clientes</span><span class="chipfeat">💬 WhatsApp automático</span>
+</div></div>
+
+<section class="sec" id="recursos">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <h2 class="sec-tit">Tudo que a sua assistência precisa</h2>
+      <div class="sec-sub">No computador e no celular — funciona nos dois</div>
+    </div>
+    <div class="rgrid">
+      <div class="rcard reveal"><div class="rico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 12h6M9 16h6"/></svg></div><h3 id="r1t">Ordens de Serviço</h3><p id="r1d">Crie, acompanhe e finalize OS em poucos cliques. Controle status, histórico e peças utilizadas.</p></div>
+      <div class="rcard reveal"><div class="rico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M9 13h6M9 17h4"/></svg></div><h3 id="r2t">Orçamentos Profissionais</h3><p id="r2d">Gere orçamentos profissionais em segundos. Envie para o cliente e converta em OS com um clique.</p></div>
+      <div class="rcard reveal"><div class="rico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M6 18v-6M11 18v-9M16 18v-4M21 18V7"/></svg></div><h3 id="r3t">Controle de Lucro</h3><p id="r3d">Acompanhe receitas, despesas e lucro em tempo real. Relatórios claros para melhores decisões.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec alt" id="como">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <h2 class="sec-tit">Comece a usar em minutos</h2>
+      <div class="sec-sub">Sem instalação — abre direto no navegador</div>
+    </div>
+    <div class="pgrid">
+      <div class="passo reveal"><div class="num"></div><h3>Crie a conta da loja</h3><p>Cadastre o nome, logo e WhatsApp da loja — sai em tudo que o cliente recebe.</p></div>
+      <div class="passo reveal"><div class="num"></div><h3>Abra a primeira OS</h3><p>Aparelho, defeito, peças do estoque e valor — com checklist e fotos da entrada.</p></div>
+      <div class="passo reveal"><div class="num"></div><h3>Acompanhe a bancada</h3><p>Agenda com técnico e hora de entrega, status por cor e aviso automático no WhatsApp.</p></div>
+      <div class="passo reveal"><div class="num"></div><h3>Entregue e veja o lucro</h3><p>Pagamento no PDV, garantia gerada e o lucro do mês atualizado em tempo real.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="precos">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <h2 class="sec-tit">Planos simples e sem surpresas</h2>
+      <div class="sec-sub">Um preço só — todos os recursos liberados</div>
+    </div>
+    <div class="ticket reveal">
+      <span class="pill">Plano Mensal</span>
+      <div class="prec">R$ <span id="sPreco">59,90</span><small> /mês</small></div>
+      <div><span class="pill cupom">Cupom: <span id="sCupom">BEMVINDO30</span></span></div>
+      <div class="off"><b><span id="sOff">30</span>% OFF</b> no primeiro mês para novos clientes</div>
+      <a class="tick-btn" href="app.html" id="ctaPlano">Começar agora</a>
+      <div class="tick-nota">
+        <span>✓ <b>Teste grátis por <span id="sDias">30</span> dias</b></span>
+        <span>✓ Sem burocracia</span>
+        <span>✓ Cancele quando quiser</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec alt" id="faq">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <h2 class="sec-tit">Dúvidas comuns</h2>
+      <div class="sec-sub">Tudo que você precisa saber antes de começar</div>
+    </div>
+    <div class="faq">
+      <details class="reveal" open><summary>Preciso instalar algo?<span class="chev">+</span></summary><div class="fa">Não. O sistema abre direto no navegador, no computador e no celular. Funciona com o mesmo cadastro nos dois — o que salvar num aparelho aparece no outro.</div></details>
+      <details class="reveal"><summary>Como funciona o teste grátis de 30 dias?<span class="chev">+</span></summary><div class="fa">Você usa TODOS os recursos por 30 dias, sem cartão de crédito. No fim do teste, para continuar, assina o plano mensal — ou simplesmente para de usar, sem multa.</div></details>
+      <details class="reveal"><summary>O que o cupom BEMVINDO30 faz?<span class="chev">+</span></summary><div class="fa">Dá 30% de desconto no primeiro mês da assinatura para novos clientes. Informe o cupom com o suporte na hora de contratar.</div></details>
+      <details class="reveal"><summary>Meus dados ficam salvos?<span class="chev">+</span></summary><div class="fa">Sim. Os dados ficam salvos no aparelho da loja e você pode sincronizar na sua nuvem (Supabase) e exportar backups quando quiser. Seus dados são seus.</div></details>
+      <details class="reveal"><summary>A OS e o cupom saem com o nome da minha loja?<span class="chev">+</span></summary><div class="fa">Sim. Você cadastra nome, logo, CNPJ, endereço e WhatsApp da loja — tudo que o cliente recebe (OS, cupom, garantia, nota e WhatsApp) sai com a identidade da SUA loja.</div></details>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="contato">
+  <div class="wrap">
+    <div class="final-card reveal">
+      <h2>Abra a sua primeira OS hoje</h2>
+      <div class="fsub">Teste grátis por <span class="dDias">30</span> dias — sem cartão de crédito</div>
+      <a class="btn-white" href="app.html" id="ctaFinal">Começar o teste grátis</a>
+      <div class="fnota">Dúvidas? Fale agora mesmo no WhatsApp — respondemos rápido.</div>
+      <div><a class="btn btn-ghost" id="sZap" href="#" target="_blank" rel="noopener" style="margin-top:14px;background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.4);color:#fff"><svg viewBox="0 0 24 24" fill="#fff" style="width:20px;height:20px"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.3 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.4.7-.4h.5c.2 0 .4 0 .6.5l.9 2.2c.1.2.1.4 0 .6l-.4.6-.5.5c-.2.2-.3.4-.1.7.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.4 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4.1.2.1.8-.1 1.4Z"/></svg><span>Falar no WhatsApp</span></a></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap fgrid">
+    <div class="fbrand">
+      <a class="logo" href="#inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.5 12.5 9.5-9.5 3 3-2.3 2.3-1.8-1.8-1.6 1.6 1.8 1.8-2 2-1.8-1.8-1.6 1.6 1.8 1.8-2.5 2.5"/></svg><span class="fMarca">NEGRET'S</span></a>
+      <p>Sistema de gestão para assistência técnica de celular e informática: OS, orçamentos, agenda, estoque, PDV e lucro em tempo real.</p>
+    </div>
+    <div class="fcol">
+      <h4>Produto</h4>
+      <a href="#recursos">Recursos</a>
+      <a href="#como">Como funciona</a>
+      <a href="#precos">Preços</a>
+      <a href="#faq">Dúvidas</a>
+    </div>
+    <div class="fcol">
+      <h4>Contato</h4>
+      <a id="sSup" href="#" target="_blank" rel="noopener">Suporte no WhatsApp</a>
+      <a href="app.html">Abrir o sistema</a>
+      <a href="#faq">Política de Privacidade</a>
+      <a href="#faq">Termos de Uso</a>
+    </div>
+  </div>
+  <div class="fbot"><div class="wrap"><span id="sCopy">© 2026 NEGRET'S — Assistência Cell</span></div></div>
+</footer>
+
+<a class="zapfloat" id="sZapFloat" href="#" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.3 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.4.7-.4h.5c.2 0 .4 0 .6.5l.9 2.2c.1.2.1.4 0 .6l-.4.6-.5.5c-.2.2-.3.4-.1.7.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.4 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4.1.2.1.8-.1 1.4Z"/></svg></a>
+
+<script>
+(function(){
+  'use strict';
+  var C=window.SITE_CFG||{};
+  var zap=String(C.zap||'').replace(/\D/g,'');
+  var zapLink='https://wa.me/'+zap+'?text='+encodeURIComponent(C.zapMsg||'Olá! Quero conhecer o sistema NEGRET\u2019S.');
+  function $(i){return document.getElementById(i)}
+  if(C.marca){$('sMarca').textContent=C.marca;var fm=document.querySelector('.fMarca');if(fm)fm.textContent=C.marca;}
+  if(C.titulo)$('sTitulo').textContent=C.titulo;
+  if(C.destaque)$('sDestaque').textContent=C.destaque;
+  if(C.preco)$('sPreco').textContent=C.preco;
+  if(C.cupom)$('sCupom').textContent=C.cupom;
+  if(C.off)$('sOff').textContent=C.off;
+  var dias=C.dias||30;
+  $('sDias').textContent=dias;
+  document.querySelectorAll('.dDias').forEach(function(el){el.textContent=dias;});
+  var cta='Teste grátis por '+dias+' dias';
+  $('ctaNav').textContent=cta;$('ctaNavM').textContent=cta;$('ctaHero').textContent=cta;
+  var link='app.html'+(C.cupom?'?cupom='+encodeURIComponent(C.cupom):'');
+  ['ctaNav','ctaNavM','ctaHero','ctaPlano','ctaFinal'].forEach(function(i){$(i).href=link;});
+  if(zap){$('sZap').href=zapLink;$('sZapFloat').href=zapLink;$('sSup').href=zapLink;}
+  if(C.logo){var lg=document.querySelector('.logo svg');if(lg)lg.outerHTML='<img src="'+C.logo+'" alt="logo" style="height:clamp(26px,6vw,32px);width:auto">';}
+  if(C.produto){$('sMock').innerHTML='<img src="'+C.produto+'" alt="Print do sistema" style="max-width:100%;border-radius:18px;box-shadow:var(--sombra)">';}
+  ['1','2','3'].forEach(function(n){
+    var r=C['rec'+n];if(!r)return;
+    var t=$('r'+n+'t'),d=$('r'+n+'d');if(t&&r.t)t.textContent=r.t;if(d&&r.d)d.textContent=r.d;
+  });
+  if(C.copy)$('sCopy').textContent=C.copy;
+  /* tema claro/escuro com memória */
+  var tBtn=$('tTema'),root=document.documentElement;
+  function setTema(t){root.setAttribute('data-theme',t);tBtn.textContent=t==='dark'?'☀️':'🌙';try{localStorage.setItem('negrets_site_tema',t);}catch(e){}}
+  var salvo='light';try{salvo=localStorage.getItem('negrets_site_tema')||'light';}catch(e){}
+  setTema(salvo==='dark'?'dark':'light');
+  tBtn.onclick=function(){setTema(root.getAttribute('data-theme')==='dark'?'light':'dark');};
+  /* menu mobile */
+  var nav=$('navM');
+  $('btnNav').onclick=function(){nav.classList.toggle('on');};
+  nav.addEventListener('click',function(e){if(e.target&&e.target.tagName==='A')nav.classList.remove('on');});
+  /* revelação suave ao rolar */
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){
+      es.forEach(function(en){if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target);}});
+    },{threshold:.12});
+    document.querySelectorAll('.reveal').forEach(function(el){io.observe(el);});
+  }else{
+    document.querySelectorAll('.reveal').forEach(function(el){el.classList.add('in');});
+  }
+  /* conteúdo ao vivo: puxa da tabela "site" no Supabase se configurado */
+  if(window.SUPA_URL&&window.SUPA_KEY&&!window.SUPA_URL.startsWith('__')){
+    (function(){
+      var s=document.createElement('script');
+      s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';
+      s.onload=function(){
+        try{
+          var sb=window.supabase.createClient(window.SUPA_URL,window.SUPA_KEY);
+          sb.from('site').select('cfg').eq('id','default').maybeSingle().then(function(r){
+            var c=r&&r.data&&r.data.cfg;
+            if(!c)return;
+            window.SITE_CFG=Object.assign({},C,c);
+            location.reload();
+          });
+        }catch(e){}
+      };
+      document.head.appendChild(s);
+    })();
+  }
+})();
+</script>
+</body>
+</html>
