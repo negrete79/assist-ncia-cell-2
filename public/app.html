@@ -5,6 +5,7 @@
 <script src="/lic-gate.js?v=17"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#080808">
+<script>try{if(localStorage.getItem('negrets_tema')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
 <link rel="manifest" href="manifest.json">
 <meta name="description" content="NEGRET'S Assistência Técnica — gestão de OS, bancada, caixa, estoque e rastreio online para o cliente.">
 <meta name="mobile-web-app-capable" content="yes">
@@ -28,6 +29,41 @@
   --serif:'Cinzel',Georgia,serif;
   --sans:'Jost','Avenir Next','Segoe UI',sans-serif;
 }
+/* ===== v1.9.9.17 — TEMA CLARO / ESCURO ===== */
+body{transition:background-color .2s ease,color .2s ease}
+html[data-theme="light"]{
+  --bg:#f4f1ea; --card:#ffffff; --line:#e3dccb;
+  --ink:#28231a; --mut:#837c6c;
+  --gold:#9e7d1e; --gold-d:#7d6317;
+}
+html[data-theme="light"] body{background:var(--bg);color:var(--ink)}
+html[data-theme="light"] .top{background:#fbf9f3;border-bottom-color:#e3dccb}
+html[data-theme="light"] .sheet{background:#fffdf7;border-right-color:#e3dccb}
+html[data-theme="light"] .mask.quick .sheet{border-color:#ddd3b9}
+html[data-theme="light"] .seg{background:#eee9db}
+html[data-theme="light"] .stat{background:linear-gradient(160deg,#fffdf5,#f7f3e7);border-color:#e3dccb}
+html[data-theme="light"] .fld input,html[data-theme="light"] .fld textarea,html[data-theme="light"] .fld select,
+html[data-theme="light"] .search input,html[data-theme="light"] .split-row select,html[data-theme="light"] .chip-add input{background:#fcfaf4;border-color:#ddd3b9;color:var(--ink)}
+html[data-theme="light"] .list-row,html[data-theme="light"] .hist-item,html[data-theme="light"] .fin-row,
+html[data-theme="light"] .cart-line,html[data-theme="light"] .os-card,html[data-theme="light"] .pitem,
+html[data-theme="light"] .mp-plano,html[data-theme="light"] .licTopBox,html[data-theme="light"] .licBig,
+html[data-theme="light"] .licRows,html[data-theme="light"] .rec-sum>div,html[data-theme="light"] .q-it,
+html[data-theme="light"] .bars,html[data-theme="light"] .chip,html[data-theme="light"] .cat-img,
+html[data-theme="light"] .fg .ph,html[data-theme="light"] .tot-box,html[data-theme="light"] .payb,
+html[data-theme="light"] .resp-tag,html[data-theme="light"] .empty,html[data-theme="light"] .cat-card,
+html[data-theme="light"] #gPrevWrap{background:#fcfaf4;border-color:#e0d7bf}
+html[data-theme="light"] .os-card{background:#fffefb}
+html[data-theme="light"] .split-sum,html[data-theme="light"] .tot-line.grand,html[data-theme="light"] .pay-code,
+html[data-theme="light"] .fg .ph-add{background:#f5edda;border-color:#e0d7bf}
+html[data-theme="light"] .osPecaSug img{background:#eee9db}
+html[data-theme="light"] .gear,html[data-theme="light"] .hamb,html[data-theme="light"] .bell,
+html[data-theme="light"] .ibtn,html[data-theme="light"] .qty button,html[data-theme="light"] #scanReader,
+html[data-theme="light"] .cam-wrap{border-color:#d9cfb4}
+html[data-theme="light"] .mp-it{color:#4a4334}
+html[data-theme="light"] ::-webkit-scrollbar-thumb{background:#cfc5a8}
+html:not([data-theme="light"]) .tema-ico-lua{display:none}
+html[data-theme="light"] .tema-ico-sol{display:none}
+
 /* camadas: topo 40 < nav 90 < instalar 95 < modal 200 < toasts 300 */
 *{margin:0;padding:0;box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -690,6 +726,7 @@ body.nfprint>*:not(#printArea){display:none!important}
     <button class="mp-it" data-act="goFinRel" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M7 15l4-4 3 3 5-6"/></svg>Relatórios</button>
     <button class="mp-it" data-act="goCad" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M9 12h6M9 16h6"/></svg>Cadastros</button>
     <div class="mp-sep"></div>
+    <button class="mp-it" data-act="temaToggle" type="button"><svg class="tema-ico-sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg class="tema-ico-lua" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/></svg><span id="mpTemaTxt">TEMA CLARO</span></button>
     <button class="mp-it" data-act="cfg" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.08a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>Configurações</button>
   </div>
 </div></div>
@@ -4127,6 +4164,7 @@ document.addEventListener('click',e=>{
     case 'goClientes':mclose('mMais');goTab('clientes');break;
     case 'goFin':mclose('mMais');goTab('financeiro');break;
     case 'goCad':mclose('mMais');goTab('cadastros');break;
+    case 'temaToggle':temaToggle();break;
     case 'goPainel':mclose('mMais');goTab('painel');break;
     case 'goOs':mclose('mMais');goTab('os');break;
     case 'goCaixa':mclose('mMais');goTab('caixa');break;
@@ -4976,6 +5014,15 @@ function nfWa(){
     +(L.rodape||'Obrigado pela preferência!');
   window.open('https://wa.me/'+zap+'?text='+encodeURIComponent(msg),'_blank');
 }
+/* ===== v1.9.9.17 — TEMA CLARO / ESCURO ===== */
+function temaAplicar(t){
+  document.documentElement.setAttribute('data-theme',t);
+  try{localStorage.setItem('negrets_tema',t)}catch(e){}
+  var mc=document.querySelector('meta[name="theme-color"]');
+  if(mc)mc.setAttribute('content',t==='light'?'#f4f1ea':'#080808');
+  var x=$('mpTemaTxt');if(x)x.textContent=t==='light'?'TEMA ESCURO':'TEMA CLARO';
+}
+function temaToggle(){temaAplicar(document.documentElement.getAttribute('data-theme')==='light'?'dark':'light');}
 </script>
 
 </body>
