@@ -114,8 +114,7 @@ button{cursor:pointer}
     <div id="prontoBox" style="display:none">
       <div class="pronto-box mt">
         <h3>✔ SEU APARELHO ESTÁ PRONTO!</h3>
-        <p>Já pode vir retirar na loja. Se preferir, confirme aqui que recebeu o aparelho — a loja fica sabendo na hora.</p>
-        <button class="btn" id="btConfirm">CONFIRMAR QUE RECEBI MEU APARELHO</button>
+        <p>Já pode vir retirar na loja no horário combinado.</p>
       </div>
     </div>
 
@@ -141,7 +140,7 @@ button{cursor:pointer}
 <div class="toasts" id="toasts"></div>
 
 <script>
-/* ================= TRACK — NEGRET'S v3.0 (rastreio ao vivo + confirmar recebimento) ================= */
+/* ================= TRACK — NEGRET'S v5.0 (somente leitura) (rastreio ao vivo + confirmar recebimento) ================= */
 const ST={analise:'EM ANÁLISE',orcamento:'ORÇAMENTO',reparo:'EM REPARO',pronto:'PRONTO',entregue:'ENTREGUE'};
 const NTFY='https://ntfy.sh/';
 const $=id=>document.getElementById(id);
@@ -236,28 +235,11 @@ function render(){
   $('btZap').style.display=z?'':'none';
 }
 const limpaTel=s=>String(s||'').replace(/\D/g,'');
-async function confirmar(){
-  if(!snap||snap.st!=='pronto'||confirmando)return;
-  if(!navigator.onLine){toast('Sem internet — conecte-se para confirmar.');return;}
-  if(!confirm('Confirmar que você já recebeu seu aparelho?'))return;
-  confirmando=true;$('btConfirm').textContent='ENVIANDO…';
-  try{
-    const r=await fetch(NTFY+encodeURIComponent(TOPIC),{method:'POST',body:JSON.stringify({cmd:'confirm',tn:TOPIC,ts:Date.now()})});
-    if(!r.ok)throw 0;
-    snap.st='entregue';snap.h=(snap.h||[]).concat([['entregue',Date.now()]]);snap.up=Date.now();
-    render();cache();
-    $('okBox').style.display='';
-    $('prontoBox').style.display='none';
-    toast('Recebimento confirmado! ✔');
-  }catch(e){toast('Não foi possível enviar — tente de novo.');}
-  confirmando=false;$('btConfirm').textContent='CONFIRMAR QUE RECEBI MEU APARELHO';
-}
 function waLoja(){
   const z=limpaTel(snap&&snap.z);if(!z)return;
   const msg='Olá! Sou '+((snap&&snap.c)||'cliente')+', sobre a OS '+((snap&&snap.n)||'')+' — tenho uma dúvida sobre meu aparelho.';
   window.open('https://wa.me/'+z+'?text='+encodeURIComponent(msg),'_blank');
 }
-$('btConfirm').addEventListener('click',confirmar);
 $('btUpd').addEventListener('click',buscar);
 $('btRetry').addEventListener('click',buscar);
 $('btZap').addEventListener('click',waLoja);
