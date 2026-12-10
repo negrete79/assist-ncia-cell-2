@@ -443,6 +443,14 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
 .rec-sum .hl b{color:var(--gold)}
 .sign-wrap{background:#fff;border-radius:14px;padding:6px;margin-bottom:10px}
 #cvSign{width:100%;height:auto;touch-action:none;display:block}
+/* v1.9.9.27: senha do aparelho — pad 3x3 desenhável */
+.senhint{font-size:11px;color:var(--mut);margin-top:4px;text-align:left}
+.padbox{position:relative;width:150px;height:150px;touch-action:none;margin:6px auto 2px}
+.padbox svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.padgrid{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr)}
+.padgrid [data-dot]{display:flex;align-items:center;justify-content:center}
+.padgrid [data-dot] i{width:13px;height:13px;border-radius:50%;background:#39332a;border:1.5px solid #6b6353;display:block;transition:all .15s}
+.padgrid [data-dot].padOn i{background:#d4af37;border-color:#d4af37;box-shadow:0 0 8px rgba(212,175,55,.55)}
 #cupom58{display:none}
 #cupom58.on{display:block;position:fixed;inset:0;background:#fff;z-index:400;overflow:auto;padding:6mm;color:#000}
 #printArea{display:none}
@@ -614,6 +622,12 @@ body.nfprint>*:not(#printArea){display:none!important}
   </div>
   <div class="f2"><label class="fld req"><span>COR DO APARELHO *</span><select id="fCor"><option value="">Selecione a cor…</option><option>Preto</option><option>Branco</option><option>Azul</option><option>Vermelho</option><option>Rosa</option><option>Roxo</option><option>Verde</option><option>Cinza</option><option>Prata</option><option>Dourado</option><option>Amarelo</option><option>Laranja</option><option>Marrom</option><option>Outro</option></select></label><label class="fld" id="fCorOutroWrap" style="display:none"><span>QUAL COR? (OUTRO)</span><input id="fCorOutro" placeholder="Ex.: Azul-marinho"></label></div>
   <label class="fld"><span>IMEI (OPCIONAL — VALIDA E CONSULTA ONLINE)</span><input id="fImei" inputmode="numeric" maxlength="15" placeholder="15 dígitos — cole ou digite" autocomplete="off"></label>
+  <label class="fld"><span>🔒 SENHA DO APARELHO (SÓ O TÉCNICO VÊ — NÃO SAI NA OS IMPRESSA)</span>
+    <select id="fSenhaTipo"><option value="sem">Sem senha</option><option value="pin">PIN numérico (4 ou 6 dígitos)</option><option value="padrao">Padrão (desenho 3×3)</option><option value="senha">Senha (texto)</option></select>
+    <div id="fSenhaPinBox" style="display:none;margin-top:6px"><span class="pass-wrap"><input id="fSenhaPinIn" type="password" inputmode="numeric" maxlength="6" placeholder="••••" autocomplete="off" style="letter-spacing:4px"><button class="pass-eye" data-act="senEye" data-p="f" type="button" aria-label="Mostrar ou ocultar o PIN"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></span><p class="senhint">Só números — 4 ou 6 dígitos. Fica oculto; toque no 👁 para conferir.</p></div>
+    <div id="fSenhaPadBox" style="display:none;margin-top:6px"><div class="padbox" id="fPadBox"><svg id="fPadSvg" viewBox="0 0 150 150"></svg><div class="padgrid"><div data-dot="1"><i></i></div><div data-dot="2"><i></i></div><div data-dot="3"><i></i></div><div data-dot="4"><i></i></div><div data-dot="5"><i></i></div><div data-dot="6"><i></i></div><div data-dot="7"><i></i></div><div data-dot="8"><i></i></div><div data-dot="9"><i></i></div></div></div><p class="senhint" id="fPadHint">Desenhe o padrão ligando os pontos (mínimo 4) — fica oculto ao soltar; 👁 para ver.</p><div style="display:flex;gap:8px;margin-top:4px"><button class="btn ghost sm" data-act="senPadClear" data-p="f" type="button">LIMPAR PADRÃO</button><button class="btn ghost sm" data-act="senEye" data-p="f" type="button">👁 MOSTRAR/OCULTAR</button></div></div>
+    <div id="fSenhaTxtBox" style="display:none;margin-top:6px"><span class="pass-wrap"><input id="fSenhaTxtIn" type="password" autocomplete="off" placeholder="••••••" style="letter-spacing:2px"><button class="pass-eye" data-act="senEye" data-p="f" type="button" aria-label="Mostrar ou ocultar a senha"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></span></div>
+  </label>
   <div id="imeiBox" style="display:none">
     <div id="imeiValid" style="font-size:12.5px;margin:-4px 0 10px"></div>
     <button class="btn ghost sm" data-act="imeiCheck" type="button">🔍 CONSULTAR SITUAÇÃO — ROUBADO / BLOQUEADO</button>
@@ -1131,6 +1145,12 @@ body.nfprint>*:not(#printArea){display:none!important}
     <div id="eImeiRes" style="margin-top:10px"></div>
   </div>
   <label class="fld"><span>SITUAÇÃO DO IMEI</span><div class="chips" id="eImeiSit"></div></label>
+  <label class="fld"><span>🔒 SENHA DO APARELHO (SÓ O TÉCNICO VÊ — NÃO SAI NA OS IMPRESSA)</span>
+    <select id="eSenhaTipo"><option value="sem">Sem senha</option><option value="pin">PIN numérico (4 ou 6 dígitos)</option><option value="padrao">Padrão (desenho 3×3)</option><option value="senha">Senha (texto)</option></select>
+    <div id="eSenhaPinBox" style="display:none;margin-top:6px"><span class="pass-wrap"><input id="eSenhaPinIn" type="password" inputmode="numeric" maxlength="6" placeholder="••••" autocomplete="off" style="letter-spacing:4px"><button class="pass-eye" data-act="senEye" data-p="e" type="button" aria-label="Mostrar ou ocultar o PIN"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></span><p class="senhint">Só números — 4 ou 6 dígitos. Fica oculto; toque no 👁 para conferir.</p></div>
+    <div id="eSenhaPadBox" style="display:none;margin-top:6px"><div class="padbox" id="ePadBox"><svg id="ePadSvg" viewBox="0 0 150 150"></svg><div class="padgrid"><div data-dot="1"><i></i></div><div data-dot="2"><i></i></div><div data-dot="3"><i></i></div><div data-dot="4"><i></i></div><div data-dot="5"><i></i></div><div data-dot="6"><i></i></div><div data-dot="7"><i></i></div><div data-dot="8"><i></i></div><div data-dot="9"><i></i></div></div></div><p class="senhint" id="ePadHint">Desenhe o padrão ligando os pontos (mínimo 4) — fica oculto ao soltar; 👁 para ver.</p><div style="display:flex;gap:8px;margin-top:4px"><button class="btn ghost sm" data-act="senPadClear" data-p="e" type="button">LIMPAR PADRÃO</button><button class="btn ghost sm" data-act="senEye" data-p="e" type="button">👁 MOSTRAR/OCULTAR</button></div></div>
+    <div id="eSenhaTxtBox" style="display:none;margin-top:6px"><span class="pass-wrap"><input id="eSenhaTxtIn" type="password" autocomplete="off" placeholder="••••••" style="letter-spacing:2px"><button class="pass-eye" data-act="senEye" data-p="e" type="button" aria-label="Mostrar ou ocultar a senha"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></span></div>
+  </label>
   <label class="fld"><span>SERVIÇOS</span>
     <div class="chips" id="eSvcChips"></div>
     <div class="chip-add"><input id="eSvcManual" placeholder="Outro serviço…" autocomplete="off"><button class="btn ghost sm" data-act="svcAddEdit" type="button">+ ADD</button></div>
@@ -1783,6 +1803,73 @@ function renderEVprodChips(){
 }
 </script>
 <script>
+/* ===== v1.9.9.27: SENHA DO APARELHO — só o técnico vê; não sai em documento/impressão; apaga na entrega ===== */
+const SENST={f:{tipo:'sem',val:''},e:{tipo:'sem',val:''}},SENEYE={f:false,e:false};
+function senhaApSalvar(p){
+  const st=SENST[p];if(!st||st.tipo==='sem')return null;
+  const val=(st.val||'').trim();
+  if(st.tipo==='pin'){if(!/^([0-9]{4}|[0-9]{6})$/.test(val)){toast('Senha do aparelho: o PIN deve ter 4 ou 6 números.');return false;}return {tipo:'pin',val};}
+  if(st.tipo==='padrao'){if(val.length<4){toast('Senha do aparelho: desenhe um padrão com pelo menos 4 pontos.');return false;}return {tipo:'padrao',val};}
+  if(!val)return null;
+  return {tipo:'senha',val};
+}
+function senUI(p){
+  const st=SENST[p],sel=$(p+'SenhaTipo');if(!sel)return;
+  st.tipo=sel.value;
+  if(st.tipo==='sem'){st.val='';const a=$(p+'SenhaPinIn'),b=$(p+'SenhaTxtIn');if(a)a.value='';if(b)b.value='';}
+  $(p+'SenhaPinBox').style.display=st.tipo==='pin'?'block':'none';
+  $(p+'SenhaPadBox').style.display=st.tipo==='padrao'?'block':'none';
+  $(p+'SenhaTxtBox').style.display=st.tipo==='senha'?'block':'none';
+  senPadDraw(p,SENEYE[p]);
+}
+function senEye(p,t){
+  SENEYE[p]=!SENEYE[p];
+  const a=$(p+'SenhaPinIn'),b=$(p+'SenhaTxtIn');
+  if(a)a.type=SENEYE[p]?'text':'password';
+  if(b)b.type=SENEYE[p]?'text':'password';
+  senPadDraw(p,SENEYE[p]);
+  if(t)t.innerHTML=SENEYE[p]?EYE_OFF:EYE_ON;
+}
+function senPadClear(p){SENST[p].val='';senPadDraw(p,SENEYE[p]);}
+function senPadDraw(p,reveal){
+  const st=SENST[p],svg=$(p+'PadSvg'),box=$(p+'PadBox');if(!svg||!box)return;
+  const C=[[25,25],[75,25],[125,25],[25,75],[75,75],[125,75],[25,125],[75,125],[125,125]];
+  const seq=[...st.val].map(Number);let lh='';
+  if(reveal&&seq.length>1)for(let i=0;i+1<seq.length;i++){const a=C[seq[i]-1],b=C[seq[i+1]-1];lh+='<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke="#d4af37" stroke-width="3.5" stroke-linecap="round" opacity=".9"/>';}
+  svg.innerHTML=lh;
+  box.querySelectorAll('[data-dot]').forEach(d=>{const on=reveal&&seq.includes(+d.getAttribute('data-dot'));d.classList.toggle('padOn',on);});
+  const h=$(p+'PadHint');if(h)h.textContent=st.val?('Padrão com '+st.val.length+' pontos — '+(reveal?'visível agora':'oculto 🔒')):'Desenhe o padrão ligando os pontos (mínimo 4)';
+}
+function senPadBind(p){
+  const box=$(p+'PadBox');if(!box)return;let dr=false;
+  const hit=e=>{const el=document.elementFromPoint(e.clientX,e.clientY);const d=el&&el.closest('[data-dot]');return d?+d.getAttribute('data-dot'):0;};
+  const add=n=>{const st=SENST[p];if(n&&!st.val.includes(String(n)))st.val+=String(n);};
+  box.addEventListener('pointerdown',e=>{dr=true;try{box.setPointerCapture(e.pointerId);}catch(err){}add(hit(e));senPadDraw(p,true);e.preventDefault();});
+  box.addEventListener('pointermove',e=>{if(dr){add(hit(e));senPadDraw(p,true);}});
+  ['pointerup','pointercancel'].forEach(ev=>box.addEventListener(ev,()=>{if(!dr)return;dr=false;senPadDraw(p,SENEYE[p]);}));
+}
+function senReset(p){SENST[p]={tipo:'sem',val:''};SENEYE[p]=false;const sel=$(p+'SenhaTipo');if(sel){sel.value='sem';const a=$(p+'SenhaPinIn'),b=$(p+'SenhaTxtIn');if(a)a.value='';if(b)b.value='';senUI(p);}}
+function senLoad(p,sen){
+  SENST[p]=sen?{tipo:sen.tipo,val:sen.val||''}:{tipo:'sem',val:''};SENEYE[p]=false;
+  const sel=$(p+'SenhaTipo');if(!sel)return;
+  sel.value=SENST[p].tipo;
+  const a=$(p+'SenhaPinIn'),b=$(p+'SenhaTxtIn');
+  if(a){a.value=SENST[p].tipo==='pin'?SENST[p].val:'';a.type='password';}
+  if(b){b.value=SENST[p].tipo==='senha'?SENST[p].val:'';b.type='password';}
+  senUI(p);
+}
+(function(){
+  ['f','e'].forEach(p=>{
+    const sel=$(p+'SenhaTipo');if(!sel)return;
+    sel.addEventListener('change',()=>senUI(p));
+    const pin=$(p+'SenhaPinIn');
+    if(pin)pin.addEventListener('input',()=>{pin.value=pin.value.replace(/\D/g,'').slice(0,6);SENST[p].val=pin.value;});
+    const tx=$(p+'SenhaTxtIn');
+    if(tx)tx.addEventListener('input',()=>{SENST[p].val=tx.value;});
+    senPadBind(p);
+  });
+})();
+
 /* ---------- OS: salvar ---------- */
 function osSave(){
 function soDig(s){return (s||'').replace(/\D/g,'');}
@@ -1791,6 +1878,7 @@ function cpfMask(v){v=soDig(v).slice(0,11);if(v.length>9)return v.replace(/(\d{3
   const cli=$('fCli').value.trim(),zap=$('fZap').value.trim(),marca=$('fMarca').value,modelo=$('fModelo').value.trim(),def=$('fDefeito').value.trim();
   if(!cli||!zap||!marca||!modelo||!def){toast('Preencha cliente, WhatsApp, marca, modelo e defeito.');return;}
   const cpfRaw=$('fCpf').value.trim();const corSel=$('fCor').value;const cor=corSel==='Outro'?$('fCorOutro').value.trim():corSel;if(!cpfValido(cpfRaw)){toast('CPF inválido — confira os números.');return;}if(!cor){toast('Selecione a cor do aparelho.');return;}
+  const senhaApN=senhaApSalvar('f');if(senhaApN===false)return;
   const c=upsertCliente(cli,zap,cpfMask(cpfRaw));
   const o={
     id:uid(),num:numOS(),data:Date.now(),atualizado:Date.now(),status:'analise',
@@ -1801,13 +1889,13 @@ function cpfMask(v){v=soDig(v).slice(0,11);if(v.length>9)return v.replace(/(\d{3
     check:tempCheck.slice(),gar:90,
     servicos:tempSvcs.slice(),resp:$('fResp').value,
     valor:dec($('fValor').value),entrada:dec($('fEntrada').value),forma:$('fForma').value,
-    pags:[],hist:[{s:'analise',t:Date.now()}],ass:tempAss||'',fotos:(tempFotos||[]).map(f=>{const id=uid();idbFotoPut(id,f.d).catch(()=>{});return {id,tag:f.tag,t:f.t};}),pecas:[]
+    pags:[],hist:[{s:'analise',t:Date.now()}],ass:tempAss||'',fotos:(tempFotos||[]).map(f=>{const id=uid();idbFotoPut(id,f.d).catch(()=>{});return {id,tag:f.tag,t:f.t};}),pecas:[],senhaAp:senhaApN
   };
   DB.ordens.unshift(o);save();
   trackEnsure(o);trackPush(o);sseSync();
   $('fCli').value='';$('fZap').value='';$('fModelo').value='';$('fImei').value='';$('fDefeito').value='';$('fCond').value='';$('fAcess').value='';$('fValor').value='';$('fEntrada').value='';$('imeiRes').innerHTML='';tempSit='nao-verificado';imeiUI();renderSitChips();
   tempSvcs=[];tempCheck=[];tempAss=null;tempFotos=[];renderNewFotos();$('signPrev').style.display='none';
-  toast('OS '+o.num+' gerada com sucesso!');
+  toast('OS '+o.num+' gerada com sucesso!');senReset('f');
   proxNumTxt();renderCheckChips();renderSvcChips();renderCliDl();goTab('os');
 }
 
@@ -1820,7 +1908,7 @@ function osEdit(id){
   $('eValor').value=campoDec(o.valor);$('eEntrada').value=campoDec(o.entrada);$('eForma').value=o.forma||'A combinar';
   renderRespSel();$('eResp').value=o.resp||'';
   renderEPecaSel();renderEPecas();
-  tempVprod=(o.vprod||[]).slice();renderESvcChips();renderECheck();renderEVprodChips();mopen('mOsEdit');
+  tempVprod=(o.vprod||[]).slice();renderESvcChips();renderECheck();renderEVprodChips();mopen('mOsEdit');senLoad('e',editTarget.senhaAp);
 }
 function osEditSave(){
   if(!editTarget)return;
@@ -1831,6 +1919,8 @@ function osEditSave(){
   if(eSit!==(editTarget.imeiSit||'nao-verificado')){editTarget.imeiSit=eSit;editTarget.imeiSitT=Date.now();}
   editTarget.servicos=tempSvcs.slice();
   editTarget.vprod=tempVprod.filter(Boolean).slice();
+  const senApE=senhaApSalvar('e');if(senApE===false)return;
+  editTarget.senhaAp=senApE;
   editTarget.check=tempCheck.slice();
   editTarget.resp=$('eResp').value;
   editTarget.valor=dec($('eValor').value);editTarget.entrada=dec($('eEntrada').value);
@@ -2318,6 +2408,7 @@ function entregarOs(id){
   if(o.status==='entregue'){toast('Esta OS já foi entregue.');return;}
   o.status='entregue';o.atualizado=Date.now();o.readyAt=0;
   o.hist=(o.hist||[]).concat([{s:'entregue',t:Date.now()}]);
+  if(o.senhaAp){o.senhaAp=null;toast('OS entregue — senha do aparelho apagada.');}
   trackEnsure(o);save();trackPush(o);sseSync();
   renderOs();renderPainel();renderClientes();
   toast(o.num+' entregue! ✔');
@@ -2367,6 +2458,7 @@ function avReprovou(){
   const {o}=avOs;
   o.status='entregue';o.atualizado=Date.now();
   o.hist=(o.hist||[]).concat([{s:'entregue',t:Date.now()}]);
+  if(o.senhaAp){o.senhaAp=null;toast('OS encerrada — senha do aparelho apagada.');}
   trackEnsure(o);save();
   if($('avLink').checked){
     let msg=`Olá ${o.cliente}! O orçamento do ${o.marca} ${o.modelo} (*${o.num}*) não foi aprovado desta vez. Seu aparelho está guardado na loja à sua espera — pode retirar quando quiser. — ${lojaNome()}`;
@@ -3291,7 +3383,7 @@ function cupomHTML(v){
   const pags=(v.pags||[]).map(p=>`<div style="display:flex;justify-content:space-between"><span>${esc(p.f||'—')}</span><span>${(+p.v||0).toFixed(2).replace('.',',')}</span></div>`).join('');
   return `<div style="font-family:'Courier New',monospace;font-size:11.5px;line-height:1.35;color:#000;padding:1mm 0">
     <div style="text-align:center">
-      <svg width="40" height="40" viewBox="0 0 72 72" style="display:block;margin:0 auto 1mm"><path d="M36 6 66 36 36 66 6 36Z" fill="none" stroke="#000" stroke-width="3.4"/><path d="M36 17 55 36 36 55 17 36Z" fill="none" stroke="#000" stroke-width="1.5"/><text x="36" y="47.5" font-family="Georgia,serif" font-size="27" font-weight="bold" fill="#000" text-anchor="middle">${esc(((L.nome||"N").trim()[0]||"N").toUpperCase())}</text></svg>
+      ${L.logo?`<img src="${L.logo}" width="40" height="40" style="display:block;margin:0 auto 1mm;object-fit:contain" alt="logo da loja" onerror="this.style.display='none'">`:`<svg width="40" height="40" viewBox="0 0 72 72" style="display:block;margin:0 auto 1mm"><path d="M36 6 66 36 36 66 6 36Z" fill="none" stroke="#000" stroke-width="3.4"/><path d="M36 17 55 36 36 55 17 36Z" fill="none" stroke="#000" stroke-width="1.5"/><text x="36" y="47.5" font-family="Georgia,serif" font-size="27" font-weight="bold" fill="#000" text-anchor="middle">${esc(((L.nome||"N").trim()[0]||"N").toUpperCase())}</text></svg>`}
       <div style="font-family:Georgia,serif;font-size:14px;font-weight:700;letter-spacing:2px">${esc((L.nome||"NEGRET'S").toUpperCase())}</div>
       ${L.cnpj?`<div style="font-size:10.5px">CNPJ: ${esc(L.cnpj)}</div>`:''}
       ${L.endereco?`<div style="font-size:10.5px">${esc(L.endereco.slice(0,42))}</div>`:''}
@@ -3344,12 +3436,10 @@ async function cupomPdf(v){
     +itemAlt+4.6+(v.desc?4.6:0)+5.6+pags.length*4.6+6.5+9+10);
   const doc=new jsPDF({unit:'mm',format:[58,Math.max(95,H)]});
   const W=58,CX=W/2;
-  /* logo: losango duplo centralizado, N dentro da margem */
-  doc.setDrawColor(0);doc.setLineWidth(.65);
-  doc.line(CX,9,CX+8.5,17.5);doc.line(CX+8.5,17.5,CX,26);doc.line(CX,26,CX-8.5,17.5);doc.line(CX-8.5,17.5,CX,9);
-  doc.setLineWidth(.28);
-  doc.line(CX,13,CX+4.5,17.5);doc.line(CX+4.5,17.5,CX,22);doc.line(CX,22,CX-4.5,17.5);doc.line(CX-4.5,17.5,CX,13);
-  doc.setFont('times','bold');doc.setFontSize(11);doc.text('N',CX,20.9,{align:'center'});
+  /* v1.9.9.27: LOGO DA LOJA no cupom — sem logo, mantém o losango (letra da loja) */
+  const losangoCp=()=>{doc.setDrawColor(0);doc.setLineWidth(.65);doc.line(CX,9,CX+8.5,17.5);doc.line(CX+8.5,17.5,CX,26);doc.line(CX,26,CX-8.5,17.5);doc.line(CX-8.5,17.5,CX,9);doc.setLineWidth(.28);doc.line(CX,13,CX+4.5,17.5);doc.line(CX+4.5,17.5,CX,22);doc.line(CX,22,CX-4.5,17.5);doc.line(CX-4.5,17.5,CX,13);doc.setFont('times','bold');doc.setFontSize(11);doc.text(((L.nome||'N').trim()[0]||'N').toUpperCase(),CX,20.9,{align:'center'});};
+  const LlogoCp=DB.config.loja.logo||'';
+  if(LlogoCp){try{doc.addImage(LlogoCp,'PNG',CX-8.5,9,17,17);}catch(e){losangoCp();}}else losangoCp();
   doc.setFont('courier','bold');doc.setFontSize(10.5);
   doc.text(ascii(L.nome||"NEGRET'S").toUpperCase().slice(0,26),CX,31.5,{align:'center'});
   doc.setFont('courier','normal');doc.setFontSize(7.5);
@@ -3560,6 +3650,7 @@ async function pdfJs(o){
 }
 function fallbackPrint(o){
   $('printArea').innerHTML=`<div style="font-family:Georgia,serif;color:#000">
+    ${(DB.config.loja&&DB.config.loja.logo)?`<div style="text-align:center;margin-bottom:6px"><img src="${DB.config.loja.logo}" style="max-width:110px;max-height:110px;object-fit:contain" alt="logo da loja" onerror="this.style.display='none'"></div>`:''}
     <h2 style="text-align:center">${esc((DB.config.loja&&DB.config.loja.nome)||'LOJA')} — ORDEM DE SERVIÇO ${esc(o.num)}</h2>
     <p style="text-align:center">${fmtDT(o.data)}</p>
     <p><b>Cliente:</b> ${esc(o.cliente)} — <b>WhatsApp:</b> ${esc(o.whats)}</p>
@@ -4471,6 +4562,8 @@ case 'osGar':garAbrirOs(t.dataset.id);break;
     case 'esvcTgl':{const k=tempSvcs.indexOf(s);if(k>=0)tempSvcs.splice(k,1);renderESvcChips();break;}
     case 'evprodTgl':{const k=tempVprod.indexOf(s);if(k>=0)tempVprod.splice(k,1);renderEVprodChips();break;}
     case 'vprodAddOs':{const q=Math.max(1,parseInt($('eVprodQtd').value,10)||1);const val=$('eVprodIn').value.trim();if(val){const nome=(q>1?q+'x ':'')+val;if(!tempVprod.includes(nome))tempVprod.push(nome);$('eVprodIn').value='';$('eVprodQtd').value=1;renderEVprodChips();}break;}
+    case 'senEye':senEye(t.getAttribute('data-p'),t);break;
+    case 'senPadClear':senPadClear(t.getAttribute('data-p'));break;
     case 'eqNew':eqNew();break;
     case 'eqEdit':eqEdit(i);break;
     case 'eqSave':eqSave();break;
@@ -5045,7 +5138,8 @@ function garDados(){
 function garMontar(){
   const d=garDados(),L=DB.config.loja||{};
   const c={nome:L.nome||"NEGRET'S",whats:L.zap||'',end:L.endereco||'',cnpj:L.cnpj||'',rodape:L.rodape||'Obrigado pela preferência!'};
-  const head='<div class="gA4head"><div class="gA4logo"><span>N</span></div><h2>'+esc(c.nome)+'</h2><p>ASSISTÊNCIA TÉCNICA &amp; VENDAS</p><p>WhatsApp: '+esc(c.whats||'(31) 99999-9999')+' • '+esc(c.end||'—')+(c.cnpj?' • CNPJ: '+esc(c.cnpj):'')+'</p></div>';
+  /* v1.9.9.27: LOGO DA LOJA do usuário no certificado — sem logo, losango com a inicial da loja */
+  const head='<div class="gA4head">'+(L.logo?'<img src="'+L.logo+'" style="width:68px;height:68px;object-fit:contain;margin:0 auto 6px;display:block" alt="logo da loja">':'<div class="gA4logo"><span>'+esc(((L.nome||'N').trim()[0]||'N').toUpperCase())+'</span></div>')+'<h2>'+esc(c.nome)+'</h2><p>ASSISTÊNCIA TÉCNICA &amp; VENDAS</p><p>WhatsApp: '+esc(c.whats||'(31) 99999-9999')+' • '+esc(c.end||'—')+(c.cnpj?' • CNPJ: '+esc(c.cnpj):'')+'</p></div>';
   const titulo=d.tipo==='servico'?'CERTIFICADO DE GARANTIA — SERVIÇO':'CERTIFICADO DE GARANTIA — PRODUTO';
   let desc='';
   if(d.tipo==='servico'){
