@@ -1063,7 +1063,7 @@ body.nfprint>*:not(#printArea){display:none!important}
     <label class="fld"><span>PEÇAS USADAS (AUTO DA OS)</span><input id="gPeca"></label><label class="fld"><span>PRODUTOS VENDIDOS (AUTO DA OS)</span><input id="gProds"></label>
   </div>
   <div id="gCamposV" style="display:none">
-    <label class="fld"><span>Nº DA VENDA</span><input id="gOsV"></label>
+    <label class="fld"><span>Nº DA VENDA — TOQUE PRA ESCOLHER</span><input id="gOsV" list="gVendasDl" autocomplete="off"></label><datalist id="gVendasDl"></datalist>
     <label class="fld"><span>PRODUTO VENDIDO</span><input id="gProduto"></label>
     <div class="f2">
       <label class="fld"><span>QUANTIDADE</span><input id="gQtd" inputmode="numeric" value="1"></label>
@@ -1146,6 +1146,10 @@ body.nfprint>*:not(#printArea){display:none!important}
       <button class="btn ghost sm" data-act="pecaAddOs" type="button">+ ADD</button>
       <button class="btn ghost sm" style="flex:0 0 auto;white-space:nowrap;" data-act="catAbrirOs" type="button" title="Catálogo com fotos — toque pra lançar na OS">CATÁLOGO</button>
     </div>
+  </label>
+  <label class="fld"><span>PRODUTOS VENDIDOS — ENTREGUES AO CLIENTE (SAEM NA GARANTIA)</span>
+    <div class="chips" id="eVprodChips"></div>
+    <div class="chip-add"><input id="eVprodIn" placeholder="Ex.: Película, Capinha…" autocomplete="off"><input id="eVprodQtd" type="number" min="1" value="1" title="Quantidade" style="width:64px;background:#0d0d0d;border:1px solid #242218;border-radius:10px;padding:9px 10px;color:var(--ink);text-align:center"><button class="btn ghost sm" data-act="vprodAddOs" type="button">+ ADD</button></div>
   </label>
   <label class="fld"><span>RESPONSÁVEL TÉCNICO</span><select id="eResp"></select></label>
   <div class="f2">
@@ -1409,7 +1413,7 @@ const FOTOS_LB={entrada:'ENTRADA',reparo:'REPARO',saida:'SAÍDA'};
 const CHECKLIST=['Liga','Não liga','Tela íntegra','Tela trincada','Câmera OK','Botões OK','Carga OK','Molhado'];
 const PAYS=['Dinheiro','Pix','Cartão Crédito','Cartão Débito'];
 let DB={ordens:[],vendas:[],produtos:[],clientes:[],fornecedores:[],despesas:[],caixa:[],contas:[],notas:[],seq:{},config:null};
-let CART=[],SPLITS={pdv:[{f:'Dinheiro',v:''}],rec:[{f:'Pix',v:''}]},tempSvcs=[],tempCheck=[],tempAss=null,tempFotos=[],editingProd=null,editingCli=null,editingEq=null,editingForn=null,editingSvc=null,admCtx=null,curVenda=null,pendingPix=null,avOs=null,curLink='',recOs=null,signOsId=null,osFlt='todas',osViewM='lista',entProd=null,editTarget=null,prodTarget=null,cupomTarget=null,fotoOsId=null,fotoTag='entrada',cxTipo='sangria',tempSit='nao-verificado',eSit='nao-verificado',stOs=null,stSel='';
+let CART=[],SPLITS={pdv:[{f:'Dinheiro',v:''}],rec:[{f:'Pix',v:''}]},tempSvcs=[],tempCheck=[],tempAss=null,tempFotos=[],editingProd=null,editingCli=null,editingEq=null,editingForn=null,editingSvc=null,admCtx=null,curVenda=null,pendingPix=null,avOs=null,curLink='',recOs=null,signOsId=null,osFlt='todas',osViewM='lista',entProd=null,editTarget=null,tempVprod=[],prodTarget=null,cupomTarget=null,fotoOsId=null,fotoTag='entrada',cxTipo='sangria',tempSit='nao-verificado',eSit='nao-verificado',stOs=null,stSel='';
 
 /* ---------- utils ---------- */
 const $=id=>document.getElementById(id);
@@ -1771,6 +1775,12 @@ function renderESvcChips(){
   wrap.innerHTML=tempSvcs.map(s=>`<button type="button" class="chip on" data-act="esvcTgl" data-s="${esc(s)}">${esc(s)} ×</button>`).join('');
   if(!tempSvcs.length)wrap.innerHTML='<span style="font-size:12px;color:var(--mut)">Nenhum serviço marcado.</span>';
 }
+/* v1.9.9.27: produtos vendidos na OS — chips simples, viram a lista PRODUTOS VENDIDOS da garantia */
+function renderEVprodChips(){
+  const wrap=$('eVprodChips');if(!wrap)return;
+  wrap.innerHTML=tempVprod.map(s=>`<button type="button" class="chip on" data-act="evprodTgl" data-s="${esc(s)}">${esc(s)} ×</button>`).join('');
+  if(!tempVprod.length)wrap.innerHTML='<span style="font-size:12px;color:var(--mut)">Opcional — o que lançar aqui sai no campo PRODUTOS VENDIDOS da garantia.</span>';
+}
 </script>
 <script>
 /* ---------- OS: salvar ---------- */
@@ -1810,7 +1820,7 @@ function osEdit(id){
   $('eValor').value=campoDec(o.valor);$('eEntrada').value=campoDec(o.entrada);$('eForma').value=o.forma||'A combinar';
   renderRespSel();$('eResp').value=o.resp||'';
   renderEPecaSel();renderEPecas();
-  renderESvcChips();renderECheck();mopen('mOsEdit');
+  tempVprod=(o.vprod||[]).slice();renderESvcChips();renderECheck();renderEVprodChips();mopen('mOsEdit');
 }
 function osEditSave(){
   if(!editTarget)return;
@@ -1820,6 +1830,7 @@ function osEditSave(){
   editTarget.imei=$('eImei').value.replace(/\D/g,'');
   if(eSit!==(editTarget.imeiSit||'nao-verificado')){editTarget.imeiSit=eSit;editTarget.imeiSitT=Date.now();}
   editTarget.servicos=tempSvcs.slice();
+  editTarget.vprod=tempVprod.filter(Boolean).slice();
   editTarget.check=tempCheck.slice();
   editTarget.resp=$('eResp').value;
   editTarget.valor=dec($('eValor').value);editTarget.entrada=dec($('eEntrada').value);
@@ -4448,7 +4459,7 @@ document.addEventListener('click',e=>{
 case 'osGar':garAbrirOs(t.dataset.id);break;
     case 'cpGar':garAbrirVenda();break;
     case 'gTipoS':garSetTipo('servico');break;
-    case 'gTipoV':garSetTipo('venda');break;
+    case 'gTipoV':garSetTipo('venda');garFillVendaDl();break;
     case 'gVis':garVisualizar();break;
     case 'gPrint':garImprimir();break;
     case 'gPdf':garPDF();break;
@@ -4458,6 +4469,8 @@ case 'osGar':garAbrirOs(t.dataset.id);break;
     case 'svcTgl':{const k=tempSvcs.indexOf(s);if(k>=0)tempSvcs.splice(k,1);else tempSvcs.push(s);renderSvcChips();break;}
     case 'svcAddEdit':{const val=$('eSvcManual').value.trim();if(val){if(!tempSvcs.includes(val))tempSvcs.push(val);$('eSvcManual').value='';renderESvcChips();}break;}
     case 'esvcTgl':{const k=tempSvcs.indexOf(s);if(k>=0)tempSvcs.splice(k,1);renderESvcChips();break;}
+    case 'evprodTgl':{const k=tempVprod.indexOf(s);if(k>=0)tempVprod.splice(k,1);renderEVprodChips();break;}
+    case 'vprodAddOs':{const q=Math.max(1,parseInt($('eVprodQtd').value,10)||1);const val=$('eVprodIn').value.trim();if(val){const nome=(q>1?q+'x ':'')+val;if(!tempVprod.includes(nome))tempVprod.push(nome);$('eVprodIn').value='';$('eVprodQtd').value=1;renderEVprodChips();}break;}
     case 'eqNew':eqNew();break;
     case 'eqEdit':eqEdit(i);break;
     case 'eqSave':eqSave();break;
@@ -4891,6 +4904,13 @@ function garSetTipo(t){garT.tipo=t;garTipoUI();}
 function garNum(v){return String((+v||0).toFixed(2)).replace('.',',');}
 function garIsoDate(ts){try{return new Date(ts).toISOString().split('T')[0];}catch(e){return new Date().toISOString().split('T')[0];}}
 function garSel(dias){const g=$('gGar');g.value=['90','30','7','0'].indexOf(String(dias))>=0?String(dias):'90';garCalc();}
+/* v1.9.9.27: PRODUTOS VENDIDOS da OS = chips lançados na OS (o.vprod)
+   + itens de vendas ligadas por origemOS (fora linhas de pagamento refOS) */
+function garProdsDeOs(o){
+  const vp=((o&&o.vprod)||[]).filter(Boolean).map(String);
+  const vv=DB.vendas.filter(v=>v.origemOS===(o&&o.num)).flatMap(v=>(v.itens||[])).filter(i=>!i.refOS).map(i=>((+i.qtd>1?(+i.qtd)+'x ':'')+(i.nome||''))).filter(Boolean);
+  return vp.concat(vv).join(' • ');
+}
 function garAbrirOs(id){
   try{
     const o = DB.ordens.find(x=>x.id===id); if(!o) return;
@@ -4907,9 +4927,9 @@ function garAbrirOs(id){
     set('gImei', o.imei);
     set('gServico', svs||o.defeito);
     set('gPeca', pcs);
-    /* v1.9.9.15: PRODUTOS VENDIDOS da OS — vendas ligadas por origemOS (fora as linhas de pagamento com refOS) */
-    const prods = DB.vendas.filter(v=>v.origemOS===o.num).flatMap(v=>(v.itens||[])).filter(i=>!i.refOS).map(i=>((+i.qtd>1?(+i.qtd)+'x ':'')+(i.nome||''))).filter(Boolean).join(' • ');
+    const prods = garProdsDeOs(o);
     set('gProds', prods);
+    garFillVendaDl();
     set('gValor', garNum(o.valor));
     set('gData', garIsoDate(o.data));
     if(typeof garSel==='function') garSel(o.gar||90);
@@ -4932,7 +4952,17 @@ function garFillVenda(vv){
   const gd=$('gDesc');if(gd)gd.value=prods.map(p=>p.desc||'').filter(Boolean).join(' • ');
   $('gValor').value=garNum(vv.total);$('gData').value=garIsoDate(vv.data);garSel(90);
 }
+/* v1.9.9.27: lista de vendas no campo Nº DA VENDA (toque e escolhe — sem decorar código) */
+function garFillVendaDl(){
+  const dl=$('gVendasDl');if(!dl)return;
+  const hs=DB.vendas.slice().sort((a,b)=>b.data-a.data).slice(0,40);
+  dl.innerHTML=hs.map(v=>{const cod='VD-'+String(v.id).slice(-6).toUpperCase();
+    const nome=(v.itens||[]).map(i=>i.nome).filter(Boolean).join(' + ');
+    const r=(nome.slice(0,44)+(nome.length>44?'…':''))+(v.cliente?' · '+v.cliente:'')+' · '+money(v.total);
+    return '<option value="'+cod+'">'+esc(r)+'</option>';}).join('');
+}
 function garAbrirVenda(){
+  garFillVendaDl();
   const v=cupomTarget;if(!v)return;
   garT={tipo:'venda',vendaId:v.id};
   garFillVenda(v);
@@ -4943,6 +4973,10 @@ function garPullVenda(q){
   const v=norm(q).replace(/[^a-z0-9]/g,'');if(v.length<3)return null;
   let m=DB.vendas.find(x=>norm('VD-'+String(x.id).slice(-6).toUpperCase()).replace(/[^a-z0-9]/g,'')===v)||null;
   if(!m)m=DB.vendas.find(x=>norm(x.origemOS||'').replace(/[^a-z0-9]/g,'')===v)||null;
+  /* v1.9.9.27: aceita sufixo do código, nome do cliente ou nome do produto */
+  if(!m&&v.length>=4)m=DB.vendas.filter(x=>norm('VD-'+String(x.id).slice(-6).toUpperCase()).replace(/[^a-z0-9]/g,'').endsWith(v)).sort((a,b)=>b.data-a.data)[0]||null;
+  if(!m&&v.length>=3)m=DB.vendas.find(x=>x.cliente&&norm(x.cliente).includes(v))||null;
+  if(!m&&v.length>=3)m=DB.vendas.find(x=>(x.itens||[]).some(i=>i.nome&&norm(i.nome).includes(v)))||null;
   return m;
 }
 function garAutoPullVenda(){
@@ -4979,8 +5013,7 @@ function garAutoPull(){
   $('gCor').value=o.cor||'';
   $('gServico').value=svs||o.defeito||'';
   $('gPeca').value=pcs;
-  /* v1.9.9.15: produtos vendidos da OS — puxa obrigatório */
-  const prods=DB.vendas.filter(v=>v.origemOS===o.num).flatMap(v=>(v.itens||[])).filter(i=>!i.refOS).map(i=>((+i.qtd>1?(+i.qtd)+'x ':'')+(i.nome||''))).filter(Boolean).join(' • ');
+  const prods=garProdsDeOs(o);
   const gp=$('gProds');if(gp)gp.value=prods;
   $('gValor').value=garNum(o.valor);$('gData').value=garIsoDate(o.data);garSel(o.gar);
   if(garLastPull!==o.id){garLastPull=o.id;toast('OS '+o.num+' carregada ✓');}
