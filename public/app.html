@@ -1191,6 +1191,20 @@ body.nfprint>*:not(#printArea){display:none!important}
   <button class="btn ghost blk wide-mt" data-act="avSilent">AVANÇAR SEM AVISAR</button>
 </div></div>
 
+<div class="mask" id="mOrc"><div class="sheet">
+  <div class="m-head"><h3>Enviar Orçamento — WhatsApp</h3><button class="m-x" data-act="mclose">×</button></div>
+  <p class="m-note" id="orcTitle"></p>
+  <label class="fld"><span>QUAL A PREVISÃO DE ENTREGA DESSA OS?</span><input id="orcPrazo" placeholder="Ex.: amanhã, 3 dias úteis, sexta-feira…" autocomplete="off"><div class="chips" id="orcPrazoChips" style="margin-top:8px"></div></label>
+  <div class="lb-sec" style="margin:10px 0 6px">RESPONDER O CLIENTE</div>
+  <div class="chips" id="orcTplChips"></div>
+  <div class="lb-sec" style="margin:10px 0 6px">MENSAGEM PRONTA — PODE AJUSTAR ANTES DE ENVIAR</div>
+  <textarea id="orcMsg" rows="9" style="width:100%;background:#0d0d0d;border:1px solid #242218;border-radius:12px;padding:12px;color:var(--ink);font-size:13.5px;line-height:1.5;resize:vertical"></textarea>
+  <div class="f2" style="margin-top:12px">
+    <button class="btn blk" data-act="orcZapGo" type="button">ABRIR NO WHATSAPP</button>
+    <button class="btn ghost" data-act="orcCopy" type="button">COPIAR</button>
+  </div>
+</div></div>
+
 <div class="mask" id="mStatus"><div class="sheet">
   <div class="m-head"><h3>Status da OS — Avançar ou Voltar</h3><button class="m-x" data-act="mclose">×</button></div>
   <p class="m-note" id="stTitle"></p>
@@ -2249,7 +2263,7 @@ function osCard(o){
   const falta=faltaDe(o),pago=pagoTotal(o);
   const dp=diasPronto(o),atraso=o.status==='pronto'&&dp>=ALERT_DIAS;
   const dr=diasReparo(o),atrasada=o.status==='reparo'&&dr>=5;
-  const btns=o.status!=='entregue'?`<button class="btn sm" data-act="avancar" data-id="${o.id}">${o.status==='orcamento'?'ORÇAMENTO APROVADO ✓':'AVANÇAR'}</button>`:'';
+  const btns=(o.status==='orcamento'?`<button class="btn sm" data-act="orcZap" data-id="${o.id}" title="Pergunta a previsão de entrega e envia o orçamento no WhatsApp do cliente">ENVIAR ORÇAMENTO</button>`:'')+(o.status!=='entregue'?`<button class="btn sm" data-act="avancar" data-id="${o.id}">${o.status==='orcamento'?'ORÇAMENTO APROVADO ✓':'AVANÇAR'}</button>`:'');
   const btnEnt=o.status==='pronto'?`<button class="btn ghost sm" data-act="osEntregar" data-id="${o.id}" title="Cliente levou o aparelho — fecha a OS">ENTREGAR ✔</button>`:'';
   const sitBad=o.imeiSit&&SIT_BAD.indexOf(o.imeiSit)>=0;
   const rec=falta>0?`<button class="btn sm" data-act="osReceber" data-id="${o.id}">RECEBER ${money(falta)}</button>`:'';
@@ -2314,8 +2328,8 @@ function renderBancada(){
 /* ---------- avançar status + aviso WhatsApp + link ---------- */
 const AVISO={
   analise:o=>`Olá ${o.cliente}! Seu ${o.marca} ${o.modelo} (*${o.num}*) está em ANÁLISE TÉCNICA — em breve enviaremos novidades. — ${lojaNome()}`,
-  orcamento:o=>{const f=faltaDe(o);return `Olá ${o.cliente}! A avaliação do seu ${o.marca} ${o.modelo} (*${o.num}*) ficou pronta. *ORÇAMENTO: ${money(o.valor)}*${(o.servicos&&o.servicos.length)?' — '+o.servicos.join(', '):''}.${f>0?' Entrada registrada: '+money(pagoTotal(o))+'.':''} Responda APROVADO aqui para começarmos o reparo. — ${lojaNome()}`;},
-  reparo:o=>`Olá ${o.cliente}! Orçamento aprovado — seu ${o.marca} ${o.modelo} (*${o.num}*) entrou em REPARO. Avisaremos assim que ficar pronto. — ${lojaNome()}`,
+  orcamento:o=>orcMsgMontar(o,o.prazo),
+  reparo:o=>orcTplMontar(o,'aprovou',o.prazo),
   pronto:o=>{const f=faltaDe(o);return `Olá ${o.cliente}! Boa notícia: seu ${o.marca} ${o.modelo} (*${o.num}*) está PRONTO! Já pode retirar na loja.${f>0?' Saldo em aberto: '+money(f)+'.':''} — ${lojaNome()}`;},
   entregue:o=>`Olá ${o.cliente}! Seu ${o.marca} ${o.modelo} (*${o.num}*) foi entregue. Obrigado pela confiança! — ${lojaNome()}`
 };
@@ -2438,6 +2452,54 @@ function demoCarregar(){
   toast('Demonstração carregada! Veja o alerta no PAINEL.');
   goTab('painel');
 }
+/* ===== v1.9.9.27: ORÇAMENTO NO WHATSAPP — pergunta a previsão de entrega antes de montar ===== */
+let orcOs=null;
+function orcMsgMontar(o,prazo){
+  const svcs=(o.servicos&&o.servicos.length)?o.servicos.join(', '):'—';
+  return 'Olá '+o.cliente+'! A avaliação do seu '+((o.marca+' '+o.modelo).trim())+' ('+o.num+') ficou pronta.\n'
+    +'ORÇAMENTO: '+money(o.valor)+' - Peças inclusas — '+svcs+'.\n'
+    +'Entrada: '+money(o.entrada||0)+'.\n'
+    +'Garantia '+(o.gar||90)+' dias no serviço. Previsão de entrega: '+(prazo||'a combinar')+'.\n'
+    +'Responda APROVADO para começarmos ou REPROVADO para retirar sem custo.\n'
+    +'— '+lojaNome();
+}
+let orcKind='orcamento';
+function orcTplMontar(o,kind,prazo){
+  const mdl=(o.marca+' '+o.modelo).trim(),p=prazo||'a combinar';
+  if(kind==='aprovou')return 'Olá '+o.cliente+'! ✅ Obrigado pela confirmação.\nSeu '+mdl+' já entrou em reparo. Valor: '+money(o.valor)+', prazo: '+p+'.\nAssim que ficar pronto eu te aviso aqui. AssitenciaCell 📱';
+  if(kind==='reprovou')return 'Entendi, '+o.cliente+', sem problema!\nSeu '+mdl+' está liberado para retirada.\nSe mudar de ideia é só chamar aqui que a gente retoma o orçamento. Obrigado pela preferência! AssitenciaCell 📱';
+  if(kind==='lembrete')return 'Oi '+o.cliente+', tudo bem? Passando pra lembrar do orçamento do seu '+mdl+'.\nFica '+money(o.valor)+' com prazo de '+p+' e garantia de '+(o.gar||90)+' dias.\nPosso autorizar o conserto ou prefere retirar o aparelho? AssitenciaCell 📱';
+  return orcMsgMontar(o,prazo);
+}
+function orcBuild(){if(orcOs)$('orcMsg').value=orcTplMontar(orcOs,orcKind,($('orcPrazo').value||'').trim());}
+function renderOrcTplChips(){
+  const cs=[['orcamento','ORÇAMENTO'],['aprovou','APROVOU ✅'],['reprovou','REPROVOU'],['lembrete','LEMBRETE 24H']];
+  const box=$('orcTplChips');if(!box)return;
+  box.innerHTML=cs.map(c=>`<button type="button" class="chip ${orcKind===c[0]?'on':''}" data-act="orcKindSel" data-s="${c[0]}">${c[1]}</button>`).join('');
+}
+function renderOrcChips(){
+  const cs=['Hoje','Amanhã','3 dias úteis','Esta semana','Semana que vem'];
+  $('orcPrazoChips').innerHTML=cs.map(c=>`<button type="button" class="chip" data-act="orcPrazoSel" data-s="${c}">${c}</button>`).join('');
+}
+function orcAbrir(id){
+  const o=DB.ordens.find(x=>x.id===id);if(!o)return;
+  orcOs=o;
+  $('orcTitle').textContent=o.num+' — '+o.cliente+' · '+((o.marca+' '+o.modelo).trim());
+  $('orcPrazo').value=o.prazo||'';
+  orcKind='orcamento';renderOrcChips();renderOrcTplChips();orcBuild();
+  mopen('mOrc');setTimeout(()=>$('orcPrazo').focus(),80);
+}
+function orcZapGo(){
+  if(!orcOs)return;
+  const prazo=($('orcPrazo').value||'').trim();
+  orcOs.prazo=prazo;save();renderOs();
+  const z=limpaTel(orcOs.whats);
+  window.open('https://wa.me/'+(z?z:'')+'?text='+encodeURIComponent($('orcMsg').value),'_blank');
+  toast('Previsão salva na OS ✓ — WhatsApp aberto.');
+  mclose('mOrc');orcOs=null;
+}
+(function(){const ip=$('orcPrazo');if(!ip)return;ip.addEventListener('input',orcBuild);})();
+
 function avancar(id){
   const o=DB.ordens.find(x=>x.id===id);if(!o)return;
   const i=FLOW.indexOf(o.status);if(i>=FLOW.length-1){toast('Esta OS já foi entregue.');return;}
@@ -2461,7 +2523,7 @@ function avReprovou(){
   if(o.senhaAp){o.senhaAp=null;toast('OS encerrada — senha do aparelho apagada.');}
   trackEnsure(o);save();
   if($('avLink').checked){
-    let msg=`Olá ${o.cliente}! O orçamento do ${o.marca} ${o.modelo} (*${o.num}*) não foi aprovado desta vez. Seu aparelho está guardado na loja à sua espera — pode retirar quando quiser. — ${lojaNome()}`;
+    let msg=orcTplMontar(o,'reprovou',o.prazo);
     msg+='\n\nAcompanhe seu serviço em tempo real: '+trackLink(o);
     window.open('https://wa.me/'+limpaTel(o.whats)+'?text='+encodeURIComponent(msg),'_blank');
   }
@@ -4563,6 +4625,11 @@ case 'osGar':garAbrirOs(t.dataset.id);break;
     case 'evprodTgl':{const k=tempVprod.indexOf(s);if(k>=0)tempVprod.splice(k,1);renderEVprodChips();break;}
     case 'vprodAddOs':{const q=Math.max(1,parseInt($('eVprodQtd').value,10)||1);const val=$('eVprodIn').value.trim();if(val){const nome=(q>1?q+'x ':'')+val;if(!tempVprod.includes(nome))tempVprod.push(nome);$('eVprodIn').value='';$('eVprodQtd').value=1;renderEVprodChips();}break;}
     case 'senEye':senEye(t.getAttribute('data-p'),t);break;
+    case 'orcZap':orcAbrir(t.dataset.id);break;
+    case 'orcPrazoSel':$('orcPrazo').value=t.getAttribute('data-s');orcBuild();break;
+    case 'orcKindSel':orcKind=t.getAttribute('data-s');renderOrcTplChips();orcBuild();break;
+    case 'orcZapGo':orcZapGo();break;
+    case 'orcCopy':{navigator.clipboard&&navigator.clipboard.writeText($('orcMsg').value).then(()=>toast('Mensagem copiada ✓')).catch(()=>{$('orcMsg').select();try{document.execCommand('copy');toast('Mensagem copiada ✓');}catch(e){toast('Selecione o texto e copie manualmente.');}});break;}
     case 'senPadClear':senPadClear(t.getAttribute('data-p'));break;
     case 'eqNew':eqNew();break;
     case 'eqEdit':eqEdit(i);break;
