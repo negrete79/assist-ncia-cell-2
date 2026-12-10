@@ -378,9 +378,13 @@ export async function resolveStore(input: SyncInput): Promise<StoreRow> {
       return ativa
     }
     const data: { lastSeen: Date; name?: string; whatsapp?: string; cnpj?: string } = { lastSeen: new Date() }
-    if (!store.name && name) data.name = name
-    if (!store.whatsapp && whatsapp) data.whatsapp = whatsapp
-    if (!store.cnpj && cnpj) data.cnpj = cnpj
+    /* v1.9.9.27: o painel SEMPRE reflete os dados enviados pelo sistema
+       instalado (nome, WhatsApp, CNPJ) — não só quando o campo está vazio.
+       Instalações antigas que nasceram "Loja sem nome" preenchem no próximo
+       check-in. */
+    if (name) data.name = name
+    if (whatsapp) data.whatsapp = whatsapp
+    if (cnpj) data.cnpj = cnpj
     store = await db.store.update({ where: { id: store.id }, data })
     return store
   }
