@@ -355,6 +355,8 @@ h1,h2,h3{font-family:var(--serif);font-weight:600}
 .fch-legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:-1px}
 .fch-legend .lg-in i{background:#3f9d5f}
 .fch-legend .lg-out i{background:#c25050}
+/* financeiro — faixa fixa do operador (usuário logado, sem troca manual) */
+.fin-eu{background:rgba(212,175,55,.08);border:1px solid rgba(212,175,55,.35);border-radius:12px;padding:10px 14px;font-size:12.5px;letter-spacing:.08em;color:var(--gold);font-weight:600;margin-bottom:10px;text-align:center}
 </style>
 <style>
 /* ===== formulários ===== */
@@ -749,7 +751,7 @@ body.nfprint>*:not(#printArea){display:none!important}
     <button type="button" data-act="finQuem" data-v="negret">NEGRET</button>
     <button type="button" data-act="finQuem" data-v="delio">DELIO</button>
   </div>
-  <button class="btn ghost blk" data-act="euOpen" type="button" id="finEuChip">OPERADOR: — (toque para escolher seu nome)</button>
+  <div class="fin-eu" id="finEuFixo">OPERADOR: —</div>
   <div class="stats" id="finCards" style="margin-top:12px"></div>
   <div class="cfg-sec">
     <div class="cs-t" id="finChartT">ENTRADAS × SAÍDAS POR DIA</div>
@@ -795,6 +797,12 @@ body.nfprint>*:not(#printArea){display:none!important}
 <!-- ===== CADASTROS ===== -->
 <section class="tab" id="cadastros">
   <div class="t-title">CADASTROS</div>
+  <div class="cfg-sec">
+    <div class="cs-t">OPERADOR DA SESSÃO (LOGIN)</div>
+    <div id="cfgEu" style="font-size:13.5px;color:var(--ink);margin-bottom:8px">—</div>
+    <button class="btn ghost blk" data-act="euLogout" type="button">SAIR / ENTRAR COM OUTRO USUÁRIO</button>
+    <p class="m-note" style="margin:8px 0 0">O operador é o usuário logado, cadastrado na EQUIPE abaixo. O Financeiro lança tudo no nome dele — não existe troca manual dentro do Financeiro.</p>
+  </div>
   <div class="cfg-sec">
     <div class="cs-t">EQUIPE — TÉCNICOS &amp; VENDEDORES <button class="ibtn" data-act="eqNew" title="Adicionar">＋</button></div>
     <p class="m-note">Técnicos aparecem como Responsável na OS; vendedores no Caixa. Comissão em % para o Financeiro.</p>
@@ -1335,12 +1343,8 @@ body.nfprint>*:not(#printArea){display:none!important}
 </div></div>
 
 <div class="mask" id="mEu"><div class="sheet">
-  <div class="m-head"><h3>Quem está usando?</h3><button class="m-x" data-act="mclose">×</button></div>
-  <p class="m-note">Escolha seu nome — toda movimentação do financeiro sai automaticamente com <b>seu nome + data + hora</b>, sem digitar nada. Você pode trocar quando quiser no botão OPERADOR do Financeiro.</p>
-  <div class="f2">
-    <button class="btn blk" data-act="euSet" data-v="Negret" type="button" style="margin-top:0">NEGRET</button>
-    <button class="btn ghost blk" data-act="euSet" data-v="Delio" type="button" style="margin-top:0">DELIO</button>
-  </div>
+  <div class="m-head"><h3>ENTRAR NO SISTEMA</h3><button class="m-x" data-act="mclose">×</button></div>
+  <div id="mEuBody"></div>
 </div></div>
 
 <div class="mask" id="mConta"><div class="sheet">
@@ -2861,6 +2865,7 @@ function recRows(){
   return SPLITS.rec.map(r=>({f:r.f,v:dec(r.v)})).filter(r=>r.v>0);
 }
 function recOk(){
+  if(!euExigir())return;
   if(!recOs)return;
   const falta=faltaDe(recOs);
   const valor=dec($('rVal').value);
@@ -2894,7 +2899,7 @@ function registrarPagamentoOs(id,rows){
     const v=Math.min(r.v,Math.max(0,restante));
     if(v<=0)return;
     const pagId=uid();
-    o.pags=(o.pags||[]).concat([{id:pagId,v,ts,forma:r.f}]);
+    o.pags=(o.pags||[]).concat([{id:pagId,v,ts,forma:r.f,quem:euQuem()}]);
     pags.push({f:r.f,v});restante=Math.round((restante-v)*100)/100;
   });
   o.atualizado=ts;
@@ -3085,6 +3090,7 @@ function pdvTot(){
   updateSum('pdv');
 }
 function checkout(){
+  if(!euExigir())return;
   if(!CART.length){toast('Carrinho vazio.');return;}
   const t=cartTot();
   if(t.total<=0){toast('Valor inválido.');return;}
@@ -3112,7 +3118,7 @@ function finalizeSale(p){
           const v=Math.min(r.v,Math.max(0,restante));
           if(v<=0)return;
           const pagId=uid();
-          o.pags=(o.pags||[]).concat([{id:pagId,v,ts:p.data,forma:r.f}]);
+          o.pags=(o.pags||[]).concat([{id:pagId,v,ts:p.data,forma:r.f,quem:euQuem()}]);
           it.pagId=it.pagId||pagId;
           restante=Math.round((restante-v)*100)/100;
         });
@@ -3815,6 +3821,7 @@ function fallbackPrint(o){
 
 /* ---------- PDF DO FINANCEIRO DO MÊS (jsPDF) — resumo, formas, comissões e saídas ---------- */
 async function finPDF(){
+  if(!euExigir())return;
   try{await ensureJsPDF();}catch(e){finPrint();return;}
   const {jsPDF}=window.jspdf;
   const doc=new jsPDF({unit:'mm',format:'a4'});
@@ -3848,14 +3855,14 @@ async function finPDF(){
   doc.setFontSize(15);doc.setTextColor(30,30,30);tracked(doc,105,103,'MOVIMENTACAO — '+ascii(per.lab),2.2,'center');
   doc.setFont('helvetica','bold');doc.setFontSize(12);doc.setTextColor(232,98,42);doc.text(per.uni==='hora'?fmtD(per.ini):(FIN_PER==='mes'?MES+' / '+Y:ascii(per.lab)),105,110,{align:'center'});
   doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(110,105,95);
-  doc.text('Emitido em '+fmtDT(Date.now())+'  ·  Gerado por: '+ascii(euQuem()).toUpperCase(),105,115,{align:'center'});
+  doc.text('Emitido em '+fmtDT(Date.now())+'  ·  Operador / Responsável: '+ascii(euQuem()).toUpperCase(),105,115,{align:'center'});
   /* mesmos calculos da tela (respeitando os filtros ativos) */
   const vendasF=DB.vendas.filter(v=>v.data>=per.ini&&v.data<=per.fim&&finQuemOk(v.quem));
   const despesasF=DB.despesas.filter(d=>d.ts>=per.ini&&d.ts<=per.fim&&finQuemOk(d.quem));
   const caixaF=DB.caixa.filter(c=>c.ts>=per.ini&&c.ts<=per.fim&&finQuemOk(c.quem));
   let ent=0,custo=0;
   vendasF.forEach(v=>{ent+=+v.total||0;(v.itens||[]).forEach(i=>custo+=(+i.custo||0)*(+i.qtd||1));});
-  DB.ordens.forEach(o=>{if(FIN_QUEM!=='todos'&&o.resp!==FIN_QUEM_NOME[FIN_QUEM])return;
+  DB.ordens.forEach(o=>{if(FIN_QUEM!=='todos'&&norm(o.resp)!==norm(FIN_QUEM))return;
     (o.pecas||[]).forEach(p=>{if(p.t>=per.ini&&p.t<=per.fim)custo+=(+p.custo||0)*(+p.qtd||1);});});
   const sai=despesasF.reduce((a,d)=>a+(+d.v||0),0);
   const saldo=ent-sai,lucro=ent-custo-sai;
@@ -3875,7 +3882,7 @@ async function finPDF(){
   };
   const footer=()=>{
     doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(120,112,90);
-    doc.text("Documento interno — "+((L&&L.nome)||'LOJA').substring(0,40)+" · Gerado por: "+ascii(euQuem()).toUpperCase(),105,281,{align:'center'});
+    doc.text("Documento interno — "+((L&&L.nome)||'LOJA').substring(0,40)+" · Operador / Responsável: "+ascii(euQuem()).toUpperCase(),105,281,{align:'center'});
   };
   const framePag=()=>{doc.setDrawColor(232,98,42);doc.setLineWidth(.8);doc.rect(12,12,186,273);doc.setLineWidth(.2);doc.rect(14.5,14.5,181,268);};
   const need=h=>{
@@ -3894,7 +3901,7 @@ async function finPDF(){
   const row=(a,b)=>{
     y+=6.4;
     doc.setDrawColor(228,218,190);doc.setLineWidth(.15);doc.line(22,y+1.6,188,y+1.6);
-    doc.setFont('helvetica','bold');doc.setFontSize(9.5);doc.setTextColor(60,55,42);doc.text(String(a).substring(0,58),24,y);
+    doc.setFont('helvetica','bold');doc.setFontSize(9.5);doc.setTextColor(60,55,42);doc.text(String(a).substring(0,66),24,y);
     doc.setFont('helvetica','normal');doc.setFontSize(11);doc.setTextColor(35,32,25);doc.text(String(b),186,y,{align:'right'});
   };
   need(30);sec('RECEBIDO POR FORMA DE PAGAMENTO');y+=2;
@@ -3915,7 +3922,7 @@ async function finPDF(){
   const ds=despesasF.slice().sort((a,b)=>b.ts-a.ts);
   y+=8;need(24);sec('SAIDAS — '+ascii(per.lab)+': '+ds.length+' LANCAMENTO(S)');y+=2;
   if(!ds.length)row('Nenhuma saida lancada no periodo.','—');
-  ds.slice(0,12).forEach(d=>{need(6.4);row(d.desc+' — '+fmtDT(d.ts)+(d.quem?' · '+d.quem:''),'-'+money(d.v));});
+  ds.slice(0,12).forEach(d=>{need(6.4);row('Operador / Responsável: '+(d.quem||'—')+' — '+fmtDT(d.ts)+' · '+d.desc,'-'+money(d.v));});
   if(ds.length>12)row('+'+(ds.length-12)+' outras saidas','('+money(ds.slice(12).reduce((a,d)=>a+d.v,0))+')');
   /* movimentações do período — cada lançamento com quem fez, data/hora e origem */
   y+=8;need(24);sec('MOVIMENTACOES — '+ascii(per.lab)+' ('+quemLab+'): '+mvFin.length);y+=2;
@@ -3923,7 +3930,7 @@ async function finPDF(){
   mvFin.slice(0,40).forEach(m=>{
     need(6.4);
     const neg=(m.tipo==='san'||m.tipo==='out');
-    row(fmtDT(m.t)+' · '+(m.quem||'—')+' · '+m.origem,(neg?'-':'+')+money(m.v)+(m.forma?' '+m.forma:''));
+    row('Operador / Responsável: '+(m.quem||'—')+' · '+fmtDT(m.t)+' · '+m.origem,(neg?'-':'+')+money(m.v)+(m.forma?' '+m.forma:''));
   });
   if(mvFin.length>40)row('+'+(mvFin.length-40)+' outras movimentacoes','—');
   footer();
@@ -3936,7 +3943,7 @@ function finPrint(){
   const despesasF=DB.despesas.filter(d=>d.ts>=per.ini&&d.ts<=per.fim&&finQuemOk(d.quem));
   let ent=0,custo=0;
   vendasF.forEach(v=>{ent+=+v.total||0;(v.itens||[]).forEach(i=>custo+=(+i.custo||0)*(+i.qtd||1));});
-  DB.ordens.forEach(o=>{if(FIN_QUEM!=='todos'&&o.resp!==FIN_QUEM_NOME[FIN_QUEM])return;
+  DB.ordens.forEach(o=>{if(FIN_QUEM!=='todos'&&norm(o.resp)!==norm(FIN_QUEM))return;
     (o.pecas||[]).forEach(p=>{if(p.t>=per.ini&&p.t<=per.fim)custo+=(+p.custo||0)*(+p.qtd||1);});});
   const sai=despesasF.reduce((a,d)=>a+d.v,0);
   const ff=pagsPorForma(vendasF);
@@ -4099,7 +4106,7 @@ const nfRecOs=nfByOs(o.id); if(nfRecOs){doc.__lx=22;lb('NOTA FISCAL');doc.setFon
   if(o.pags&&o.pags.length){
     doc.__lx=22;lb('PAGAMENTOS RECEBIDOS');
     doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(45,42,35);
-    o.pags.forEach((p,i)=>{doc.text('• '+((p.f||p.forma)||'—')+' — '+fmtV(p.v)+((p.t||p.ts)?' · '+fmtDT(p.t||p.ts):''),26,y+4+i*4.8);});
+    o.pags.forEach((p,i)=>{doc.text('• '+((p.f||p.forma)||'—')+' — '+fmtV(p.v)+((p.t||p.ts)?' · '+fmtDT(p.t||p.ts):'')+(p.quem?' · Operador / Responsável: '+p.quem:''),26,y+4+i*4.8);});
     y+=o.pags.length*4.8+3;
   }
 
@@ -4190,22 +4197,43 @@ function pagsPorForma(vendas){
   });
   return ff;
 }
-/* ---------- v1.9.9.30 — operador (quem está usando) + filtros do financeiro ---------- */
+/* ---------- v1.9.9.31 — operador = usuário logado (CADASTROS > EQUIPE). Sem troca manual no Financeiro. ---------- */
 const EUK='negrets_eu';
 let EU='';
-function euQuem(){if(!EU){EU='Negret';try{localStorage.setItem(EUK,EU);}catch(e){}}return EU;}
-function euSet(n){EU=n;try{localStorage.setItem(EUK,n);}catch(e){}
-  const c=document.getElementById('finEuChip');if(c)c.textContent='OPERADOR: '+EU.toUpperCase()+' (toque para trocar)';
-  mclose('mEu');renderFin();toast('Operador: '+n+' — suas movimentações agora levam seu nome.');}
+function euEquipe(){return Array.isArray(DB.config.equipe)?DB.config.equipe:[];}
+function euValidar(n){const e=euEquipe().find(x=>String(x.nome||'').trim().toLowerCase()===String(n||'').trim().toLowerCase());return e?String(e.nome).trim():'';}
+function euQuem(){return EU;}
+function euExigir(){
+  if(!euEquipe().length){toast('Cadastre a EQUIPE primeiro (CADASTROS > EQUIPE) — o Financeiro não lança sem operador.');euLoginAbrir();return false;}
+  if(!EU){toast('Entre com seu usuário para lançar no Financeiro.');euLoginAbrir();return false;}
+  return true;
+}
+function euLoginAbrir(){euLoginRender();mopen('mEu');}
+function euLoginRender(){
+  const b=$('mEuBody');if(!b)return;
+  const eq=euEquipe();
+  if(!eq.length){
+    b.innerHTML='<p class="m-note">Ninguém cadastrado na <b>EQUIPE</b> (CADASTROS — TÉCNICOS &amp; VENDEDORES). O Financeiro exige um operador logado: cadastre a equipe primeiro.</p><button class="btn blk" data-act="euGoCad" type="button">CADASTRAR EQUIPE AGORA</button>';
+  }else{
+    b.innerHTML='<p class="m-note">Toque no seu nome para <b>entrar no sistema</b>. Toda movimentação do Financeiro sai automaticamente com <b>seu nome + data + hora</b> — sem digitar nada, sem troca manual.</p>'+eq.map(e=>'<button class="btn ghost blk" data-act="euSet" data-v="'+esc(e.nome)+'" type="button" style="margin-top:8px">'+esc(e.nome).toUpperCase()+' · '+(e.cargo==='tecnico'?'TÉCNICO':e.cargo==='vendedor'?'VENDEDOR':'EQUIPE')+'</button>').join('');
+  }
+}
+function euSet(n){
+  const nome=euValidar(n);
+  if(!nome){toast('Este usuário não está na EQUIPE — cadastre em CADASTROS.');return;}
+  EU=nome;try{localStorage.setItem(EUK,EU);}catch(e){}
+  mclose('mEu');euCfgAtualizar();renderFin();toast('Operador: '+EU.toUpperCase()+' — logado. Tudo lança no seu nome.');
+}
+function euLogout(){EU='';try{localStorage.removeItem(EUK);}catch(e){}euCfgAtualizar();renderFin();euLoginAbrir();toast('Sessão encerrada — entre com o usuário.');}
+function euCfgAtualizar(){const el=document.getElementById('cfgEu');if(el)el.textContent='Logado como: '+(EU?EU.toUpperCase():'— (sem operador)');}
 let FIN_PER='mes',FIN_QUEM='todos';
-const FIN_QUEM_NOME={negret:'Negret',delio:'Delio'};
 function finPerDe(){
   const now=new Date();
   if(FIN_PER==='hoje'){const ini=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime();return{ini,fim:Date.now()+60e3,lab:'HOJE',uni:'hora'};}
   if(FIN_PER==='semana'){const ini=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime()-6*864e5;return{ini,fim:Date.now()+60e3,lab:'ÚLTIMOS 7 DIAS',uni:'dia'};}
   const ini=new Date(now.getFullYear(),now.getMonth(),1).getTime();return{ini,fim:Date.now()+60e3,lab:'ESTE MÊS',uni:'dia'};
 }
-function finQuemOk(q){if(FIN_QUEM==='todos')return true;return String(q||'').trim().toLowerCase()===FIN_QUEM;}
+function finQuemOk(q){if(FIN_QUEM==='todos')return true;return String(q||'').trim().toLowerCase()===String(FIN_QUEM||'').trim().toLowerCase();}
 function finOrigemVenda(v){
   if(v.origemOS){
     const o=DB.ordens.find(x=>x.num===v.origemOS);
@@ -4241,13 +4269,29 @@ function finChartHTML(vendasF,despesasF){
   return '<div class="fch-legend"><span class="lg-in"><i></i>ENTRADAS</span><span class="lg-out"><i></i>SAÍDAS</span></div><div class="fch">'+bars+'</div>';
 }
 function renderFin(){
+  const now=new Date(),Y=now.getFullYear(),M=now.getMonth();
+  const eq=euEquipe();
+  /* filtro de operador — chips montados pela EQUIPE; filtra pelo operador SALVO em cada lançamento */
+  const segQ=document.getElementById('segFinQuem');
+  if(segQ)segQ.innerHTML='<button type="button"'+(FIN_QUEM==='todos'?' class="on"':'')+' data-act="finQuem" data-v="todos">TODOS</button>'+eq.map(e=>'<button type="button"'+(norm(e.nome)===norm(FIN_QUEM)?' class="on"':'')+' data-act="finQuem" data-v="'+esc(e.nome)+'">'+esc(e.nome).toUpperCase()+'</button>').join('');
+  document.querySelectorAll('#segFinPer button').forEach(b=>b.classList.toggle('on',b.dataset.v===FIN_PER));
+  const euFixo=document.getElementById('finEuFixo');
+  if(euFixo)euFixo.textContent=!eq.length?'SEM EQUIPE CADASTRADA — CADASTRE EM CADASTROS > EQUIPE':('Operador: '+(EU?EU.toUpperCase():'— entre com seu usuário (CADASTROS > OPERADOR DA SESSÃO)'));
+  if(!EU||!eq.length){
+    $('finCards').innerHTML='<div class="stat" style="grid-column:1/-1"><div class="lb">'+(eq.length?'FINANCEIRO BLOQUEADO — ENTRE COM SEU USUÁRIO':'FINANCEIRO BLOQUEADO — EQUIPE VAZIA')+'</div><div class="vl" style="font-size:14px;letter-spacing:.02em">'+(eq.length?'Faça login para ver cards, gráfico e movimentações':'Cadastre os técnicos e vendedores em CADASTROS > EQUIPE')+'</div><div class="sm">todo lançamento exige operador logado — o nome sai automaticamente do login</div></div>';
+    $('finChartT').textContent='ENTRADAS × SAÍDAS POR DIA';
+    $('finChart').innerHTML='<div class="empty" style="padding:12px">Entre com seu usuário para ver o gráfico.</div>';
+    $('finMvT').textContent='MOVIMENTAÇÕES';
+    $('finMv').innerHTML='<div class="empty" style="padding:12px">'+(eq.length?'Entre com seu usuário para ver as movimentações.':'Cadastre a EQUIPE e entre com seu usuário para ver as movimentações.')+'</div>';
+    renderCaixa();renderContas();
+  }else{
   const per=finPerDe();
   const vendasF=DB.vendas.filter(v=>v.data>=per.ini&&v.data<=per.fim&&finQuemOk(v.quem));
   const despesasF=DB.despesas.filter(d=>d.ts>=per.ini&&d.ts<=per.fim&&finQuemOk(d.quem));
   const caixaF=DB.caixa.filter(c=>c.ts>=per.ini&&c.ts<=per.fim&&finQuemOk(c.quem));
   let ent=0,custo=0;
   vendasF.forEach(v=>{ent+=+v.total||0;(v.itens||[]).forEach(i=>custo+=(+i.custo||0)*(+i.qtd||1));});
-  DB.ordens.forEach(o=>{if(FIN_QUEM!=='todos'&&o.resp!==FIN_QUEM_NOME[FIN_QUEM])return;
+  DB.ordens.forEach(o=>{if(FIN_QUEM!=='todos'&&norm(o.resp)!==norm(FIN_QUEM))return;
     (o.pecas||[]).forEach(p=>{if(p.t>=per.ini&&p.t<=per.fim)custo+=(+p.custo||0)*(+p.qtd||1);});});
   const sai=despesasF.reduce((a,d)=>a+(+d.v||0),0);
   const saldo=ent-sai,lucro=ent-custo-sai;
@@ -4258,10 +4302,6 @@ function renderFin(){
   const sang=caixaF.filter(c=>c.tipo==='sangria').reduce((a,c)=>a+(+c.v||0),0);
   const gaveta=ff.din+ref-sang;
   const banco=ff.pix+ff.cred+ff.deb;
-  const now=new Date(),Y=now.getFullYear(),M=now.getMonth();
-  document.querySelectorAll('#segFinPer button').forEach(b=>b.classList.toggle('on',b.dataset.v===FIN_PER));
-  document.querySelectorAll('#segFinQuem button').forEach(b=>b.classList.toggle('on',b.dataset.v===FIN_QUEM));
-  const chip=document.getElementById('finEuChip');if(chip)chip.textContent='OPERADOR: '+euQuem().toUpperCase()+' (toque para trocar)';
   const QLAB=FIN_QUEM==='todos'?'TODOS':FIN_QUEM.toUpperCase();
   $('finCards').innerHTML=`
     <div class="stat"><div class="lb">ENTRADAS</div><div class="vl">${money(ent)}</div><div class="sm">${vendasF.length} venda(s) + OS no período</div></div>
@@ -4277,9 +4317,10 @@ function renderFin(){
   $('finMvT').textContent='MOVIMENTAÇÕES — '+per.lab+' · '+QLAB;
   $('finMv').innerHTML=mv.length?mv.slice(0,40).map(m=>{
     const neg=(m.tipo==='san'||m.tipo==='out');
-    return `<div class="fin-row"><div class="fi"><b>${fmtDT(m.t)} - ${esc(m.quem||'—')}</b><span>${esc(m.origem)}</span></div><span class="fv ${neg?'out':'in'}">${neg?'−':'+'} ${money(m.v)}${m.forma?' '+esc(m.forma):''}</span></div>`;
+    return `<div class="fin-row"><div class="fi"><b>${fmtDT(m.t)} · Operador / Responsável: ${esc(m.quem||'—')}</b><span>${esc(m.origem)}</span></div><span class="fv ${neg?'out':'in'}">${neg?'−':'+'} ${money(m.v)}${m.forma?' '+esc(m.forma):''}</span></div>`;
   }).join('')+(mv.length>40?'<div class="empty" style="padding:8px">+ '+(mv.length-40)+' movimentação(ões) no período…</div>':''):'<div class="empty" style="padding:12px">Nenhuma movimentação neste filtro.</div>';
   renderCaixa();renderContas();
+  }
   const coms=DB.config.equipe.filter(e=>(+e.com||0)>0);
   $('finCom').innerHTML=coms.length?coms.map(e=>{
     let base=0;
@@ -4327,6 +4368,7 @@ function caixaNew(tipo){
   $('cxVal').value='';$('cxObs').value='';mopen('mCaixa');setTimeout(()=>$('cxVal').focus(),80);
 }
 function caixaSave(){
+  if(!euExigir())return;
   const v=dec($('cxVal').value);
   if(v<=0){toast('Informe o valor.');return;}
   DB.caixa.unshift({id:uid(),ts:Date.now(),v,tipo:cxTipo,obs:$('cxObs').value.trim(),quem:euQuem()});
@@ -4357,6 +4399,7 @@ function contaSave(){
   DB.contas.unshift({id:uid(),desc,v,ts,pg:false});save();mclose('mConta');renderFin();toast('Conta lançada.');
 }
 function contaPagar(id){
+  if(!euExigir())return;
   const c=DB.contas.find(x=>x.id===id);if(!c||c.pg)return;
   c.pg=true;c.paid=Date.now();
   DB.despesas.unshift({id:uid(),desc:'Conta paga: '+c.desc,v:c.v,ts:Date.now(),quem:euQuem()});
@@ -4368,6 +4411,7 @@ function saidaNew(){
   $('sDesc').value='';$('sVal').value='';$('sData').value=t;mopen('mSaida');setTimeout(()=>$('sDesc').focus(),80);
 }
 function saidaSave(){
+  if(!euExigir())return;
   const desc=$('sDesc').value.trim(),v=dec($('sVal').value);
   if(!desc||v<=0){toast('Informe descrição e valor.');return;}
   const dt=$('sData').value?new Date($('sData').value+'T12:00:00').getTime():Date.now();
@@ -4379,7 +4423,7 @@ function saidaDel(id){
 </script>
 <script>
 /* ---------- CADASTROS: equipe, fornecedores, serviços ---------- */
-function renderCad(){cfgEqRender();fornRender();cfgSvcRender();renderVendSel();renderRespSel();}
+function renderCad(){euCfgAtualizar();cfgEqRender();fornRender();cfgSvcRender();renderVendSel();renderRespSel();}
 function cfgEqRender(){
   $('cfgEqList').innerHTML=DB.config.equipe.map((e,i)=>`
     <div class="list-row"><span class="rn">${esc(e.nome)}<small>${e.cargo==='tecnico'?'TÉCNICO':'VENDEDOR'}${e.fone?' · '+esc(e.fone):''} · COMISSÃO: ${e.com||0}%</small></span>
@@ -4394,7 +4438,11 @@ function eqSave(){
   const data={nome,cargo:$('eqCargo').value,fone:$('eqFone').value.trim(),com:dec($('eqCom').value)};
   if(editingEq!=null)Object.assign(DB.config.equipe[editingEq],data);
   else{if(DB.config.equipe.some(e=>e.nome.toLowerCase()===nome.toLowerCase())){toast('Essa pessoa já está na equipe.');return;}DB.config.equipe.push({id:uid(),...data});}
-  save();mclose('mEq');editingEq=null;renderCad();toast('Equipe atualizada.');
+  save();mclose('mEq');editingEq=null;renderCad();
+  /* se o operador logado foi renomeado ou é inválido, revalida a sessão */
+  const vEU=EU?euValidar(EU):'';
+  if(vEU!==EU){EU=vEU;try{vEU?localStorage.setItem(EUK,EU):localStorage.removeItem(EUK);}catch(e){}euCfgAtualizar();renderFin();}
+  toast('Equipe atualizada.');
 }
 function eqDel(i){
   const e=DB.config.equipe[i];if(!e)return;
@@ -4583,7 +4631,11 @@ function admOk(){
   else if(ctx.purpose==='delCx'){DB.caixa=DB.caixa.filter(x=>x.id!==ctx.id);save();renderFin();toast('Movimentação de caixa excluída.');}
   else if(ctx.purpose==='delConta'){DB.contas=DB.contas.filter(x=>x.id!==ctx.id);save();renderFin();toast('Conta excluída.');}
   else if(ctx.purpose==='delProd'){DB.produtos=DB.produtos.filter(x=>x.id!==ctx.id);save();renderProdutos();renderVendas();toast('Produto excluído.');}
-  else if(ctx.purpose==='delEq'){DB.config.equipe.splice(ctx.i,1);save();renderCad();toast('Pessoa removida da equipe.');}
+  else if(ctx.purpose==='delEq'){DB.config.equipe.splice(ctx.i,1);save();renderCad();
+    /* se o operador logado foi removido, encerra a sessão e pede novo login */
+    const vEU=EU?euValidar(EU):'';
+    if(vEU!==EU){EU=vEU;try{vEU?localStorage.setItem(EUK,EU):localStorage.removeItem(EUK);}catch(e){}euCfgAtualizar();renderFin();toast('O operador logado saiu da equipe — entre com outro usuário.');euLoginAbrir();}
+    else toast('Pessoa removida da equipe.');}
   else if(ctx.purpose==='delForn'){DB.fornecedores.splice(ctx.i,1);DB.produtos.forEach(p=>{if(p.forn&&fornNome(p.forn)==='')p.forn='';});save();renderCad();renderProdutos();toast('Fornecedor excluído.');}
   else if(ctx.purpose==='delSvc'){DB.config.servicos.splice(ctx.i,1);save();renderCad();renderSvcChips();toast('Serviço excluído.');}
   else if(ctx.purpose==='bkcRestaurar'){bkcRestaurarGo(ctx.cod,ctx.pin);}
@@ -4895,9 +4947,11 @@ case 'osGar':garAbrirOs(t.dataset.id);break;
     case 'olhoTgl':DB.config.olho=DB.config.olho==='1'?'':'1';save();renderPainel();toast(DB.config.olho==='1'?'Valores escondidos.':'Valores visíveis.');break;
     case 'finPDF':finPDF();break;
     case 'finPer':{FIN_PER=(v==='hoje'||v==='semana')?v:'mes';renderFin();break;}
-    case 'finQuem':{FIN_QUEM=(v==='negret'||v==='delio')?v:'todos';renderFin();break;}
-    case 'euOpen':mopen('mEu');break;
+    case 'finQuem':{FIN_QUEM=(v&&v!=='todos')?v:'todos';renderFin();break;}
+    case 'euOpen':euLoginAbrir();break;
     case 'euSet':euSet(v);break;
+    case 'euGoCad':mclose('mEu');goTab('cadastros');break;
+    case 'euLogout':euLogout();break;
     case 'pdvScan':scanAbrir('pdv');break;
     case 'estScan':scanAbrir('est');break;
     case 'prodScan':scanAbrir('prod');break;
@@ -6010,13 +6064,14 @@ function renderPnAgenda(){
 })();
 window.addEventListener('load',function(){try{agNotificar();if(supaCfg())agendaSupaPull();}catch(e){}});
 window.addEventListener('load',function(){
-  /* v1.9.9.30 — operador do financeiro: usa o nome salvo; no primeiro uso pergunta uma vez (Negret/Delio).
-     Toda movimentação leva automaticamente quem fez + data + hora (nunca fica sem nome). */
+  /* v1.9.9.31 — login pelo CADASTROS > EQUIPE: valida o usuário salvo no aparelho contra a equipe;
+     sem usuário válido abre a tela ENTRAR — o Financeiro só lança com operador logado. */
   try{
     const sv=localStorage.getItem(EUK);
-    if(sv){EU=sv;}
-    else{EU='Negret';try{localStorage.setItem(EUK,EU);}catch(e){}setTimeout(function(){try{mopen('mEu');}catch(e){}},800);}
-    const c=document.getElementById('finEuChip');if(c)c.textContent='OPERADOR: '+EU.toUpperCase()+' (toque para trocar)';
+    EU=sv?euValidar(sv):'';
+    if(sv&&EU){try{localStorage.setItem(EUK,EU);}catch(e){}}
+    euCfgAtualizar();
+    if(!EU)setTimeout(function(){try{euLoginAbrir();}catch(e){}},700);
   }catch(e){}
 });
 /* v1.9.9.25: página de divulgação removida do sistema */
