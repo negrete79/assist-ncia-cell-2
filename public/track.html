@@ -46,7 +46,9 @@ button{cursor:pointer}
 .badge{display:inline-block;font-size:9.5px;letter-spacing:.14em;padding:4px 9px;border-radius:99px;border:1px solid;font-weight:500}
 .st-analise{color:#d9c26a;border-color:rgba(217,194,106,.4);background:rgba(217,194,106,.07)}
 .st-orcamento{color:#7fb8e8;border-color:rgba(127,184,232,.45);background:rgba(127,184,232,.08)}
-.st-reparo{color:#e8a44c;border-color:rgba(232,164,76,.4);background:rgba(232,164,76,.07)}
+.st-aprovado{color:#7fd8a4;border-color:rgba(127,216,164,.4);background:rgba(127,216,164,.07)}
+.st-bancada,.st-reparo{color:#e8a44c;border-color:rgba(232,164,76,.4);background:rgba(232,164,76,.07)}
+.st-teste{color:#b39be0;border-color:rgba(179,155,224,.4);background:rgba(179,155,224,.07)}
 .st-pronto{color:#8fd48f;border-color:rgba(143,212,143,.4);background:rgba(143,212,143,.07)}
 .st-entregue{color:#9b9b9b;border-color:#333;background:rgba(255,255,255,.03)}
 .row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -140,8 +142,11 @@ button{cursor:pointer}
 <div class="toasts" id="toasts"></div>
 
 <script>
-/* ================= TRACK — NEGRET'S v5.0 (somente leitura) (rastreio ao vivo + confirmar recebimento) ================= */
-const ST={analise:'EM ANÁLISE',orcamento:'ORÇAMENTO',reparo:'EM REPARO',pronto:'PRONTO',entregue:'ENTREGUE'};
+/* ================= TRACK — NEGRET'S v5.2 (somente leitura) (rastreio ao vivo + confirmar recebimento) =================
+   v5.2 — MESMA LISTA de status do painel interno, 7 etapas: EM ANÁLISE > ORÇAMENTO ENVIADO > APROVADO > NA BANCADA > EM TESTE > PRONTO > ENTREGUE.
+   O status atual é o que o app publica do banco de dados na nuvem (snap.st) — nada de lista fixa antiga; a página atualiza AO VIVO (SSE, na hora da mudança).
+   OS antigas que vieram do status 'reparo' continuam funcionando: 'reparo' aparece como NA BANCADA — nenhuma OS é apagada. */
+const ST={analise:'EM ANÁLISE',orcamento:'ORÇAMENTO ENVIADO',aprovado:'APROVADO',bancada:'NA BANCADA',teste:'EM TESTE',pronto:'PRONTO',entregue:'ENTREGUE',reparo:'NA BANCADA'};
 const NTFY='https://ntfy.sh/';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -199,17 +204,19 @@ function render(){
   $('osNum').textContent=snap.n;
   const st=$('osSt');st.textContent=ST[snap.st]||snap.st;st.className='badge st-'+snap.st;
   $('osUpd').textContent='Atualizado em '+fmtDT(snap.up||Date.now());
-  /* timeline: percorre o histórico na ordem do fluxo, marca feitos */
+  /* timeline: 7 etapas na ordem do fluxo, IGUAL ao selo — o "AGORA" acende na etapa do selo (snap.st).
+     'reparo' (OS antiga) conta como 'bancada'; se o status vier fora do fluxo, cai para a última etapa gravada. */
   const h=(snap.h||[]).slice().sort((a,b)=>a[1]-b[1]);
-  const feitos={};h.forEach(x=>feitos[x[0]]=x[1]);
-  let atualIdx=0;
-  const flow=['analise','orcamento','reparo','pronto','entregue'];
-  flow.forEach((k,i)=>{if(feitos[k])atualIdx=i;});
+  const feitos={};h.forEach(x=>{feitos[x[0]==='reparo'?'bancada':x[0]]=x[1];});
+  const stN=snap.st==='reparo'?'bancada':snap.st;
+  const flow=['analise','orcamento','aprovado','bancada','teste','pronto','entregue'];
+  let atualIdx=flow.indexOf(stN);
+  if(atualIdx<0){atualIdx=0;flow.forEach((k,i)=>{if(feitos[k])atualIdx=i;});}
   $('osTl').innerHTML=flow.map((k,i)=>{
     const t=feitos[k];
-    const done=!!t||(i<atualIdx);
+    const done=!!t||i<=atualIdx;
     const atual=i===atualIdx;
-    return `<div class="tl-item ${done?'done':''}"><b style="${atual?'color:var(--gold)':''}">${ST[k]}${atual?' · AGORA':''}</b><span>${t?fmtDT(t):'aguardando esta etapa'}</span></div>`;
+    return `<div class="tl-item ${done?'done':''}"><b style="${atual?'color:var(--gold)':''}">${ST[k]}${atual?' - AGORA':''}</b><span>${t?fmtDT(t):(done?'etapa concluída':'aguardando esta etapa')}</span></div>`;
   }).join('');
   /* aparelho */
   let dv=`<div class="kv"><span>Aparelho</span><b>${esc(snap.m||'—')}</b></div>`;
@@ -245,8 +252,28 @@ $('btRetry').addEventListener('click',buscar);
 $('btZap').addEventListener('click',waLoja);
 window.addEventListener('online',()=>{if(TOPIC)buscar();});
 
+/* atualização AO VIVO (SSE na nuvem): o app publica a mudança de status e acende aqui na hora, sem esperar o ciclo de 60s */
+let esViva=null;
+function viva(){
+  if(!TOPIC)return;
+  try{if(esViva)esViva.close();}catch(e){}
+  try{
+    esViva=new EventSource(NTFY+encodeURIComponent(TOPIC)+'/sse');
+    esViva.onmessage=ev=>{
+      try{
+        const m=JSON.parse(ev.data);
+        if(m.event!=='message'||!m.message)return;
+        let d=null;try{d=JSON.parse(m.message);}catch(e){return;}
+        if(d&&d.n&&d.st&&!d.cmd&&(!snap||(d.up||0)>=(snap.up||0))){
+          snap=d;$('loading').style.display='none';$('erro').style.display='none';$('conteudo').style.display='';
+          render();cache();
+        }
+      }catch(e){}
+    };
+  }catch(e){}
+}
 /* init */
-if(parseHash()){buscar();setInterval(buscar,60*1000);}
+if(parseHash()){buscar();viva();setInterval(buscar,60*1000);}
 else{$('loading').style.display='none';$('erro').style.display='';}
 </script>
 </body>

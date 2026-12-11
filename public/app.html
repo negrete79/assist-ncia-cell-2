@@ -2393,8 +2393,8 @@ function trackLink(o){
   var base = location.href.split('#')[0].split('?')[0];
   base = base.replace(/[^\/]*\.html.*$/, '');
   if(!base.endsWith('/')) base += '/';
-  /* ?v=4 quebra o cache heurístico do navegador do cliente, garantindo o track.html novo */
-  return base+'track.html?v=5#'+b64e({v:4,n:o.num,tn:o.trackTopic||''});
+  /* ?v=6 quebra o cache heurístico do navegador do cliente, garantindo o track.html novo (v5.2: 7 etapas do painel + ao vivo) */
+  return base+'track.html?v=6#'+b64e({v:4,n:o.num,tn:o.trackTopic||''});
 }
 /* --- v1.9.9.25: canal do cliente é SOMENTE LEITURA — comandos vindos do rastreio são ignorados; status e agenda mudam só pela loja --- */
 let sseSrc=null,sseSig='';
