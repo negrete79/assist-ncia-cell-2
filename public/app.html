@@ -601,7 +601,7 @@ body.nfprint>*:not(#printArea){display:none!important}
     <div class="kb">
       <div><h4>ANÁLISE <b id="kbA">0</b></h4><div id="kbAnalise"></div></div>
       <div><h4>ORÇAMENTO <b id="kbO">0</b></h4><div id="kbOrc"></div></div>
-      <div><h4>REPARO <b id="kbR">0</b></h4><div id="kbReparo"></div></div>
+      <div><h4>BANCADA / REPARO <b id="kbR">0</b></h4><div id="kbReparo"></div></div>
       <div><h4>PRONTO <b id="kbP">0</b></h4><div id="kbPronto"></div></div>
     </div>
   </div>
@@ -652,7 +652,7 @@ body.nfprint>*:not(#printArea){display:none!important}
   </label>
   <label class="fld"><span>RESPONSÁVEL TÉCNICO</span><select id="fResp"></select></label>
   <div class="f2">
-    <label class="fld req"><span>VALOR TOTAL (R$)</span><input id="fValor" inputmode="decimal" placeholder="0,00"></label>
+    <label class="fld"><span>VALOR ESTIMADO (R$ — OPCIONAL; O FINAL FICA APÓS A APROVAÇÃO)</span><input id="fValor" inputmode="decimal" placeholder="0,00"></label>
     <label class="fld"><span>ENTRADA / SINAL (R$)</span><input id="fEntrada" inputmode="decimal" placeholder="0,00"></label>
   </div>
   <label class="fld"><span>FORMA COMBINADA</span><select id="fForma"><option>A combinar</option><option>Pix</option><option>Dinheiro</option><option>Cartão Crédito</option><option>Cartão Débito</option><option>Entrada + restante</option></select></label>
@@ -1155,6 +1155,7 @@ body.nfprint>*:not(#printArea){display:none!important}
     <div class="chips" id="eSvcChips"></div>
     <div class="chip-add"><input id="eSvcManual" placeholder="Outro serviço…" autocomplete="off"><button class="btn ghost sm" data-act="svcAddEdit" type="button">+ ADD</button></div>
   </label>
+  <div class="lb-sec" style="margin-top:16px">2º TEMPO — APÓS APROVAÇÃO DO CLIENTE: PEÇAS USADAS, VALOR FINAL E PAGAMENTO</div>
   <label class="fld"><span>PEÇAS USADAS — DÁ BAIXA NO ESTOQUE</span>
     <div id="ePecas"></div>
 <div class="chip-add" style="flex-wrap:wrap">
@@ -1186,6 +1187,7 @@ body.nfprint>*:not(#printArea){display:none!important}
   <div style="background:#0d0d0d;border:1px solid #242218;border-radius:12px;padding:12px;font-size:13.5px;color:#cfc9b8;line-height:1.55" id="avMsg"></div>
   <div id="avFalta" style="display:none;margin-top:10px"></div>
   <button class="btn danger blk wide-mt" data-act="avReprovou" id="avReprovouBtn" style="display:none;margin-top:12px">NÃO APROVOU O ORÇAMENTO — ENCERRAR OS</button>
+  <div id="avTesteWrap" style="display:none;align-items:flex-start;gap:10px;margin:14px 0 0;font-size:13.5px;color:#cfc9b8"><input type="checkbox" id="avTesteOk" style="accent-color:#d4af37;width:17px;height:17px;margin-top:2px"><span>CONFIRMEI QUE TESTEI TUDO — liguei, testei funções, touch, câmera e áudio.</span></div>
   <label style="display:flex;align-items:center;gap:10px;margin:14px 0 4px;font-size:13.5px;color:#cfc9b8"><input type="checkbox" id="avLink" checked style="accent-color:#d4af37;width:17px;height:17px"> Incluir link de acompanhamento na mensagem</label>
   <button class="btn blk wide-mt" data-act="avOk" id="avOk">AVANÇAR E AVISAR NO WHATSAPP</button>
   <button class="btn ghost blk wide-mt" data-act="avSilent">AVANÇAR SEM AVISAR</button>
@@ -1321,6 +1323,15 @@ body.nfprint>*:not(#printArea){display:none!important}
   </div>
 </div></div>
 
+<div class="mask" id="mEntrega"><div class="sheet">
+  <div class="m-head"><h3>Entrega do Aparelho</h3><button class="m-x" data-act="mclose">×</button></div>
+  <p class="m-note" id="entTitle"></p>
+  <div style="background:#0d0d0d;border:1px solid #242218;border-radius:12px;padding:12px;font-size:13px;color:#cfc9b8;line-height:1.55" id="entResumo"></div>
+  <label style="display:flex;align-items:flex-start;gap:10px;margin:12px 0 6px;font-size:13.5px;color:#cfc9b8"><input type="checkbox" id="entConf" style="accent-color:#d4af37;width:17px;height:17px;margin-top:2px"><span>O cliente CONFERIU o aparelho aqui na loja (ligou, testou e conferiu os acessórios) e está de acordo com o serviço.</span></label>
+  <div style="display:flex;align-items:center;gap:10px;margin:8px 0;flex-wrap:wrap"><img id="entSignPrevImg" style="display:none;max-width:150px;max-height:60px;background:#fff;border-radius:8px;padding:4px" alt="assinatura da entrega"><button class="btn ghost" data-act="entAssinar" type="button">✍️ ASSINATURA DO CLIENTE NA ENTREGA</button></div>
+  <button class="btn blk wide-mt" data-act="entOk" type="button">CONFIRMAR ENTREGA ✔</button>
+</div></div>
+
 <div class="mask" id="mSaida"><div class="sheet">
   <div class="m-head"><h3>Lançar Saída</h3><button class="m-x" data-act="mclose">×</button></div>
   <p class="m-note">Despesas da loja: peças compradas, aluguel, luz, lanche da equipe…</p>
@@ -1433,14 +1444,14 @@ body.nfprint>*:not(#printArea){display:none!important}
 <script>
 /* ================= NÚCLEO — NEGRET'S v3.3 (header limpo + PDF completo de resguardo + alertas inteligentes) ================= */
 const KEY='negrets_v6', OLD='negrets_v5';
-const FLOW=['analise','orcamento','reparo','pronto','entregue'];
-const ST={analise:'EM ANÁLISE',orcamento:'ORÇAMENTO',reparo:'EM REPARO',pronto:'PRONTO',entregue:'ENTREGUE'};
+const FLOW=['analise','orcamento','aprovado','bancada','teste','pronto','entregue'];
+const ST={analise:'EM ANÁLISE',orcamento:'ORÇAMENTO ENVIADO',aprovado:'APROVADO',bancada:'NA BANCADA',teste:'EM TESTE',pronto:'PRONTO',entregue:'ENTREGUE',reparo:'NA BANCADA'};
 const ALERT_DIAS=3; /* alerta quando o aparelho fica pronto e ninguém retira por 3+ dias */
 function readyDesde(o){if(o.status!=='pronto')return 0;if(+o.readyAt)return +o.readyAt;const h=(o.hist||[]).filter(x=>x.s==='pronto');return h.length?h[h.length-1].t:0;}
 function diasPronto(o){const t=readyDesde(o);return t?(Date.now()-t)/864e5:0;}
 function alertasProntos(){return DB.ordens.filter(o=>o.status==='pronto'&&diasPronto(o)>=ALERT_DIAS).sort((a,b)=>diasPronto(b)-diasPronto(a));}
 /* tempo na bancada (EM REPARO) — para o alerta de +5 dias */
-function reparoDesde(o){if(o.status!=='reparo')return 0;const h=(o.hist||[]).filter(x=>x.s==='reparo');return h.length?h[h.length-1].t:(o.atualizado||o.data||0);}
+function reparoDesde(o){const st=o.status;if(st!=='reparo'&&st!=='bancada')return 0;const h=(o.hist||[]).filter(x=>x.s==='reparo'||x.s==='bancada');return h.length?h[h.length-1].t:(o.atualizado||o.data||0);}
 function diasReparo(o){const t=reparoDesde(o);return t?(Date.now()-t)/864e5:0;}
 const FOTOS_TAGS=['entrada','reparo','saida'];
 const FOTOS_LB={entrada:'ENTRADA',reparo:'REPARO',saida:'SAÍDA'};
@@ -1497,7 +1508,7 @@ function load(){
   DB.ordens.forEach(o=>{
     o.servicos=Array.isArray(o.servicos)?o.servicos:(o.servico?[o.servico]:[]);
     o.resp=o.resp||'';o.atualizado=o.atualizado||o.data||Date.now();
-    o.status=FLOW.includes(o.status)?o.status:'analise';
+    o.status=o.status==='reparo'?'bancada':(FLOW.includes(o.status)?o.status:'analise');
     o.pags=Array.isArray(o.pags)?o.pags:[];
     o.hist=Array.isArray(o.hist)&&o.hist.length?o.hist:[{s:o.status,t:o.atualizado}];
     o.check=Array.isArray(o.check)?o.check:[];o.gar=+o.gar||90;
@@ -2262,8 +2273,9 @@ function sitTag(o){
 function osCard(o){
   const falta=faltaDe(o),pago=pagoTotal(o);
   const dp=diasPronto(o),atraso=o.status==='pronto'&&dp>=ALERT_DIAS;
-  const dr=diasReparo(o),atrasada=o.status==='reparo'&&dr>=5;
-  const btns=(o.status==='orcamento'?`<button class="btn sm" data-act="orcZap" data-id="${o.id}" title="Pergunta a previsão de entrega e envia o orçamento no WhatsApp do cliente">ENVIAR ORÇAMENTO</button>`:'')+(o.status!=='entregue'?`<button class="btn sm" data-act="avancar" data-id="${o.id}">${o.status==='orcamento'?'ORÇAMENTO APROVADO ✓':'AVANÇAR'}</button>`:'');
+  const dr=diasReparo(o),atrasada=(o.status==='bancada'||o.status==='reparo')&&dr>=5;
+  const lblAv=o.status==='orcamento'?'CLIENTE APROVOU ✓':o.status==='aprovado'?'INICIAR REPARO':o.status==='bancada'?'FINALIZAR REPARO':o.status==='teste'?'MARCAR PRONTO':'AVANÇAR';
+  const btns=((o.status==='orcamento'||o.status==='analise')?`<button class="btn sm" data-act="orcZap" data-id="${o.id}" title="Pergunta a previsão de entrega e envia o orçamento no WhatsApp do cliente">ENVIAR ORÇAMENTO</button>`:'')+(o.status!=='entregue'?`<button class="btn sm" data-act="avancar" data-id="${o.id}">${lblAv}</button>`:'');
   const btnEnt=o.status==='pronto'?`<button class="btn ghost sm" data-act="osEntregar" data-id="${o.id}" title="Cliente levou o aparelho — fecha a OS">ENTREGAR ✔</button>`:'';
   const sitBad=o.imeiSit&&SIT_BAD.indexOf(o.imeiSit)>=0;
   const rec=falta>0?`<button class="btn sm" data-act="osReceber" data-id="${o.id}">RECEBER ${money(falta)}</button>`:'';
@@ -2307,7 +2319,7 @@ function renderOs(){
 }
 function renderOsLista(){
   $('osListaView').style.display='';$('osBancView').style.display='none';
-  const chips=['todas','analise','orcamento','reparo','pronto','entregue'];
+  const chips=['todas','analise','orcamento','aprovado','bancada','teste','pronto','entregue'];
   $('fltOs').innerHTML=chips.map(k=>`<button type="button" class="chip ${osFlt===k?'on':''}" data-act="fltSet" data-v="${k}">${k==='todas'?'TODAS':ST[k]}</button>`).join('');
   const q=norm($('qOrdens').value).trim();
   let list=DB.ordens.slice().sort((a,b)=>b.atualizado-a.atualizado);
@@ -2317,11 +2329,11 @@ function renderOsLista(){
 }
 function renderBancada(){
   $('osListaView').style.display='none';$('osBancView').style.display='';
-  const at=DB.ordens.filter(o=>o.status==='analise'),or=DB.ordens.filter(o=>o.status==='orcamento'),rp=DB.ordens.filter(o=>o.status==='reparo'),pr=DB.ordens.filter(o=>o.status==='pronto');
+  const at=DB.ordens.filter(o=>o.status==='analise'),or=DB.ordens.filter(o=>o.status==='orcamento'),rp=DB.ordens.filter(o=>o.status==='aprovado'||o.status==='bancada'||o.status==='teste'),pr=DB.ordens.filter(o=>o.status==='pronto');
   $('kbA').textContent=at.length;$('kbO').textContent=or.length;$('kbR').textContent=rp.length;$('kbP').textContent=pr.length;
   $('kbAnalise').innerHTML=at.length?at.map(osCard).join(''):'<div class="empty">Nada em análise.</div>';
   $('kbOrc').innerHTML=or.length?or.map(osCard).join(''):'<div class="empty">Nenhum orçamento enviado.</div>';
-  $('kbReparo').innerHTML=rp.length?rp.map(osCard).join(''):'<div class="empty">Nada em reparo.</div>';
+  $('kbReparo').innerHTML=rp.length?rp.map(osCard).join(''):'<div class="empty">Nada na bancada.</div>';
   $('kbPronto').innerHTML=pr.length?pr.map(osCard).join(''):'<div class="empty">Nada pronto.</div>';
 }
 
@@ -2329,7 +2341,10 @@ function renderBancada(){
 const AVISO={
   analise:o=>`Olá ${o.cliente}! Seu ${o.marca} ${o.modelo} (*${o.num}*) está em ANÁLISE TÉCNICA — em breve enviaremos novidades. — ${lojaNome()}`,
   orcamento:o=>orcMsgMontar(o,o.prazo),
-  reparo:o=>orcTplMontar(o,'aprovou',o.prazo),
+  aprovado:o=>orcTplMontar(o,'aprovou',o.prazo),
+  bancada:o=>`Olá ${o.cliente}! Seu ${o.marca} ${o.modelo} (*${o.num}*) entrou NA BANCADA — reparo iniciado. Te aviso assim que terminar. — ${lojaNome()}`,
+  teste:o=>`Olá ${o.cliente}! O reparo do seu ${o.marca} ${o.modelo} (*${o.num}*) está EM TESTE — checando tudo antes de te chamar. — ${lojaNome()}`,
+  reparo:o=>`Olá ${o.cliente}! Seu ${o.marca} ${o.modelo} (*${o.num}*) entrou NA BANCADA — reparo iniciado. Te aviso assim que terminar. — ${lojaNome()}`,
   pronto:o=>{const f=faltaDe(o);return `Olá ${o.cliente}! Boa notícia: seu ${o.marca} ${o.modelo} (*${o.num}*) está PRONTO! Já pode retirar na loja.${f>0?' Saldo em aberto: '+money(f)+'.':''} — ${lojaNome()}`;},
   entregue:o=>`Olá ${o.cliente}! Seu ${o.marca} ${o.modelo} (*${o.num}*) foi entregue. Obrigado pela confiança! — ${lojaNome()}`
 };
@@ -2416,6 +2431,27 @@ function waLembrete(id){
   msg+='\n\nAcompanhe: '+trackLink(o);
   window.open('https://wa.me/'+limpaTel(o.whats)+'?text='+encodeURIComponent(msg),'_blank');
 }
+/* --- v1.9.9.27: ENTREGA COM RESGUARDO — conferência do cliente + 2ª assinatura --- */
+let entOs=null,entAss=null;
+function entAbrir(id){
+  const o=DB.ordens.find(x=>x.id===id);if(!o)return;
+  entOs=o;entAss=null;
+  $('entTitle').textContent=o.num+' — '+o.cliente+' · '+((o.marca+' '+o.modelo).trim());
+  const f=(o.check&&o.check.length)?('<br>Checklist de entrada: '+esc(o.check.join(', '))):'';
+  $('entResumo').innerHTML='<b>RESGUARDO DA ENTRADA</b><br>IMEI: '+esc(o.imei||'—')+(o.imeiSit?' ('+esc(o.imeiSit)+')':'')+'<br>Obs de como chegou: '+esc(o.cond||'—')+'<br>Acessórios: '+esc(o.acess||'—')+f+'<br>Fotos de entrada: '+((o.fotos||[]).filter(x=>x.tag==='entrada').length)+' arquivo(s) com data/hora<br>Assinatura na entrada: '+(o.ass?'✅ coletada':'—')+'<br>Garantia: '+(o.gar||90)+' dias — danos por mau uso, umidade ou reparo por terceiros anulam a garantia.';
+  $('entConf').checked=false;$('entSignPrevImg').style.display='none';
+  mopen('mEntrega');
+}
+function entAssinar(){if(!entOs)return;signOsId='entrega';$('cvSign').__reset();mclose('mEntrega');mopen('mSign');}
+function entOk(){
+  if(!entOs)return;
+  if(!$('entConf').checked){toast('Confirme que o cliente conferiu o aparelho.');return;}
+  if(!entAss){toast('Peça a assinatura do cliente na entrega.');return;}
+  entOs.assEntrega=entAss;
+  const id=entOs.id;entOs=null;entAss=null;
+  entregarOs(id);
+}
+
 /* --- entregar aparelho: fecha a OS com um toque (também chega pelo botão de receber) --- */
 function entregarOs(id){
   const o=DB.ordens.find(x=>x.id===id);if(!o)return;
@@ -2442,7 +2478,7 @@ function demoCarregar(){
     DB.ordens.unshift(o);return o;};
   mk(d(6),'pronto','Marcos Silva','31988880001','Motorola','Moto G15 5G','354040083398542','Tela trincada — não toca',['Troca de Tela'],320,100,[220],'limpo');
   mk(d(2),'pronto','Juliana Costa','31988880002','Samsung','Galaxy A15','356789104567891','Bateria viciando',['Troca de Bateria'],150,0,[],'nao-verificado');
-  mk(d(1),'reparo','Pedro Souza','31988880003','Xiaomi','Redmi Note 13','','Não carrega — conector frouxo',['Reparo de Conector','Limpeza'],95,0,[],'nao-verificado');
+  mk(d(1),'bancada','Pedro Souza','31988880003','Xiaomi','Redmi Note 13','','Não carrega — conector frouxo',['Reparo de Conector','Limpeza'],95,0,[],'nao-verificado');
   mk(d(0),'analise','Marcos Silva','31988880001','Apple','iPhone 12','013994005123456','Câmera traseira embaçada',['Diagnóstico'],0,0,[],'nao-verificado');
   const eg=mk(d(9),'entregue','Juliana Costa','31988880002','Motorola','Moto E13','','Vai desligando sozinho',['Reparo de Placa'],180,180,[],'limpo');
   if(!DB.vendas.some(v=>v.origemOS===eg.num))DB.vendas.unshift({id:uid(),data:d(9),itens:[{nome:'OS '+eg.num+' — Reparo de Placa',refOS:eg.id,qtd:1,preco:180,custo:0}],sub:180,desc:0,descPct:0,total:180,pags:[{f:'Pix',v:180}],forma:'Pix',origemOS:eg.num,cliente:'Juliana Costa',vendedor:''});
@@ -2461,7 +2497,8 @@ function orcMsgMontar(o,prazo){
     +'Entrada: '+money(o.entrada||0)+'.\n'
     +'Garantia '+(o.gar||90)+' dias no serviço. Previsão de entrega: '+(prazo||'a combinar')+'.\n'
     +'Responda APROVADO para começarmos ou REPROVADO para retirar sem custo.\n'
-    +'— '+lojaNome();
+    +'— '+lojaNome()
+    +'\n\nAcompanhe seu serviço em tempo real: '+trackLink(o);
 }
 let orcKind='orcamento';
 function orcTplMontar(o,kind,prazo){
@@ -2492,7 +2529,9 @@ function orcAbrir(id){
 function orcZapGo(){
   if(!orcOs)return;
   const prazo=($('orcPrazo').value||'').trim();
-  orcOs.prazo=prazo;save();renderOs();
+  orcOs.prazo=prazo;
+  if(orcOs.status==='analise'){orcOs.status='orcamento';orcOs.hist=(orcOs.hist||[]).concat([{s:'orcamento',t:Date.now()}]);}
+  save();renderOs();
   const z=limpaTel(orcOs.whats);
   window.open('https://wa.me/'+(z?z:'')+'?text='+encodeURIComponent($('orcMsg').value),'_blank');
   toast('Previsão salva na OS ✓ — WhatsApp aberto.');
@@ -2505,10 +2544,12 @@ function avancar(id){
   const i=FLOW.indexOf(o.status);if(i>=FLOW.length-1){toast('Esta OS já foi entregue.');return;}
   const nx=FLOW[i+1];
   avOs={o,nx};
-  $('avTitle').textContent=o.status==='orcamento'?`${o.num} — ${o.cliente}: ORÇAMENTO APROVADO → EM REPARO`:`${o.num} — ${o.cliente}: ${ST[o.status]} → ${ST[nx]}`;
+  $('avTitle').textContent=o.status==='orcamento'?`${o.num} — ${o.cliente}: CLIENTE APROVOU → APROVADO`:`${o.num} — ${o.cliente}: ${ST[o.status]} → ${ST[nx]}`;
   $('avMsg').textContent=AVISO[nx](o);
   $('avReprovouBtn').style.display=o.status==='orcamento'?'':'none';
-  $('avOk').textContent=o.status==='orcamento'?'APROVEI — INICIAR REPARO E AVISAR':'AVANÇAR E AVISAR NO WHATSAPP';
+  $('avOk').textContent=o.status==='orcamento'?'CLIENTE APROVOU — CONFIRMAR E AVISAR':(nx==='bancada'?'INICIAR REPARO E AVISAR NO WHATSAPP':nx==='teste'?'FINALIZAR REPARO E AVISAR NO WHATSAPP':nx==='pronto'?'MARCAR PRONTO E AVISAR NO WHATSAPP':'AVANÇAR E AVISAR NO WHATSAPP');
+  const tw=$('avTesteWrap');if(tw)tw.style.display=nx==='pronto'?'flex':'none';
+  if($('avTesteOk'))$('avTesteOk').checked=false;
   const falta=faltaDe(o);
   $('avFalta').style.display=falta>0?'':'none';
   $('avFalta').innerHTML=falta>0?`<div style="background:rgba(212,175,55,.08);border:1px solid rgba(212,175,55,.4);border-radius:12px;padding:12px;font-size:13.5px;color:#e6dfc8;display:flex;align-items:center;gap:10px"><span style="flex:1">Falta <b style="color:var(--gold)">${money(falta)}</b> desta OS.</span><button class="btn sm" data-act="avReceber" type="button">RECEBER AGORA</button></div>`:'';
@@ -2533,13 +2574,15 @@ function avReprovou(){
 }
 function confirmarAvanco(notify){
   if(!avOs)return;
-  const {o,nx}=avOs;o.status=nx;o.atualizado=Date.now();
+  const {o,nx}=avOs;
+  if(nx==='pronto'&&$('avTesteOk')&&!$('avTesteOk').checked){toast('Antes de Marcar Pronto, confirme que testou tudo.');return;}
+  o.status=nx;o.atualizado=Date.now();
   o.readyAt=nx==='pronto'?Date.now():0;
   o.hist=(o.hist||[]).concat([{s:nx,t:Date.now()}]);
   trackEnsure(o);save();
   if(notify){
     let msg=AVISO[nx](o);
-    if($('avLink').checked)msg+='\n\nAcompanhe seu serviço em tempo real: '+trackLink(o);
+    if($('avLink').checked&&!msg.includes('Acompanhe seu serviço'))msg+='\n\nAcompanhe seu serviço em tempo real: '+trackLink(o);
     const zap=limpaTel(o.whats);
     window.open('https://wa.me/'+zap+'?text='+encodeURIComponent(msg),'_blank');
   }
@@ -2873,7 +2916,7 @@ function renderPainel(){
   if(typeof renderPnAgenda==='function')renderPnAgenda();
   /* --- ALERTAS INTELIGENTES: estoque baixo + bancada atrasada --- */
   const lowStq=DB.produtos.filter(p=>(+p.estoque||0)<=3);
-  const atrasBnc=DB.ordens.filter(o=>o.status==='reparo'&&diasReparo(o)>=5);
+  const atrasBnc=DB.ordens.filter(o=>(o.status==='bancada'||o.status==='reparo')&&diasReparo(o)>=5);
   let sm='';
   if(lowStq.length)sm+=`<button class="al-fin" data-act="goEstoq" type="button"><span>⚠️ <b>${lowStq.length}</b> produto${lowStq.length===1?'':'s'} com estoque baixo</span><small>ABRIR ESTOQUE →</small></button>`;
   if(atrasBnc.length)sm+=`<button class="al-fin verm" data-act="goAtras" type="button"><span>📱 <b>${atrasBnc.length}</b> aparelho${atrasBnc.length===1?'':'s'} há mais de 5 dias na bancada</span><small>VER ORDENS →</small></button>`;
@@ -4033,6 +4076,10 @@ function osSign(id){
 }
 function signOk(){
   const url=$('cvSign').toDataURL('image/png');
+  if(signOsId==='entrega'){
+    entAss=url;$('entSignPrevImg').src=url;$('entSignPrevImg').style.display='';
+    mclose('mSign');mopen('mEntrega');toast('Assinatura da entrega pronta ✔');return;
+  }
   if(signOsId){
     const o=DB.ordens.find(x=>x.id===signOsId);
     if(o){o.ass=url;save();renderOs();toast('Assinatura salva na OS!');}
@@ -4685,7 +4732,9 @@ case 'osGar':garAbrirOs(t.dataset.id);break;
     case 'stApplySilent':aplicarStatus(false);break;
     case 'stUndo':stUndo();break;
     case 'stReceber':{if(stOs){const oid=stOs.id;mclose('mStatus');osReceber(oid);}break;}
-    case 'osEntregar':{const oo=DB.ordens.find(x=>x.id===id);if(oo&&confirm('Confirmar que o cliente levou o aparelho da '+oo.num+'?'))entregarOs(id);break;}
+    case 'osEntregar':entAbrir(id);break;
+    case 'entAssinar':entAssinar();break;
+    case 'entOk':entOk();break;
     case 'doneEntregar':{if(window._doneOsId)entregarOs(window._doneOsId);mclose('mDone');break;}
     case 'waLembrete':waLembrete(id);break;
     case 'goAlertas':{document.querySelectorAll('.mask.on').forEach(m=>m.classList.remove('on'));goTab('painel');setTimeout(()=>{const el=$('pnAlertas');if(el&&el.innerHTML)el.scrollIntoView({behavior:'smooth',block:'center'});else toast('Nenhum alerta de retirada no momento. ✔');},150);break;}
@@ -5227,7 +5276,7 @@ function garMontar(){
   const termos=d.tipo==='servico'
     ?'1. Não cobre quebra, trinca, queda, pressão, líquido ou oxidação.<br>2. Não cobre se o lacre for rompido ou aparelho aberto por terceiros.<br>3. Desoxidação / aparelho molhado NÃO tem garantia.<br>4. Válida apenas para o serviço descrito nesta garantia.'
     :'1. Não cobre mau uso, queda, quebra, líquido ou violação do produto.<br>2. Produto deve ser apresentado com este certificado e nota/cupom.<br>3. Acessórios como capinha e película não têm garantia contra desgaste natural.<br>4. Válida apenas para o produto descrito acima.';
-  return '<div class="gA4">'+head+'<div class="gA4title"><h3>'+titulo+'</h3><span>Documento válido mediante apresentação</span></div><div class="gA4grid">'+desc+'<div><b>VALOR</b>R$ '+esc(d.valor)+'</div><div><b>DATA</b>'+dataBr+'</div></div><div class="gA4box"><h4>GARANTIA</h4><p>Válida por <b>'+esc(d.dias)+'</b> dias, até <b>'+esc(d.validade)+'</b>, cobrindo apenas defeito de fabricação.</p></div><div class="gA4box"><h4>TERMOS DE GARANTIA</h4><p>'+termos+'</p></div><div class="gA4flex"><div><b>Validação:</b><br>Nº '+esc(d.os)+' • Válida até '+esc(d.validade)+'<br><small>Escaneie o QR para validar no WhatsApp da loja</small></div><div class="gA4qr"><img src="'+urlQR+'" alt="QR"><small>QR CODE — Nº '+esc(d.os)+'</small></div></div><div class="gA4sign"><div>Assinatura do Cliente</div><div>'+esc(c.nome)+'</div></div><div class="gA4foot">'+esc(c.nome)+' • '+esc(c.rodape)+'</div></div>';
+  return '<div class="gA4">'+head+'<div class="gA4title"><h3>'+titulo+'</h3><span>Documento válido mediante apresentação</span></div><div class="gA4grid">'+desc+'<div><b>VALOR</b>R$ '+esc(d.valor)+'</div><div><b>DATA</b>'+dataBr+'</div></div><div class="gA4box"><h4>GARANTIA</h4><p>Válida por <b>'+esc(d.dias)+'</b> dias, até <b>'+esc(d.validade)+'</b>, cobrindo apenas defeito de fabricação.<br><b>Danos por mau uso, umidade ou reparo por terceiros anulam a garantia.</b></p></div><div class="gA4box"><h4>TERMOS DE GARANTIA</h4><p>'+termos+'</p></div><div class="gA4flex"><div><b>Validação:</b><br>Nº '+esc(d.os)+' • Válida até '+esc(d.validade)+'<br><small>Escaneie o QR para validar no WhatsApp da loja</small></div><div class="gA4qr"><img src="'+urlQR+'" alt="QR"><small>QR CODE — Nº '+esc(d.os)+'</small></div></div><div class="gA4sign"><div>Assinatura do Cliente</div><div>'+esc(c.nome)+'</div></div><div class="gA4foot">'+esc(c.nome)+' • '+esc(c.rodape)+'</div></div>';
 }
 function garVisualizar(){const h=garMontar();$('gPrevWrap').innerHTML=h;$('garPrint').innerHTML=h;mopen('mGarPrev');}
 function garImprimir(){let h='';try{h=garMontar();}catch(e){console.error('garMontar',e);alert('Erro ao montar a garantia: '+e.message);return;}if(!h){alert('Preencha os dados da garantia antes de imprimir.');return;}$('garPrint').innerHTML=h;try{$('cupom58').classList.remove('on');$('cupom58').innerHTML='';$('printArea').classList.remove('on');$('printArea').innerHTML='';}catch(e){}mclose('mGarPrev');setTimeout(()=>window.print(),300);}
