@@ -167,9 +167,12 @@
     if (d === 365) return 'chave_1_ano';
     return 'chave';
   }
-  /* Regra de ouro do plano (v1.9.9.1):
-     - vitalício SÓ com tipo='vitalicio' explícito (salvo ou no texto do
-       plano vindo do servidor) — nunca por ausência de data;
+  /* Regra de ouro do plano (atualizada v1.9.9.15b):
+     - A DATA REAL DO SERVIDOR vence tudo: se a resposta trouxe vencimento,
+       ele prevalece sobre um vitalício salvo antes neste aparelho (antes,
+       "vitalicio" salvo descartava a data — lojista via "Chave — 30 dias"
+       com "sem vencimento — vitalícia");
+     - vitalício SÓ quando NÃO há data real (salvo ou "vital" na nota);
      - sem data na resposta? mantém a última data salva (não zera);
      - dias restantes são sempre calculados por vencimento - hoje;
      - sync/load só LÊEM — apagam nada do que está salvo. */
@@ -178,6 +181,15 @@
     var saved = savedRead() || {};
     var note = String(st.planNote || '');
     var low = note.toLowerCase();
+    if (st.untilIso) {
+      var dias = diasRestantesDe(st.untilIso);
+      var tipo = tipoFromDias(dias);
+      var plano = st.planNote || saved.plano || 'Plano ativo';
+      st.tipo = tipo;
+      if (typeof st.daysLeft !== 'number' && dias != null) st.daysLeft = dias;
+      savedWrite(plano, st.untilIso, tipo);
+      return st;
+    }
     if (saved.tipo === 'vitalicio' || low.indexOf('vital') >= 0) {
       st.planNote = note || saved.plano || 'Plano vitalício';
       st.untilIso = null;
@@ -186,17 +198,17 @@
       savedWrite(st.planNote, '', 'vitalicio');
       return st;
     }
-    if (!st.untilIso && saved.vencimento) {
+    if (saved.vencimento) {
       st.untilIso = saved.vencimento;
       if (!st.planNote) st.planNote = saved.plano || 'Plano ativo';
     }
     if (st.untilIso) {
-      var dias = diasRestantesDe(st.untilIso);
-      var tipo = saved.tipo || tipoFromDias(dias);
-      var plano = st.planNote || saved.plano || 'Plano ativo';
-      st.tipo = tipo;
-      savedWrite(plano, st.untilIso, tipo);
-      if (typeof st.daysLeft !== 'number' && dias != null) st.daysLeft = dias;
+      var dias2 = diasRestantesDe(st.untilIso);
+      var tipo2 = saved.tipo || tipoFromDias(dias2);
+      var plano2 = st.planNote || saved.plano || 'Plano ativo';
+      st.tipo = tipo2;
+      savedWrite(plano2, st.untilIso, tipo2);
+      if (typeof st.daysLeft !== 'number' && dias2 != null) st.daysLeft = dias2;
     } else if (!st.planNote) {
       st.planNote = 'Plano ativo';
     }
