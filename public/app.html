@@ -1064,6 +1064,26 @@ body.nfprint>*:not(#printArea){display:none!important}
     <label class="fld"><span>ESTOQUE MÍNIMO</span><input id="pMin" type="number" min="0" inputmode="numeric" placeholder="0"></label>
   </div>
   <label class="fld"><span>FORNECEDOR</span><select id="pForn"></select></label>
+  <div style="border:1px solid rgba(212,175,55,.35);border-radius:12px;padding:12px;margin:10px 0">
+    <div class="cs-t" style="margin:0 0 10px">NOTA FISCAL DE COMPRA (OPCIONAL — PROVA DA GARANTIA)</div>
+    <label class="fld"><span>Nº DA NF</span><input id="pNF" placeholder="Ex.: NF 12345" autocomplete="off"></label>
+    <div class="f2">
+      <label class="fld"><span>SÉRIE</span><input id="pNfSerie" placeholder="Ex.: 55" inputmode="numeric" autocomplete="off"></label>
+      <label class="fld"><span>EMISSÃO</span><input id="pNfEmissao" type="date"></label>
+    </div>
+    <label class="fld"><span>CHAVE DE ACESSO NF-E (44 DÍGITOS)</span><input id="pNfChave" inputmode="numeric" placeholder="Cole a chave da nota (só números)" autocomplete="off"></label>
+    <div style="display:flex;gap:12px;align-items:center;margin-top:6px">
+      <div id="pNfFotoPrev" style="width:64px;height:64px;border-radius:10px;background:#101010;border:1px solid #2e2e2e;display:flex;align-items:center;justify-content:center;overflow:hidden;flex:0 0 auto"><span style="color:#555;font-size:10.5px">SEM FOTO</span></div>
+      <div style="flex:1;min-width:0">
+        <div style="display:flex;gap:8px">
+          <button class="btn ghost sm" data-act="pNfFotoArquivo" type="button" style="flex:1">FOTO DA NOTA</button>
+          <button class="btn ghost sm" data-act="pNfFotoLimpar" type="button">REMOVER</button>
+        </div>
+        <p class="m-note" style="margin:8px 0 0">Guarde a foto da nota — é a prova pra acionar a garantia do fornecedor. Na ENTRADA DE ESTOQUE dá pra colar link também.</p>
+      </div>
+    </div>
+    <input id="pNfFotoFile" type="file" accept="image/*" style="display:none" onchange="pNfFotoPick(this)">
+  </div>
   <button class="btn blk" data-act="prodSave">SALVAR PRODUTO</button>
 </div></div>
 
@@ -3463,7 +3483,7 @@ function pImgReduzir(dataUrl,tgt){
     try{
       let w=im.naturalWidth||im.width,h=im.naturalHeight||im.height;
       if(!w||!h){toast('Imagem inválida.');return;}
-      const mx=(tgt==='nfent')?900:360;
+      const mx=(tgt==='nfent'||tgt==='pnf')?900:360;
       const sc=Math.min(1,mx/Math.max(w,h));
       w=Math.max(1,Math.round(w*sc));h=Math.max(1,Math.round(h*sc));
       const cv=document.createElement('canvas');cv.width=w;cv.height=h;
@@ -3471,7 +3491,7 @@ function pImgReduzir(dataUrl,tgt){
       cx.fillStyle='#ffffff';cx.fillRect(0,0,w,h);
       cx.drawImage(im,0,0,w,h);
       const out=cv.toDataURL('image/jpeg',0.72);
-      if(tgt==='ent')entImgSet(out);else if(tgt==='nfent')entNfFotoSet(out);else pImgSet(out);
+      if(tgt==='ent')entImgSet(out);else if(tgt==='nfent')entNfFotoSet(out);else if(tgt==='pnf')pNfFotoSet(out);else pImgSet(out);
       toast('Foto pronta — reduzida pra '+w+'×'+h+' ✔');
     }catch(e){toast('Erro ao processar a imagem.');}
   };
@@ -3521,17 +3541,38 @@ function zoomAbrir(src,titulo,desc){
   $('zoomDesc').textContent=desc||'';
   mopen('mZoom');
 }
-function prodNew(){if(!DB.fornecedores.length){fornObrigar('lançar um produto no estoque');return;}editingProd=null;$('mProdT').textContent='Novo Produto';$('pNome').value='';$('pCod').value='';$('pCusto').value='';$('pPreco').value='';$('pEst').value='';$('pMin').value='';$('pDesc').value='';$('pMarca').value='';pImgSet('');renderFornSel();$('pForn').value='';mopen('mProd');setTimeout(()=>$('pNome').focus(),80);}
-function prodEdit(id){const p=DB.produtos.find(x=>x.id===id);if(!p)return;editingProd=p;$('mProdT').textContent='Editar Produto';$('pNome').value=p.nome;$('pCod').value=p.cod||'';$('pCusto').value=campoDec(p.custo);$('pPreco').value=campoDec(p.preco);$('pEst').value=p.estoque;$('pMin').value=p.min;$('pDesc').value=p.desc||'';$('pMarca').value=p.marca||'';pImgSet(p.img||'');renderFornSel();$('pForn').value=p.forn||'';mopen('mProd');}
+function prodNew(){if(!DB.fornecedores.length){fornObrigar('lançar um produto no estoque');return;}editingProd=null;$('mProdT').textContent='Novo Produto';$('pNome').value='';$('pCod').value='';$('pCusto').value='';$('pPreco').value='';$('pEst').value='';$('pMin').value='';$('pDesc').value='';$('pMarca').value='';pImgSet('');renderFornSel();$('pForn').value='';$('pNF').value='';$('pNfSerie').value='';$('pNfEmissao').value='';$('pNfChave').value='';pNfFotoSet('');mopen('mProd');setTimeout(()=>$('pNome').focus(),80);}
+function prodEdit(id){const p=DB.produtos.find(x=>x.id===id);if(!p)return;editingProd=p;$('mProdT').textContent='Editar Produto';$('pNome').value=p.nome;$('pCod').value=p.cod||'';$('pCusto').value=campoDec(p.custo);$('pPreco').value=campoDec(p.preco);$('pEst').value=p.estoque;$('pMin').value=p.min;$('pDesc').value=p.desc||'';$('pMarca').value=p.marca||'';pImgSet(p.img||'');renderFornSel();$('pForn').value=p.forn||'';$('pNF').value=p.nf||'';$('pNfSerie').value=p.nfSerie||'';$('pNfEmissao').value=p.nfEmissao||'';$('pNfChave').value=p.nfChave||'';pNfFotoSet(p.nfFoto||'');mopen('mProd');}
 function prodSave(){
   const nome=$('pNome').value.trim();
   if(!nome){toast('Informe o nome do produto.');return;}
   if(!editingProd&&!$('pForn').value){toast('Selecione o fornecedor da compra — é obrigatório no lançamento profissional.');return;}
-  const data={nome,cod:$('pCod').value.trim(),custo:dec($('pCusto').value),preco:dec($('pPreco').value),estoque:Math.max(0,parseInt($('pEst').value)||0),min:Math.max(0,parseInt($('pMin').value)||0),forn:$('pForn').value||'',marca:$('pMarca').value.trim(),img:pImgData||'',desc:$('pDesc').value.trim()};
+  const nfChave=($('pNfChave').value||'').replace(/\D/g,'');
+  if(nfChave&&nfChave.length!==44){toast('A chave de acesso NF-e tem 44 dígitos — você digitou '+nfChave.length+'. Confira ou deixe vazio.');return;}
+  const data={nome,cod:$('pCod').value.trim(),custo:dec($('pCusto').value),preco:dec($('pPreco').value),estoque:Math.max(0,parseInt($('pEst').value)||0),min:Math.max(0,parseInt($('pMin').value)||0),forn:$('pForn').value||'',marca:$('pMarca').value.trim(),img:pImgData||'',desc:$('pDesc').value.trim(),nf:($('pNF').value||'').trim(),nfSerie:($('pNfSerie').value||'').trim(),nfEmissao:($('pNfEmissao').value||'').trim(),nfChave,nfFoto:pNfFotoData||''};
   if(editingProd)Object.assign(editingProd,data);
-  else DB.produtos.unshift({id:uid(),...data,nf:'',dataCompra:''});
+  else DB.produtos.unshift({id:uid(),...data,dataCompra:''});
   save();mclose('mProd');renderProdutos();toast('Produto salvo.');
 }
+/* ---------- NF DE COMPRA NO CADASTRO DO PRODUTO (v1.9.9.37) — foto da nota igual à da entrada ---------- */
+let pNfFotoData='';
+function pNfFotoSet(v){pNfFotoData=String(v||'');pNfFotoRender();}
+function pNfFotoRender(){
+  const box=$('pNfFotoPrev');if(!box)return;
+  if(!pNfFotoData){box.innerHTML='<span style="color:#555;font-size:10.5px">SEM FOTO</span>';return;}
+  box.innerHTML='<img src="'+pNfFotoData+'" alt="" style="width:100%;height:100%;object-fit:cover;display:block">';
+}
+function pNfFotoArquivo(){const f=$('pNfFotoFile');if(f){f.value='';f.click();}}
+function pNfFotoPick(inp){
+  const f=inp.files&&inp.files[0];if(!f)return;
+  if(!/^image\//.test(f.type)){toast('Escolha um arquivo de imagem (PNG/JPG).');inp.value='';return;}
+  if(f.size>12*1024*1024){toast('Imagem muito grande — o limite é 12 MB.');inp.value='';return;}
+  const rd=new FileReader();
+  rd.onload=function(){pImgReduzir(rd.result,'pnf');inp.value='';};
+  rd.onerror=function(){toast('Não consegui abrir o arquivo.');inp.value='';};
+  rd.readAsDataURL(f);
+}
+function pNfFotoLimpar(){pNfFotoSet('');toast('Foto da nota removida.');}
 function prodDel(id){
   admCtx={purpose:'delProd',id};$('admNote').textContent='Digite a senha de administrador para EXCLUIR este produto do cadastro (vendas antigas não são afetadas).';mopen('mSenha');setTimeout(()=>$('admPass').focus(),80);
 }
@@ -5306,6 +5347,8 @@ case 'osGar':garAbrirOs(t.dataset.id);break;
     case 'entNfFotoArquivo':entNfFotoArquivo();break;
     case 'entNfFotoLimpar':entNfFotoLimpar();break;
     case 'entNfVer':entNfVer(id);break;
+    case 'pNfFotoArquivo':pNfFotoArquivo();break;
+    case 'pNfFotoLimpar':pNfFotoLimpar();break;
     case 'saidaNew':saidaNew();break;
     case 'saidaSave':saidaSave();break;
     case 'saidaDel':saidaDel(id);break;
