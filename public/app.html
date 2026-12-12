@@ -1166,6 +1166,28 @@ body.nfprint>*:not(#printArea){display:none!important}
     <label class="fld req"><span>DATA DA COMPRA / CHEGADA</span><input id="entData" type="date" oninput="entGarCalc()"></label>
   </div>
   <label class="fld req"><span>Nº DA NOTA FISCAL</span><div class="cod-row"><input id="entNF" placeholder="Ex.: NF 12345" autocomplete="off"><button class="btn ghost" data-act="entNFSem" id="entNFsemBtn" type="button">SEM NOTA</button></div></label>
+  <div id="entNfExtra">
+    <div class="f2">
+      <label class="fld"><span>SÉRIE DA NF (OPCIONAL)</span><input id="entNfSerie" placeholder="Ex.: 55" inputmode="numeric" autocomplete="off"></label>
+      <label class="fld"><span>EMISSÃO DA NF (OPCIONAL)</span><input id="entNfEmissao" type="date"></label>
+    </div>
+    <label class="fld"><span>CHAVE DE ACESSO NF-E (44 DÍGITOS — OPCIONAL)</span><input id="entNfChave" inputmode="numeric" placeholder="Cole a chave da nota (só números)" autocomplete="off"></label>
+    <div style="border:1px solid rgba(212,175,55,.35);border-radius:12px;padding:12px;margin:10px 0">
+      <div class="cs-t" style="margin:0 0 10px">FOTO DA NOTA FISCAL (OPCIONAL — PROVA DA GARANTIA)</div>
+      <div style="display:flex;gap:12px;align-items:center">
+        <div id="entNfPrev" style="width:76px;height:76px;border-radius:10px;background:#101010;border:1px solid #2e2e2e;display:flex;align-items:center;justify-content:center;overflow:hidden;flex:0 0 auto"><span style="color:#555;font-size:10.5px">SEM FOTO</span></div>
+        <div style="flex:1;min-width:0">
+          <input id="entNfUrl" type="url" placeholder="Cole o link da foto da nota (https://…)" style="width:100%" onchange="entNfFotoUrlAplicar()">
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <button class="btn ghost sm" data-act="entNfFotoArquivo" type="button" style="flex:1">PUXAR DO DISPOSITIVO</button>
+            <button class="btn ghost sm" data-act="entNfFotoLimpar" type="button">REMOVER</button>
+          </div>
+        </div>
+      </div>
+      <p class="m-note" style="margin-bottom:0">Guarde a foto da nota — é a prova pra acionar a garantia do fornecedor.</p>
+      <input id="entNfFile" type="file" accept="image/*" style="display:none" onchange="entNfFotoPick(this)">
+    </div>
+  </div>
   <div class="f2">
     <label class="fld req"><span>GARANTIA DO FORNECEDOR (DIAS)</span><input id="entGar" type="number" min="0" inputmode="numeric" placeholder="Ex.: 90" oninput="entGarCalc()"></label>
     <label class="fld"><span>VÁLIDA ATÉ (CALCULA SOZINHO)</span><input id="entGarAte" readonly placeholder="—"></label>
@@ -3387,7 +3409,7 @@ function renderProdutos(){
       ${p.cod?`<div class="os-dev" style="margin-top:4px">Código: ${esc(p.cod)}</div>`:''}
       ${p.desc?`<div class="os-dev" style="margin-top:4px">${esc(p.desc)}</div>`:''}
       ${fn?`<div class="os-dev" style="margin-top:4px">Fornecedor: ${esc(fn)}</div>`:''}
-      ${p.nf?`<div class="os-dev" style="margin-top:4px">Nota fiscal: ${esc(p.nf)}${fn?' — '+esc(fn):''}${p.dataCompra?' · Compra/chegada: '+fmtDataBr(p.dataCompra):''}${(p.garDias>0&&p.garAte)?` — <b style="color:${p.garAte<hoje?'#e07070':'#8fd48f'}">Garantia até ${fmtDataBr(p.garAte)}${p.garAte<hoje?' (VENCIDA)':''}</b>`:''}</div>`:''}
+      ${p.nf?`<div class="os-dev" style="margin-top:4px">Nota fiscal: ${esc(p.nf)}${p.nfSerie?' série '+esc(p.nfSerie):''}${fn?' — '+esc(fn):''}${p.dataCompra?' · Compra/chegada: '+fmtDataBr(p.dataCompra):''}${(p.garDias>0&&p.garAte)?` — <b style="color:${p.garAte<hoje?'#e07070':'#8fd48f'}">Garantia até ${fmtDataBr(p.garAte)}${p.garAte<hoje?' (VENCIDA)':''}</b>`:''}${p.nfChave?` · NF-e ${esc(String(p.nfChave).slice(0,8))}…${esc(String(p.nfChave).slice(-8))}`:''}${p.nfFoto?` <button class="btn ghost sm" data-act="entNfVer" data-id="${p.id}" style="margin-left:6px">VER NOTA</button>`:''}</div>`:''}
       ${lastEnt?`<div class="os-dev" style="margin-top:4px">Última entrada: ${esc(lastEnt.quem||'—')} · ${fmtDT(lastEnt.ts)}${(+lastEnt.qtd||0)>0?' (+'+lastEnt.qtd+' un.)':''}</div>`:''}
       <div class="os-val" style="margin-top:10px">
         <span>Preço <b>${money(p.preco)}</b></span>
@@ -3441,14 +3463,15 @@ function pImgReduzir(dataUrl,tgt){
     try{
       let w=im.naturalWidth||im.width,h=im.naturalHeight||im.height;
       if(!w||!h){toast('Imagem inválida.');return;}
-      const sc=Math.min(1,360/Math.max(w,h));
+      const mx=(tgt==='nfent')?900:360;
+      const sc=Math.min(1,mx/Math.max(w,h));
       w=Math.max(1,Math.round(w*sc));h=Math.max(1,Math.round(h*sc));
       const cv=document.createElement('canvas');cv.width=w;cv.height=h;
       const cx=cv.getContext('2d');
       cx.fillStyle='#ffffff';cx.fillRect(0,0,w,h);
       cx.drawImage(im,0,0,w,h);
       const out=cv.toDataURL('image/jpeg',0.72);
-      if(tgt==='ent')entImgSet(out);else pImgSet(out);
+      if(tgt==='ent')entImgSet(out);else if(tgt==='nfent')entNfFotoSet(out);else pImgSet(out);
       toast('Foto pronta — reduzida pra '+w+'×'+h+' ✔');
     }catch(e){toast('Erro ao processar a imagem.');}
   };
@@ -3513,7 +3536,7 @@ function prodDel(id){
   admCtx={purpose:'delProd',id};$('admNote').textContent='Digite a senha de administrador para EXCLUIR este produto do cadastro (vendas antigas não são afetadas).';mopen('mSenha');setTimeout(()=>$('admPass').focus(),80);
 }
 /* ---------- ENTRADA DE ESTOQUE PROFISSIONAL (v1.9.9.34): fornecedor + NF + data + custo/venda + foto + quem/hora automáticos ---------- */
-let entSemNF=false,entImgData='';
+let entSemNF=false,entImgData='',entNfFoto='';
 function renderEntFornSel(){
   const sel=$('entForn');if(!sel)return;
   sel.innerHTML=DB.fornecedores.map(f=>`<option value="${esc(f.id)}">${esc(f.nome)}${(f.cnpj&&f.cnpj!=='Sem CNPJ')?' — '+esc(f.cnpj):''}${f.cid?' — '+esc(f.cid):''}</option>`).join('')||'<option value="">— cadastre um fornecedor primeiro —</option>';
@@ -3528,6 +3551,8 @@ function entNew(id){
   $('entQtd').value='';$('entData').value=hojeLocalISO();
   entSemNF=false;$('entNFsemBtn').classList.remove('on');$('entNF').disabled=false;$('entNF').value=(p.nf&&p.nf!=='Sem nota')?p.nf:'';
   $('entGar').value=(p.garDias>0?p.garDias:'');entGarCalc();
+  $('entNfSerie').value=p.nfSerie||'';$('entNfEmissao').value=p.nfEmissao||'';$('entNfChave').value=p.nfChave||'';
+  entNfFotoSet(p.nfFoto||'');
   $('entCusto').value=campoDec(p.custo);$('entPreco').value=campoDec(p.preco);
   entImgSet('');$('entQuem').textContent='Quem lançou: '+euQuem().toUpperCase()+' (automático, puxado da EQUIPE) — data/hora gravadas no salvar.';
   mopen('mEntrada');setTimeout(()=>$('entQtd').focus(),80);
@@ -3539,6 +3564,7 @@ function entGarCalc(){
 }
 function entNFSem(){
   entSemNF=!entSemNF;
+  const ex=$('entNfExtra');if(ex)ex.style.display=entSemNF?'none':'';
   const b=$('entNFsemBtn'),i=$('entNF');if(b)b.classList.toggle('on',entSemNF);
   if(i){i.disabled=entSemNF;i.value=entSemNF?'Sem nota':((entProd&&entProd.nf&&entProd.nf!=='Sem nota')?entProd.nf:'');}
 }
@@ -3554,6 +3580,14 @@ function entSave(){
   const garAte=garDias>0?somaDias(data,garDias):'';
   const nf=entSemNF?'Sem nota':($('entNF').value||'').trim();
   if(!nf){toast('Informe o nº da nota fiscal ou toque em SEM NOTA.');return;}
+  let nfSerie='',nfEmissao='',nfChave='',nfFoto='';
+  if(!entSemNF){
+    nfSerie=($('entNfSerie').value||'').trim();
+    nfEmissao=($('entNfEmissao').value||'').trim()||data;
+    nfChave=($('entNfChave').value||'').replace(/\D/g,'');
+    if(nfChave&&nfChave.length!==44){toast('A chave de acesso NF-e tem 44 dígitos — você digitou '+nfChave.length+'. Confira ou deixe vazio.');return;}
+    nfFoto=entNfFoto;
+  }
   const cv=$('entCusto').value.trim(),pv=$('entPreco').value.trim();
   const custo=dec(cv),preco=dec(pv);
   if(cv===''){toast('Informe o valor de custo unitário.');return;}
@@ -3562,9 +3596,10 @@ function entSave(){
   if(preco<=0){toast('Preço de venda sugerido precisa ser maior que zero.');return;}
   entProd.estoque=(+entProd.estoque||0)+q;
   entProd.forn=forn;entProd.nf=nf;entProd.dataCompra=data;entProd.custo=custo;entProd.preco=preco;entProd.garDias=garDias;entProd.garAte=garAte;
+  entProd.nfSerie=nfSerie;entProd.nfEmissao=nfEmissao;entProd.nfChave=nfChave;if(nfFoto)entProd.nfFoto=nfFoto;
   if(entImgData)entProd.img=entImgData;
-  DB.entradas.unshift({id:uid(),pid:entProd.id,nome:entProd.nome,forn,nf,data,q,custoUnit:custo,precoVenda:preco,garDias,garAte,quem:euQuem(),ts:Date.now()});
-  save();mclose('mEntrada');renderProdutos();toast('+'+q+' un. de '+entProd.nome+' — entrada registrada ✔');entProd=null;entImgData='';
+  DB.entradas.unshift({id:uid(),pid:entProd.id,nome:entProd.nome,forn,nf,data,q,custoUnit:custo,precoVenda:preco,garDias,garAte,nfSerie,nfEmissao,nfChave,quem:euQuem(),ts:Date.now()});
+  save();mclose('mEntrada');renderProdutos();toast('+'+q+' un. de '+entProd.nome+' — entrada registrada ✔');entProd=null;entImgData='';entNfFoto='';
 }
 /* foto da entrada (opcional) — mesma mecânica da foto do produto */
 function entImgRender(){
@@ -3597,6 +3632,40 @@ function entImgFilePick(inp){
   rd.readAsDataURL(f);
 }
 function entImgLimpar(){entImgSet('');toast('Foto da entrada removida.');}
+/* ---------- FOTO DA NOTA FISCAL DE COMPRA (v1.9.9.36) — prova da garantia do fornecedor ---------- */
+function entNfFotoSet(v){
+  entNfFoto=String(v||'');
+  const u=$('entNfUrl');if(u)u.value=(entNfFoto&&entNfFoto.indexOf('data:')!==0)?entNfFoto:'';
+  entNfFotoRender();
+}
+function entNfFotoRender(){
+  const box=$('entNfPrev');if(!box)return;
+  if(!entNfFoto){box.innerHTML='<span style="color:#555;font-size:10.5px">SEM FOTO</span>';return;}
+  box.innerHTML='<img src="'+entNfFoto+'" alt="" style="width:100%;height:100%;object-fit:cover;display:block">';
+}
+function entNfFotoUrlAplicar(){
+  const v=($('entNfUrl').value||'').trim();
+  if(v&&!/^https?:\/\/\S+$/i.test(v)){toast('O link precisa começar com https:// e apontar direto pra imagem.');return;}
+  entNfFotoSet(v);if(v)toast('Link aplicado — se a prévia não abrir, o link não é de imagem direta.');
+}
+function entNfFotoArquivo(){const f=$('entNfFile');if(f){f.value='';f.click();}}
+function entNfFotoPick(inp){
+  const f=inp.files&&inp.files[0];if(!f)return;
+  if(!/^image\//.test(f.type)){toast('Escolha um arquivo de imagem (PNG/JPG).');inp.value='';return;}
+  if(f.size>12*1024*1024){toast('Imagem muito grande — o limite é 12 MB.');inp.value='';return;}
+  const rd=new FileReader();
+  rd.onload=function(){pImgReduzir(rd.result,'nfent');inp.value='';};
+  rd.onerror=function(){toast('Não consegui abrir o arquivo.');inp.value='';};
+  rd.readAsDataURL(f);
+}
+function entNfFotoLimpar(){entNfFotoSet('');toast('Foto da nota removida.');}
+function entNfVer(id){
+  /* amplia a foto da NF de compra guardada na última entrada — com nº, série, emissão e chave */
+  const p=DB.produtos.find(x=>x.id===id);if(!p)return;
+  if(!p.nfFoto){toast('Este produto ainda não tem foto da nota — adicione na próxima ENTRADA.');return;}
+  const cap=(p.nf||'')+(p.nfSerie?' · série '+p.nfSerie:'')+(p.nfEmissao?' · Emissão '+fmtDataBr(p.nfEmissao):'')+(p.nfChave?' · Chave: '+p.nfChave:'')+(fornNome(p.forn)?' · '+fornNome(p.forn):'');
+  zoomAbrir(p.nfFoto,'Nota fiscal — '+p.nome,cap);
+}
 
 /* ---------- LEITOR DE CÓDIGO (v3.5): câmera lê QR + todos os códigos de barras ---------- */
 let _hqP=null,scanQC=null,scanCtx='';
@@ -5234,6 +5303,9 @@ case 'osGar':garAbrirOs(t.dataset.id);break;
     case 'entNFSem':entNFSem();break;
     case 'entImgArquivo':entImgArquivo();break;
     case 'entImgLimpar':entImgLimpar();break;
+    case 'entNfFotoArquivo':entNfFotoArquivo();break;
+    case 'entNfFotoLimpar':entNfFotoLimpar();break;
+    case 'entNfVer':entNfVer(id);break;
     case 'saidaNew':saidaNew();break;
     case 'saidaSave':saidaSave();break;
     case 'saidaDel':saidaDel(id);break;
