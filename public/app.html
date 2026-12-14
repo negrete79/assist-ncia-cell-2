@@ -627,6 +627,24 @@ html[data-theme="light"] .apa-x{background:rgba(255,255,255,.85);color:#333}
   .uc-btns .btn{min-width:0}
   .rg-prev{width:80px;height:54px}
 }
+/* validação inline + câmera + botões travados (módulo usado) */
+.fld-st{font-size:11.5px;margin:-2px 2px 8px;min-height:14px;line-height:1.3}
+.fld-st.err{color:#ff7a7a;font-weight:600}
+.fld-st.warn{color:#e8b44d}
+.fld-st.ok{color:#6fbf6f}
+.fld input.err,.fld select.err{border-color:#e07070 !important;background:rgba(224,112,112,.08) !important}
+#usadoImei1St,#usadoImei2St,#usadoCpfSt{margin-top:-4px;margin-bottom:10px}
+.usado-imei-row{display:flex;gap:8px;align-items:stretch}
+.usado-imei-row input{flex:1;min-width:0}
+.usado-imei-row .btn{flex:0 0 auto;white-space:nowrap}
+.anatel-note{font-size:11px;color:var(--mut);margin:-2px 0 8px}
+#mUsadoCam .cam-wrap{background:#000;border-radius:12px;overflow:hidden;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center}
+#usadoCamVideo{width:100%;height:100%;object-fit:cover;display:block}
+#usadoBtnSave:disabled,#usadoBtnPrint:disabled{opacity:.42;cursor:not-allowed;filter:grayscale(.5)}
+html[data-theme="light"] .fld input.err,html[data-theme="light"] .fld select.err{background:#fde8e8 !important;border-color:#e07070 !important}
+html[data-theme="light"] .fld-st.err{color:#c0392b}
+html[data-theme="light"] .fld-st.warn{color:#b87d1a}
+html[data-theme="light"] .fld-st.ok{color:#2e8b57}
 </style>
 
 <!-- ===== PAINEL ===== -->
@@ -1636,17 +1654,25 @@ html[data-theme="light"] .apa-x{background:rgba(255,255,255,.85);color:#333}
       <label class="fld"><span>COR</span><input id="usadoCor" placeholder="Ex.: Preto"></label>
       <label class="fld"><span>ARMAZENAMENTO</span><input id="usadoArmaz" placeholder="Ex.: 128 GB"></label>
     </div>
-    <label class="fld req"><span>IMEI 1 (15 DÍGITOS) *</span><input id="usadoImei1" inputmode="numeric" maxlength="15" placeholder="Digite os 15 dígitos (discar *#06#)" oninput="maskImei(this)"></label>
-    <p class="m-note" style="margin:-4px 0 8px">Confira o IMEI no aparelho antes de digitar. Sem IMI1 válido (15 números) a compra não pode ser salva.</p>
-    <label class="fld"><span>IMEI 2 (DUAL CHIP — OPCIONAL)</span><input id="usadoImei2" inputmode="numeric" maxlength="15" placeholder="15 dígitos ou deixe vazio" oninput="maskImei(this)"></label>
+    <label class="fld req"><span>IMEI 1 (15 DÍGITOS) *</span>
+      <div class="usado-imei-row">
+        <input id="usadoImei1" inputmode="numeric" maxlength="15" placeholder="Discar *#06# no aparelho" oninput="maskImei(this);usadoAtualizarEstado()">
+        <button class="btn ghost" data-act="usadoAnatelConsulta" type="button" title="Abrir a consulta da Anatel e copiar o IMEI">🔍 ANATEL</button>
+      </div>
+    </label>
+    <div class="fld-st" id="usadoImei1St"></div>
+    <p class="m-note" style="margin:-6px 0 8px">Confira o IMEI no aparelho (*#06#). O sistema valida o dígito verificador (Luhn) e avisa se o IMEI já consta em compra anterior.</p>
+    <label class="fld"><span>IMEI 2 (DUAL CHIP — OPCIONAL)</span><input id="usadoImei2" inputmode="numeric" maxlength="15" placeholder="15 dígitos ou deixe vazio" oninput="maskImei(this);usadoAtualizarEstado()"></label>
+    <div class="fld-st" id="usadoImei2St"></div>
     <label class="fld req"><span>SITUAÇÃO ANATEL *</span>
       <select id="usadoAnatel" onchange="usadoAnatelChange()">
         <option value="NAO_VERIFICADO">NÃO VERIFICADO</option>
-        <option value="REGULAR">REGULAR</option>
+        <option value="REGULAR">LIMPO (REGULAR)</option>
         <option value="IMPEDIDO">IMPEDIDO</option>
       </select>
     </label>
-    <p class="m-note" id="usadoAnatelWarn" style="display:none;color:#e07070;border:1px solid rgba(224,112,112,.4);background:rgba(224,112,112,.08);padding:8px 10px;border-radius:10px;margin:-2px 0 10px">⚠ Aparelho IMPEDIDO na Anatel — a compra é BLOQUEADA. Não será possível salvar enquanto a situação não mudar para REGULAR.</p>
+    <p class="anatel-note">Sem definir <b>LIMPO</b> ou <b>IMPEDIDO</b>, o PDF do termo não pode ser gerado. <b>IMPEDIDO</b> bloqueia a compra.</p>
+    <p class="m-note" id="usadoAnatelWarn" style="display:none;color:#e07070;border:1px solid rgba(224,112,112,.4);background:rgba(224,112,112,.08);padding:8px 10px;border-radius:10px;margin:-2px 0 10px">⚠ Aparelho IMPEDIDO na Anatel — a compra é BLOQUEADA. Não será possível salvar enquanto a situação não mudar para LIMPO.</p>
     <div class="f2">
       <label class="fld"><span>iCLOUD / CONTA GOOGLE</span>
         <select id="usadoIcloud">
@@ -1659,8 +1685,9 @@ html[data-theme="light"] .apa-x{background:rgba(255,255,255,.85);color:#333}
     </div>
     <div class="fld"><span>FOTOS DO APARELHO (OPCIONAL)</span>
       <div id="usadoApaGal" class="apa-gal"></div>
-      <div style="display:flex;gap:8px;margin-top:8px">
-        <button class="btn ghost sm" data-act="usadoFotoApaAdd" type="button" style="flex:1">＋ ADICIONAR FOTO</button>
+      <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+        <button class="btn ghost sm" data-act="usadoFotoApaCam" type="button" style="flex:1;min-width:120px">📷 TIRAR FOTO</button>
+        <button class="btn ghost sm" data-act="usadoFotoApaGal" type="button" style="flex:1;min-width:120px">📂 GALERIA</button>
       </div>
       <input id="usadoApaFile" type="file" accept="image/*" style="display:none" onchange="usadoFotoPick(this,'apa')">
       <p class="m-note" style="margin:8px 0 0">Frente, verso e detalhes. A foto é reduzida automaticamente pra não encher a memória do aparelho.</p>
@@ -1671,7 +1698,8 @@ html[data-theme="light"] .apa-x{background:rgba(255,255,255,.85);color:#333}
   <div class="usado-pane" data-pane="vendedor" style="display:none">
     <label class="fld req"><span>NOME COMPLETO DO VENDEDOR *</span><input id="usadoNome" placeholder="Quem está vendendo o aparelho"></label>
     <div class="f2">
-      <label class="fld req"><span>CPF *</span><input id="usadoCpf" inputmode="numeric" placeholder="000.000.000-00" oninput="maskCpf(this)"></label>
+      <label class="fld req"><span>CPF *</span><input id="usadoCpf" inputmode="numeric" placeholder="000.000.000-00" oninput="maskCpf(this);usadoAtualizarEstado()"></label>
+      <div class="fld-st" id="usadoCpfSt"></div>
       <label class="fld"><span>TELEFONE</span><input id="usadoTel" inputmode="tel" placeholder="(31) 98251-7147" oninput="maskTel(this)"></label>
     </div>
     <label class="fld req"><span>VALOR PAGO (R$) *</span><input id="usadoValor" inputmode="decimal" placeholder="0,00"></label>
@@ -1679,8 +1707,9 @@ html[data-theme="light"] .apa-x{background:rgba(255,255,255,.85);color:#333}
       <div style="display:flex;gap:12px;align-items:center;margin-top:6px">
         <div id="usadoRgPrev" class="rg-prev"><span>FOTO DO RG</span></div>
         <div style="flex:1;min-width:0">
-          <div style="display:flex;gap:8px">
-            <button class="btn ghost sm" data-act="usadoFotoRg" type="button" style="flex:1">📷 TIRAR FOTO / PUXAR</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn ghost sm" data-act="usadoFotoRgCam" type="button" style="flex:1;min-width:120px">📷 TIRAR FOTO</button>
+            <button class="btn ghost sm" data-act="usadoFotoRgGal" type="button" style="flex:1;min-width:120px">📂 GALERIA</button>
             <button class="btn ghost sm" data-act="usadoFotoRgLimpar" type="button">REMOVER</button>
           </div>
           <p class="m-note" style="margin:8px 0 0">Foto nítida da frente do RG. Sem ela, a compra não pode ser salva.</p>
@@ -1712,9 +1741,20 @@ html[data-theme="light"] .apa-x{background:rgba(255,255,255,.85);color:#333}
   </div>
 
   <div class="f2" style="margin-top:14px">
-    <button class="btn blk" data-act="usadoSave" type="button" style="flex:1">💾 SALVAR COMPRA</button>
-    <button class="btn ghost" data-act="usadoImprimir" type="button" style="flex:1">🖨 IMPRIMIR PDF</button>
+    <button class="btn blk" id="usadoBtnSave" data-act="usadoSave" type="button" style="flex:1" disabled>💾 SALVAR COMPRA</button>
+    <button class="btn ghost" id="usadoBtnPrint" data-act="usadoImprimir" type="button" style="flex:1" disabled>🖨 IMPRIMIR PDF</button>
   </div>
+</div></div>
+
+<!-- ===== câmera in-app do módulo usado (getUserMedia) ===== -->
+<div class="mask" id="mUsadoCam" style="z-index:350"><div class="sheet" style="max-width:480px;text-align:center">
+  <div class="m-head"><h3 id="usadoCamT">Câmera</h3><button class="m-x" data-act="usadoCamClose" aria-label="Fechar">×</button></div>
+  <div class="cam-wrap"><video id="usadoCamVideo" autoplay playsinline muted></video></div>
+  <div style="display:flex;gap:8px;margin-top:10px">
+    <button class="btn blk" data-act="usadoCamShot" type="button" style="flex:1">📷 CAPTURAR FOTO</button>
+    <button class="btn ghost" data-act="usadoCamClose" type="button">CANCELAR</button>
+  </div>
+  <p class="m-note" style="margin-top:8px">Aponte para o documento/aparelho, aguarde o foco e toque em <b>CAPTURAR</b>. Se a câmera não abrir, feche e use <b>GALERIA</b>.</p>
 </div></div>
 
 <div id="toasts"></div>
@@ -6610,6 +6650,41 @@ window.__SITE_TPL="\u003c!DOCTYPE html>\n\u003chtml lang=\"pt-BR\" data-theme=\"
     el.value=(d||'').trim();
   }
 
+  /* ---------- validadores: CPF (dígitos verificadores) e IMEI (Luhn) ---------- */
+  function validaCPF(cpf){
+    cpf=String(cpf||'').replace(/\D/g,'');
+    if(cpf.length!==11 || /^(\d)\1+$/.test(cpf)) return false;
+    var soma=0,i;
+    for(i=0;i<9;i++) soma+=parseInt(cpf[i],10)*(10-i);
+    var d1=(soma*10)%11%10;
+    if(d1!==parseInt(cpf[9],10)) return false;
+    soma=0;
+    for(i=0;i<10;i++) soma+=parseInt(cpf[i],10)*(11-i);
+    var d2=(soma*10)%11%10;
+    return d2===parseInt(cpf[10],10);
+  }
+  function validaLuhn(num){
+    num=String(num||'').replace(/\D/g,'');
+    if(num.length!==15) return false;
+    var sum=0, alt=false, i, d;
+    for(i=num.length-1;i>=0;i--){
+      d=parseInt(num[i],10);
+      if(alt){d*=2; if(d>9) d-=9;}
+      sum+=d; alt=!alt;
+    }
+    return sum%10===0;
+  }
+  function usadoImeiExiste(imei){
+    imei=String(imei||'').replace(/\D/g,'');
+    if(imei.length!==15) return null;
+    var arr=DB.compras_usados||[];
+    for(var i=0;i<arr.length;i++){
+      var a=String(arr[i].imei1||'').replace(/\D/g,''), b=String(arr[i].imei2||'').replace(/\D/g,'');
+      if(a===imei||b===imei) return arr[i];
+    }
+    return null;
+  }
+
   /* ---------- estado do modal ---------- */
   var usadoAba='aparelho', usadoRgFoto='', usadoApaFotos=[];
 
@@ -6666,13 +6741,127 @@ window.__SITE_TPL="\u003c!DOCTYPE html>\n\u003chtml lang=\"pt-BR\" data-theme=\"
     w.innerHTML=html;
   }
 
-  /* ---------- Anatel IMPEDIDO: destaque visual ---------- */
+  /* ---------- Anatel: destaque visual + sincroniza botões ---------- */
   function usadoAnatelChange(){
     var sel=document.getElementById('usadoAnatel');if(!sel)return;
     var imp=(sel.value==='IMPEDIDO');
     sel.classList.toggle('imp',imp);
     var warn=document.getElementById('usadoAnatelWarn');
     if(warn)warn.style.display=imp?'block':'none';
+    usadoAtualizarEstado();
+  }
+
+  /* ---------- câmera in-app (getUserMedia) ---------- */
+  var usadoCamKind='rg', usadoCamStream=null;
+  function usadoCamOpen(kind){
+    usadoCamKind=kind;
+    var md=navigator.mediaDevices;
+    if(!md||!md.getUserMedia){toast('Câmera não disponível neste aparelho/navegador. Use GALERIA.');return;}
+    mopen('mUsadoCam');
+    var v=document.getElementById('usadoCamVideo');
+    var title=document.getElementById('usadoCamT');
+    if(title)title.textContent=(kind==='rg'?'Foto do RG':'Foto do Aparelho');
+    md.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false})
+      .then(function(s){
+        usadoCamStream=s;
+        try{v.srcObject=s;return v.play();}catch(e){return Promise.reject(e);}
+      })
+      .catch(function(e){
+        toast('Não consegui abrir a câmera: '+(e&&e.message?e.message:(e&&e.name||'permissão negada'))+'. Use GALERIA.');
+        usadoCamClose();
+      });
+  }
+  function usadoCamShot(){
+    var v=document.getElementById('usadoCamVideo');
+    if(!v||!v.videoWidth){toast('Câmera ainda carregando — aguarde e tente de novo.');return;}
+    var w=v.videoWidth, h=v.videoHeight, mx=1024, sc=Math.min(1,mx/Math.max(w,h));
+    w=Math.max(1,Math.round(w*sc)); h=Math.max(1,Math.round(h*sc));
+    var cv=document.createElement('canvas');cv.width=w;cv.height=h;
+    var cx=cv.getContext('2d');cx.fillStyle='#ffffff';cx.fillRect(0,0,w,h);cx.drawImage(v,0,0,w,h);
+    var out=cv.toDataURL('image/jpeg',0.72);
+    var kind=usadoCamKind;
+    usadoCamClose();
+    if(kind==='rg'){usadoRgFoto=out;usadoRgRender();toast('Foto do RG capturada ✔');}
+    else{usadoApaFotos.push(out);usadoApaRender();toast('Foto do aparelho capturada ✔');}
+    usadoAtualizarEstado();
+  }
+  function usadoCamClose(){
+    try{if(usadoCamStream){usadoCamStream.getTracks().forEach(function(t){t.stop();});}usadoCamStream=null;}catch(e){}
+    var v=document.getElementById('usadoCamVideo');if(v){try{v.srcObject=null;}catch(e){}}
+    mclose('mUsadoCam');
+  }
+
+  /* ---------- consulta Anatel (abre site oficial + copia IMEI) ---------- */
+  function usadoConsultarAnatel(){
+    var imei=String((document.getElementById('usadoImei1')||{}).value||'').replace(/\D/g,'');
+    if(imei.length!==15){toast('Digite os 15 dígitos do IMEI 1 antes de consultar na Anatel.');usadoTab('aparelho');var e=document.getElementById('usadoImei1');if(e)e.focus();return;}
+    var url='https://www.gov.br/anatel/pt-br/assuntos/celular-legal/consulte-sua-situacao';
+    var opened=false;
+    try{var w=window.open(url,'_blank','noopener');opened=!!w;}catch(e){opened=false;}
+    try{
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        navigator.clipboard.writeText(imei).then(function(){
+          toast(opened?'IMEI copiado — cole no site da Anatel que abriu.':'IMEI copiado. Abra a consulta da Anatel e cole.');
+        },function(){
+          toast(opened?('IMEI: '+imei+' — cole no site da Anatel que abriu.'):('IMEI: '+imei+'. Abra: '+url));
+        });
+      }else{
+        toast(opened?('IMEI: '+imei+' — cole no site da Anatel que abriu.'):('IMEI: '+imei+'. Abra: '+url));
+      }
+    }catch(e){toast('IMEI: '+imei+'.');}
+  }
+
+  /* ---------- estado dos botões + mensagens inline ---------- */
+  function stSet(id,cls,msg){
+    var el=document.getElementById(id);if(!el)return;
+    el.className='fld-st'+(cls?(' '+cls):'');
+    el.innerHTML=msg||'';
+  }
+  function stInputErr(inputId,on){var e=document.getElementById(inputId);if(e)e.classList.toggle('err',!!on);}
+  function usadoAtualizarEstado(){
+    /* CPF */
+    var cpfEl=document.getElementById('usadoCpf');
+    var cpf=String((cpfEl||{}).value||'').replace(/\D/g,'');
+    var cpfOk=false;
+    if(!cpf){stSet('usadoCpfSt','','');stInputErr('usadoCpf',false);}
+    else if(cpf.length<11){stSet('usadoCpfSt','warn','Continue digitando… ('+cpf.length+'/11)');stInputErr('usadoCpf',false);}
+    else if(cpf.length===11){
+      if(validaCPF(cpf)){stSet('usadoCpfSt','ok','✔ CPF válido');stInputErr('usadoCpf',false);cpfOk=true;}
+      else{stSet('usadoCpfSt','err','✗ CPF INVÁLIDO — confira os dígitos verificadores');stInputErr('usadoCpf',true);}
+    }
+    /* IMEI 1 */
+    var i1El=document.getElementById('usadoImei1');
+    var imei1=String((i1El||{}).value||'').replace(/\D/g,'');
+    var imei1Ok=false;
+    if(!imei1){stSet('usadoImei1St','','');stInputErr('usadoImei1',false);}
+    else if(imei1.length<15){stSet('usadoImei1St','warn','Digite os 15 dígitos ('+imei1.length+'/15)');stInputErr('usadoImei1',false);}
+    else if(imei1.length===15){
+      if(!validaLuhn(imei1)){stSet('usadoImei1St','err','✗ IMEI 1 INVÁLIDO — dígito verificador não bate (Luhn)');stInputErr('usadoImei1',true);}
+      else{
+        imei1Ok=true;
+        var ex=usadoImeiExiste(imei1);
+        if(ex){stSet('usadoImei1St','warn','⚠ IMEI já registrado em compra anterior ('+fmtD(ex.data_compra)+')');stInputErr('usadoImei1',false);}
+        else{stSet('usadoImei1St','ok','✔ IMEI válido');stInputErr('usadoImei1',false);}
+      }
+    }
+    /* IMEI 2 */
+    var i2El=document.getElementById('usadoImei2');
+    var imei2=String((i2El||{}).value||'').replace(/\D/g,'');
+    var imei2Ok=true;
+    if(!imei2){stSet('usadoImei2St','','');stInputErr('usadoImei2',false);}
+    else if(imei2.length<15){stSet('usadoImei2St','warn','Digite os 15 dígitos ('+imei2.length+'/15)');stInputErr('usadoImei2',false);imei2Ok=false;}
+    else if(imei2.length===15){
+      if(!validaLuhn(imei2)){stSet('usadoImei2St','err','✗ IMEI 2 INVÁLIDO (Luhn)');stInputErr('usadoImei2',true);imei2Ok=false;}
+      else if(imei1===imei2){stSet('usadoImei2St','warn','⚠ IMEI 1 e IMEI 2 iguais — conferir no aparelho com *#06#');stInputErr('usadoImei2',false);}
+      else{stSet('usadoImei2St','ok','✔ IMEI 2 válido');stInputErr('usadoImei2',false);}
+    }
+    /* botões: Salvar trava se CPF/IMEI inválidos ou IMPEDIDO; Imprimir trava se NAO_VERIFICADO (LIMPO e IMPEDIDO liberam) */
+    var anatel=(document.getElementById('usadoAnatel')||{}).value;
+    var impedido=(anatel==='IMPEDIDO'), naoVerif=(anatel==='NAO_VERIFICADO');
+    var salvar=cpfOk&&imei1Ok&&imei2Ok&&!impedido;
+    var imprimir=cpfOk&&imei1Ok&&imei2Ok&&!naoVerif;
+    var bS=document.getElementById('usadoBtnSave');if(bS)bS.disabled=!salvar;
+    var bP=document.getElementById('usadoBtnPrint');if(bP)bP.disabled=!imprimir;
   }
 
   /* ---------- abrir / limpar ---------- */
@@ -6688,6 +6877,7 @@ window.__SITE_TPL="\u003c!DOCTYPE html>\n\u003chtml lang=\"pt-BR\" data-theme=\"
     var loc=document.getElementById('usadoTermoLocal');
     if(loc){var L=lojaCfg();loc.textContent=((L.cidade||'—')+', '+fmtD(Date.now()));}
     usadoTab('aparelho');
+    usadoAtualizarEstado();
   }
   function usadoNova(){
     usadoLimpar();
@@ -6695,7 +6885,7 @@ window.__SITE_TPL="\u003c!DOCTYPE html>\n\u003chtml lang=\"pt-BR\" data-theme=\"
     setTimeout(function(){var e=document.getElementById('usadoMarca');if(e)e.focus();},120);
   }
 
-  /* ---------- validação ---------- */
+  /* ---------- validação (salvar) ---------- */
   function usadoValidar(){
     var imei1=String((document.getElementById('usadoImei1')||{}).value||'').replace(/\D/g,'');
     var imei2=String((document.getElementById('usadoImei2')||{}).value||'').replace(/\D/g,'');
@@ -6706,10 +6896,16 @@ window.__SITE_TPL="\u003c!DOCTYPE html>\n\u003chtml lang=\"pt-BR\" data-theme=\"
     var ck=document.getElementById('usadoTermoCk');
 
     if(imei1.length!==15){toast('IMEI1 é obrigatório e deve ter 15 dígitos.');usadoTab('aparelho');var e1=document.getElementById('usadoImei1');if(e1)e1.focus();return false;}
-    if(imei2 && imei2.length!==15){toast('IMEI2 deve ter 15 dígitos (ou deixe vazio).');usadoTab('aparelho');var e2=document.getElementById('usadoImei2');if(e2)e2.focus();return false;}
+    if(!validaLuhn(imei1)){toast('IMEI 1 INVÁLIDO — o dígito verificador não confere (Luhn).');usadoTab('aparelho');var e1b=document.getElementById('usadoImei1');if(e1b)e1b.focus();return false;}
+    if(imei2){
+      if(imei2.length!==15){toast('IMEI2 deve ter 15 dígitos (ou deixe vazio).');usadoTab('aparelho');var e2=document.getElementById('usadoImei2');if(e2)e2.focus();return false;}
+      if(!validaLuhn(imei2)){toast('IMEI 2 INVÁLIDO (Luhn).');usadoTab('aparelho');var e2b=document.getElementById('usadoImei2');if(e2b)e2b.focus();return false;}
+    }
+    if(anatel==='NAO_VERIFICADO'){toast('Defina a situação Anatel (LIMPO ou IMPEDIDO) antes de salvar.');usadoTab('aparelho');var e2c=document.getElementById('usadoAnatel');if(e2c)e2c.focus();return false;}
     if(anatel==='IMPEDIDO'){toast('Aparelho IMPEDIDO na Anatel — compra bloqueada.');usadoTab('aparelho');usadoAnatelChange();var e3=document.getElementById('usadoAnatel');if(e3)e3.focus();return false;}
     if(!cpf){toast('CPF do vendedor é obrigatório.');usadoTab('vendedor');var e4=document.getElementById('usadoCpf');if(e4)e4.focus();return false;}
     if(cpf.length!==11){toast('CPF deve ter 11 dígitos.');usadoTab('vendedor');var e5=document.getElementById('usadoCpf');if(e5)e5.focus();return false;}
+    if(!validaCPF(cpf)){toast('CPF INVÁLIDO — confira os dígitos verificadores.');usadoTab('vendedor');var e5b=document.getElementById('usadoCpf');if(e5b)e5b.focus();return false;}
     if(!usadoRgFoto){toast('Foto do RG é obrigatória.');usadoTab('vendedor');return false;}
     if(!String(nome).trim()){toast('Informe o nome do vendedor.');usadoTab('vendedor');var e6=document.getElementById('usadoNome');if(e6)e6.focus();return false;}
     if(!val||val<=0){toast('Informe o valor pago.');usadoTab('vendedor');var e7=document.getElementById('usadoValor');if(e7)e7.focus();return false;}
@@ -6755,7 +6951,11 @@ window.__SITE_TPL="\u003c!DOCTYPE html>\n\u003chtml lang=\"pt-BR\" data-theme=\"
   function usadoImprimirForm(){
     var o=usadoFormColetar();
     if(o.imei1.length!==15){toast('IMEI1 deve ter 15 dígitos para imprimir.');usadoTab('aparelho');return;}
-    if(o.cpf_vendedor.length!==11){toast('CPF deve ter 11 dígitos para imprimir.');usadoTab('vendedor');return;}
+    if(!validaLuhn(o.imei1)){toast('IMEI 1 INVÁLIDO (Luhn) — não dá pra gerar o PDF.');usadoTab('aparelho');return;}
+    if(o.imei2 && (o.imei2.length!==15||!validaLuhn(o.imei2))){toast('IMEI 2 inválido (Luhn).');usadoTab('aparelho');return;}
+    if(o.status_anatel==='NAO_VERIFICADO'){toast('Defina a situação Anatel (LIMPO ou IMPEDIDO) antes de gerar o PDF.');usadoTab('aparelho');return;}
+    if(!o.cpf_vendedor||o.cpf_vendedor.length!==11){toast('CPF deve ter 11 dígitos para imprimir.');usadoTab('vendedor');return;}
+    if(!validaCPF(o.cpf_vendedor)){toast('CPF INVÁLIDO — não dá pra gerar o PDF.');usadoTab('vendedor');return;}
     if(!o.foto_rg){toast('Foto do RG é obrigatória para imprimir.');usadoTab('vendedor');return;}
     usadoPdf(o);
   }
@@ -6763,6 +6963,7 @@ window.__SITE_TPL="\u003c!DOCTYPE html>\n\u003chtml lang=\"pt-BR\" data-theme=\"
     var o=null;
     for(var i=0;i<(DB.compras_usados||[]).length;i++){if(DB.compras_usados[i].id===id){o=DB.compras_usados[i];break;}}
     if(!o){toast('Registro não encontrado.');return;}
+    if(o.status_anatel==='NAO_VERIFICADO'){toast('Este registro está com Anatel NÃO VERIFICADO — atualize a situação antes de imprimir.');return;}
     usadoPdf(o);
   }
   function usadoExcluir(id){
@@ -6938,6 +7139,9 @@ window.__SITE_TPL="\u003c!DOCTYPE html>\n\u003chtml lang=\"pt-BR\" data-theme=\"
   window.usadoTab=usadoTab;window.usadoFotoPick=usadoFotoPick;window.usadoAnatelChange=usadoAnatelChange;
   window.usadoNova=usadoNova;window.usadoSalvar=usadoSalvar;window.usadoImprimirForm=usadoImprimirForm;
   window.renderUsados=renderUsados;
+  window.usadoAtualizarEstado=usadoAtualizarEstado;
+  window.usadoCamOpen=usadoCamOpen;window.usadoCamShot=usadoCamShot;window.usadoCamClose=usadoCamClose;
+  window.usadoConsultarAnatel=usadoConsultarAnatel;
 
   /* ---------- delegação de cliques do módulo ---------- */
   document.addEventListener('click',function(e){
@@ -6948,10 +7152,15 @@ window.__SITE_TPL="\u003c!DOCTYPE html>\n\u003chtml lang=\"pt-BR\" data-theme=\"
       case 'quickUsado':mclose('mQuick');goTab('usados');renderUsados();break;
       case 'usadoNova':usadoNova();break;
       case 'usadoTab':usadoTab(t.dataset.v);break;
-      case 'usadoFotoRg':{var f1=document.getElementById('usadoRgFile');if(f1){try{f1.value='';}catch(e){}f1.click();}break;}
-      case 'usadoFotoRgLimpar':usadoRgFoto='';usadoRgRender();toast('Foto do RG removida.');break;
-      case 'usadoFotoApaAdd':{var f2=document.getElementById('usadoApaFile');if(f2){try{f2.value='';}catch(e){}f2.click();}break;}
+      case 'usadoFotoRgCam':usadoCamOpen('rg');break;
+      case 'usadoFotoRgGal':{var f1=document.getElementById('usadoRgFile');if(f1){try{f1.value='';}catch(err){}f1.click();}break;}
+      case 'usadoFotoRgLimpar':usadoRgFoto='';usadoRgRender();usadoAtualizarEstado();toast('Foto do RG removida.');break;
+      case 'usadoFotoApaCam':usadoCamOpen('apa');break;
+      case 'usadoFotoApaGal':{var f2=document.getElementById('usadoApaFile');if(f2){try{f2.value='';}catch(err){}f2.click();}break;}
       case 'usadoFotoApaDel':{var idx=+(t.dataset.i)||0;usadoApaFotos.splice(idx,1);usadoApaRender();break;}
+      case 'usadoCamShot':usadoCamShot();break;
+      case 'usadoCamClose':usadoCamClose();break;
+      case 'usadoAnatelConsulta':usadoConsultarAnatel();break;
       case 'usadoSave':usadoSalvar();break;
       case 'usadoImprimir':usadoImprimirForm();break;
       case 'usadoImprimirRec':usadoImprimirRec(t.dataset.id);break;
