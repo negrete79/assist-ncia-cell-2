@@ -645,6 +645,25 @@ html[data-theme="light"] .fld input.err,html[data-theme="light"] .fld select.err
 html[data-theme="light"] .fld-st.err{color:#c0392b}
 html[data-theme="light"] .fld-st.warn{color:#b87d1a}
 html[data-theme="light"] .fld-st.ok{color:#2e8b57}
+/* fotos do documento (frente + verso) */
+.doc-fotos{display:flex;gap:12px;flex-wrap:wrap;margin-top:6px}
+.doc-slot{flex:1;min-width:150px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 8px 10px;text-align:center}
+.doc-slot .doc-lbl{font-size:10px;font-weight:700;letter-spacing:.08em;color:var(--mut);margin-bottom:6px}
+.doc-slot .rg-prev{width:100%;height:96px;margin:0 auto 8px}
+.doc-slot-btns{display:flex;gap:6px;flex-wrap:wrap}
+.doc-slot-btns .btn{flex:1;min-width:64px;font-size:11px;padding:6px 4px}
+/* termo "li e concordo" — brilha em dourado quando aceito */
+.termo-row{transition:box-shadow .28s ease, background .28s ease, border-color .28s ease; border:1px solid var(--line); border-radius:12px; padding:11px 13px; cursor:pointer; display:flex; align-items:center; gap:11px}
+.termo-row:hover{border-color:rgba(212,175,55,.35)}
+.termo-row #usadoTermoCk{width:22px;height:22px;flex:0 0 auto;accent-color:#d4af37;cursor:pointer}
+.termo-row .termo-txt{font-size:13.5px;color:var(--ink);transition:color .25s}
+.termo-row.aceito{border-color:rgba(212,175,55,.75) !important; background:rgba(212,175,55,.13) !important; box-shadow:0 0 0 2px rgba(212,175,55,.40), 0 0 18px rgba(212,175,55,.45)}
+.termo-row.aceito .termo-txt{color:#d4af37;font-weight:700}
+.termo-row.aceito #usadoTermoCk{filter:drop-shadow(0 0 7px rgba(212,175,55,.75))}
+@keyframes termoShine{0%{box-shadow:0 0 0 0 rgba(212,175,55,.0),0 0 0 rgba(212,175,55,.45)}40%{box-shadow:0 0 0 2px rgba(212,175,55,.55),0 0 22px rgba(212,175,55,.6)}100%{box-shadow:0 0 0 2px rgba(212,175,55,.40),0 0 18px rgba(212,175,55,.45)}}
+.termo-row.aceito{animation:termoShine .45s ease-out}
+html[data-theme="light"] .termo-row.aceito{background:rgba(212,175,55,.15) !important;box-shadow:0 0 0 2px rgba(212,175,55,.42),0 0 18px rgba(212,175,55,.38)}
+html[data-theme="light"] .termo-row.aceito .termo-txt{color:#9a7b1f}
 </style>
 
 <!-- ===== PAINEL ===== -->
@@ -1703,19 +1722,30 @@ html[data-theme="light"] .fld-st.ok{color:#2e8b57}
       <label class="fld"><span>TELEFONE</span><input id="usadoTel" inputmode="tel" placeholder="(31) 98251-7147" oninput="maskTel(this)"></label>
     </div>
     <label class="fld req"><span>VALOR PAGO (R$) *</span><input id="usadoValor" inputmode="decimal" placeholder="0,00"></label>
-    <div class="fld req" style="margin-top:6px"><span>FOTO DO RG (OBRIGATÓRIO) *</span>
-      <div style="display:flex;gap:12px;align-items:center;margin-top:6px">
-        <div id="usadoRgPrev" class="rg-prev"><span>FOTO DO RG</span></div>
-        <div style="flex:1;min-width:0">
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button class="btn ghost sm" data-act="usadoFotoRgCam" type="button" style="flex:1;min-width:120px">📷 TIRAR FOTO</button>
-            <button class="btn ghost sm" data-act="usadoFotoRgGal" type="button" style="flex:1;min-width:120px">📂 GALERIA</button>
-            <button class="btn ghost sm" data-act="usadoFotoRgLimpar" type="button">REMOVER</button>
+    <div class="fld req" style="margin-top:6px"><span>FOTO DO DOCUMENTO — RG OU CPF (FRENTE E VERSO) *</span>
+      <div class="doc-fotos">
+        <div class="doc-slot">
+          <div class="doc-lbl">FRENTE</div>
+          <div id="usadoDocFrentePrev" class="rg-prev"><span>FRENTE</span></div>
+          <div class="doc-slot-btns">
+            <button class="btn ghost sm" data-act="usadoFotoDocFrenteCam" type="button">📷 TIRAR</button>
+            <button class="btn ghost sm" data-act="usadoFotoDocFrenteGal" type="button">📂 GALERIA</button>
+            <button class="btn ghost sm" data-act="usadoFotoDocFrenteLimpar" type="button">LIMPAR</button>
           </div>
-          <p class="m-note" style="margin:8px 0 0">Foto nítida da frente do RG. Sem ela, a compra não pode ser salva.</p>
+        </div>
+        <div class="doc-slot">
+          <div class="doc-lbl">VERSO</div>
+          <div id="usadoDocVersoPrev" class="rg-prev"><span>VERSO</span></div>
+          <div class="doc-slot-btns">
+            <button class="btn ghost sm" data-act="usadoFotoDocVersoCam" type="button">📷 TIRAR</button>
+            <button class="btn ghost sm" data-act="usadoFotoDocVersoGal" type="button">📂 GALERIA</button>
+            <button class="btn ghost sm" data-act="usadoFotoDocVersoLimpar" type="button">LIMPAR</button>
+          </div>
         </div>
       </div>
-      <input id="usadoRgFile" type="file" accept="image/*" style="display:none" onchange="usadoFotoPick(this,'rg')">
+      <input id="usadoDocFrenteFile" type="file" accept="image/*" style="display:none" onchange="usadoFotoPick(this,'frente')">
+      <input id="usadoDocVersoFile" type="file" accept="image/*" style="display:none" onchange="usadoFotoPick(this,'verso')">
+      <p class="m-note" style="margin:8px 0 0">Frente e verso do RG ou CPF do vendedor. Sem as <b>duas</b> fotos, a compra não pode ser salva nem o PDF gerado.</p>
     </div>
   </div>
 
@@ -1723,7 +1753,7 @@ html[data-theme="light"] .fld-st.ok{color:#2e8b57}
   <div class="usado-pane" data-pane="termo" style="display:none">
     <div class="usado-termo" id="usadoTermoTxt">
       <p style="text-align:center;font-weight:700;margin:0 0 8px">TERMO DE RESPONSABILIDADE — COMPRA DE APARELHO USADO</p>
-      <p>O <b>NEGRET'S ASSISTÊNCIA TÉCNICA</b>, neste ato representada pelo operador logado no sistema, adquire o aparelho usado descrito neste registro (marca, modelo, cor, armazenamento e IMEI) de <b>terceiro identificado por nome e CPF</b>, com foto do documento de identidade (RG) anexada.</p>
+      <p>O <b>NEGRET'S ASSISTÊNCIA TÉCNICA</b>, neste ato representada pelo operador logado no sistema, adquire o aparelho usado descrito neste registro (marca, modelo, cor, armazenamento e IMEI) de <b>terceiro identificado por nome e CPF</b>, com foto do documento (RG ou CPF, <b>frente e verso</b>) anexada.</p>
       <p>O <b>vendedor</b> declara, sob as penas da lei, que:</p>
       <p>1. O aparelho é de sua <b>propriedade legítima</b>, adquirido licitamente por ele;</p>
       <p>2. O aparelho <b>não é produto de crime</b> (roubo, furto, receptação), nem objeto de busca e apreensão judicial;</p>
@@ -1733,9 +1763,9 @@ html[data-theme="light"] .fld-st.ok{color:#2e8b57}
       <p>O vendedor autoriza a loja a <b>registrar a procedência</b> do aparelho para fins de revenda, comprometendo-se a responder <b>civil e criminalmente</b> por qualquer divergência apurada posteriormente. A loja se compromete a <b>não adquirir</b> aparelho cujo IMEI conste IMPEDIDO na Anatel — nesse caso o registro é automaticamente bloqueado pelo sistema.</p>
       <p style="margin-top:10px">Local e data: <b id="usadoTermoLocal">—</b></p>
     </div>
-    <label class="fld" style="margin-top:10px;display:flex;align-items:center;gap:10px;cursor:pointer">
-      <input type="checkbox" id="usadoTermoCk" style="width:18px;height:18px;flex:0 0 auto">
-      <span style="font-size:13.5px">Li o termo e concordo — o vendedor declara e a loja registra.</span>
+    <label class="termo-row" style="margin-top:10px">
+      <input type="checkbox" id="usadoTermoCk" onchange="usadoTermoCkChange()">
+      <span class="termo-txt">Li o termo e concordo — o vendedor declara e a loja registra.</span>
     </label>
     <p class="m-note" style="margin:6px 0 0">Para gerar o documento com os dados e o espaço de assinatura, use o botão <b>IMPRIMIR PDF</b> abaixo.</p>
   </div>
@@ -6686,7 +6716,7 @@ window.__SITE_TPL="\u003c!DOCTYPE html>\n\u003chtml lang=\"pt-BR\" data-theme=\"
   }
 
   /* ---------- estado do modal ---------- */
-  var usadoAba='aparelho', usadoRgFoto='', usadoApaFotos=[];
+  var usadoAba='aparelho', usadoDocFrente='', usadoDocVerso='', usadoApaFotos=[];
 
   function usadoTab(v){
     usadoAba=v;
@@ -6708,9 +6738,10 @@ window.__SITE_TPL="\u003c!DOCTYPE html>\n\u003chtml lang=\"pt-BR\" data-theme=\"
         var cv=document.createElement('canvas');cv.width=w;cv.height=h;
         var cx=cv.getContext('2d');cx.fillStyle='#ffffff';cx.fillRect(0,0,w,h);cx.drawImage(im,0,0,w,h);
         var out=cv.toDataURL('image/jpeg',0.7);
-        if(kind==='rg'){usadoRgFoto=out;usadoRgRender();}
-        else{usadoApaFotos.push(out);usadoApaRender();}
-        toast('Foto pronta — '+w+'×'+h+' ✔');
+        if(kind==='frente'){usadoDocFrente=out;usadoDocRender('frente');toast('Foto da frente pronta ✔');}
+        else if(kind==='verso'){usadoDocVerso=out;usadoDocRender('verso');toast('Foto do verso pronta ✔');}
+        else{usadoApaFotos.push(out);usadoApaRender();toast('Foto do aparelho pronta — '+w+'×'+h+' ✔');}
+        usadoAtualizarEstado();
       }catch(e){toast('Erro ao processar a imagem.');}
     };
     im.onerror=function(){toast('Imagem inválida.');};
@@ -6726,10 +6757,13 @@ window.__SITE_TPL="\u003c!DOCTYPE html>\n\u003chtml lang=\"pt-BR\" data-theme=\"
     rd.onerror=function(){toast('Não consegui abrir o arquivo.');};
     rd.readAsDataURL(f);
   }
-  function usadoRgRender(){
-    var w=document.getElementById('usadoRgPrev');if(!w)return;
-    if(usadoRgFoto){w.innerHTML='<img src="'+usadoRgFoto+'" alt="RG">';w.classList.add('has');}
-    else{w.innerHTML='<span>FOTO DO RG</span>';w.classList.remove('has');}
+  function usadoDocRender(slot){
+    var id=slot==='frente'?'usadoDocFrentePrev':'usadoDocVersoPrev';
+    var foto=slot==='frente'?usadoDocFrente:usadoDocVerso;
+    var lbl=slot==='frente'?'FRENTE':'VERSO';
+    var w=document.getElementById(id);if(!w)return;
+    if(foto){w.innerHTML='<img src="'+foto+'" alt="doc '+slot+'">';w.classList.add('has');}
+    else{w.innerHTML='<span>'+lbl+'</span>';w.classList.remove('has');}
   }
   function usadoApaRender(){
     var w=document.getElementById('usadoApaGal');if(!w)return;
@@ -6752,15 +6786,15 @@ window.__SITE_TPL="\u003c!DOCTYPE html>\n\u003chtml lang=\"pt-BR\" data-theme=\"
   }
 
   /* ---------- câmera in-app (getUserMedia) ---------- */
-  var usadoCamKind='rg', usadoCamStream=null;
+  var usadoCamKind='frente', usadoCamStream=null;
   function usadoCamOpen(kind){
-    usadoCamKind=kind;
+    usadoCamKind=kind||'frente';
     var md=navigator.mediaDevices;
     if(!md||!md.getUserMedia){toast('Câmera não disponível neste aparelho/navegador. Use GALERIA.');return;}
     mopen('mUsadoCam');
     var v=document.getElementById('usadoCamVideo');
     var title=document.getElementById('usadoCamT');
-    if(title)title.textContent=(kind==='rg'?'Foto do RG':'Foto do Aparelho');
+    if(title)title.textContent=(kind==='frente'?'Foto do Documento — Frente':kind==='verso'?'Foto do Documento — Verso':'Foto do Aparelho');
     md.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false})
       .then(function(s){
         usadoCamStream=s;
@@ -6781,7 +6815,8 @@ window.__SITE_TPL="\u003c!DOCTYPE html>\n\u003chtml lang=\"pt-BR\" data-theme=\"
     var out=cv.toDataURL('image/jpeg',0.72);
     var kind=usadoCamKind;
     usadoCamClose();
-    if(kind==='rg'){usadoRgFoto=out;usadoRgRender();toast('Foto do RG capturada ✔');}
+    if(kind==='frente'){usadoDocFrente=out;usadoDocRender('frente');toast('Foto da frente capturada ✔');}
+    else if(kind==='verso'){usadoDocVerso=out;usadoDocRender('verso');toast('Foto do verso capturada ✔');}
     else{usadoApaFotos.push(out);usadoApaRender();toast('Foto do aparelho capturada ✔');}
     usadoAtualizarEstado();
   }
@@ -6789,6 +6824,20 @@ window.__SITE_TPL="\u003c!DOCTYPE html>\n\u003chtml lang=\"pt-BR\" data-theme=\"
     try{if(usadoCamStream){usadoCamStream.getTracks().forEach(function(t){t.stop();});}usadoCamStream=null;}catch(e){}
     var v=document.getElementById('usadoCamVideo');if(v){try{v.srcObject=null;}catch(e){}}
     mclose('mUsadoCam');
+  }
+
+  /* ---------- termo "li e concordo": brilha em dourado quando aceito ---------- */
+  function usadoTermoCkChange(){
+    var ck=document.getElementById('usadoTermoCk');
+    var row=document.querySelector('.termo-row');
+    if(!ck)return;
+    if(row)row.classList.toggle('aceito',ck.checked);
+    /* re-dispara a animação de brilho quando marca */
+    if(ck.checked&&row){
+      row.classList.remove('aceito');
+      void row.offsetWidth;
+      row.classList.add('aceito');
+    }
   }
 
   /* ---------- consulta Anatel (abre site oficial + copia IMEI) ---------- */
@@ -6872,8 +6921,9 @@ window.__SITE_TPL="\u003c!DOCTYPE html>\n\u003chtml lang=\"pt-BR\" data-theme=\"
     var an=document.getElementById('usadoAnatel');if(an)an.value='NAO_VERIFICADO';
     var ic=document.getElementById('usadoIcloud');if(ic)ic.value='DESLOGADO';
     var ck=document.getElementById('usadoTermoCk');if(ck)ck.checked=false;
-    usadoRgFoto='';usadoApaFotos=[];
-    usadoRgRender();usadoApaRender();usadoAnatelChange();
+    var trow=document.querySelector('.termo-row');if(trow)trow.classList.remove('aceito');
+    usadoDocFrente='';usadoDocVerso='';usadoApaFotos=[];
+    usadoDocRender('frente');usadoDocRender('verso');usadoApaRender();usadoAnatelChange();
     var loc=document.getElementById('usadoTermoLocal');
     if(loc){var L=lojaCfg();loc.textContent=((L.cidade||'—')+', '+fmtD(Date.now()));}
     usadoTab('aparelho');
@@ -6906,7 +6956,8 @@ window.__SITE_TPL="\u003c!DOCTYPE html>\n\u003chtml lang=\"pt-BR\" data-theme=\"
     if(!cpf){toast('CPF do vendedor é obrigatório.');usadoTab('vendedor');var e4=document.getElementById('usadoCpf');if(e4)e4.focus();return false;}
     if(cpf.length!==11){toast('CPF deve ter 11 dígitos.');usadoTab('vendedor');var e5=document.getElementById('usadoCpf');if(e5)e5.focus();return false;}
     if(!validaCPF(cpf)){toast('CPF INVÁLIDO — confira os dígitos verificadores.');usadoTab('vendedor');var e5b=document.getElementById('usadoCpf');if(e5b)e5b.focus();return false;}
-    if(!usadoRgFoto){toast('Foto do RG é obrigatória.');usadoTab('vendedor');return false;}
+    if(!usadoDocFrente){toast('Foto da FRENTE do documento (RG ou CPF) é obrigatória.');usadoTab('vendedor');return false;}
+    if(!usadoDocVerso){toast('Foto do VERSO do documento (RG ou CPF) é obrigatória.');usadoTab('vendedor');return false;}
     if(!String(nome).trim()){toast('Informe o nome do vendedor.');usadoTab('vendedor');var e6=document.getElementById('usadoNome');if(e6)e6.focus();return false;}
     if(!val||val<=0){toast('Informe o valor pago.');usadoTab('vendedor');var e7=document.getElementById('usadoValor');if(e7)e7.focus();return false;}
     if(ck&&!ck.checked){toast('Marque o termo de responsabilidade.');usadoTab('termo');return false;}
@@ -6927,7 +6978,8 @@ window.__SITE_TPL="\u003c!DOCTYPE html>\n\u003chtml lang=\"pt-BR\" data-theme=\"
       nome_vendedor:(document.getElementById('usadoNome')||{}).value||'',
       cpf_vendedor:String((document.getElementById('usadoCpf')||{}).value||'').replace(/\D/g,''),
       telefone_vendedor:limpaTel((document.getElementById('usadoTel')||{}).value),
-      foto_rg:usadoRgFoto,
+      foto_doc_frente:usadoDocFrente,
+      foto_doc_verso:usadoDocVerso,
       fotos_aparelho:usadoApaFotos.slice(),
       valor_pago:dec((document.getElementById('usadoValor')||{}).value),
       data_compra:Date.now(),
@@ -6956,7 +7008,8 @@ window.__SITE_TPL="\u003c!DOCTYPE html>\n\u003chtml lang=\"pt-BR\" data-theme=\"
     if(o.status_anatel==='NAO_VERIFICADO'){toast('Defina a situação Anatel (LIMPO ou IMPEDIDO) antes de gerar o PDF.');usadoTab('aparelho');return;}
     if(!o.cpf_vendedor||o.cpf_vendedor.length!==11){toast('CPF deve ter 11 dígitos para imprimir.');usadoTab('vendedor');return;}
     if(!validaCPF(o.cpf_vendedor)){toast('CPF INVÁLIDO — não dá pra gerar o PDF.');usadoTab('vendedor');return;}
-    if(!o.foto_rg){toast('Foto do RG é obrigatória para imprimir.');usadoTab('vendedor');return;}
+    if(!o.foto_doc_frente){toast('Foto da FRENTE do documento é obrigatória.');usadoTab('vendedor');return;}
+    if(!o.foto_doc_verso){toast('Foto do VERSO do documento é obrigatória.');usadoTab('vendedor');return;}
     usadoPdf(o);
   }
   function usadoImprimirRec(id){
@@ -6999,8 +7052,12 @@ window.__SITE_TPL="\u003c!DOCTYPE html>\n\u003chtml lang=\"pt-BR\" data-theme=\"
   function cpfFmt(c){return String(c||'').replace(/(\d{3})(\d{3})(\d{3})(\d{2})/,'$1.$2.$3-$4');}
   function telFmt(t){var d=String(t||'').replace(/\D/g,'');if(d.length===11)return d.replace(/(\d{2})(\d{5})(\d{4})/,'($1) $2-$3');if(d.length===10)return d.replace(/(\d{2})(\d{4})(\d{4})/,'($1) $2-$3');return d||'—';}
 
-  function usadoPdf(o){
-    if(typeof window.jspdf==='undefined'){toast('Biblioteca de PDF não carregou.');return;}
+  async function usadoPdf(o){
+    /* garante o jsPDF: tenta 3 CDNs via o loader resiliente do app base (fix do "botão imprimir não funciona") */
+    try{
+      if(typeof ensureJsPDF==='function'){await ensureJsPDF();}
+      if(typeof window.jspdf==='undefined'||!window.jspdf||!window.jspdf.jsPDF){toast('PDF indisponível — conecte à internet uma vez para carregar o gerador.');return;}
+    }catch(e){toast('PDF indisponível — conecte à internet uma vez para carregar o gerador.');return;}
     var jsPDF=window.jspdf.jsPDF;
     var doc=new jsPDF({unit:'mm',format:'a4'});
     var L=lojaCfg(), W=210, M=14, y=16;
@@ -7033,13 +7090,19 @@ window.__SITE_TPL="\u003c!DOCTYPE html>\n\u003chtml lang=\"pt-BR\" data-theme=\"
     y=usadoPdfLinhas(doc,linA,M,y,W-M);
     y+=3;
 
-    /* fotos: RG (retrato) + até 3 do aparelho (paisagem) */
+    /* fotos: documento frente + verso (retrato) + até 2 do aparelho (paisagem) */
     var photoY=y;
-    if(o.foto_rg){try{doc.addImage(o.foto_rg,'JPEG',M,photoY,30,42);}catch(e){}}
-    var sx=M+34;
-    var apFotos=(o.fotos_aparelho||[]).slice(0,3);
-    for(var k=0;k<apFotos.length && sx<W-M-34;k++){try{doc.addImage(apFotos[k],'JPEG',sx,photoY,34,26);}catch(e){}sx+=36;}
-    y=photoY+46;
+    var docFrente=o.foto_doc_frente||o.foto_rg||'';  /* fallback p/ registros antigos */
+    var docVerso=o.foto_doc_verso||'';
+    if(docFrente){try{doc.addImage(docFrente,'JPEG',M,photoY,28,40);}catch(e){}}
+    if(docVerso){try{doc.addImage(docVerso,'JPEG',M+30,photoY,28,40);}catch(e){}}
+    doc.setFontSize(7.5);doc.setTextColor(120,120,120);
+    if(docFrente)doc.text('Doc. Frente',M,photoY+43);
+    if(docVerso)doc.text('Doc. Verso',M+30,photoY+43);
+    var sx=M+62;
+    var apFotos=(o.fotos_aparelho||[]).slice(0,2);
+    for(var k=0;k<apFotos.length && sx<W-M-28;k++){try{doc.addImage(apFotos[k],'JPEG',sx,photoY,28,22);}catch(e){}sx+=30;}
+    y=photoY+47;
 
     /* bloco vendedor */
     doc.setFillColor(247,243,231);doc.rect(M,y,W-2*M,7,'F');
@@ -7060,8 +7123,9 @@ window.__SITE_TPL="\u003c!DOCTYPE html>\n\u003chtml lang=\"pt-BR\" data-theme=\"
     var vname=ascii(o.nome_vendedor||'_____'), vcpf=cpfFmt(o.cpf_vendedor), vimei=o.imei1||'—', vval=(o.valor_pago?money(o.valor_pago):'R$ _____');
     var termo=[
       'Eu, '+vname+', portador(a) do CPF '+vcpf+', declaro para os devidos fins que o aparelho',
-      'descrito acima (IMEI '+vimei+') e de minha propriedade legitima, adquirido licitamente, livre de quaisquer',
-      'onus, bloqueios judiciais, restricoes de procedencia ou pendencias com operadoras e com a Anatel.',
+      'descrito acima (IMEI '+vimei+') e de minha propriedade legitima, adquirido licitamente. Anexo a este',
+      'termo segue fotografado meu documento de identificacao (RG ou CPF, frente e verso), e o aparelho esta',
+      'livre de quaisquer onus, bloqueios judiciais, restricoes de procedencia ou pendencias com operadoras e Anatel.',
       'Declaro ainda estar ciente de que o aparelho NAO consta como perdido, roubado ou furtado, e que o IMEI',
       'informado confere com o exibido no equipamento (*#06#). Autorizo a NEGRET\'S a registrar a procedencia',
       'deste aparelho para fins de revenda, comprometendo-me a responder civil e criminalmente por qualquer',
@@ -7125,6 +7189,7 @@ window.__SITE_TPL="\u003c!DOCTYPE html>\n\u003chtml lang=\"pt-BR\" data-theme=\"
         +(o.bateria?'<div class="uc-bat">Bateria: '+esc(o.bateria)+'%</div>':'')
         +(o.icloud_status?'<div class="uc-bat">iCloud / Conta: '+esc(o.icloud_status)+'</div>':'')
         +(o.telefone_vendedor?'<div class="uc-bat">Telefone: '+esc(telFmt(o.telefone_vendedor))+'</div>':'')
+        +(((o.foto_doc_frente||o.foto_rg)&&o.foto_doc_verso)?'<div class="uc-bat">📄 Documento (frente+verso) anexado</div>':(((o.foto_doc_frente||o.foto_rg)&&!o.foto_doc_verso)?'<div class="uc-bat" style="color:#e07070">⚠ Documento sem verso</div>':'<div class="uc-bat" style="color:#e07070">⚠ Sem foto do documento</div>'))
         +'<div class="uc-val">'+money(o.valor_pago||0)+'</div>'
         +'<div class="uc-btns">'
         +'<button class="btn ghost sm" data-act="usadoImprimirRec" data-id="'+esc(o.id)+'" type="button">🖨 IMPRIMIR PDF</button>'
@@ -7142,6 +7207,7 @@ window.__SITE_TPL="\u003c!DOCTYPE html>\n\u003chtml lang=\"pt-BR\" data-theme=\"
   window.usadoAtualizarEstado=usadoAtualizarEstado;
   window.usadoCamOpen=usadoCamOpen;window.usadoCamShot=usadoCamShot;window.usadoCamClose=usadoCamClose;
   window.usadoConsultarAnatel=usadoConsultarAnatel;
+  window.usadoTermoCkChange=usadoTermoCkChange;
 
   /* ---------- delegação de cliques do módulo ---------- */
   document.addEventListener('click',function(e){
@@ -7152,11 +7218,14 @@ window.__SITE_TPL="\u003c!DOCTYPE html>\n\u003chtml lang=\"pt-BR\" data-theme=\"
       case 'quickUsado':mclose('mQuick');goTab('usados');renderUsados();break;
       case 'usadoNova':usadoNova();break;
       case 'usadoTab':usadoTab(t.dataset.v);break;
-      case 'usadoFotoRgCam':usadoCamOpen('rg');break;
-      case 'usadoFotoRgGal':{var f1=document.getElementById('usadoRgFile');if(f1){try{f1.value='';}catch(err){}f1.click();}break;}
-      case 'usadoFotoRgLimpar':usadoRgFoto='';usadoRgRender();usadoAtualizarEstado();toast('Foto do RG removida.');break;
+      case 'usadoFotoDocFrenteCam':usadoCamOpen('frente');break;
+      case 'usadoFotoDocFrenteGal':{var f1=document.getElementById('usadoDocFrenteFile');if(f1){try{f1.value='';}catch(err){}f1.click();}break;}
+      case 'usadoFotoDocFrenteLimpar':usadoDocFrente='';usadoDocRender('frente');usadoAtualizarEstado();toast('Foto da frente removida.');break;
+      case 'usadoFotoDocVersoCam':usadoCamOpen('verso');break;
+      case 'usadoFotoDocVersoGal':{var f2=document.getElementById('usadoDocVersoFile');if(f2){try{f2.value='';}catch(err){}f2.click();}break;}
+      case 'usadoFotoDocVersoLimpar':usadoDocVerso='';usadoDocRender('verso');usadoAtualizarEstado();toast('Foto do verso removida.');break;
       case 'usadoFotoApaCam':usadoCamOpen('apa');break;
-      case 'usadoFotoApaGal':{var f2=document.getElementById('usadoApaFile');if(f2){try{f2.value='';}catch(err){}f2.click();}break;}
+      case 'usadoFotoApaGal':{var f3=document.getElementById('usadoApaFile');if(f3){try{f3.value='';}catch(err){}f3.click();}break;}
       case 'usadoFotoApaDel':{var idx=+(t.dataset.i)||0;usadoApaFotos.splice(idx,1);usadoApaRender();break;}
       case 'usadoCamShot':usadoCamShot();break;
       case 'usadoCamClose':usadoCamClose();break;
@@ -7200,7 +7269,7 @@ window.__SITE_TPL="\u003c!DOCTYPE html>\n\u003chtml lang=\"pt-BR\" data-theme=\"
   function init(){
     try{DB.compras_usados=DB.compras_usados||[];}catch(e){DB.compras_usados=[];}
     injetarNav();
-    usadoRgRender();usadoApaRender();usadoAnatelChange();
+    usadoDocRender('frente');usadoDocRender('verso');usadoApaRender();usadoAnatelChange();
     try{if(typeof tabAtivo!=='undefined'&&tabAtivo==='usados')renderUsados();}catch(e){}
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);
