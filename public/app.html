@@ -593,13 +593,13 @@ html[data-theme="light"] #lgMsg{color:#c0392b}
 #mLogin .btn{margin-top:12px}
 .lg-foot{margin-top:14px;font-size:10.5px;color:var(--mut);line-height:1.5}
 </style>
-<!-- ===== v1.9.9.40 — TELA DE LOGIN ===== -->
+<!-- ===== v1.9.9.40 — TELA DE LOGIN (v1.9.9.41: olhinho mostrar/ocultar senha) ===== -->
 <div class="mask" id="mLogin"><div class="sheet">
   <div class="lg-logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><path d="M10.5 19h3"/></svg></div>
   <h3 id="lgT" style="margin:0">NEGRET'S</h3>
   <div class="lg-sub">assistência técnica &amp; vendas</div>
   <label class="fld req"><span>USUÁRIO</span><input id="lgUser" autocomplete="username" autocapitalize="none" placeholder="seu usuário"></label>
-  <label class="fld req"><span>SENHA</span><input id="lgPass" type="password" autocomplete="current-password" placeholder="sua senha"></label>
+  <label class="fld req"><span>SENHA</span><span class="pass-wrap"><input id="lgPass" type="password" autocomplete="current-password" placeholder="sua senha"><button class="pass-eye" data-act="passEye" data-tgt="lgPass" type="button" aria-label="Mostrar senha"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></span></label>
   <p id="lgMsg"></p>
   <button class="btn blk" id="lgGo" type="button">ENTRAR</button>
   <div class="lg-foot">Acesso criado pelo dono do sistema (patrão).<br>Técnico ou vendedor(a) — peça seu usuário e senha ao patrão.</div>
@@ -1652,7 +1652,8 @@ html[data-theme="light"] .termo-row.aceito .termo-txt{color:#1746a2}
   <label class="fld"><span>COMISSÃO (%)</span><input id="eqCom" inputmode="decimal" placeholder="Ex.: 10"></label>
   <div class="f2">
     <label class="fld"><span>USUÁRIO DE LOGIN</span><input id="eqUsu" placeholder="ex.: joao" autocapitalize="none" autocomplete="off"></label>
-    <label class="fld"><span>SENHA DE ACESSO</span><input id="eqSen" type="password" placeholder="deixe vazio p/ manter" autocomplete="new-password"></label>
+    <!-- v1.9.9.41: olhinho mostrar/ocultar também na criação de acesso -->
+    <label class="fld"><span>SENHA DE ACESSO</span><span class="pass-wrap"><input id="eqSen" type="password" placeholder="deixe vazio p/ manter" autocomplete="new-password"><button class="pass-eye" data-act="passEye" data-tgt="eqSen" type="button" aria-label="Mostrar senha"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></span></label>
   </div>
   <p class="m-note">CRIAR/TROCAR LOGIN E SENHA é exclusivo do DONO — vai pedir a senha de administrador. O primeiro acesso criado vira o dono do sistema.</p>
   <button class="btn blk" data-act="eqSave">SALVAR</button>
