@@ -1,84 +1,40 @@
-/* NEGRET'S — service worker mínimo (PWA instalável, sem alterar o app).
-   Rede primeiro; cache só para o shell básico em caso de falha de rede. */
-const SHELL = [
-  './app.html',
-  './track.html',
-  './offline.html',
-  './manifest.json',
-  './icon-192.png',
-  './icon-512.png'
+/* NEGRET'S — service worker: cache-first dos assets, funciona sem internet, offline.html quando nada em cache */
+const VER = 'negrets-v6.0.0';
+const PRECACHE = [
+  './', './app.html', './track.html', './lic-gate.js', './manifest.json', './offline.html',
+  './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png', './icons/favicon.png'
 ];
+const CDN = ['cdnjs.cloudflare.com', 'cdn.jsdelivr.net', 'unpkg.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 
-self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open('negrets-shell-v1').then((c) => c.addAll(SHELL)).catch(() => {}));
-  self.skipWaiting();
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(VER).then(c => Promise.allSettled(PRECACHE.map(u => c.add(u)))).then(() => self.skipWaiting()));
 });
 
-self.addEventListener('activate', (e) => {
-  e.waitUntil(
-    caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== 'negrets-shell-v1').map((k) => caches.delete(k))))
-      .then(() => self.clients.claim())
-  );
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== VER).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 
-self.addEventListener('fetch', (e) => {
-  const url = new URL(e.request.url);
-  if (e.request.method !== 'GET' || url.origin !== location.origin) return; // APIs e ntfy passam direto
-
-  // navegação: rede primeiro, cai para o cache e depois para a página offline
-  if (e.request.mode === 'navigate') {
-    e.respondWith(
-      fetch(e.request)
-        .then((r) => r)
-        .catch(() =>
-          caches.match(e.request).then((m) => m || caches.match('./offline.html'))
-        )
-    );
+self.addEventListener('fetch', e => {
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (url.origin !== location.origin) {
+    // bibliotecas e fontes externas: cache-first (ntfy.sh e /api sempre vão à rede)
+    if (!CDN.includes(url.hostname)) return;
+    e.respondWith(caches.open(VER).then(async c => {
+      const hit = await c.match(req);
+      if (hit) return hit;
+      try { const r = await fetch(req); if (r && r.ok) c.put(req, r.clone()); return r; } catch (err) { return hit || Response.error(); }
+    }));
     return;
   }
-
-  // estáticos do shell: cache primeiro
-  if (/\/(icon-192\.png|icon-512\.png|apple-touch-icon\.png|manifest\.json)$/.test(url.pathname)) {
-    e.respondWith(
-      caches.match(e.request).then((m) => m || fetch(e.request).then((r) => {
-        const cl = r.clone();
-        caches.open('negrets-shell-v1').then((c) => c.put(e.request, cl));
-        return r;
-      }))
-    );
-  }
-  // todo o resto: rede direta
-});
-
-/* ===== Notificações push (v1.9.8.10) — o aviso chega até com o app fechado ===== */
-self.addEventListener('push', (e) => {
-  let p = {};
-  try { p = e.data ? e.data.json() : {}; } catch (_) {}
-  const ic = new URL('./icon-192.png', self.registration.scope).href;
-  e.waitUntil(
-    self.registration.showNotification(p.title || "NEGRET'S", {
-      body: p.body || 'Toque para abrir o app',
-      icon: ic,
-      badge: ic,
-      data: { link: p.link || '' },
-    })
-  );
-});
-
-self.addEventListener('notificationclick', (e) => {
-  e.notification.close();
-  const link = (e.notification.data && e.notification.data.link) || '';
-  e.waitUntil(
-    (async () => {
-      const cs = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-      if (link) {
-        const hit = cs.find((c) => c.url === link);
-        if (hit) return hit.focus();
-        return self.clients.openWindow(link);
-      }
-      const app = cs.find((c) => (c.url || '').includes('app.html'));
-      if (app) return app.focus();
-      return self.clients.openWindow('./app.html');
-    })()
-  );
+  if (url.pathname.startsWith('/api/')) return; // backend nunca é cacheado
+  e.respondWith(caches.open(VER).then(async c => {
+    const hit = await c.match(req, { ignoreSearch: true });
+    const net = fetch(req).then(r => { if (r && r.ok) c.put(req, r.clone()); return r; }).catch(() => null);
+    if (req.mode === 'navigate') {
+      return (await net) || hit || (await c.match('offline.html')) || Response.error();
+    }
+    return hit || (await net) || Response.error();
+  }));
 });
