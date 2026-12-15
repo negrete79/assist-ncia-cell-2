@@ -1,90 +1,39 @@
+// NEGRET'S — schema do banco usado pelas functions serverless (licenças e backup das lojas).
+// Provider padrão: PostgreSQL (Supabase / Neon / Vercel Postgres). Se DATABASE_URL começar com "file:",
+// o scripts/vercel-build.sh troca o provider para sqlite automaticamente antes do prisma db push.
+
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
-// Loja instalada (tenant do sistema NEGRET'S)
-model Store {
-  id            String    @id @default(cuid())
-  deviceId      String    @unique
-  name          String?
-  whatsapp      String?
-  cnpj          String?
-  status        String    @default("trial") // trial | active | blocked
-  trialStart    DateTime  @default(now())
-  trialEnd      DateTime
-  licensedUntil DateTime? // null + status active = vitalício
-  licenseKey    String?   @unique
-  planNote      String?
-  lastSeen      DateTime  @default(now())
-  createdAt     DateTime  @default(now())
-  payments      Payment[]
-  events        Event[]
-}
-
-model Payment {
-  id           String    @id @default(cuid())
-  storeId      String
-  store        Store     @relation(fields: [storeId], references: [id], onDelete: Cascade)
-  mpPaymentId  String?
-  amount       Float
-  status       String    @default("pending") // pending | approved | rejected | cancelled
-  origin       String    @default("pix") // pix | demo | manual | key
-  planLabel    String?
-  daysGranted  Int?
-  copiaCola    String?
-  qrBase64     String?
-  externalRef  String?
-  createdAt    DateTime  @default(now())
-  approvedAt   DateTime?
-  @@index([storeId])
-  @@index([status])
-}
-
-// Chaves de ativação avulsas (para vendas por fora do Pix)
-model LicenseKey {
-  id            String    @id @default(cuid())
-  key           String    @unique
-  days          Int? // null = vitalício
-  note          String?
-  usedByStoreId String?
-  usedAt        DateTime?
-  createdAt     DateTime  @default(now())
-}
-
-model Setting {
-  key   String @id
-  value String
-}
-
-/* Push de notificações — inscrições dos navegadores das lojas (v1.9.8.10) */
-model PushSub {
+model Licenca {
   id        String   @id @default(cuid())
-  endpoint  String   @unique
-  keys      String // JSON {p256dh, auth}
-  loja      String?
-  createdAt DateTime @default(now())
+  did       String   @unique // identificador do aparelho (hash) — apagar o localStorage não renova o trial
+  zap       String   @default("")
+  loja      String   @default("")
+  inicio    DateTime
+  expira    DateTime
+  plano     String   @default("trial")
+  licCode   String   @default("")
+  pagamentos String   @default("[]") // texto JSON [{ pagamentoId, plano, dias, em }]: o SQLite não aceita o tipo Json, e o schema é o mesmo nos dois bancos
+  criadoEm  DateTime @default(now())
+
+  @@map("licencas")
 }
 
-model Event {
-  id        String    @id @default(cuid())
-  storeId   String?
-  store     Store?    @relation(fields: [storeId], references: [id], onDelete: SetNull)
-  type      String // registro | ativacao | bloqueio | desbloqueio | pagamento | chave | edicao | exclusao | webhook
-  detail    String?
-  createdAt DateTime  @default(now())
-  @@index([storeId])
-}
-
-// Backup completo do aparelho da loja — a loja salva/restaura com código + PIN (v1.9.6)
 model BackupLoja {
-  cod     String   @id // código da loja escolhido no app (ex.: NEGRETS-ELIAS)
-  pinHash String // sha256 do PIN — o PIN nunca fica salvo
-  data    String // JSON completo do banco do aparelho, com fotos
-  tam     Int // tamanho do backup em bytes
-  ts      DateTime @default(now())
+  id        String   @id @default(cuid())
+  did       String
+  titulo    String   @default("Backup")
+  dados     String // JSON completo do banco da loja (negrets_v6)
+  tamanho   Int      @default(0)
+  criadoEm  DateTime @default(now())
+
+  @@index([did, criadoEm])
+  @@map("backup_lojas")
 }
