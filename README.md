@@ -33,6 +33,7 @@ vercel.json         Build + arquivos estáticos + regras de cache
 
 1. Crie uma conta gratuita em [vercel.com](https://vercel.com) e um banco Postgres gratuito (Supabase, Neon ou Vercel Postgres). Copie a **connection string** (`DATABASE_URL`).
 2. Envie esta pasta para um repositório GitHub (ou use `vercel` CLI: `npx vercel` dentro da pasta).
+   > Importe a **pasta do projeto** como raiz (Root Directory = a pasta `negrets`, ou envie o conteúdo dela como raiz do repositório). O `vercel.json` já fixa `"framework": null` — se na tela de importação aparecer Framework Preset, deixe **Other**. Preset Next.js dá o erro `NEXT_NO_VERSION` (este projeto não usa Next.js de propósito).
 3. Na Vercel, em **Settings → Environment Variables**, configure:
 
    | Variável | Obrigatória | Para quê |
@@ -104,7 +105,17 @@ vercel.json         Build + arquivos estáticos + regras de cache
 | QR de Pix (BR Code) | gerado no próprio app; na tela de licença usa a cobrança do Mercado Pago |
 | WhatsApp | mensagens prontas com o link de rastreio; um validador central impede links duplicados |
 
-## 7. Teste local
+## 7. PWA instalável (celular, tablet e computador)
+
+O sistema é um PWA: abre pelo navegador e pode ser **instalado como aplicativo** (ícone próprio, tela cheia, funciona offline).
+
+- **Android (Chrome):** abra o site, use o botão **INSTALAR** no cabeçalho (ou ⋮ → *Instalar app*). O ícone fica na tela inicial e abre em tela cheia.
+- **iPhone/iPad (Safari):** botão *Compartilhar* → *Adicionar à Tela de Início*.
+- **Computador (Chrome/Edge):** ícone de instalação na barra de endereço (ou ⋮ → *Instalar NEGRET'S...*).
+- **Requisitos:** servir por **HTTPS** (na Vercel já é assim). Abrindo por `http://` fora do `localhost`, o navegador bloqueia a instalação e o service worker — teste local pelo Chrome do computador em `http://localhost:8080` funciona.
+- O app é responsivo (celular, tablet e computador) e continua funcionando **sem internet**, com os dados no aparelho.
+
+## 8. Teste local
 
 ```bash
 cd public && python3 -m http.server 8080
