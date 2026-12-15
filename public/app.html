@@ -2740,7 +2740,7 @@ const rnd=n=>Array.from(crypto.getRandomValues(new Uint8Array(n))).map(b=>'abcde
 function trackSnap(o){
   /* lic: selo do rastreio do cliente — só com licença paga (clientOk); TRIAL não vai */
   const selo=(window.NEGRETS_SELO&&window.NEGRETS_SELO())||null;
-  const s={n:o.num,st:o.status,h:(o.hist||[]).map(x=>[x.s,x.t]),up:Date.now(),c:o.cliente,m:(o.marca+' '+o.modelo).trim(),d:o.defeito||'',sv:(o.servicos||[]).join(', '),v:+o.valor||0,e:+o.entrada||0,pg:pagoTotal(o),z:limpaTel(DB.config.loja.zap),l:DB.config.loja.nome||"NEGRET'S",g:o.gar||90,tn:o.trackTopic||'',lic:(selo&&selo.clientOk!==false)?(selo.key+'|'+selo.txt):''};
+  const s={n:o.num,st:o.status,h:(o.hist||[]).map(x=>[x.s,x.t]),up:Date.now(),c:o.cliente,m:(o.marca+' '+o.modelo).trim(),d:o.defeito||'',sv:(o.servicos||[]).join(', '),v:+o.valor||0,e:+o.entrada||0,pg:pagoTotal(o),z:limpaTel(DB.config.loja.zap),l:DB.config.loja.nome||"NEGRET'S",g:o.gar||90,pz:o.prazo||'',tn:o.trackTopic||'',lic:(selo&&selo.clientOk!==false)?(selo.key+'|'+selo.txt):''};
   if(JSON.stringify(s).length>3200){if(s.sv.length>140)s.sv=s.sv.slice(0,137)+'…';if(s.d.length>120)s.d=s.d.slice(0,117)+'…';if(s.h.length>8)s.h=s.h.slice(-8);}
   return s;
 }
@@ -2782,11 +2782,45 @@ function trackLink(o){
   /* ?v=6 quebra o cache heurístico do navegador do cliente, garantindo o track.html novo (v5.2: 7 etapas do painel + ao vivo) */
   return base+'track.html?v=6#'+b64e({v:4,n:o.num,tn:o.trackTopic||''});
 }
-/* --- v1.9.9.25: canal do cliente é SOMENTE LEITURA — comandos vindos do rastreio são ignorados; status e agenda mudam só pela loja --- */
+/* v1.9.9.38: gerarLink é o ÚNICO ponto que monta o link de rastreio — toda mensagem
+   usa UMA variável (const linkRastreio = gerarLink(os)) e usa essa variável UMA vez */
+function gerarLink(o){return trackLink(o);}
+/* v1.9.9.38: envio ÚNICO do WhatsApp com validação anti-duplicação — o link de
+   rastreio só pode aparecer UMA vez na mensagem; se aparecer 2+ vezes, o envio
+   é BLOQUEADO e a loja vê o erro "LINK DUPLICADO" */
+function msgLinkDuplicado(msg){
+  return (String(msg||'').match(/track\.html\?/g)||[]).length>1;
+}
+function zapEnviar(o,msg,semCliente){
+  if(msgLinkDuplicado(msg)){toast('LINK DUPLICADO — o link de rastreio apareceu mais de uma vez na mensagem. Envio bloqueado.');return false;}
+  const z=semCliente?'':limpaTel(o&&o.whats);
+  window.open('https://wa.me/'+z+'?text='+encodeURIComponent(msg),'_blank');
+  return true;
+}
+/* --- v1.9.9.38: comandos do cliente no rastreio FUNCIONAM de novo (APROVADO/REPROVADO),
+     com validação: só vale comando publicado no TÓPICO PRIVADO da própria OS (o mesmo
+     canal que o link do cliente aponta), com os/nº batendo. A loja é avisada na hora
+     (SSE) ou ao abrir o app (poll 12h), o status muda de verdade e fica no histórico. --- */
 let sseSrc=null,sseSig='';
 function procCmd(txt){
-  /* v1.9.9.25: o cliente NÃO interfere — nada vindo do link de rastreio
-     altera OS, status ou agenda. Somente a loja muda os dados. */
+  let m=null;try{m=JSON.parse(txt);}catch(e){return;}
+  if(!m||(m.cmd!=='aprovado'&&m.cmd!=='reprovado'))return;
+  const o=DB.ordens.find(x=>x.trackTopic&&x.trackTopic===m.tn&&x.num===m.os);
+  if(!o||o.status==='entregue')return;
+  if(m.cmd==='aprovado'){
+    if(o.status!=='analise'&&o.status!=='orcamento')return;
+    o.status='aprovado';o.atualizado=Date.now();
+    o.hist=(o.hist||[]).concat([{s:'aprovado',t:Date.now(),nota:'Cliente respondeu APROVADO pelo rastreio'}]);
+    save();renderOs();renderPainel();renderClientes();
+    toast('✅ '+o.cliente+' APROVOU pelo rastreio ('+o.num+') — status atualizado.');
+  }else{
+    o.status='entregue';o.atualizado=Date.now();o.readyAt=0;
+    o.hist=(o.hist||[]).concat([{s:'entregue',t:Date.now(),nota:'Cliente respondeu REPROVADO pelo rastreio — retirar sem custo'}]);
+    if(o.senhaAp)o.senhaAp=null;
+    save();renderOs();renderPainel();renderClientes();
+    toast('ℹ️ '+o.cliente+' REPROVOU pelo rastreio ('+o.num+') — aparelho pra retirada.');
+  }
+  trackPush(o);sseSync();
 }
 function sseSync(){
   const tops=DB.ordens.filter(o=>o.status!=='entregue'&&o.trackTopic).map(o=>o.trackTopic);
@@ -2814,8 +2848,8 @@ function waLembrete(id){
   const o=DB.ordens.find(x=>x.id===id);if(!o)return;
   const dpi=Math.floor(diasPronto(o));const f=faltaDe(o);
   let msg=`Olá ${o.cliente}! Lembrete carinhoso: seu ${o.marca} ${o.modelo} (*${o.num}*) está PRONTO há ${dpi} dia${dpi===1?'':'s'} na ${lojaNome()} aguardando sua retirada.${f>0?' Saldo em aberto: '+money(f)+'.':''} Estamos de portas abertas! — ${lojaNome()}`;
-  msg+='\n\nAcompanhe: '+trackLink(o);
-  window.open('https://wa.me/'+limpaTel(o.whats)+'?text='+encodeURIComponent(msg),'_blank');
+  msg+='\n\nAcompanhe: '+gerarLink(o);
+  zapEnviar(o,msg);
 }
 /* --- v1.9.9.27: ENTREGA COM RESGUARDO — conferência do cliente + 2ª assinatura --- */
 let entOs=null,entAss=null;
@@ -2878,13 +2912,15 @@ function demoCarregar(){
 let orcOs=null;
 function orcMsgMontar(o,prazo){
   const svcs=(o.servicos&&o.servicos.length)?o.servicos.join(', '):'—';
+  /* v1.9.9.38: UMA única variável de link, usada UMA única vez no template */
+  const linkRastreio=gerarLink(o);
   return 'Olá '+o.cliente+'! A avaliação do seu '+((o.marca+' '+o.modelo).trim())+' ('+o.num+') ficou pronta.\n'
     +'ORÇAMENTO: '+money(o.valor)+' - Peças inclusas — '+svcs+'.\n'
-    +'Entrada: '+money(o.entrada||0)+'.\n'
+    +'Entrada: '+money(o.entrada||0)+'. Falta: '+money(faltaDe(o))+'.\n'
     +'Garantia '+(o.gar||90)+' dias no serviço. Previsão de entrega: '+(prazo||'a combinar')+'.\n'
     +'Responda APROVADO para começarmos ou REPROVADO para retirar sem custo.\n'
     +'— '+lojaNome()
-    +'\n\nAcompanhe seu serviço em tempo real: '+trackLink(o);
+    +'\n\nAcompanhe seu serviço em tempo real: '+linkRastreio;
 }
 let orcKind='orcamento';
 function orcTplMontar(o,kind,prazo){
@@ -2918,8 +2954,7 @@ function orcZapGo(){
   orcOs.prazo=prazo;
   if(orcOs.status==='analise'){orcOs.status='orcamento';orcOs.hist=(orcOs.hist||[]).concat([{s:'orcamento',t:Date.now()}]);}
   save();renderOs();
-  const z=limpaTel(orcOs.whats);
-  window.open('https://wa.me/'+(z?z:'')+'?text='+encodeURIComponent($('orcMsg').value),'_blank');
+  zapEnviar(orcOs,$('orcMsg').value);
   toast('Previsão salva na OS ✓ — WhatsApp aberto.');
   mclose('mOrc');orcOs=null;
 }
@@ -2951,8 +2986,8 @@ function avReprovou(){
   trackEnsure(o);save();
   if($('avLink').checked){
     let msg=orcTplMontar(o,'reprovou',o.prazo);
-    msg+='\n\nAcompanhe seu serviço em tempo real: '+trackLink(o);
-    window.open('https://wa.me/'+limpaTel(o.whats)+'?text='+encodeURIComponent(msg),'_blank');
+    msg+='\n\nAcompanhe seu serviço em tempo real: '+gerarLink(o);
+    zapEnviar(o,msg);
   }
   trackPush(o);
   mclose('mAvanco');avOs=null;
@@ -2968,9 +3003,8 @@ function confirmarAvanco(notify){
   trackEnsure(o);save();
   if(notify){
     let msg=AVISO[nx](o);
-    if($('avLink').checked&&!msg.includes('Acompanhe seu serviço'))msg+='\n\nAcompanhe seu serviço em tempo real: '+trackLink(o);
-    const zap=limpaTel(o.whats);
-    window.open('https://wa.me/'+zap+'?text='+encodeURIComponent(msg),'_blank');
+    if($('avLink').checked&&!msg.includes('Acompanhe seu serviço'))msg+='\n\nAcompanhe seu serviço em tempo real: '+gerarLink(o);
+    zapEnviar(o,msg);
   }
   trackPush(o).then(ok=>{if(ok)toast('Nuvem do rastreio atualizada.');else toast('Sem internet — o rastreio sincroniza quando a conexão voltar.');});
   mclose('mAvanco');avOs=null;sseSync();
@@ -3014,8 +3048,9 @@ function aplicarStatus(notify){
   trackEnsure(o);save();
   if(notify){
     let msg=AVISO[stSel]?AVISO[stSel](o):`Olá ${o.cliente}! Atualização do seu ${o.marca} ${o.modelo} (*${o.num}*): status ${ST[stSel]}. — ${lojaNome()}`;
-    if($('stLink').checked)msg+='\n\nAcompanhe seu serviço em tempo real: '+trackLink(o);
-    window.open('https://wa.me/'+limpaTel(o.whats)+'?text='+encodeURIComponent(msg),'_blank');
+    /* v1.9.9.38: o template de ORÇAMENTO já traz o link — o guard abaixo evita colar o segundo (era a causa do LINK DUPLICADO) */
+    if($('stLink').checked&&!msg.includes('Acompanhe seu serviço'))msg+='\n\nAcompanhe seu serviço em tempo real: '+gerarLink(o);
+    zapEnviar(o,msg);
   }
   trackPush(o);
   mclose('mStatus');stOs=null;
@@ -3038,8 +3073,8 @@ function stUndo(){
 }
 function osWa(id){
   const o=DB.ordens.find(x=>x.id===id);if(!o)return;
-  const msg=`*${o.num}* — ${lojaNome()}\nCliente: ${o.cliente}\nAparelho: ${o.marca} ${o.modelo}\nDefeito: ${o.defeito}\n${o.servicos&&o.servicos.length?'Serviços: '+o.servicos.join(', ')+'\n':''}Status: ${ST[o.status]}\nTotal: ${money(o.valor)} — Pago: ${money(pagoTotal(o))}\nFalta: ${money(faltaDe(o))}\n\nAcompanhe: ${trackLink(o)}`;
-  window.open('https://wa.me/'+limpaTel(o.whats)+'?text='+encodeURIComponent(msg),'_blank');
+  const msg=`*${o.num}* — ${lojaNome()}\nCliente: ${o.cliente}\nAparelho: ${o.marca} ${o.modelo}\nDefeito: ${o.defeito}\n${o.servicos&&o.servicos.length?'Serviços: '+o.servicos.join(', ')+'\n':''}Status: ${ST[o.status]}\nTotal: ${money(o.valor)} — Pago: ${money(pagoTotal(o))}\nFalta: ${money(faltaDe(o))}\n\nAcompanhe: ${gerarLink(o)}`;
+  zapEnviar(o,msg);
 }
 function osLink(id){
   const o=DB.ordens.find(x=>x.id===id);if(!o)return;
@@ -3049,7 +3084,7 @@ function osLink(id){
 }
 function linkWa(){
   if(!curLink)return;
-  window.open('https://wa.me/?text='+encodeURIComponent('Acompanhe seu serviço na '+lojaNome()+': '+curLink),'_blank');
+  zapEnviar(null,'Acompanhe seu serviço na '+lojaNome()+': '+curLink,true);
 }
 function linkCopy(){
   if(!curLink)return;
@@ -4145,6 +4180,52 @@ function vendaDel(id){
 }
 
 /* ---------- PDF A4 da ORDEM DE SERVIÇO (logo desenhada) ---------- */
+/* ---------- v1.9.9.38: CABEÇALHO COMPACTO ÚNICO DOS PDFs — corrige o nome estourado ----------
+   Banda de altura FIXA ~15mm (56px): logo 32px (8.5mm) à ESQUERDA, nome da loja em
+   16px (12pt) negrito com espaçamento fino de 0.13mm em UMA linha só (auto-reduce se
+   o nome for comprido — nunca corta nem sai da página A4) e, abaixo, uma linha em
+   10px (7.5pt) com CNPJ / telefone / endereço. Margens em 12mm nos quatro lados. */
+function pdfLogoFallback(doc,x,y,w){
+  const cx=x+w/2,cy=y+w/2,r=w/2,r2=r*.55;
+  doc.setDrawColor(232,98,42);doc.setLineWidth(.55);
+  doc.line(cx,cy-r,cx+r,cy);doc.line(cx+r,cy,cx,cy+r);doc.line(cx,cy+r,cx-r,cy);doc.line(cx-r,cy,cx,cy-r);
+  doc.setLineWidth(.25);
+  doc.line(cx,cy-r2,cx+r2,cy);doc.line(cx+r2,cy,cx,cy+r2);doc.line(cx,cy+r2,cx-r2,cy);doc.line(cx-r2,cy,cx,cy-r2);
+  doc.setFont('times','bold');doc.setFontSize(w*2.1);doc.setTextColor(232,98,42);
+  doc.text(((DB.config.loja&&DB.config.loja.nome)||'L').trim()[0].toUpperCase(),cx,cy+w*.17,{align:'center'});
+}
+function pdfCabCompacto(doc){
+  const L=DB.config.loja||{};
+  const LOGO=8.5,HX=18,HY=17.5,LX=HX+LOGO+3,LW=192-LX;
+  const Llogo=L.logo||'';
+  if(Llogo){try{doc.addImage(Llogo,Llogo.indexOf('image/png')>=0?'PNG':(Llogo.indexOf('image/webp')>=0?'WEBP':'JPEG'),HX,HY,LOGO,LOGO);}catch(e){pdfLogoFallback(doc,HX,HY,LOGO);}}
+  else pdfLogoFallback(doc,HX,HY,LOGO);
+  const nome=ascii((L&&L.nome)||'MINHA LOJA').toUpperCase();
+  let nm=nome,fsN=12;
+  for(;fsN>6.5;fsN-=.5){
+    doc.setFont('helvetica','bold');doc.setFontSize(fsN);
+    const wN=[...nm].reduce((a,c)=>a+doc.getTextWidth(c),0)+.13*Math.max(0,nm.length-1);
+    if(wN<=LW)break;
+  }
+  if(fsN<=6.5){
+    /* nome extremamente longo: desce até 6.5pt e só então corta com reticências */
+    fsN=6.5;doc.setFont('helvetica','bold');doc.setFontSize(fsN);
+    while(nm.length>4&&doc.getTextWidth(nm+'…')>LW)nm=nm.slice(0,-2);
+    nm=nm.replace(/[\s-]+$/,'')+'…';
+  }
+  doc.setFont('helvetica','bold');doc.setFontSize(fsN);doc.setTextColor(20,20,20);
+  tracked(doc,LX,21.9,nm,.13,'left');
+  const contA=[L.cnpj?'CNPJ: '+L.cnpj:'',L.ie?'IE: '+L.ie:'',L.im?'IM: '+L.im:''].filter(Boolean).join('  •  ');
+  const contB=[L.endereco,L.zap?'Fone/WhatsApp: '+limpaTel(L.zap):''].filter(Boolean).join('  •  ');
+  let cont=[contA,contB].filter(Boolean).join('  •  ');
+  if(cont){
+    doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(120,112,90);
+    const orig=cont;
+    while(cont.length>4&&doc.getTextWidth(cont+'…')>LW)cont=cont.slice(0,-2);
+    if(cont!==orig)cont=cont.replace(/[\s•]+$/,'')+'…';
+    doc.text(cont,LX,26.3);
+  }
+}
 function tracked(doc,x,y,txt,sp,align){
   const chs=[...String(txt)];
   const w=chs.map(c=>doc.getTextWidth(c));
@@ -4158,33 +4239,16 @@ async function pdfJs(o){
   const doc=new jsPDF({unit:'mm',format:'a4'});
   doc.setDrawColor(232,98,42);doc.setLineWidth(.8);doc.rect(12,12,186,273);
   doc.setLineWidth(.2);doc.rect(14.5,14.5,181,268);
-  const Llogo=DB.config.loja.logo||'';
-  if(Llogo){try{doc.addImage(Llogo,'PNG',91,25,28,28);}catch(e){
-    doc.setDrawColor(232,98,42);doc.setLineWidth(.9);
-    doc.line(105,26,127,48);doc.line(127,48,105,70);doc.line(105,70,83,48);doc.line(83,48,105,26);
-    doc.setLineWidth(.3);
-    doc.line(105,35,116,48);doc.line(116,48,105,61);doc.line(105,61,94,48);doc.line(94,48,105,35);
-    doc.setFont('times','bold');doc.setFontSize(22);doc.setTextColor(232,98,42);doc.text(((DB.config.loja&&DB.config.loja.nome)||'L').trim()[0].toUpperCase(),105,55.5,{align:'center'});
-  }}else{
-    doc.setDrawColor(232,98,42);doc.setLineWidth(.9);
-    doc.line(105,26,127,48);doc.line(127,48,105,70);doc.line(105,70,83,48);doc.line(83,48,105,26);
-    doc.setLineWidth(.3);
-    doc.line(105,35,116,48);doc.line(116,48,105,61);doc.line(105,61,94,48);doc.line(94,48,105,35);
-    doc.setFont('times','bold');doc.setFontSize(22);doc.setTextColor(232,98,42);doc.text(((DB.config.loja&&DB.config.loja.nome)||'L').trim()[0].toUpperCase(),105,55.5,{align:'center'});
-  }
-  doc.setFontSize(22);doc.setTextColor(20,20,20);tracked(doc,105,72,ascii((DB.config.loja&&DB.config.loja.nome)||'MINHA LOJA').toUpperCase().slice(0,30),3.2,'center');
-  doc.setFontSize(8.5);doc.setTextColor(168,92,48);tracked(doc,105,78.5,'ASSISTENCIA TECNICA & VENDAS',1.3,'center');
-  const L=DB.config.loja;
-  const contA=[L.cnpj?'CNPJ: '+L.cnpj:'',L.ie?'IE: '+L.ie:'',L.im?'IM: '+L.im:''].filter(Boolean).join('  •  ');
-  const contB=[L.endereco,L.zap?'WhatsApp: '+limpaTel(L.zap):''].filter(Boolean).join('  •  ');
-  if(contA||contB){doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(120,112,90);if(contA)doc.text(contA.slice(0,130),105,83,{align:'center'});if(contB)doc.text(contB.slice(0,130),105,87.5,{align:'center'});}
-  doc.setFontSize(14);doc.setTextColor(30,30,30);tracked(doc,105,94,'ORDEM DE SERVICO',2,'center');
-  doc.setFont('helvetica','bold');doc.setFontSize(12.5);doc.setTextColor(232,98,42);doc.text(o.num,105,100.5,{align:'center'});
+  pdfCabCompacto(doc);
+  /* título em 14px (10.5pt) — antes era 28px/22pt com espaçamento gigante e estourava a página */
+  doc.setFont('helvetica','bold');doc.setFontSize(10.5);doc.setTextColor(30,30,30);
+  tracked(doc,105,33.5,'ORDEM DE SERVICO',.5,'center');
+  doc.setFont('helvetica','bold');doc.setFontSize(12.5);doc.setTextColor(232,98,42);doc.text(o.num,105,39,{align:'center'});
   doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(110,105,95);
-  doc.text('Emitida em '+fmtDT(o.data),105,106,{align:'center'});
+  doc.text('Emitida em '+fmtDT(o.data),105,44,{align:'center'});
   const _nfOs=nfByOs(o.id);
-  if(_nfOs){doc.setFont('helvetica','bold');doc.setFontSize(9.5);doc.setTextColor(30,30,30);doc.text('NOTA FISCAL Nº '+_nfOs.num,105,111,{align:'center'});}
-  let y=115;
+  if(_nfOs){doc.setFont('helvetica','bold');doc.setFontSize(9.5);doc.setTextColor(30,30,30);doc.text('NOTA FISCAL Nº '+_nfOs.num,105,48.5,{align:'center'});}
+  let y=53;
   /* dados completos do cliente: prioriza o cadastro vinculado (cliId) */
   const cliReg=(o.cliId&&DB.clientes.find(x=>x.id===o.cliId))||null;
   const cpfPdf=(cliReg&&cliReg.cpf)||o.cpf||'-';
@@ -4222,7 +4286,7 @@ async function pdfJs(o){
   let fsSec=9.5;
   const medida=f=>{
     fsSec=f;
-    let yy=115+6+2.5;
+    let yy=53+6+2.5;
     rows.forEach(r=>{yy+=Math.max.apply(null,r.map(c=>cellH(c)));});
     yy+=2;
     doc.setFont('helvetica','normal');doc.setFontSize(svcF());
@@ -4293,10 +4357,20 @@ async function pdfJs(o){
   doc.save(pdfNomeOs(o));
 }
 function fallbackPrint(o){
+  /* v1.9.9.38: cabeçalho compacto — altura fixa 56px, logo 32px à esquerda, nome
+     16px/700/0.5px em uma linha, contatos em 10px, título em 14px, margens 12mm */
+  const Lfb=(DB.config.loja||{});
+  const contFb=[Lfb.cnpj?'CNPJ: '+Lfb.cnpj:'',Lfb.zap?'Fone/WhatsApp: '+Lfb.zap:'',Lfb.endereco].filter(Boolean).join(' • ');
   $('printArea').innerHTML=`<div style="font-family:Georgia,serif;color:#000">
-    ${(DB.config.loja&&DB.config.loja.logo)?`<div style="text-align:center;margin-bottom:6px"><img src="${DB.config.loja.logo}" style="max-width:110px;max-height:110px;object-fit:contain" alt="logo da loja" onerror="this.style.display='none'"></div>`:''}
-    <h2 style="text-align:center">${esc((DB.config.loja&&DB.config.loja.nome)||'LOJA')} — ORDEM DE SERVIÇO ${esc(o.num)}</h2>
-    <p style="text-align:center">${fmtDT(o.data)}</p>
+    <div style="display:flex;align-items:center;gap:8px;height:56px;box-sizing:border-box;overflow:hidden">
+      ${(Lfb.logo)?`<img src="${Lfb.logo}" style="width:32px;height:32px;object-fit:contain;flex:0 0 auto" alt="logo da loja" onerror="this.style.display='none'">`:''}
+      <div style="min-width:0">
+        <div style="font-size:16px;font-weight:700;letter-spacing:.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc((Lfb.nome)||'LOJA')}</div>
+        <div style="font-size:10px;color:#555;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(contFb)}</div>
+      </div>
+    </div>
+    <h2 style="text-align:center;font-size:14px;margin:10px 0 2px">ORDEM DE SERVIÇO ${esc(o.num)}</h2>
+    <p style="text-align:center;font-size:11px">${fmtDT(o.data)}</p>
     <p><b>Cliente:</b> ${esc(o.cliente)} — <b>WhatsApp:</b> ${esc(o.whats)}</p>
     <p><b>Aparelho:</b> ${esc(o.marca)} ${esc(o.modelo)} — <b>IMEI:</b> ${esc(o.imei||'—')}</p>
     <p><b>Defeito:</b> ${esc(o.defeito)}</p>
@@ -4306,7 +4380,7 @@ function fallbackPrint(o){
     <p><b>Total:</b> ${money(o.valor)} — <b>Pago:</b> ${money(pagoTotal(o))} — <b>Falta:</b> ${money(faltaDe(o))}</p></div>`;
   try{$('garPrint').innerHTML='';$('cupom58').classList.remove('on');$('cupom58').innerHTML='';}catch(e){}
   $('printArea').classList.add('on');
-  const st=$('pstyle');st.textContent='@page{size:A4;margin:14mm}';
+  const st=$('pstyle');st.textContent='@page{size:A4;margin:12mm}';
   setTimeout(()=>{window.print();setTimeout(()=>{$('printArea').classList.remove('on');st.textContent='@page{size:A4;margin:12mm}';},400);},60);
 }
 
@@ -4505,7 +4579,7 @@ function finPrint(){
     <p style="text-align:center">Emitido em ${fmtDT(Date.now())} · Gerado por: ${esc(euQuem())}</p></div>`;
   try{$('garPrint').innerHTML='';$('cupom58').classList.remove('on');$('cupom58').innerHTML='';}catch(e){}
   $('printArea').classList.add('on');
-  const st=$('pstyle');st.textContent='@page{size:A4;margin:14mm}';
+  const st=$('pstyle');st.textContent='@page{size:A4;margin:12mm}';
   setTimeout(()=>{window.print();setTimeout(()=>{$('printArea').classList.remove('on');st.textContent='@page{size:A4;margin:12mm}';},400);},60);
 }
 
@@ -4548,26 +4622,16 @@ function pdfOsDoc(o,fts){
     doc.setLineWidth(.2);doc.rect(14.5,14.5,181,268);
   };
   frame();
-  /* ---- cabeçalho ---- */
-  /* v1.9.9.27: usa a LOGO DA LOJA (como na OS normal) — sem logo, mantém o losango */
-  const losangCompl=()=>{doc.setDrawColor(232,98,42);doc.setLineWidth(.7);doc.line(26,24,35,33);doc.line(35,33,26,42);doc.line(26,42,17,33);doc.line(17,33,26,24);doc.setLineWidth(.25);doc.line(26,27.5,31.5,33);doc.line(31.5,33,26,38.5);doc.line(26,38.5,20.5,33);doc.line(20.5,33,26,27.5);doc.setFont('times','bold');doc.setFontSize(11);doc.setTextColor(232,98,42);doc.text('N',26,36.5,{align:'center'});};
-  const LlogoC=DB.config.loja.logo||'';
-  if(LlogoC){try{doc.addImage(LlogoC,LlogoC.indexOf('image/png')>=0?'PNG':(LlogoC.indexOf('image/webp')>=0?'WEBP':'JPEG'),17,23,18,18);}catch(e){losangCompl();}}else losangCompl();
-  doc.setFont('times','bold');doc.setFontSize(20);doc.setTextColor(20,20,20);
-  tracked(doc,105,32,ascii((DB.config.loja&&DB.config.loja.nome)||'MINHA LOJA').toUpperCase().slice(0,30),2.6,'center');
-  doc.setFontSize(8);doc.setTextColor(168,92,48);
-  tracked(doc,105,38,'ASSISTENCIA TECNICA & VENDAS',1.1,'center');
-  const contA=[L.cnpj?'CNPJ: '+L.cnpj:'',L.ie?'IE: '+L.ie:'',L.im?'IM: '+L.im:''].filter(Boolean).join('  •  ');
-  const contB=[L.endereco,L.zap?'WhatsApp: '+limpaTel(L.zap):''].filter(Boolean).join('  •  ');
-  if(contA||contB){doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(120,112,90);if(contA)doc.text(contA.slice(0,130),105,43.5,{align:'center'});if(contB)doc.text(contB.slice(0,130),105,47.5,{align:'center'});}
-  doc.setFont('times','bold');doc.setFontSize(13);doc.setTextColor(30,30,30);
-  tracked(doc,105,53,'RESUMO COMPLETO DA ORDEM DE SERVICO',1.2,'center');
+  /* ---- cabeçalho compacto (v1.9.9.38) — logo 32px à esquerda, nome 16px em 1 linha, contatos em 10px ---- */
+  pdfCabCompacto(doc);
+  doc.setFont('helvetica','bold');doc.setFontSize(10.5);doc.setTextColor(30,30,30);
+  tracked(doc,105,33.5,'RESUMO COMPLETO DA ORDEM DE SERVICO',.4,'center');
   doc.setFont('helvetica','bold');doc.setFontSize(12);doc.setTextColor(232,98,42);
-  doc.text(o.num,105,60,{align:'center'});
-  const nfTop=nfByOs(o.id); if(nfTop){doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(35,32,25);doc.text('NOTA FISCAL Nº '+nfTop.num,105,70,{align:'center'});}
+  doc.text(o.num,105,39,{align:'center'});
   doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(110,105,95);
-  doc.text('OS emitida em '+fmtDT(o.data)+'  •  status atual: '+(ST[o.status]||o.status),105,65.5,{align:'center'});
-  let y=74;
+  doc.text('OS emitida em '+fmtDT(o.data)+'  •  status atual: '+(ST[o.status]||o.status),105,44,{align:'center'});
+  const nfTop=nfByOs(o.id); if(nfTop){doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(35,32,25);doc.text('NOTA FISCAL Nº '+nfTop.num,105,48.5,{align:'center'});}
+  let y=53;
   const need=h=>{if(y+h>276){doc.addPage();frame();y=26;}};
   const sec=t=>{need(14);doc.setFont('times','bold');doc.setFontSize(10.5);doc.setTextColor(140,110,40);doc.text(t,20,y);doc.setDrawColor(220,205,160);doc.setLineWidth(.3);doc.line(20,y+1.4,190,y+1.4);y+=7;};
   const lb=t=>{doc.setFont('helvetica','bold');doc.setFontSize(6.8);doc.setTextColor(168,92,48);doc.text(t,doc.__lx||22,y);};
