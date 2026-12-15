@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Acompanhamento — NEGRET'S SISTEMAS</title>
+<meta name="theme-color" content="#0A1F3A">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/favicon.png" sizes="any">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+:root{--navy:#0F2A4D;--navy-deep:#0A1F3A;--bg:#F2F4F7;--tx:#5A6B7C;--ok:#16A34A;--line:#E3E8EF;--line2:#CBD5E1;--on-navy:#C7D2E0;--tint:rgba(15,42,77,.07);--r:12px;--f:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;--shadow:0 1px 2px rgba(10,31,58,.07),0 1px 6px rgba(10,31,58,.05)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--f);font-size:14px;line-height:1.5;color:var(--navy);background:var(--bg);min-height:100dvh;-webkit-text-size-adjust:100%}
+button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;border:none}
+.top{background:var(--navy-deep);color:#fff;padding:18px 16px 22px;display:flex;align-items:center;gap:10px}
+.top .mark{width:30px;height:30px;flex:none}
+.top b{font-size:15px}.top .sub{font-size:11.5px;color:var(--on-navy)}
+.wrap{max-width:560px;margin:0 auto;padding:16px 14px 40px}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);margin-bottom:14px;overflow:hidden}
+.card .hd{padding:13px 16px;border-bottom:1px solid var(--line);font-weight:600;display:flex;align-items:center;gap:8px}
+.card .bd{padding:14px 16px}
+.mut{color:var(--tx)}.num{font-variant-numeric:tabular-nums}
+.badge{display:inline-flex;font-size:11.5px;font-weight:600;border-radius:999px;padding:3px 9px;background:var(--tint);color:var(--navy)}
+.badge.solid{background:var(--navy);color:#fff}.badge.ok{background:rgba(22,163,74,.1);color:var(--ok)}
+.etapas{display:flex;flex-direction:column;gap:0}
+.et{display:flex;gap:11px;position:relative;padding-bottom:16px}
+.et::before{content:"";position:absolute;left:6px;top:15px;bottom:0;width:1px;background:var(--line)}
+.et:last-child::before{display:none}
+.et .dot{width:13px;height:13px;border-radius:50%;background:#fff;border:2px solid var(--line2);flex:none;margin-top:2px}
+.et.on .dot{background:var(--navy);border-color:var(--navy)}
+.et.done .dot{background:var(--navy);border-color:var(--navy)}
+.et .t{font-size:13.5px;font-weight:600;color:var(--line2)}
+.et.on .t,.et.done .t{color:var(--navy)}
+.et .s{font-size:11.5px;color:var(--tx)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--navy);color:#fff;border:1px solid var(--navy);border-radius:10px;padding:11px 15px;font-size:14px;font-weight:600;min-height:44px;width:100%}
+.btn.sec{background:#fff;color:var(--navy);border:1px solid var(--line2)}
+.btn+.btn{margin-top:9px}
+.btn[disabled]{opacity:.55}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.kv:last-child{border-bottom:none}
+.kv .k{color:var(--tx)}.kv .v{font-weight:600;text-align:right}
+.qrbox{text-align:center;padding:10px}
+.qrbox img{width:160px;height:160px;image-rendering:pixelated;background:#fff;border:1px solid var(--line);border-radius:9px;padding:6px}
+.msg{font-size:12.5px;border-radius:9px;padding:9px 11px;background:var(--tint);color:var(--navy);margin-bottom:12px;display:none}
+.msg.on{display:block}
+footer{text-align:center;font-size:11px;color:var(--tx);padding:10px}
+</style>
+</head>
+<body>
+<div class="top">
+  <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="1.6" y="1.6" width="28.8" height="28.8" rx="7.5" fill="none" stroke="#FFFFFF" stroke-width="1.8"/><text x="16" y="21.6" text-anchor="middle" font-size="12.5" font-weight="700" fill="#FFFFFF" font-family="Inter,system-ui,sans-serif">NS</text></svg>
+  <div><b>NEGRET'S SISTEMAS</b><div class="sub">Assistência Técnica</div></div>
+</div>
+<div class="wrap">
+  <div class="card"><div class="hd">Acompanhamento do reparo</div><div class="bd">
+    <div class="msg" id="msg"></div>
+    <div id="conteudo"><div style="text-align:center;color:var(--tx);padding:18px 0">Carregando a situação da sua OS…</div></div>
+  </div></div>
+</div>
+<footer>Serviço com garantia de 90 dias · NEGRET'S SISTEMAS</footer>
+<script>
+'use strict';
+const qs = new URLSearchParams(location.search);
+const OS = qs.get('os') || '', TOK = qs.get('t') || '';
+const topico = 'ns-' + String(TOK).replace(/[^a-z0-9]/gi, '').toLowerCase() + '-resp';
+const NTFY = 'https://ntfy.sh';
+const ETAPAS = [['aberta', 'Aparelho recebido'], ['orcamento', 'Orçamento enviado'], ['aprovada', 'Reparo aprovado'], ['bancada', 'Em bancada'], ['teste', 'Testes'], ['pronto', 'Pronto para retirada'], ['entregue', 'Entregue']];
+let SNAP = null;
+const fmt = ts => ts ? new Date(ts).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—';
+const brl = v => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const kv = (k, v) => '<div class="kv"><span class="k">' + k + '</span><span class="v">' + v + '</span></div>';
+async function ntfyPoll(t) { try { const r = await fetch(NTFY + '/' + encodeURIComponent(t) + '/json?poll=1'); const txt = await r.text(); return txt.split('\n').filter(Boolean).map(l => { try { const m = JSON.parse(l); return m.event === 'message' ? JSON.parse(m.message) : null; } catch (e) { return null; } }).filter(Boolean); } catch (e) { return []; } }
+async function carregar() {
+  const box = document.getElementById('conteudo');
+  const msgs = await ntfyPoll(topico.replace('-resp', ''));
+  SNAP = msgs.filter(m => m.tipo === 'snap').pop() || null;
+  if (!SNAP) { try { SNAP = JSON.parse(localStorage.getItem('ns_track_' + OS) || 'null'); } catch (e) {} if (SNAP) mostrar(true); else box.innerHTML = '<div style="text-align:center;color:var(--tx);padding:18px 0">Não encontramos a OS <b>' + (OS || '—') + '</b> ainda.<br><span class="mut">A loja publica o status automaticamente — recarregue em instantes.</span></div>'; return; }
+  localStorage.setItem('ns_track_' + OS, JSON.stringify(SNAP));
+  mostrar(false);
+  try { const es = new EventSource(NTFY + '/' + encodeURIComponent(topico.replace('-resp', '')) + '/sse'); es.onmessage = async ev => { try { const m = JSON.parse(JSON.parse(ev.data).message); if (m.tipo === 'snap') { SNAP = m; localStorage.setItem('ns_track_' + OS, JSON.stringify(m)); mostrar(false); } } catch (e) {} }; } catch (e) {}
+}
+function mostrar(doCache) {
+  const s = SNAP, box = document.getElementById('conteudo');
+  const idx = ETAPAS.findIndex(e => e[0] === s.stId), idxRecus = s.stId === 'recusado';
+  const aprovadoLocal = localStorage.getItem('ns_aprov_' + OS) === '1', recusadoLocal = localStorage.getItem('ns_aprov_' + OS) === '0';
+  let h = '<div style="font-size:16px;font-weight:700">' + s.os + '</div><div class="mut" style="font-size:12.5px;margin-top:2px">' + s.aparelho + ' · atualizado ' + fmt(s.upd) + (doCache ? ' (dados salvos no aparelho)' : '') + '</div>' +
+    '<div style="margin-top:10px">' + (idxRecus ? '<span class="badge">Orçamento recusado</span>' : '<span class="badge solid">' + (s.st || '') + '</span>') + '</div>';
+  h += '<div class="etapas" style="margin-top:16px">' + ETAPAS.map((e, i) => '<div class="et' + (idxRecus ? '' : i < idx ? ' done' : i === idx ? ' on' : '') + '"><span class="dot"></span><div><div class="t">' + e[1] + '</div>' + (i === idx && !idxRecus ? '<div class="s">Etapa atual</div>' : '') + '</div></div>').join('') + '</div>';
+  if (s.orc > 0) h += '<div style="margin-top:8px">' + kv('Total do orçamento', '<span class="num">' + brl(s.orc) + '</span>') + kv('Falta pagar', '<span class="num">' + brl(s.faltando) + '</span>') + '</div>';
+  if (s.stId === 'orcamento' && !aprovadoLocal && !recusadoLocal && !idxRecus) {
+    h += '<div class="card" style="margin:14px 0 0"><div class="hd">Aprovação do orçamento</div><div class="bd"><p class="mut" style="font-size:13px;margin-bottom:12px">Aprove para que a loja inicie o reparo. Você pode acompanhar cada etapa por esta mesma página.</p>' +
+      '<button class="btn" id="apOk">Aprovar orçamento</button><button class="btn sec" id="apNo">Recusar orçamento</button></div></div>';
+  }
+  if (aprovadoLocal) h += '<div style="margin-top:12px"><span class="badge ok">Orçamento aprovado por você</span></div>';
+  if (recusadoLocal) h += '<div style="margin-top:12px"><span class="badge">Você recusou este orçamento</span></div>';
+  if (s.stId === 'entregue') {
+    h += '<div class="card" style="margin:14px 0 0"><div class="hd">Certificado de garantia</div><div class="bd">' +
+      kv('Código', s.cert || '—') + kv('Cobertura', '90 dias') + kv('Válida até', s.garAte ? fmt(s.garAte) : '—') +
+      '<p class="mut" style="font-size:12.5px;margin-top:10px">Guarde este código. Ele identifica a garantia do serviço executado.</p></div></div>';
+  }
+  h += '<div class="qrbox" style="margin-top:14px"><img src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&margin=6&data=' + encodeURIComponent(location.href) + '" alt="QR desta página"><div class="mut" style="font-size:11.5px;margin-top:6px">Guarde este QR para voltar aqui a qualquer momento</div></div>';
+  box.innerHTML = h;
+  const ok = document.getElementById('apOk'), no = document.getElementById('apNo');
+  if (ok) ok.onclick = () => responder(true);
+  if (no) no.onclick = () => responder(false);
+}
+async function responder(aprov) {
+  const msg = document.getElementById('msg');
+  try { await fetch(NTFY + '/', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ topic: topico, message: JSON.stringify({ tipo: aprov ? 'aprovacao' : 'recusa', os: OS, em: Date.now() }) }) }); } catch (e) {}
+  localStorage.setItem('ns_aprov_' + OS, aprov ? '1' : '0');
+  msg.className = 'msg on'; msg.textContent = aprov ? 'Orçamento aprovado — a loja recebe a resposta em instantes.' : 'Resposta registrada — a loja recebe em instantes.';
+  mostrar(false);
+}
+carregar();
+</script>
+</body>
+</html>

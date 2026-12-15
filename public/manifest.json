@@ -1,13 +1,13 @@
 {
-  "name": "NEGRET'S — Assistência Técnica & Vendas",
+  "name": "NEGRET'S SISTEMAS",
   "short_name": "NEGRET'S",
-  "description": "Gestão de assistência técnica de celulares e venda de acessórios: OS, estoque, PDV, caixa, financeiro, agenda e compra de usados.",
+  "description": "Sistema de gestão para assistência técnica de celulares: OS, PDV, estoque, técnicos, garantias e financeiro.",
   "lang": "pt-BR",
-  "start_url": "app.html",
+  "start_url": "index.html",
   "scope": ".",
   "display": "standalone",
-  "background_color": "#0a0a0c",
-  "theme_color": "#3d8bff",
+  "background_color": "#F2F4F7",
+  "theme_color": "#0A1F3A",
   "categories": ["business", "productivity"],
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
