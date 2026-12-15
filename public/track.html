@@ -1,138 +1,351 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0a0a0c">
-<title>Rastreio de OS · NEGRET'S</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070b13">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Acompanhamento">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 72'%3E%3Cpath d='M36 4 68 36 36 68 4 36Z' fill='%23080808' stroke='%233b7ae8' stroke-width='3'/%3E%3Ctext x='36' y='48' font-family='Georgia,serif' font-size='32' font-weight='bold' fill='%233b7ae8' text-anchor='middle'%3EN%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Acompanhamento do Serviço</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;700&family=Barlow+Condensed:wght@400;700&display=swap">
-<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;700&family=Barlow+Condensed:wght@400;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'"> <!-- fontes do Google sem bloquear a abertura: a página entra com a fonte de sistema e troca quando a folha chega -->
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0a0a0c;--card:#12141a;--line:#26303f;--ink:#eef2f8;--mut:#8ea0b5;--pri:#3d8bff;--pri-2:#6fd3a6;--danger:#ff6b6b;--warn:#ffc857}
-*{box-sizing:border-box}
-html,body{margin:0;padding:0}
-body{background:var(--bg);color:var(--ink);font:400 15px/1.45 Barlow,"Segoe UI",Roboto,Arial,sans-serif;min-height:100vh;overflow-x:hidden;overflow-wrap:anywhere}
-.wrap{max-width:520px;margin:0 auto;padding:16px 14px 40px}
-.top{display:flex;align-items:center;gap:10px;margin-bottom:16px}
-.top .ic{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#3d8bff,#2f6fd8);display:flex;align-items:center;justify-content:center;font-family:"Barlow Condensed","Arial Narrow",Arial,sans-serif;font-weight:700;font-size:22px;color:#fff;flex:0 0 auto}
-.top .loja{min-width:0;flex:1}
-.top .loja b{display:block;font-family:"Barlow Condensed","Arial Narrow",Arial,sans-serif;font-weight:700;font-size:clamp(15px,4.5vw,20px);letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.top .loja span{font-size:clamp(8px,2.4vw,10px);letter-spacing:.2em;text-transform:uppercase;color:var(--mut);font-weight:700}
-.selo{font-size:clamp(8px,2.4vw,10px);letter-spacing:.12em;font-weight:700;padding:6px 8px;border-radius:999px;border:1px solid var(--pri-2);color:var(--pri-2);background:rgba(111,211,166,.12);white-space:nowrap}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
-.micro{font-size:clamp(9px,2.6vw,10.5px);letter-spacing:.16em;text-transform:uppercase;color:var(--mut);font-weight:700}
-.num{font-family:"Barlow Condensed","Arial Narrow",Arial,sans-serif;font-weight:700;font-size:clamp(22px,7vw,30px);letter-spacing:.08em}
-.st{font-family:"Barlow Condensed","Arial Narrow",Arial,sans-serif;font-weight:700;font-size:clamp(30px,10vw,46px);letter-spacing:.12em;text-transform:uppercase;line-height:1.05;color:var(--pri)}
-.st.ok{color:var(--pri-2)}.st.bad{color:var(--danger)}.st.warn{color:var(--warn)}
-.progress{display:flex;gap:3px;margin:14px 0 6px}
-.progress .p{flex:1;height:8px;border-radius:4px;background:var(--line)}
-.progress .p.done{background:var(--pri-2)}.progress .p.cur{background:var(--pri);box-shadow:0 0 10px rgba(61,139,255,.6)}
-.steps{display:flex;gap:2px}
-.steps span{flex:1;text-align:center;font-size:clamp(7px,2vw,9px);letter-spacing:.03em;text-transform:uppercase;color:var(--mut)}
-.steps span.cur{color:var(--pri);font-weight:700}.steps span.done{color:var(--pri-2)}
-.kv{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:baseline}
-.kv .l{font-size:clamp(10px,3vw,12px);letter-spacing:.14em;text-transform:uppercase;color:var(--mut);font-weight:700}
-.kv .v{font-family:"Barlow Condensed","Arial Narrow",Arial,sans-serif;font-weight:700;font-size:clamp(18px,5.5vw,24px);color:var(--pri);text-align:right}
-.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
-.btn{border:0;border-radius:12px;padding:14px 12px;font:inherit;font-weight:700;letter-spacing:.1em;text-transform:uppercase;font-size:14px;cursor:pointer;color:#fff}
-.btn.ok{background:linear-gradient(135deg,#6fd3a6,#3aa77a);color:#0b1f16}.btn.no{background:#ff6b6b;color:#fff}
-.note{font-size:12px;color:var(--mut);margin-top:10px}
-.tbl{width:100%;border-collapse:collapse;font-size:14px}
-.tbl td{padding:4px 0;border-bottom:1px solid var(--line);vertical-align:top}
-.tbl td:last-child{text-align:right;font-weight:700;color:var(--pri)}
-.spin{display:inline-block;width:18px;height:18px;border:2px solid var(--line);border-top-color:var(--pri);border-radius:50%;animation:sp 1s linear infinite;vertical-align:middle;margin-right:8px}
+:root{
+  --bg:#070b13; --card:#121212; --line:#1e1e1e;
+  --gold:#3b7ae8; --gold-d:#a8842c;
+  --ink:#ece7dc; --mut:#8f897a;
+  --serif:'Cinzel',Georgia,serif;
+  --sans:'Jost','Avenir Next','Segoe UI',sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font:400 15px/1.45 var(--sans);-webkit-font-smoothing:antialiased;min-height:100vh;min-height:100dvh;padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
+::selection{background:rgba(59,122,232,.35)}
+::-webkit-scrollbar{width:7px;height:7px}
+::-webkit-scrollbar-thumb{background:#26241d;border-radius:99px}
+button,input{font-family:var(--sans);font-size:15px;color:var(--ink)}
+button{cursor:pointer}
+.wrap{max-width:560px;margin:0 auto;padding:0 14px}
+.top{background:#0a0a0a;border-bottom:1px solid #17150e;position:sticky;top:0;z-index:40}
+.top::after{content:'';display:block;height:1px;background:linear-gradient(90deg,transparent,rgba(59,122,232,.5),transparent)}
+.brand{display:flex;align-items:center;gap:12px;padding:13px 0 11px;min-width:0}
+.brand svg{flex:0 0 auto;filter:drop-shadow(0 0 10px rgba(59,122,232,.18))}
+.wm{display:block;font-family:var(--serif);font-weight:700;font-size:clamp(13px,4.4vw,19px);letter-spacing:.16em;margin-right:-.16em;color:var(--gold);line-height:1.1;overflow-wrap:anywhere}
+.brand small{display:block;font-size:8.5px;letter-spacing:.3em;color:var(--mut);margin-top:3px;font-weight:400}
+.main{padding:18px 0 8px}
+.t-title{font-family:var(--serif);font-size:13px;letter-spacing:.22em;color:var(--gold);margin:20px 0 10px;display:flex;align-items:center;gap:10px}
+.t-title::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(59,122,232,.4),transparent)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.os-num{font-family:var(--serif);font-size:19px;font-weight:700;letter-spacing:.06em;color:var(--ink)}
+.badge{display:inline-block;font-size:9.5px;letter-spacing:.14em;padding:4px 9px;border-radius:99px;border:1px solid;font-weight:500}
+.st-analise{color:#d9c26a;border-color:rgba(217,194,106,.4);background:rgba(217,194,106,.07)}
+.st-orcamento{color:#7fb8e8;border-color:rgba(127,184,232,.45);background:rgba(127,184,232,.08)}
+.st-aprovado{color:#7fd8a4;border-color:rgba(127,216,164,.4);background:rgba(127,216,164,.07)}
+.st-bancada,.st-reparo{color:#e8892e;border-color:rgba(232,164,76,.4);background:rgba(232,164,76,.07)}
+.st-teste{color:#b39be0;border-color:rgba(179,155,224,.4);background:rgba(179,155,224,.07)}
+.st-pronto{color:#8fd48f;border-color:rgba(143,212,143,.4);background:rgba(143,212,143,.07)}
+.st-entregue{color:#9b9b9b;border-color:#333;background:rgba(255,255,255,.03)}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.kv{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px dashed #1c1c1c;font-size:14px}
+.kv:last-child{border-bottom:0}
+.kv span{color:var(--mut);flex:0 0 auto}
+.kv b{text-align:right;font-weight:500;color:#e6dfc8;max-width:60%;overflow-wrap:anywhere}
+.money{font-size:15px}
+/* v1.9.9.38: barra de progresso — 7 segmentos, acende até a etapa atual */
+.prog{display:flex;gap:3px;margin-top:12px}
+.prog i{flex:1;height:5px;border-radius:99px;background:#26241d}
+.prog i.on{background:linear-gradient(90deg,var(--gold),var(--gold-d))}
+.prog-lb{display:flex;justify-content:space-between;font-size:8.5px;color:#5d594e;letter-spacing:.06em;margin-top:5px}
+.tl{position:relative;margin:6px 0 0;padding-left:24px}
+.tl-item{position:relative;padding:0 0 18px}
+.tl-item::before{content:'';position:absolute;left:-19px;top:4px;width:11px;height:11px;border-radius:99px;background:#26241d;border:2px solid #3a352a}
+.tl-item.done::before{background:var(--gold);border-color:var(--gold);box-shadow:0 0 10px rgba(59,122,232,.45)}
+.tl-item::after{content:'';position:absolute;left:-13px;top:18px;bottom:-2px;width:1px;background:#26241d}
+.tl-item:last-child::after{display:none}
+.tl-item b{display:block;font-size:13.5px;font-weight:500;letter-spacing:.06em}
+.tl-item span{font-size:11.5px;color:var(--mut)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(160deg,#e7c94f,#b8912a);color:#070b13;border:0;border-radius:13px;padding:13px 16px;font-weight:600;font-size:13.5px;letter-spacing:.1em;width:100%;transition:.18s;-webkit-tap-highlight-color:transparent}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:none;border:1px solid #2e2a1f;color:var(--gold)}
+/* v1.9.9.38: resposta do cliente — APROVADO / REPROVADO */
+.resp-btns{display:flex;gap:10px;margin-top:12px}
+.resp-btns .btn{flex:1;padding:13px 8px}
+.btn.repro{background:none;border:1px solid rgba(224,112,112,.5);color:#ffb3b3}
+.mt{margin-top:12px}
+.empty{text-align:center;color:var(--mut);font-size:13.5px;padding:26px 10px;line-height:1.6}
+.spin{width:34px;height:34px;border:3px solid #26241d;border-top-color:var(--gold);border-radius:99px;animation:sp 1s linear infinite;margin:38px auto}
 @keyframes sp{to{transform:rotate(360deg)}}
-.skel{height:14px;border-radius:6px;background:linear-gradient(90deg,var(--card),var(--line),var(--card));background-size:200% 1fr;animation:sk 1.2s infinite;margin:6px 0}
-@keyframes sk{to{background-position:-200% 0}}
-#msg{font-size:13px;text-align:center;margin-top:12px;min-height:18px;font-weight:700}
+.off{background:rgba(224,112,112,.1);border:1px solid rgba(224,112,112,.4);color:#ffb3b3;border-radius:12px;padding:9px 12px;font-size:12.5px;margin-bottom:12px;display:none}
+.ok-box{background:rgba(143,212,143,.08);border:1px solid rgba(143,212,143,.45);color:#c9eec9;border-radius:14px;padding:14px;font-size:13.5px;line-height:1.55;text-align:center}
+.pronto-box{background:rgba(143,212,143,.07);border:1px solid rgba(143,212,143,.4);border-radius:16px;padding:16px;text-align:center}
+.pronto-box h3{font-family:var(--serif);color:#8fd48f;font-size:17px;letter-spacing:.12em;margin-bottom:6px}
+.pronto-box p{font-size:13px;color:var(--mut);margin-bottom:14px;line-height:1.5}
+.foot{text-align:center;color:#5d594e;font-size:11px;letter-spacing:.14em;margin-top:26px}
+/* selo dourado da licença — vem do app dentro do status da OS (snap.lic = "chave|texto") */
+.seloLic{display:none;align-items:center;justify-content:center;gap:6px;margin:14px auto 0;padding:7px 14px;border:1px solid rgba(59,122,232,.5);background:rgba(59,122,232,.12);color:#3b7ae8;border-radius:99px;font-size:10px;letter-spacing:.16em;font-weight:600;width:max-content;max-width:94%;text-align:center}
+.toasts{position:fixed;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;gap:8px;z-index:300;pointer-events:none}
+.toast{background:#1a1812;border:1px solid rgba(59,122,232,.5);color:#efe8cf;padding:10px 18px;border-radius:99px;font-size:13px;box-shadow:0 8px 30px rgba(0,0,0,.6);max-width:88%;text-align:center}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="top"><div class="ic" id="tIni">N</div><div class="loja"><b id="tLoja">NEGRET'S</b><span>Assistência Técnica &amp; Vendas · rastreio da OS</span></div><span class="selo" id="tSelo" style="display:none">SISTEMA ATIVO ✅</span></div>
-  <div id="conteudo">
-    <div class="card"><div class="skel" style="width:40%"></div><div class="skel" style="width:70%;height:26px"></div><div class="skel" style="width:55%"></div></div>
-    <div class="card"><div class="skel" style="width:50%"></div><div class="skel" style="width:80%"></div></div>
-    <div style="text-align:center;color:var(--mut);font-size:13px"><span class="spin"></span>Buscando os dados da sua OS…</div>
+
+<header class="top"><div class="wrap">
+  <div class="brand">
+    <svg width="42" height="42" viewBox="0 0 72 72"><path d="M36 4 68 36 36 68 4 36Z" fill="#070b13" stroke="#3b7ae8" stroke-width="3"/><path d="M36 16 56 36 36 56 16 36Z" fill="none" stroke="#3b7ae8" stroke-width="1.4"/><text x="36" y="48" font-family="Georgia,serif" font-size="30" font-weight="bold" fill="#3b7ae8" text-anchor="middle" id="hLogoL">N</text></svg>
+    <div style="min-width:0"><span class="wm" id="hLoja">NEGRET'S</span><small>ACOMPANHE SEU SERVIÇO AO VIVO</small></div>
   </div>
-  <div id="msg"></div>
-</div>
+</div></header>
+
+<main class="wrap main">
+  <span class="seloLic" id="seloLic"></span>
+  <div class="off" id="offBox">Você está sem internet — mostrando as informações salvas. Atualize quando a conexão voltar.</div>
+
+  <div id="loading"><div class="spin"></div><div class="empty">Buscando o status do seu aparelho na nuvem…</div></div>
+
+  <div id="erro" style="display:none">
+    <div class="empty">Não encontramos dados desta OS na nuvem.<br><span style="font-size:12.5px">A loja atualiza o rastreio ao usar o app — peça o reenvio do link no WhatsApp se precisar.</span></div>
+    <button class="btn ghost mt" id="btRetry">TENTAR DE NOVO</button>
+  </div>
+
+  <div id="conteudo" style="display:none">
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <span class="os-num" id="osNum">—</span>
+        <span class="badge st-analise" id="osSt">—</span>
+      </div>
+      <div style="font-size:13px;color:var(--mut);margin-top:6px" id="osUpd"></div>
+      <div class="prog" id="osProg"></div>
+      <div class="prog-lb"><span>ENTRADA</span><span>PRONTO</span><span>ENTREGUE</span></div>
+    </div>
+
+    <div id="prontoBox" style="display:none">
+      <div class="pronto-box mt">
+        <h3>✔ SEU APARELHO ESTÁ PRONTO!</h3>
+        <p>Já pode vir retirar na loja no horário combinado.</p>
+      </div>
+    </div>
+
+    <div id="respBox" style="display:none">
+      <div class="t-title">SUA RESPOSTA</div>
+      <div class="card">
+        <div style="font-size:13.5px;color:var(--mut);line-height:1.5">A avaliação ficou pronta. Um toque só — a loja recebe na hora:</div>
+        <div class="resp-btns">
+          <button class="btn" id="btAprovar">✔ APROVAR</button>
+          <button class="btn repro" id="btReprovar">✖ REPROVAR</button>
+        </div>
+        <div style="font-size:11px;color:#5d594e;margin-top:10px;text-align:center">APROVAR = começar o conserto · REPROVAR = retirar o aparelho sem custo</div>
+      </div>
+    </div>
+
+    <div class="t-title">LINHA DO TEMPO</div>
+    <div class="card"><div class="tl" id="osTl"></div></div>
+
+    <div class="t-title">SEU APARELHO</div>
+    <div class="card" id="osDev"></div>
+
+    <div id="boxValores" style="display:none">
+      <div class="t-title">VALORES</div>
+      <div class="card" id="osVal"></div>
+    </div>
+
+    <button class="btn ghost mt" id="btUpd">ATUALIZAR STATUS</button>
+    <button class="btn mt" id="btZap" style="display:none">FAZER UMA PERGUNTA NO WHATSAPP</button>
+    <div class="ok-box mt" id="okBox" style="display:none"></div>
+  </div>
+
+  <div class="foot" id="footLoja">ASSISTÊNCIA TÉCNICA &amp; VENDAS</div>
+</main>
+
+<div class="toasts" id="toasts"></div>
+
 <script>
-(function(){
-  'use strict';
-  const q=new URLSearchParams(location.search);const OS=q.get('os')||'',TOPIC=q.get('topic')||'',PREV=q.get('p')||'';
-  const NTFY='https://ntfy.sh';const FLUXO=['analise','orcamento','aprovado','bancada','teste','pronto','entregue'];
-  const ST={analise:'ANÁLISE',orcamento:'ORÇAMENTO',aprovado:'APROVADO',bancada:'BANCADA',teste:'TESTE',pronto:'PRONTO',entregue:'ENTREGUE',reprovado:'REPROVADO'};
-  const brl=v=>Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
-  const dataBR=iso=>{if(!iso)return 'a combinar';const [y,m,d]=String(iso).split('-');return d&&m?d+'/'+m+'/'+y:iso;};
-  const cacheKey='track_'+OS;
-  let snap=null;
-  function cacheLer(){try{return JSON.parse(localStorage.getItem(cacheKey)||'null');}catch(e){return null;}}
-  function cacheGravar(s){try{localStorage.setItem(cacheKey,JSON.stringify(s));}catch(e){}}
-  function pegarSnap(dados){
-    if(!dados||!dados.length)return null;
-    const snaps=dados.map(m=>{try{return JSON.parse(m.message);}catch(e){return null;}}).filter(d=>d&&d.tipo==='snap'&&d.os===OS);
-    return snaps.length?snaps[snaps.length-1]:null;
-  }
-  async function buscar(){
-    if(!TOPIC)throw new Error('Link sem tópico');
-    const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),8000); // timeout de 8s: nunca spinner infinito
-    try{const r=await fetch(NTFY+'/'+encodeURIComponent(TOPIC)+'/json?poll=1',{signal:ctl.signal,cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);
-      const txt=await r.text();const dados=txt.split('\n').filter(Boolean).map(l=>{try{return JSON.parse(l);}catch(e){return null;}}).filter(Boolean);
-      const s=pegarSnap(dados);if(!s)throw new Error('Dados da OS ainda não publicados');return {s,online:true};
-    }finally{clearTimeout(t);}
-  }
-  function render(s,online){
-    snap=s;
-    const idx=FLUXO.indexOf(s.st),rep=s.st==='reprovado';
-    const ini=(s.loja||'N').trim().charAt(0).toUpperCase();
-    document.getElementById('tLoja').textContent=s.loja||"NEGRET'S";document.getElementById('tIni').textContent=ini;
-    const selo=document.getElementById('tSelo');if(s.ativo){selo.style.display='inline-block';selo.textContent='SISTEMA ATIVO ✅';}
-    const cls=rep?'bad':(s.st==='pronto'||s.st==='entregue'?'ok':(s.st==='orcamento'?'warn':''));
-    const pasos=FLUXO.map((f,i)=>`<span class="${i<idx?'done':(i===idx?'cur':'')}">${ST[f].substring(0,5)}</span>`).join('');
-    document.getElementById('conteudo').innerHTML=`
-      <div class="card"><div class="micro">Ordem de serviço</div><div class="num" id="tNum">${OS}</div><div class="micro" style="margin-top:10px">Status atual</div><div class="st ${cls}">${ST[s.st]||String(s.st).toUpperCase()}</div>
-        ${rep?'<div class="note">Orçamento recusado. Entre em contato com a loja para negociar.</div>':''}
-        <div class="progress">${FLUXO.map((f,i)=>`<div class="p ${i<idx?'done':(i===idx?'cur':'')}"></div>`).join('')}</div><div class="steps">${pasos}</div></div>
-      <div class="card"><div class="micro" style="margin-bottom:8px">Previsão de entrega</div><div class="num" style="font-size:clamp(20px,6vw,26px);color:var(--pri-2)">${dataBR(s.prev||PREV)}</div></div>
-      <div class="card"><div class="micro" style="margin-bottom:6px">Valores</div>
-        <div class="tbl"><tr><td>Orçamento</td><td>${brl(s.orc)}</td></tr><tr><td>Entrada</td><td>${brl(s.ent)}</td></tr><tr><td>Falta</td><td>${brl(s.falta)}</td></tr></div></div>
-      ${s.aparelho?'<div class="card"><div class="micro">Aparelho</div><div style="font-size:16px;font-weight:700">'+esc(s.aparelho)+'</div></div>':''}
-      <div class="card"><div class="micro" style="margin-bottom:6px">Serviços</div><div>${esc(s.serv||'—')}</div>${s.tec?'<div class="note">Técnico(a) responsável: '+esc(s.tec)+'</div>':''}</div>
-      ${s.st==='orcamento'?`<div class="card"><div class="micro" style="margin-bottom:10px">Aprove o orçamento</div><div class="btns"><button class="btn ok" id="btAprov">APROVAR</button><button class="btn no" id="btReprov">REPROVAR</button></div><div class="note">Sua resposta é enviada direto para a loja.</div></div>`:''}
-      <div class="note" style="text-align:center">${online?'':'Exibindo os últimos dados salvos neste aparelho (sem conexão com a loja agora).'} ${cliTxt(s)}</div>`;
-    const a=document.getElementById('btAprov'),r=document.getElementById('btReprov');
-    if(a)a.onclick=()=>responder('APROVADO');if(r)r.onclick=()=>responder('REPROVADO');
-  }
-  function cliTxt(s){return s.cli?'Olá, '+s.cli+'! Acompanhe aqui o andamento do seu atendimento.':'';}
-  function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-  async function responder(cmd){
-    const msg=document.getElementById('msg');const bot=[document.getElementById('btAprov'),document.getElementById('btReprov')];bot.forEach(b=>{if(b)b.disabled=true;});
-    msg.style.color='var(--mut)';msg.textContent='Enviando sua resposta…';
-    try{
-      const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),8000);
-      const r=await fetch(NTFY,{method:'POST',signal:ctl.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({topic:TOPIC,title:'Resposta '+OS,message:JSON.stringify({tipo:'cmd',os:OS,cmd,t:Date.now()})})});
-      clearTimeout(t);if(!r.ok)throw new Error('HTTP '+r.status);
-      msg.style.color='var(--pri-2)';msg.textContent=cmd==='APROVADO'?'Orçamento aprovado ✔ A loja já foi avisada e vai iniciar o serviço.':'Orçamento recusado. A loja foi avisada e pode entrar em contato.';
-      snap.st=cmd==='APROVADO'?'aprovado':'reprovado';cacheGravar(snap);setTimeout(()=>{if(snap)render(snap,true);},1500);
-    }catch(e){msg.style.color='var(--danger)';msg.textContent='Não foi possível enviar ('+(e.name==='AbortError'?'sem internet':e.message)+'). Tente de novo.';bot.forEach(b=>{if(b)b.disabled=false;});}
-  }
-  (async()=>{
-    const salvo=cacheLer();
-    if(salvo){try{render(salvo,false);}catch(e){}}
-    try{const {s}=await buscar();cacheGravar(s);render(s,true);}
-    catch(e){
-      if(salvo){document.getElementById('msg').textContent='';return;}
-      document.getElementById('conteudo').innerHTML=`<div class="card" style="text-align:center"><div style="font-size:34px">📡</div><div style="font-weight:700;margin:6px 0">Não foi possível carregar a OS ${esc(OS)}</div><div class="note">${e.name==='AbortError'?'A conexão demorou para responder. Verifique sua internet e abra o link novamente.':esc(e.message)}.</div><div class="note">Se o problema continuar, fale com a loja.</div></div><button class="btn ok" style="width:100%;margin-top:10px" onclick="location.reload()">TENTAR DE NOVO</button>`;
+/* ================= TRACK — v5.3 (v1.9.9.38): rastreio ao vivo + RESPOSTA DO CLIENTE =================
+   v5.3 — MESMA LISTA de status do painel interno, 7 etapas: EM ANÁLISE > ORÇAMENTO ENVIADO > APROVADO > NA BANCADA > EM TESTE > PRONTO > ENTREGUE.
+   NOVO: quando o orçamento está aguardando decisão, o cliente responde APROVAR/REPROVAR aqui — o comando
+   vai pelo canal privado da OS e a loja recebe na hora (o status muda de verdade no app dela).
+   O status atual é o que o app publica do banco de dados na nuvem (snap.st) — a página atualiza AO VIVO (SSE).
+   OS antigas que vieram do status 'reparo' continuam funcionando: 'reparo' aparece como NA BANCADA. */
+const ST={analise:'EM ANÁLISE',orcamento:'ORÇAMENTO ENVIADO',aprovado:'APROVADO',bancada:'NA BANCADA',teste:'EM TESTE',pronto:'PRONTO',entregue:'ENTREGUE',reparo:'NA BANCADA'};
+const NTFY='https://ntfy.sh/';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=v=>'R$ '+(+v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmtD=t=>new Date(t).toLocaleDateString('pt-BR');
+const fmtDT=t=>new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+function b64d(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return JSON.parse(decodeURIComponent(escape(atob(s))));}
+function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=m;$('toasts').appendChild(d);setTimeout(()=>{d.style.opacity='0';d.style.transition='.4s';setTimeout(()=>d.remove(),400);},3200);}
+
+let NUM='',TOPIC='',snap=null,confirmando=false;
+function cacheKey(){return 'negrets_track_'+TOPIC;}
+function respKey(){return 'negrets_track_resp_'+TOPIC+'_'+NUM;}
+function cache(){if(TOPIC&&snap)try{localStorage.setItem(cacheKey(),JSON.stringify({snap,ts:Date.now()}));}catch(e){}}
+function fromCache(){if(!TOPIC)return null;try{const r=JSON.parse(localStorage.getItem(cacheKey()));return r&&r.snap?r:null;}catch(e){return null;}}
+function respSalva(){try{return JSON.parse(localStorage.getItem(respKey())||'null');}catch(e){return null;}}
+
+function parseHash(){
+  const h=location.hash.replace(/^#/,'');
+  if(!h)return false;
+  try{const d=b64d(h);NUM=d.n||'';TOPIC=d.tn||'';return !!(NUM&&TOPIC);}catch(e){return false;}
+}
+async function buscar(){
+  $('loading').style.display='';$('erro').style.display='none';$('conteudo').style.display='none';$('offBox').style.display='none';
+  try{
+    /* v1.9.9.38: timeout de 8s — internet ruim mostra os dados salvos em vez de spinner infinito */
+    const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),8000);
+    const r=await fetch(NTFY+encodeURIComponent(TOPIC)+'/json?poll=1&since=12h',{cache:'no-store',signal:ctl.signal});
+    clearTimeout(tm);
+    const txt=await r.text();
+    let best=null;
+    txt.trim().split(/\n+/).forEach(l=>{
+      try{
+        const m=JSON.parse(l);
+        if(m.event!=='message'||!m.message)return;
+        let d=null;try{d=JSON.parse(m.message);}catch(e){return;}
+        if(d&&d.n&&d.st&&!d.cmd){if(!best||((d.up||0)>=(best.up||0)))best=d;}
+      }catch(e){}
+    });
+    if(best){snap=best;$('loading').style.display='none';$('erro').style.display='none';$('conteudo').style.display='';render();cache();}
+    else{
+      const c=fromCache();
+      if(c){snap=c.snap;$('loading').style.display='none';$('erro').style.display='none';$('conteudo').style.display='';$('offBox').style.display='';render();}
+      else{$('loading').style.display='none';$('erro').style.display='';}
     }
-  })();
-})();
+  }catch(e){
+    const c=fromCache();
+    $('loading').style.display='none';
+    if(c){snap=c.snap;$('erro').style.display='none';$('conteudo').style.display='';$('offBox').style.display='';render();}
+    else $('erro').style.display='';
+  }
+}
+function render(){
+  if(!snap)return;
+  /* selo da licença enviado pelo app junto do status da OS (snap.lic = "chave|texto") */
+  const lic=String(snap.lic||''),sp=$('seloLic'),ix=lic.indexOf('|');
+  if(ix>0){sp.textContent=lic.slice(ix+1);sp.style.display='inline-flex';}
+  else sp.style.display='none';
+  const loja=snap.l||"NEGRET'S";
+  document.title='OS '+snap.n+' — '+loja;
+  $('hLoja').textContent=loja;
+  $('hLogoL').textContent=(loja.trim()[0]||'N').toUpperCase();
+  $('footLoja').textContent=loja.toUpperCase()+' · ASSISTÊNCIA TÉCNICA & VENDAS';
+  $('osNum').textContent=snap.n;
+  const st=$('osSt');st.textContent=ST[snap.st]||snap.st;st.className='badge st-'+snap.st;
+  $('osUpd').textContent='Atualizado em '+fmtDT(snap.up||Date.now());
+  /* timeline: 7 etapas na ordem do fluxo — o "AGORA" acende na etapa do selo (snap.st).
+     'reparo' (OS antiga) conta como 'bancada'; se o status vier fora do fluxo, cai para a última etapa gravada. */
+  const h=(snap.h||[]).slice().sort((a,b)=>a[1]-b[1]);
+  const feitos={};h.forEach(x=>{feitos[x[0]==='reparo'?'bancada':x[0]]=x[1];});
+  const stN=snap.st==='reparo'?'bancada':snap.st;
+  const flow=['analise','orcamento','aprovado','bancada','teste','pronto','entregue'];
+  let atualIdx=flow.indexOf(stN);
+  if(atualIdx<0){atualIdx=0;flow.forEach((k,i)=>{if(feitos[k])atualIdx=i;});}
+  /* v1.9.9.38: barra de progresso — segmentos acesos até a etapa atual */
+  $('osProg').innerHTML=flow.map((k,i)=>`<i class="${i<=atualIdx?'on':''}"></i>`).join('');
+  $('osTl').innerHTML=flow.map((k,i)=>{
+    const t=feitos[k];
+    const done=!!t||i<=atualIdx;
+    const atual=i===atualIdx;
+    return `<div class="tl-item ${done?'done':''}"><b style="${atual?'color:var(--gold)':''}">${ST[k]}${atual?' - AGORA':''}</b><span>${t?fmtDT(t):(done?'etapa concluída':'aguardando esta etapa')}</span></div>`;
+  }).join('');
+  /* aparelho */
+  let dv=`<div class="kv"><span>Aparelho</span><b>${esc(snap.m||'—')}</b></div>`;
+  if(snap.d)dv+=`<div class="kv"><span>Defeito relatado</span><b>${esc(snap.d)}</b></div>`;
+  if(snap.sv)dv+=`<div class="kv"><span>Serviços</span><b>${esc(snap.sv)}</b></div>`;
+  if(snap.g)dv+=`<div class="kv"><span>Garantia</span><b>${snap.g} dias${snap.st==='entregue'?(()=>{const eg=(snap.h||[]).filter(x=>x[0]==='entregue');return eg.length?' · até '+fmtD(eg[eg.length-1][1]+snap.g*864e5):'';})():' a partir da entrega'}</b></div>`;
+  /* v1.9.9.38: previsão de entrega — a mesma que a loja gravou na OS */
+  if(snap.pz)dv+=`<div class="kv"><span>Previsão de entrega</span><b>${esc(snap.pz)}</b></div>`;
+  dv+=`<div class="kv"><span>Cliente</span><b>${esc(snap.c||'—')}</b></div>`;
+  $('osDev').innerHTML=dv;
+  /* valores — os MESMOS da OS: total, pago e falta calculados igual no PDF e na mensagem */
+  const tot=+snap.v||0;
+  if(tot>0){
+    const pg=+snap.pg||0,falta=Math.max(0,tot-pg);
+    let vv=`<div class="kv"><span>Total</span><b class="money">${money(tot)}</b></div><div class="kv"><span>Pago</span><b class="money">${money(pg)}</b></div>`;
+    if(falta>0)vv+=`<div class="kv"><span>Falta</span><b class="money" style="color:var(--gold)">${money(falta)}</b></div>`;
+    else vv+='<div class="kv"><span>Situação</span><b style="color:#8fd48f">QUITADA ✔</b></div>';
+    $('osVal').innerHTML=vv;$('boxValores').style.display='';
+  }else{$('boxValores').style.display='none';}
+  /* pronto: caixa de confirmação */
+  $('prontoBox').style.display=snap.st==='pronto'?'':'none';
+  /* v1.9.9.38: resposta do cliente — botões quando o orçamento aguarda decisão */
+  const rsp=respSalva(),ob=$('okBox');
+  $('okBox').style.display='none';
+  if(snap.st==='orcamento'){
+    if(rsp){
+      $('respBox').style.display='none';
+      ob.textContent=rsp.cmd==='aprovado'?'✅ Sua resposta APROVADO foi registrada — a loja confirma em instantes (esta tela atualiza sozinha).':'✔ Sua resposta REPROVADO foi registrada — a loja confirma em instantes.';
+      ob.style.display='';
+    }else $('respBox').style.display='';
+  }else{
+    $('respBox').style.display='none';
+    if(rsp&&snap.st==='aprovado'&&rsp.cmd==='aprovado'){ob.textContent='✅ A loja confirmou seu APROVADO — o serviço vai começar. Acompanhe por aqui!';ob.style.display='';}
+    else if(rsp&&snap.st==='entregue'&&rsp.cmd==='reprovado'){ob.textContent='✔ REPROVADO confirmado pela loja — pode retirar o aparelho sem custo. Obrigado!';ob.style.display='';}
+  }
+  /* zap */
+  const z=limpaTel(snap.z);
+  $('btZap').style.display=z?'':'none';
+}
+const limpaTel=s=>String(s||'').replace(/\D/g,'');
+function waLoja(){
+  const z=limpaTel(snap&&snap.z);if(!z)return;
+  const msg='Olá! Sou '+((snap&&snap.c)||'cliente')+', sobre a OS '+((snap&&snap.n)||'')+' — tenho uma dúvida sobre meu aparelho.';
+  window.open('https://wa.me/'+z+'?text='+encodeURIComponent(msg),'_blank');
+}
+/* v1.9.9.38: comando do cliente publicado no canal PRIVADO da OS — o app da loja
+   recebe na hora (SSE) ou ao abrir (poll 12h), valida o tópico e muda o status. */
+async function responder(cmd){
+  if(!snap||confirmando)return;
+  confirmando=true;
+  try{
+    const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),8000);
+    const r=await fetch(NTFY+encodeURIComponent(TOPIC),{method:'POST',body:JSON.stringify({cmd:cmd,os:snap.n,tn:TOPIC,ts:Date.now()}),signal:ctl.signal});
+    clearTimeout(tm);
+    if(!r.ok)throw new Error('http '+r.status);
+    try{localStorage.setItem(respKey(),JSON.stringify({cmd:cmd,ts:Date.now()}));}catch(e){}
+    $('respBox').style.display='none';
+    const ob=$('okBox');
+    ob.textContent=cmd==='aprovado'?'✅ Resposta registrada: APROVADO! A loja recebeu na hora e vai começar o serviço.':'✔ Resposta registrada: REPROVADO. A loja foi avisada — pode retirar o aparelho sem custo.';
+    ob.style.display='';
+    toast('Resposta enviada ✔');
+  }catch(e){toast('Sem internet agora — tente de novo em instantes.');}
+  confirmando=false;
+}
+$('btAprovar').addEventListener('click',()=>responder('aprovado'));
+$('btReprovar').addEventListener('click',()=>responder('reprovado'));
+$('btUpd').addEventListener('click',buscar);
+$('btRetry').addEventListener('click',buscar);
+$('btZap').addEventListener('click',waLoja);
+window.addEventListener('online',()=>{if(TOPIC)buscar();});
+
+/* atualização AO VIVO (SSE na nuvem): o app publica a mudança de status e acende aqui na hora, sem esperar o ciclo de 60s */
+let esViva=null;
+function viva(){
+  if(!TOPIC)return;
+  try{if(esViva)esViva.close();}catch(e){}
+  try{
+    esViva=new EventSource(NTFY+encodeURIComponent(TOPIC)+'/sse');
+    esViva.onmessage=ev=>{
+      try{
+        const m=JSON.parse(ev.data);
+        if(m.event!=='message'||!m.message)return;
+        let d=null;try{d=JSON.parse(m.message);}catch(e){return;}
+        if(d&&d.n&&d.st&&!d.cmd&&(!snap||(d.up||0)>=(snap.up||0))){
+          snap=d;$('loading').style.display='none';$('erro').style.display='none';$('conteudo').style.display='';
+          render();cache();
+        }
+      }catch(e){}
+    };
+  }catch(e){}
+}
+/* init */
+if(parseHash()){buscar();viva();setInterval(buscar,60*1000);}
+else{$('loading').style.display='none';$('erro').style.display='';}
 </script>
-<script>if('serviceWorker' in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(function(){});</script>
 </body>
 </html>
