@@ -61,7 +61,7 @@ model Setting {
   value String
 }
 
-// Push de notificações - inscrições dos navegadores das lojas (v1.9.8.10)
+/* Push de notificações — inscrições dos navegadores das lojas (v1.9.8.10) */
 model PushSub {
   id        String   @id @default(cuid())
   endpoint  String   @unique
