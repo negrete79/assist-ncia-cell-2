@@ -1,18 +1,19 @@
-#!/usr/bin/env bash
-# NEGRET'S — build da Vercel: instala o Prisma, gera o client e cria/atualiza as tabelas.
-# Com DATABASE_URL começando com "file:" usa SQLite local (o provider é trocado só durante o build).
-set -euo pipefail
-cd "$(dirname "$0")/.."
-
-if [ -n "${DATABASE_URL:-}" ]; then
-  case "$DATABASE_URL" in
-    file:*)
-      sed -i 's/provider = "postgresql"/provider = "sqlite"/' prisma/schema.prisma
-      ;;
-  esac
-  npx --yes prisma@5.16.2 generate
-  npx --yes prisma@5.16.2 db push --accept-data-loss
+#!/bin/bash
+# Build da Vercel (v1.9.7) — NEGRET'S
+# Escolhe o schema do Prisma conforme a DATABASE_URL e cria as tabelas no
+# banco automaticamente. Local (SQLite) e Neon (Postgres) usam o MESMO
+# código: só muda a URL do banco nas variáveis de ambiente da Vercel.
+set -e
+echo "=== NEGRET'S — build Vercel ==="
+if [ -z "$DATABASE_URL" ]; then
+  echo "AVISO: DATABASE_URL vazia — gerando client SQLite. Painel/app vão falhar em produção até apontar o Neon (LEIA-ME cap. 10)."
+  npx prisma generate
+elif echo "$DATABASE_URL" | grep -qi "^postgres"; then
+  echo "-> Neon/Postgres detectado: gerando client Postgres e criando/atualizando as tabelas (inclui BackupLoja do cap. 11)"
+  npx prisma generate --schema prisma/schema.postgres.prisma
+  npx prisma db push --schema prisma/schema.postgres.prisma --skip-generate
 else
-  echo "AVISO: DATABASE_URL não definida — /api/lic e /api/backup respondem 503 até configurar." >&2
-  npx --yes prisma@5.16.2 generate || true
+  echo "-> DATABASE_URL nao-Postgres — gerando client SQLite"
+  npx prisma generate
 fi
+npm run build
